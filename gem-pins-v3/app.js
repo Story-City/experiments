@@ -385,8 +385,11 @@ let stopId = 'all';
 let openId = null;
 let navigating = false;
 let navSavedView = null;
+let navCamAnim = 0;
 const YOU_SPOT = { x: 50, y: 58 };
-const NAV_ZOOM_FACTOR = 1.18;
+const NAV_ZOOM_FACTOR = 1.16;
+const NAV_GEM_ABOVE_CARD_PX = 72;
+const NAV_CAM_MS = 820;
 let sheetFull = false;
 // Text glow (Melissa, 26 Nov): the Text card with a glowing gem-coloured "min away" and a hollow gem
 const TEXT_GLOW_SHEET = 'prompt-glow';
@@ -422,22 +425,57 @@ function applyView() {
   $('map').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
 }
 
-function slightNavZoom(g) {
-  if (!g) return;
+function navTargetView(g) {
+  if (!g) return null;
   const pins = $('pins');
+  const slide = $('slide');
   const box = pins.getBoundingClientRect();
   const phone = $('phone').getBoundingClientRect();
-  if (box.width < 1 || phone.width < 1) return;
+  if (box.width < 1 || phone.width < 1) return null;
   const cx = phone.width / 2 - (box.left - phone.left);
   const cy = phone.height / 2 - (box.top - phone.top);
   const px = g.at[0] * box.width;
   const py = g.at[1] * box.height;
-  const z0 = view.z;
-  const z1 = Math.min(ZMAX, Math.max(z0, 1) * NAV_ZOOM_FACTOR);
-  view.x = view.x + (cx - (cx + (px - cx) * z0 + view.x)) * 0.28;
-  view.y = view.y + (cy - (cy + (py - cy) * z0 + view.y)) * 0.28;
-  view.z = z1;
-  applyView();
+  const wantX = cx;
+  const slideTopInPins = slide && !slide.hidden
+    ? slide.getBoundingClientRect().top - box.top
+    : box.height * 0.7;
+  const wantY = Math.max(36, slideTopInPins - NAV_GEM_ABOVE_CARD_PX);
+  const z = Math.min(ZMAX, Math.max(view.z, 1) * NAV_ZOOM_FACTOR);
+  return {
+    z,
+    x: wantX - cx - (px - cx) * z,
+    y: wantY - cy - (py - cy) * z,
+  };
+}
+
+function animateViewTo(target, ms) {
+  cancelAnimationFrame(navCamAnim);
+  if (!target) return;
+  const start = { z: view.z, x: view.x, y: view.y };
+  const dur = ms || NAV_CAM_MS;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const u = Math.min(1, (now - t0) / dur);
+    const e = 1 - (1 - u) ** 3;
+    view.z = start.z + (target.z - start.z) * e;
+    view.x = start.x + (target.x - start.x) * e;
+    view.y = start.y + (target.y - start.y) * e;
+    drawPins();
+    if (u < 1) navCamAnim = requestAnimationFrame(tick);
+    else navCamAnim = 0;
+  };
+  navCamAnim = requestAnimationFrame(tick);
+}
+
+function setNavLift(on) {
+  $('phone').classList.toggle('is-nav-lift', !!on);
+}
+
+function focusGemAboveCard(g) {
+  const target = navTargetView(g);
+  if (!target) return;
+  animateViewTo(target, NAV_CAM_MS);
 }
 
 function placeOf(g, box, phone) {
@@ -1357,6 +1395,7 @@ function clearNavGuideVisual() {
     if (line) line.setAttribute('d', '');
   }
   if (you) you.classList.remove('is-on');
+  setNavLift(false);
   for (const b of $('pins').querySelectorAll('.pin')) {
     b.classList.remove('is-nav-dim', 'is-nav-target');
   }
@@ -1395,7 +1434,8 @@ function startNavigation() {
   navigating = true;
   navSavedView = { z: view.z, x: view.x, y: view.y };
   clearNavGuideVisual();
-  slightNavZoom(g);
+  setNavLift(true);
+  focusGemAboveCard(g);
   drawPins();
   requestAnimationFrame(() => {
     updateNavGuide();
@@ -1413,12 +1453,11 @@ function cancelNavigation() {
   if (!navigating) return;
   navigating = false;
   clearNavGuideVisual();
+  setNavLift(false);
   if (navSavedView) {
-    view.z = navSavedView.z;
-    view.x = navSavedView.x;
-    view.y = navSavedView.y;
+    const back = navSavedView;
     navSavedView = null;
-    applyView();
+    animateViewTo(back, NAV_CAM_MS);
   }
   syncNavButton();
   drawPins();
