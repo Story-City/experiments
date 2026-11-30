@@ -1,4 +1,4 @@
-/** Location Gems hub — LOCATION-GEMS-HUB-v172 */
+/** Location Gems hub — LOCATION-GEMS-HUB-v174 */
 const SPOOF_COLLECTED_GEM_ID = 'spoof-collected-gem-prototype';
 const SPOOF_COLLECTED_GEM_AUTHOR = 'RiverWalker';
 const PROTOTYPE_GEM_IMAGE = 'assets/prototype-gem.webp';
@@ -196,13 +196,11 @@ const ONBOARD_TIPS_HOLD = [
   { text: '[hold the photo to activate sides]', target: 'card', sides: true },
   { text: '[swipe left to hide]', target: 'railPrivate', sides: 'private' },
   { text: '[swipe right to publish]', target: 'railPublic', sides: 'public' },
-  { text: '[take a snapshot anytime on the camera]', target: 'camera' },
 ];
 const ONBOARD_TIPS_DRAG = [
   { text: '[hold the photo to activate sides]', target: 'card', sides: true },
   { text: '[drag onto hidden to hide]', target: 'dropHidden', sides: 'private' },
   { text: '[drag onto public to publish]', target: 'dropPublic', sides: 'public' },
-  { text: '[take a snapshot anytime on the camera]', target: 'camera' },
 ];
 const TIP_KEY = 'location-gems-hub-snapshot-tip-seen';
 const ONBOARD_KEY = 'location-gems-hub-onboard-seen';
