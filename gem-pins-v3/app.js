@@ -468,10 +468,6 @@ function animateViewTo(target, ms) {
   navCamAnim = requestAnimationFrame(tick);
 }
 
-function setNavLift(on) {
-  $('phone').classList.toggle('is-nav-lift', !!on);
-}
-
 function focusGemAboveCard(g) {
   const target = navTargetView(g);
   if (!target) return;
@@ -1395,7 +1391,6 @@ function clearNavGuideVisual() {
     if (line) line.setAttribute('d', '');
   }
   if (you) you.classList.remove('is-on');
-  setNavLift(false);
   for (const b of $('pins').querySelectorAll('.pin')) {
     b.classList.remove('is-nav-dim', 'is-nav-target');
   }
@@ -1434,7 +1429,6 @@ function startNavigation() {
   navigating = true;
   navSavedView = { z: view.z, x: view.x, y: view.y };
   clearNavGuideVisual();
-  setNavLift(true);
   focusGemAboveCard(g);
   drawPins();
   requestAnimationFrame(() => {
@@ -1453,7 +1447,6 @@ function cancelNavigation() {
   if (!navigating) return;
   navigating = false;
   clearNavGuideVisual();
-  setNavLift(false);
   if (navSavedView) {
     const back = navSavedView;
     navSavedView = null;
