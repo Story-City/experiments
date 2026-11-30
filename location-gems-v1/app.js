@@ -1,0 +1,395 @@
+const { PHOTOS, YOU_AT, OTHERS, YOURS, COPY } = await import(`./data.js${window.CACHE_V || ''}`);
+
+const $ = (id) => document.getElementById(id);
+const PIN_SIZE = 26;
+const MIN_PER_MAP_WIDTH = 24;
+// Victoria's navigate camera (gem-pins V4): zoom towards the gem, gem sits clear above the card
+const NAV_ZOOM_MAX = 2.35;
+const NAV_EDGE_PX = 44;
+const NAV_GEM_ABOVE_CARD_PX = 56;
+const CAM_MS = 820;
+const TOAST_MS = 2400;
+const CREATE_SPOT_KEY = 'location-gems-v1-create-spot';
+const MAP_FILL_KEY = 'location-gems-v1-map-fill';
+const GEM_OUTLINE = 'M7 1.5H17L22.5 7.5L12 20.5L1.5 7.5Z';
+const GEM_TABLE = 'M7 1.5H17L15 7.5H9Z';
+const GEM_SHADE = 'M9 7.5H15L12 20.5Z';
+const GEM_FACETS = 'M9 7.5L12 20.5L15 7.5M1.5 7.5H22.5';
+
+let gems = [];
+let nextId = 1;
+let openId = null;
+let navigating = false;
+let savedView = null;
+let camAnim = 0;
+let toastTimer = 0;
+let editingId = null;
+let draftPhoto = null;
+let draftShared = false;
+let photoTurn = 0;
+let dialogYes = null;
+const view = { z: 1, x: 0, y: 0 };
+
+const readPref = (key, fallback, allowed) => {
+  try {
+    const v = localStorage.getItem(key);
+    return allowed.includes(v) ? v : fallback;
+  } catch (e) { return fallback; }
+};
+const writePref = (key, value) => {
+  try { localStorage.setItem(key, value); } catch (e) { /* private window: the choice lasts until reload */ }
+};
+let createSpot = readPref(CREATE_SPOT_KEY, 'map', ['map', 'bar']);
+let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
+
+function diamondSvg(hollow) {
+  if (hollow) {
+    return `<svg viewBox="0 0 24 22" aria-hidden="true">
+      <path d="${GEM_OUTLINE}" fill="rgba(23,12,53,0.55)"/>
+      <path d="${GEM_FACETS}" fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="1" stroke-linejoin="round"/>
+      <path d="${GEM_OUTLINE}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 24 22" aria-hidden="true">
+    <path d="${GEM_OUTLINE}" fill="#fff"/>
+    <path d="${GEM_TABLE}" fill="#c9e9ff" fill-opacity="0.6"/>
+    <path d="${GEM_SHADE}" fill="#170c35" fill-opacity="0.18"/>
+    <path d="${GEM_FACETS}" fill="none" stroke="#170c35" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+    <path d="${GEM_OUTLINE}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function seedGems() {
+  nextId = 1;
+  const photo = (i) => PHOTOS[i % PHOTOS.length];
+  const others = mapFill === 'empty' ? [] : OTHERS.map((g, i) => ({ ...g, mine: false, shared: true, photo: photo(i) }));
+  const yours = mapFill === 'empty' ? [] : YOURS.map((g, i) => ({ ...g, mine: true, photo: photo(i + 1) }));
+  gems = [...others, ...yours].map((g) => ({ ...g, id: nextId++ }));
+}
+
+const gemById = (id) => gems.find((g) => g.id === id);
+const minAway = (g) => Math.round(Math.hypot(g.at[0] - YOU_AT[0], (g.at[1] - YOU_AT[1]) * 1.6) * MIN_PER_MAP_WIDTH);
+
+function applyView() {
+  $('world').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
+  $('world').style.setProperty('--unscale', String(1 / view.z));
+}
+
+function drawPins() {
+  const box = $('pins');
+  box.textContent = '';
+  for (const g of gems) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pin';
+    b.dataset.id = String(g.id);
+    b.style.left = `${g.at[0] * 100}%`;
+    b.style.top = `${g.at[1] * 100}%`;
+    b.innerHTML = diamondSvg(g.mine && !g.shared);
+    b.setAttribute('aria-label', g.name);
+    b.classList.toggle('is-selected', g.id === openId && !navigating);
+    b.classList.toggle('is-nav-target', navigating && g.id === openId);
+    b.classList.toggle('is-nav-dim', navigating && g.id !== openId);
+    b.addEventListener('click', (e) => { e.stopPropagation(); openGem(g.id); });
+    box.append(b);
+  }
+  const you = $('youDot');
+  you.style.left = `${YOU_AT[0] * 100}%`;
+  you.style.top = `${YOU_AT[1] * 100}%`;
+  paintEmpty();
+}
+
+function paintEmpty() {
+  const empty = gems.length === 0;
+  $('emptyCard').hidden = !empty;
+  $('phone').classList.toggle('is-empty', empty);
+}
+
+function paintCreateSpot() {
+  $('phone').classList.toggle('is-create-bar', createSpot === 'bar');
+  $('createFab').hidden = createSpot !== 'map';
+  $('tabCreate').hidden = createSpot !== 'bar';
+  for (const b of document.querySelectorAll('[data-create-spot]')) b.setAttribute('aria-pressed', String(b.dataset.createSpot === createSpot));
+  for (const b of document.querySelectorAll('[data-map-fill]')) b.setAttribute('aria-pressed', String(b.dataset.mapFill === mapFill));
+}
+
+function openGem(id) {
+  if (navigating && openId !== id) cancelNav();
+  openId = id;
+  paintCard();
+  drawPins();
+}
+
+function closeCard() {
+  if (navigating) cancelNav();
+  openId = null;
+  $('card').hidden = true;
+  drawPins();
+}
+
+function paintCard() {
+  const g = gemById(openId);
+  if (!g) { $('card').hidden = true; return; }
+  $('card').hidden = false;
+  $('cardPhoto').style.backgroundImage = `url(${g.photo})`;
+  const mins = minAway(g);
+  $('cardAway').textContent = mins < 1 ? COPY.rightHere : COPY.minAway(mins);
+  $('cardName').textContent = g.name;
+  $('cardLine').textContent = g.line || '';
+  $('cardLine').hidden = !g.line;
+  $('cardWho').textContent = g.mine ? COPY.yours(g.shared) : COPY.by(g.by);
+  $('cardWho').classList.toggle('is-yours', g.mine);
+  $('editBtn').hidden = !g.mine;
+  $('reportBtn').hidden = g.mine;
+  const nav = $('navBtn');
+  nav.textContent = navigating ? COPY.cancelNav : COPY.navigate;
+  nav.classList.toggle('is-cancel', navigating);
+  nav.hidden = mins < 1;
+}
+
+function routePath(g) {
+  // A walking route in the Path mode look: along 101 St to the gem's block, then across to it
+  const [x1, y1] = YOU_AT.map((v) => v * 100);
+  const [x2, y2] = g.at.map((v) => v * 100);
+  return `M${x1} ${y1} L${x1} ${y2} L${x2} ${y2}`;
+}
+
+function navTargetView(g) {
+  const phone = $('phone').getBoundingClientRect();
+  const cardTop = $('card').getBoundingClientRect().top - phone.top;
+  const w = phone.width;
+  const h = phone.height;
+  const top = NAV_EDGE_PX;
+  const bottom = cardTop - NAV_GEM_ABOVE_CARD_PX;
+  const xs = [YOU_AT[0] * w, g.at[0] * w];
+  const ys = [YOU_AT[1] * h, g.at[1] * h];
+  const spanX = Math.max(1, Math.abs(xs[1] - xs[0]));
+  const spanY = Math.max(1, Math.abs(ys[1] - ys[0]));
+  const z = Math.max(1, Math.min(NAV_ZOOM_MAX, (w - NAV_EDGE_PX * 2) / spanX, (bottom - top) / spanY));
+  const cx = (xs[0] + xs[1]) / 2;
+  const cy = (ys[0] + ys[1]) / 2;
+  return { z, x: w / 2 - cx * z, y: (top + bottom) / 2 - cy * z };
+}
+
+function animateView(target) {
+  cancelAnimationFrame(camAnim);
+  const start = { ...view };
+  const t0 = performance.now();
+  const tick = (now) => {
+    const u = Math.min(1, (now - t0) / CAM_MS);
+    const e = 1 - (1 - u) ** 3;
+    view.z = start.z + (target.z - start.z) * e;
+    view.x = start.x + (target.x - start.x) * e;
+    view.y = start.y + (target.y - start.y) * e;
+    applyView();
+    if (u < 1) camAnim = requestAnimationFrame(tick);
+  };
+  camAnim = requestAnimationFrame(tick);
+}
+
+function startNav() {
+  const g = gemById(openId);
+  if (!g) return;
+  navigating = true;
+  savedView = { ...view };
+  const d = routePath(g);
+  $('routeCasing').setAttribute('d', d);
+  $('routeLine').setAttribute('d', d);
+  $('route').classList.remove('is-on');
+  void $('route').getBoundingClientRect();
+  $('route').classList.add('is-on');
+  $('phone').classList.add('is-navigating');
+  paintCard();
+  drawPins();
+  requestAnimationFrame(() => animateView(navTargetView(g)));
+}
+
+function cancelNav() {
+  if (!navigating) return;
+  navigating = false;
+  $('route').classList.remove('is-on');
+  $('phone').classList.remove('is-navigating');
+  animateView(savedView || { z: 1, x: 0, y: 0 });
+  savedView = null;
+  paintCard();
+  drawPins();
+}
+
+function toast(html) {
+  const t = $('toast');
+  t.innerHTML = html;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, TOAST_MS);
+}
+
+function openCamera() {
+  if (navigating) cancelNav();
+  editingId = null;
+  draftPhoto = PHOTOS[photoTurn % PHOTOS.length];
+  photoTurn += 1;
+  $('cameraView').style.backgroundImage = `url(${draftPhoto})`;
+  $('sheet').hidden = false;
+  $('camera').hidden = false;
+  $('form').hidden = true;
+}
+
+function openForm(gem) {
+  editingId = gem ? gem.id : null;
+  if (gem) draftPhoto = gem.photo;
+  draftShared = gem ? gem.shared : false;
+  $('sheet').hidden = false;
+  $('camera').hidden = true;
+  $('form').hidden = false;
+  $('formTitle').innerHTML = gem ? COPY.editGem : COPY.newGem;
+  $('formPhoto').style.backgroundImage = `url(${draftPhoto})`;
+  $('formPhotoNote').hidden = !gem;
+  $('pinNote').hidden = !!gem;
+  $('deleteBtn').hidden = !gem;
+  $('nameInput').value = gem ? gem.name : '';
+  $('lineInput').value = gem ? gem.line || '' : '';
+  paintWho();
+  if (!gem) $('nameInput').focus();
+}
+
+function paintWho() {
+  for (const b of $('whoSeg').querySelectorAll('button')) {
+    b.setAttribute('aria-checked', String((b.dataset.shared === 'true') === draftShared));
+  }
+  $('whoNote').innerHTML = draftShared ? COPY.sharedNote : COPY.privateNote;
+}
+
+function closeSheet() {
+  $('sheet').hidden = true;
+  editingId = null;
+}
+
+function saveForm(e) {
+  e.preventDefault();
+  const name = $('nameInput').value.trim();
+  if (!name) {
+    $('nameInput').focus();
+    toast(COPY.nameNeeded);
+    return;
+  }
+  const line = $('lineInput').value.trim();
+  if (editingId != null) {
+    const g = gemById(editingId);
+    Object.assign(g, { name, line, shared: draftShared });
+    closeSheet();
+    openGem(g.id);
+    toast(COPY.updatedToast);
+    return;
+  }
+  const g = { id: nextId++, name, line, shared: draftShared, mine: true, photo: draftPhoto, at: [...YOU_AT] };
+  gems.push(g);
+  closeSheet();
+  openGem(g.id);
+  toast(COPY.savedToast(g.shared));
+}
+
+function confirmDialog(title, body, yes, no, onYes) {
+  $('dialogNo').innerHTML = no;
+  $('dialogTitle').innerHTML = title;
+  $('dialogBody').innerHTML = body;
+  $('dialogYes').innerHTML = yes;
+  dialogYes = onYes;
+  $('dialog').hidden = false;
+}
+
+function removeGem(id, message) {
+  gems = gems.filter((g) => g.id !== id);
+  if (openId === id) closeCard();
+  drawPins();
+  toast(message);
+}
+
+function reset() {
+  if (navigating) cancelNav();
+  closeSheet();
+  $('dialog').hidden = true;
+  openId = null;
+  $('card').hidden = true;
+  Object.assign(view, { z: 1, x: 0, y: 0 });
+  applyView();
+  seedGems();
+  drawPins();
+}
+
+function fillCopy() {
+  $('pageLede').innerHTML = COPY.lede;
+  $('emptyTitle').innerHTML = COPY.emptyTitle;
+  $('emptyBody').innerHTML = COPY.emptyBody;
+  $('createFabWord').textContent = COPY.create;
+  $('createFab').setAttribute('aria-label', COPY.createGem);
+  $('cardClose').setAttribute('aria-label', COPY.close);
+  $('editBtn').setAttribute('aria-label', COPY.edit);
+  $('reportBtn').setAttribute('aria-label', COPY.report);
+  $('cameraHint').innerHTML = COPY.cameraHint;
+  $('cameraCancel').textContent = COPY.cancel;
+  $('shutter').setAttribute('aria-label', COPY.shutter);
+  $('formCancel').textContent = COPY.cancel;
+  $('formSave').textContent = COPY.save;
+  $('formPhotoNote').innerHTML = COPY.photoNote;
+  $('nameLabel').textContent = COPY.nameLabel;
+  $('nameInput').placeholder = COPY.namePlaceholder;
+  $('lineLabel').textContent = COPY.lineLabel;
+  $('lineInput').placeholder = COPY.linePlaceholder;
+  $('whoLabel').textContent = COPY.whoLabel;
+  $('pinNote').innerHTML = COPY.pinNote;
+  $('deleteBtn').textContent = COPY.deleteGem;
+  const seg = $('whoSeg').querySelectorAll('button');
+  seg[0].textContent = COPY.private;
+  seg[1].textContent = COPY.shared;
+  for (const t of document.querySelectorAll('.tab')) {
+    const label = t.dataset.tab === 'create' ? COPY.create : COPY.tabs[t.dataset.tab];
+    t.querySelector(':scope > span:last-child').textContent = label;
+  }
+}
+
+function bind() {
+  $('screen').addEventListener('click', () => { if (openId != null) closeCard(); });
+  $('cardClose').addEventListener('click', closeCard);
+  $('navBtn').addEventListener('click', () => (navigating ? cancelNav() : startNav()));
+  $('editBtn').addEventListener('click', () => openForm(gemById(openId)));
+  $('reportBtn').addEventListener('click', () => {
+    const id = openId;
+    confirmDialog(COPY.reportTitle, COPY.reportBody, COPY.report, COPY.cancel, () => removeGem(id, COPY.reportedToast));
+  });
+  $('createFab').addEventListener('click', openCamera);
+  $('tabCreate').addEventListener('click', openCamera);
+  $('cameraCancel').addEventListener('click', closeSheet);
+  $('shutter').addEventListener('click', () => {
+    $('camera').classList.add('is-flash');
+    setTimeout(() => { $('camera').classList.remove('is-flash'); openForm(null); }, 220);
+  });
+  $('formCancel').addEventListener('click', closeSheet);
+  $('form').addEventListener('submit', saveForm);
+  for (const b of $('whoSeg').querySelectorAll('button')) {
+    b.addEventListener('click', () => { draftShared = b.dataset.shared === 'true'; paintWho(); });
+  }
+  $('deleteBtn').addEventListener('click', () => {
+    const id = editingId;
+    const body = gemById(id).shared ? COPY.deleteBody : COPY.deleteBodyPrivate;
+    confirmDialog(COPY.deleteTitle, body, COPY.delete, COPY.keep, () => { closeSheet(); removeGem(id, COPY.deletedToast); });
+  });
+  $('dialogNo').addEventListener('click', () => { $('dialog').hidden = true; dialogYes = null; });
+  $('dialogYes').addEventListener('click', () => {
+    $('dialog').hidden = true;
+    const fn = dialogYes;
+    dialogYes = null;
+    if (fn) fn();
+  });
+  for (const b of document.querySelectorAll('[data-create-spot]')) {
+    b.addEventListener('click', () => { createSpot = b.dataset.createSpot; writePref(CREATE_SPOT_KEY, createSpot); paintCreateSpot(); });
+  }
+  for (const b of document.querySelectorAll('[data-map-fill]')) {
+    b.addEventListener('click', () => { mapFill = b.dataset.mapFill; writePref(MAP_FILL_KEY, mapFill); paintCreateSpot(); reset(); });
+  }
+  $('resetBtn').addEventListener('click', reset);
+}
+
+fillCopy();
+bind();
+paintCreateSpot();
+reset();
