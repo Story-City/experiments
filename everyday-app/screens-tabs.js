@@ -461,7 +461,7 @@ reg('today', {
 // Your day from the calendar: a later, opt-in feature, shown so the team can see it (Melissa, Nov 26; NSC-2137).
 // Only the free gap is used; event names never leave the phone; off for under-13s.
 function calCard() {
-  if (O.calendar !== 'preview' || S.away >= 3) return '';
+  if (O.calendar !== 'preview' || S.away >= 3 || S.first || S.day === 0) return '';
   const body = S.calOn
     ? `<p class="big">${esc(TODAY26.calLine)}</p><p class="hint">${ic('lock')} ${esc(TODAY26.calSub)}</p>`
     : `<p class="hint">${esc(TODAY26.calAskP)}</p><button class="btn ghost small" data-sheet="calAsk">${ic('clock')} ${esc(TODAY26.calBtn)}</button>`;

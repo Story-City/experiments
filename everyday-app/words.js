@@ -1362,7 +1362,7 @@ export const SHEETS_W = {
 
 // ---------- reviewer journeys (persona start states, from 05-personas.md) ----------
 export const JOURNEYS = [
-  { id: 'first', name: 'New player, end of The Summons', line: 'Day 0 · 7:40 pm, dark · clear, 6° · Edmonton · skipped the account' },
+  { id: 'first', name: 'New player, first look at Today', line: 'Day 0 · 7:40 pm, dark · clear, 6° · Edmonton · skipped the account' },
   { id: 'acct', name: 'Before the sample: the account step', line: 'Day 0 · Nov 3 order · Welcome → account → The Summons' },
   { id: 'priya', name: 'Priya at lunch, 15 minutes', line: '12:05 pm · −4°, clear · downtown Calgary · day 9 · member' },
   { id: 'marcus', name: 'Marcus and the kids, Saturday', line: 'Sat 10 am · 2°, cloudy · Edmonton suburb · with kids' },

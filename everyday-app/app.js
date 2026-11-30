@@ -141,7 +141,7 @@ let trialSeen = false;
 let pendingTrial = null;
 function afterTrial(p) {
   trialSeen = true;
-  if (p.next === 'recs') return go('recs', { from: 'summons' }, { replace: true });
+  if (p.next === 'recs' || p.next === 'home') return firstHome();
   if (p.next === 'back') return back();
   if (p.next === 'walk') {
     if (paid() || S.kept === F.id) { S.progress[F.id] = { ch: 2, of: byId[F.id].chapters }; F.ch = 2; return routeWalk(); }
@@ -175,7 +175,7 @@ const ACT = {
   noop: (el) => toast(el.dataset.t ? `${el.dataset.t}: not in this mockup` : 'Not in this mockup'),
   tip: (el) => showTip(el, el.dataset.tip),
   // first landing
-  endSummons: () => { S.finished.summons = ['Welcome to the Society']; if (O.trialWhen === 'victory' && !trialSeen && !paid()) return go('trial', { next: 'recs' }); go('recs', { from: 'summons' }, { root: true }); },
+  endSummons: () => { S.finished.summons = ['Welcome to the Society']; if (O.trialWhen === 'victory' && !trialSeen && !paid()) return go('trial', { next: 'home' }); firstHome(); },
   recStart: (el) => { const id = el.dataset.id; if (O.trialWhen === 'recs' && !trialSeen && !paid()) return go('trial', { next: 'start', id }); go('overview', { id, start: 1 }); },
   recsLibrary: () => {
     if (current().p.from === 'squeaky') return O.lockIn === 'follow' ? go('lockin') : go('library', {}, { root: true });
@@ -188,9 +188,9 @@ const ACT = {
   keepStory: () => { S.kept = F.id; toast(TRIAL.second.kept); afterTrial(current().p); },
   plan: (el) => { S.trialPlan = el.dataset.v; rerender(); },
   whyRow: () => { closeSheet(); toast('Thanks. That changes what we show you next.'); },
-  signIn: () => { S.account = true; if (S.member === 'guest') S.member = 'free'; toast(ACCOUNT.done); const p = current().p; if (p.mode === 'pre') return go('recs', { from: 'summons' }); nextAfter(p); },
+  signIn: () => { S.account = true; if (S.member === 'guest') S.member = 'free'; toast(ACCOUNT.done); const p = current().p; if (p.mode === 'pre') return firstHome(); nextAfter(p); },
   signInSheet: () => { S.account = true; if (S.member === 'guest') S.member = 'free'; closeSheet(true); toast(ACCOUNT.done); },
-  skipAccount: (el) => { const p = current().p; if (el.dataset.mode === 'pre') return go('recs', { from: 'summons' }); nextAfter(p); },
+  skipAccount: (el) => { const p = current().p; if (el.dataset.mode === 'pre') return firstHome(); nextAfter(p); },
   // today
   startStory: (el) => { if (together.from === 'start' && current().id === 'lobby' && el.dataset.id === F.id) { together.from = null; return startGo(); } startStory(el.dataset.id); },
   keepGoing: (el) => { S.away = 0; const id = el.dataset.id || cur(); if (S.progress[id] && (S.bank || 0) >= stepsFor(byId[id])) return ACT.readOpened(el); startStory(id, true); },
@@ -671,7 +671,7 @@ regSheet('screens', () => ({
 // day-0 guests start honest: no gems of their own, no friends, no friend's gem (loops build 5 + 10)
 const NEWBIE = { friends: [], gems: BASE_STATE().gems.filter((g) => !g.mine && !g.friend), progress: {}, finished: {}, myList: [], upNext: [], seals: 0, fogPct: 4, week: { walks: 1, chapters: 1, gems: 0 }, weekWalked: [0, 0, 1, 0, 0, 0, 0], stepsToday: 420, stepsWeek: [0, 0, 420, 0, 0, 0, 0], storySteps: 420, lastStory: null };
 const JSTATE = {
-  first: [{ ...NEWBIE, name: 'Sam', hour: 19.67, weather: 'clear', temp: 6, city: 'Edmonton', day: 0, member: 'guest', account: false, perm: true, finished: { summons: ['Welcome to the Society'] } }, 'recs', { from: 'summons' }],
+  first: [{ ...NEWBIE, name: 'Sam', hour: 19.67, weather: 'clear', temp: 6, city: 'Edmonton', day: 0, member: 'guest', account: false, perm: true, finished: { summons: ['Welcome to the Society'] }, first: true }, 'today'],
   acct: [{ ...NEWBIE, name: 'Sam', hour: 19.3, weather: 'clear', temp: 6, city: 'Edmonton', day: 0, member: 'guest', account: false }, 'account', { mode: 'pre' }],
   priya: [{ name: 'Priya', hour: 12.08, weather: 'clear', temp: -4, city: 'Calgary', day: 9, member: 'member' }, 'today', null, () => { fits.time = 15; fits.shown = false; openSheet('fits'); }],
   marcus: [{ name: 'Marcus', hour: 10, dow: 'Saturday', date: 'Nov 7', weather: 'cloud', temp: 2, city: 'Edmonton', company: 'kids', member: 'member', day: 20 }, 'today', null, () => { fits.company = 'kids'; }],
