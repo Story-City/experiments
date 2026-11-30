@@ -1945,6 +1945,118 @@ h1 { margin: 0 0 8px; font-size: 34px; font-weight: 900; letter-spacing: -0.02em
     linear-gradient(90deg, #0259a1, var(--brand-accent));
   box-shadow: 0 6px 16px rgba(0, 100, 180, 0.28);
 }
+.nav-btn.is-cancel {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* Navigate map overlay — same pattern as daily-side-quests / gem-pins */
+.nav-map {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: #1d1b3d;
+}
+.nav-map[hidden] { display: none !important; }
+.nav-map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.nav-map-fill {
+  position: absolute;
+  inset: 0;
+  background: #1d1b3d url(../gem-pins/img/edmonton-map.jpg) center / cover no-repeat;
+}
+.nav-map-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nav-map-pin {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 0;
+  padding: 0;
+  background: none;
+  pointer-events: auto;
+  transition: opacity 480ms ease, transform 480ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.nav-map-pin img,
+.nav-map-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.nav-map-pin.is-nav-dim {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.nav-map-pin.is-nav-target {
+  opacity: 1;
+  z-index: 3;
+  transform: scale(1.34);
+}
+.nav-map .nav-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+.nav-map .nav-guide.is-on { opacity: 1; }
+.nav-map .nav-guide-line {
+  stroke: rgba(0, 194, 255, 0.92);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  stroke-dasharray: 1.4 1.8;
+  stroke-dashoffset: 48;
+  filter: drop-shadow(0 0 2px rgba(0, 194, 255, 0.45));
+}
+.nav-map .nav-guide.is-draw .nav-guide-line {
+  animation: navLineDraw 1100ms ease forwards;
+}
+@keyframes navLineDraw {
+  to { stroke-dashoffset: 0; }
+}
+.nav-map .you-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff 0%, #7ad4ff 42%, #0259a1 100%);
+  box-shadow: 0 0 0 3px rgba(0, 194, 255, 0.28), 0 0 14px rgba(0, 194, 255, 0.55);
+  pointer-events: none;
+  z-index: 7;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 420ms ease, transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.nav-map .you-dot.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+.nav-map-cancel {
+  position: relative;
+  z-index: 8;
+  margin: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  height: 44px;
+  flex: none;
+  width: auto;
+}
 .detail-actions .nav-btn.is-compact {
   flex: 1 1 auto;
   width: auto;

@@ -1,4 +1,4 @@
-/** Location Gems hub — LOCATION-GEMS-HUB-v171 */
+/** Location Gems hub — LOCATION-GEMS-HUB-v172 */
 const SPOOF_COLLECTED_GEM_ID = 'spoof-collected-gem-prototype';
 const SPOOF_COLLECTED_GEM_AUTHOR = 'RiverWalker';
 const PROTOTYPE_GEM_IMAGE = 'assets/prototype-gem.webp';
@@ -253,6 +253,7 @@ const COPY = {
   likesSubtitleStack: '[on 2 gems]',
   likesWord: '[likes]',
   detailNav: '[navigate]',
+  cancelNav: '[cancel nav]',
   saveLater: '[save for later]',
   savedLater: '[saved for later]',
   detailPublish: '[publish]',
@@ -287,7 +288,6 @@ const COPY = {
   likesHeart: (n) => String(n),
   likesPlain: (n) => String(n),
   leftBy: (name) => `@${name}`,
-  navigateSpoof: '[would open navigate]',
   anotherEntry: '[another note]',
   gemNearby: '[nearby]',
   feedLive: '[live]',
@@ -317,6 +317,7 @@ const SPOOF_COPY = {
   likesSubtitleStack: 'on 2 gems',
   likesWord: 'likes',
   detailNav: 'Navigate',
+  cancelNav: 'Cancel nav',
   saveLater: 'Save for later',
   savedLater: 'Saved for later',
   detailPublish: 'Publish',
@@ -352,7 +353,6 @@ const SPOOF_COPY = {
   likesPlain: (n) => String(n),
   likesLine: (n) => `${n} likes`,
   leftBy: (name) => `@${name}`,
-  navigateSpoof: 'Would open navigate',
   anotherEntry: 'Another note',
   gemNearby: 'Nearby',
   feedLive: 'Live',
@@ -426,6 +426,12 @@ const detailSectionLabel = document.getElementById('detailSectionLabel');
 const detailOverlay = document.querySelector('.detail-overlay');
 const detailActions = document.getElementById('detailActions');
 const detailNav = document.getElementById('detailNav');
+const navMap = document.getElementById('navMap');
+const navMapPins = document.getElementById('navMapPins');
+const navGuide = document.getElementById('navGuide');
+const navGuideLine = document.getElementById('navGuideLine');
+const youDot = document.getElementById('youDot');
+const navMapCancel = document.getElementById('navMapCancel');
 const detailSave = document.getElementById('detailSave');
 const detailPublish = document.getElementById('detailPublish');
 const detailEntries = document.getElementById('detailEntries');
@@ -664,6 +670,8 @@ let likedByGem = {};
 /** @type {any[]} */
 let pendingSort = [];
 let openGemId = null;
+let navigatingId = null;
+const NAV_YOU_SPOT = { x: 50, y: 58 };
 let placeIndex = 0;
 let gemSeq = 0;
 let likesBusy = false;
@@ -958,7 +966,8 @@ function applyStaticCopy() {
     const key = map[el.dataset.copy];
     if (key) el.textContent = t(key);
   });
-  detailNav.textContent = t('detailNav');
+  syncDetailNavButton();
+  if (navMapCancel) navMapCancel.textContent = t('cancelNav');
   if (detailSave) {
     detailSave.innerHTML = BOOKMARK_ICON;
     detailSave.setAttribute('aria-label', t('saveLater'));
@@ -1235,10 +1244,13 @@ function syncSaveBtn(btn, gemId) {
 function bindFeedChipActions(chip, g) {
   const go = chip.querySelector('.feed-chip-go, .nav-btn');
   if (go) {
+    const chipNavigating = navigatingId === g.id;
+    go.classList.toggle('is-cancel', chipNavigating);
+    go.textContent = chipNavigating ? t('cancelNav') : t('detailNav');
     go.addEventListener('click', (e) => {
       e.stopPropagation();
-      hint.textContent = t('navigateSpoof');
-      openDetail(g.id);
+      if (navigatingId === g.id) cancelNavigation();
+      else startNavigation(g.id);
     });
   }
   const save = chip.querySelector('.bookmark-btn, .save-btn');
@@ -1780,7 +1792,7 @@ function openDetail(id) {
   detailSectionLabel.textContent = t('descriptionLabel');
   detailCaption.textContent = displayCopy(gem.caption || '');
   if (detailActions) detailActions.hidden = false;
-  if (detailNav) detailNav.textContent = t('detailNav');
+  syncDetailNavButton();
   setDetailMenuOpen(false);
   syncDetailLike(gem);
   renderDetailEntries(gem);
@@ -1794,6 +1806,96 @@ function closeDetail() {
   setDetailMenuOpen(false);
   detail.hidden = true;
   detail.setAttribute('aria-hidden', 'true');
+}
+
+function syncDetailNavButton() {
+  if (!detailNav) return;
+  const on = !!navigatingId && navigatingId === openGemId;
+  detailNav.classList.toggle('is-cancel', on);
+  detailNav.textContent = on ? t('cancelNav') : t('detailNav');
+}
+
+function navSpotFor(id) {
+  let h = 2166136261;
+  const s = String(id);
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const x = 16 + (Math.abs(h) % 68);
+  const y = 18 + (Math.abs(h >>> 8) % 58);
+  return { x, y };
+}
+
+function paintNavMap(targetId) {
+  if (!navMapPins || !navGuide || !navGuideLine || !youDot) return;
+  const publicList = gems.filter((g) => g.isPublic).slice(0, 12);
+  if (!publicList.some((g) => g.id === targetId)) {
+    const target = findGem(targetId);
+    if (target) publicList.unshift(target);
+  }
+  const spots = new Map();
+  publicList.forEach((g) => spots.set(g.id, navSpotFor(g.id)));
+  const targetSpot = spots.get(targetId) || NAV_YOU_SPOT;
+  navMapPins.replaceChildren();
+  publicList.forEach((g) => {
+    const spot = spots.get(g.id);
+    const cat = jamCatById(g.category);
+    const pin = document.createElement('button');
+    pin.type = 'button';
+    pin.className = 'nav-map-pin';
+    pin.dataset.id = String(g.id);
+    pin.style.left = `${spot.x}%`;
+    pin.style.top = `${spot.y}%`;
+    const isTarget = g.id === targetId;
+    pin.classList.toggle('is-nav-target', isTarget);
+    pin.classList.toggle('is-nav-dim', !isTarget);
+    pin.innerHTML = categoryGemMark(cat);
+    pin.setAttribute('aria-label', g.title || cat.label);
+    pin.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (navigatingId === g.id) return;
+      startNavigation(g.id);
+    });
+    navMapPins.append(pin);
+  });
+  youDot.style.left = `${NAV_YOU_SPOT.x}%`;
+  youDot.style.top = `${NAV_YOU_SPOT.y}%`;
+  youDot.classList.add('is-on');
+  navGuideLine.setAttribute('d', `M${NAV_YOU_SPOT.x} ${NAV_YOU_SPOT.y} L${targetSpot.x} ${targetSpot.y}`);
+  navGuide.classList.remove('is-draw');
+  navGuide.classList.add('is-on');
+  void navGuide.offsetWidth;
+  navGuide.classList.add('is-draw');
+}
+
+function startNavigation(id) {
+  if (!id || !navMap) return;
+  navigatingId = id;
+  closeDetail();
+  paintNavMap(id);
+  navMap.hidden = false;
+  navMap.setAttribute('aria-hidden', 'false');
+  if (navMapCancel) navMapCancel.textContent = t('cancelNav');
+  syncDetailNavButton();
+  renderFeed();
+}
+
+function cancelNavigation() {
+  if (!navigatingId) return;
+  navigatingId = null;
+  if (navMap) {
+    navMap.hidden = true;
+    navMap.setAttribute('aria-hidden', 'true');
+  }
+  if (navGuide) {
+    navGuide.classList.remove('is-on', 'is-draw');
+    if (navGuideLine) navGuideLine.setAttribute('d', '');
+  }
+  if (youDot) youDot.classList.remove('is-on');
+  if (navMapPins) navMapPins.replaceChildren();
+  syncDetailNavButton();
+  renderFeed();
 }
 
 function addEntryToOpenGem() {
@@ -3962,8 +4064,13 @@ snapshotTipOk.addEventListener('click', dismissTip);
 snapshotTipScrim.addEventListener('click', dismissTip);
 detailBack.addEventListener('click', closeDetail);
 detailNav.addEventListener('click', () => {
-  hint.textContent = t('navigateSpoof');
+  if (!openGemId) return;
+  if (navigatingId === openGemId) cancelNavigation();
+  else startNavigation(openGemId);
 });
+if (navMapCancel) {
+  navMapCancel.addEventListener('click', () => cancelNavigation());
+}
 if (detailSave) {
   detailSave.addEventListener('click', () => {
     if (!openGemId) return;

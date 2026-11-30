@@ -125,6 +125,7 @@ const EXPLAIN_DEFAULT = {
 const SPOOF_LABELS = {
   nearby: 'Gems nearby',
   navigate: 'Navigate',
+  cancelNav: 'Cancel nav',
   save: 'Save for later',
   saved: 'Saved for later',
   liked: 'Liked',
@@ -150,6 +151,7 @@ const EAT_NAMES = {
 const wording = {
   nearby: 'Gems nearby',
   navigate: '[navigate]',
+  cancelNav: '[cancel nav]',
   save: '[save for later]',
   saved: '[saved for later]',
   liked: 'Liked',
@@ -381,6 +383,8 @@ let filterLayout = 'always';
 let filterOn = true;
 let stopId = 'all';
 let openId = null;
+let navigating = false;
+const YOU_SPOT = { x: 50, y: 52 };
 let sheetFull = false;
 // Text glow (Melissa, 26 Nov): the Text card with a glowing gem-coloured "min away" and a hollow gem
 const TEXT_GLOW_SHEET = 'prompt-glow';
@@ -502,6 +506,9 @@ function drawPins(animate) {
       b.classList.toggle('selected', nowSelected);
       if (nowSelected) b.classList.remove('is-sparkle-out');
     }
+    const isNavTarget = navigating && g.id === openId;
+    b.classList.toggle('is-nav-target', isNavTarget);
+    b.classList.toggle('is-nav-dim', navigating && !isNavTarget);
     b.classList.remove('is-out');
     const html = pinFor(g);
     if (b.innerHTML !== html) b.innerHTML = html;
@@ -516,6 +523,7 @@ function drawPins(animate) {
       setTimeout(() => { if (gone.isConnected && gone.classList.contains('is-out')) gone.remove(); }, 480);
     } else if (!animate) b.remove();
   }
+  if (navigating) updateNavGuide();
 }
 
 function sampleFor(id) {
@@ -607,7 +615,7 @@ function paintBar() {
     if (lab) b.setAttribute('aria-label', lab.label);
   }
   if (usesDiscMotion()) paintDiscAngle(discAngle);
-  $('navBtn').textContent = displayCopy(btnCopy('navigate'));
+  syncNavButton();
 }
 
 function centerStop(id, smooth) {
@@ -1066,9 +1074,17 @@ function buildPromptChip(g) {
     paintSaveButton(save, g);
     if (filterOn && stopId === 'wishlist') drawPins(true);
   });
+  const chipNavigating = navigating && openId === g.id;
+  nav.classList.toggle('is-cancel', chipNavigating);
+  nav.textContent = displayCopy(btnCopy(chipNavigating ? 'cancelNav' : 'navigate'));
   nav.addEventListener('click', (e) => {
     e.stopPropagation();
-    toast(displayCopy('[would open navigate]'));
+    if (navigating && openId === g.id) {
+      cancelNavigation();
+      return;
+    }
+    if (openId !== g.id) openGem(g);
+    startNavigation();
   });
   return chip;
 }
@@ -1290,7 +1306,7 @@ function paintSlide() {
   paintLike('likeBtn', 'likeHeart', 'likeCount', g);
   paintLike('likeBtnOv', 'likeHeartOv', 'likeCountOv', g);
   $('likeBtn').hidden = isPrompt && !sheetFull;
-  $('navBtn').textContent = displayCopy(btnCopy('navigate'));
+  syncNavButton();
 }
 
 function setEatName(id) {
@@ -1310,7 +1326,70 @@ function setSpoofWording(on) {
   if (filterOn) requestAnimationFrame(() => centerStop(stopId, false));
 }
 
+function clearNavGuideVisual() {
+  const guide = $('navGuide');
+  const line = $('navGuideLine');
+  const you = $('youDot');
+  if (guide) {
+    guide.classList.remove('is-on', 'is-draw');
+    if (line) line.setAttribute('d', '');
+  }
+  if (you) you.classList.remove('is-on');
+  for (const b of $('pins').querySelectorAll('.pin')) {
+    b.classList.remove('is-nav-dim', 'is-nav-target');
+  }
+}
+
+function updateNavGuide() {
+  const guide = $('navGuide');
+  const line = $('navGuideLine');
+  const you = $('youDot');
+  if (!navigating || openId == null || !guide || !line || !you) return;
+  const pin = $('pins').querySelector(`.pin[data-id="${openId}"]`);
+  const screen = $('screen').getBoundingClientRect();
+  if (!pin || screen.width < 1 || screen.height < 1) return;
+  const pr = pin.getBoundingClientRect();
+  const tx = ((pr.left + pr.width / 2 - screen.left) / screen.width) * 100;
+  const ty = ((pr.top + pr.height / 2 - screen.top) / screen.height) * 100;
+  you.style.left = `${YOU_SPOT.x}%`;
+  you.style.top = `${YOU_SPOT.y}%`;
+  you.classList.add('is-on');
+  line.setAttribute('d', `M${YOU_SPOT.x} ${YOU_SPOT.y} L${tx} ${ty}`);
+  guide.classList.add('is-on');
+}
+
+function syncNavButton() {
+  const btn = $('navBtn');
+  if (!btn) return;
+  btn.classList.toggle('is-cancel', navigating);
+  btn.textContent = displayCopy(btnCopy(navigating ? 'cancelNav' : 'navigate'));
+}
+
+function startNavigation() {
+  if (openId == null) return;
+  navigating = true;
+  clearNavGuideVisual();
+  drawPins();
+  const guide = $('navGuide');
+  if (guide) {
+    void guide.offsetWidth;
+    guide.classList.add('is-draw');
+  }
+  syncNavButton();
+  if (sheet === 'prompt' && !sheetFull) paintPromptStrip(GEMS[openId]);
+}
+
+function cancelNavigation() {
+  if (!navigating) return;
+  navigating = false;
+  clearNavGuideVisual();
+  syncNavButton();
+  drawPins();
+  if (openId != null && sheet === 'prompt' && !sheetFull) paintPromptStrip(GEMS[openId]);
+}
+
 function openGem(g) {
+  if (navigating && openId !== g.id) cancelNavigation();
   openId = g.id;
   sheetFull = false;
   $('slide').hidden = false;
@@ -1318,6 +1397,7 @@ function openGem(g) {
   drawPins();
 }
 function closeSlide() {
+  if (navigating) cancelNavigation();
   openId = null;
   sheetFull = false;
   $('slide').hidden = true;
@@ -1417,7 +1497,8 @@ $('visitBtn').addEventListener('click', (e) => {
 });
 function onNavigate(e) {
   e.stopPropagation();
-  toast(displayCopy('[would open navigate]'));
+  if (navigating) cancelNavigation();
+  else startNavigation();
 }
 $('navBtn').addEventListener('click', onNavigate);
 $('slideExpand').addEventListener('click', (e) => {

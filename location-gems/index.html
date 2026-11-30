@@ -18,7 +18,7 @@
     size-adjust: 120%;
   }
 </style>
-<link rel="stylesheet" href="app.css?v=171">
+<link rel="stylesheet" href="app.css?v=172">
 <link rel="stylesheet" href="../shared/gem-tabbar/tabbar.css?v=15">
 <meta http-equiv="Cache-Control" content="no-cache">
   <link rel="stylesheet" href="../shared/versions/versions.css?v=3">
@@ -533,10 +533,22 @@
 
     <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
 
+    <div class="nav-map" id="navMap" hidden aria-hidden="true">
+      <div class="nav-map-stage" id="navMapStage">
+        <div class="nav-map-fill" aria-hidden="true"></div>
+        <div class="nav-map-pins" id="navMapPins"></div>
+        <svg class="nav-guide" id="navGuide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="nav-guide-line" id="navGuideLine" d="" fill="none"></path>
+        </svg>
+        <div class="you-dot" id="youDot" aria-hidden="true"></div>
+      </div>
+      <button type="button" class="nav-btn is-cancel nav-map-cancel" id="navMapCancel">[cancel nav]</button>
+    </div>
+
   </main>
 
   <p class="meta" id="hubMeta">
-    LOCATION-GEMS-HUB-v153 · V1. Figma gems, no rarity.
+    LOCATION-GEMS-HUB-v172 · V1. Figma gems, no rarity.
   </p>
     </div>
 
@@ -634,7 +646,7 @@
   </div>
   <script src="corner-ribbon.js?v=109"></script>
   <script src="../shared/gem-tabbar/tabbar.js?v=13"></script>
-  <script src="app.js?v=171"></script>
+  <script src="app.js?v=172"></script>
   <script type="module">
     import { mountVersions } from '../shared/versions/versions.js?v=3';
     mountVersions({
