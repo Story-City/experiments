@@ -1,7 +1,19 @@
-const { PHOTOS, YOU_AT, OTHERS, YOURS, COPY } = await import(`./data.js${window.CACHE_V || ''}`);
+const { PHOTOS, YOU_AT: YOU_RAW, OTHERS, YOURS, STORY_PINS, STORY_CLUSTER, STEPS, COPY } = await import(`./data.js${window.CACHE_V || ''}`);
 
 const $ = (id) => document.getElementById(id);
-const PIN_SIZE = 26;
+// The stories drawer covers the bottom of the map, so sample places sit in the band above it
+const MAP_BAND_TOP = 0.1;
+const MAP_BAND_HEIGHT = 0.43;
+const place = ([x, y]) => [x, MAP_BAND_TOP + y * MAP_BAND_HEIGHT];
+const YOU_AT = place(YOU_RAW);
+const LOCATE_ZOOM = 1.6;
+// StepGlance: radius 80 arch, 7 glow strokes widening by these spreads
+const STEP_GLOW_SPREADS = [0.82, 0.71, 0.6, 0.49, 0.38, 0.27, 0.16];
+const STEP_GLOW_BASE = 8;
+const STEP_GLOW_REACH = 34;
+const STEP_GLOW_OPACITY = 0.22;
+const STEP_GLOW_FIRST = 0.1;
+const STEP_GLOW_STEP = 0.01;
 const MIN_PER_MAP_WIDTH = 24;
 // Victoria's navigate camera (gem-pins V4): zoom towards the gem, gem sits clear above the card
 const NAV_ZOOM_MAX = 2.35;
@@ -9,12 +21,9 @@ const NAV_EDGE_PX = 44;
 const NAV_GEM_ABOVE_CARD_PX = 56;
 const CAM_MS = 820;
 const TOAST_MS = 2400;
-const CREATE_SPOT_KEY = 'location-gems-v1-create-spot';
 const MAP_FILL_KEY = 'location-gems-v1-map-fill';
-const GEM_OUTLINE = 'M7 1.5H17L22.5 7.5L12 20.5L1.5 7.5Z';
-const GEM_TABLE = 'M7 1.5H17L15 7.5H9Z';
-const GEM_SHADE = 'M9 7.5H15L12 20.5Z';
-const GEM_FACETS = 'M9 7.5L12 20.5L15 7.5M1.5 7.5H22.5';
+const GEM_ART = 'img/gem.svg';
+const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
 
 let gems = [];
 let nextId = 1;
@@ -39,31 +48,18 @@ const readPref = (key, fallback, allowed) => {
 const writePref = (key, value) => {
   try { localStorage.setItem(key, value); } catch (e) { /* private window: the choice lasts until reload */ }
 };
-let createSpot = readPref(CREATE_SPOT_KEY, 'map', ['map', 'bar']);
 let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
 
-function diamondSvg(hollow) {
-  if (hollow) {
-    return `<svg viewBox="0 0 24 22" aria-hidden="true">
-      <path d="${GEM_OUTLINE}" fill="rgba(23,12,53,0.55)"/>
-      <path d="${GEM_FACETS}" fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="1" stroke-linejoin="round"/>
-      <path d="${GEM_OUTLINE}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
-    </svg>`;
-  }
-  return `<svg viewBox="0 0 24 22" aria-hidden="true">
-    <path d="${GEM_OUTLINE}" fill="#fff"/>
-    <path d="${GEM_TABLE}" fill="#c9e9ff" fill-opacity="0.6"/>
-    <path d="${GEM_SHADE}" fill="#170c35" fill-opacity="0.18"/>
-    <path d="${GEM_FACETS}" fill="none" stroke="#170c35" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-    <path d="${GEM_OUTLINE}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-  </svg>`;
+// Victoria's gem illustrations: her Figma gem (gems/Variant7) and her hollow gem for private ones
+function gemImg(hollow) {
+  return `<img src="${hollow ? GEM_HOLLOW_ART : GEM_ART}" alt="" decoding="async">`;
 }
 
 function seedGems() {
   nextId = 1;
   const photo = (i) => PHOTOS[i % PHOTOS.length];
-  const others = mapFill === 'empty' ? [] : OTHERS.map((g, i) => ({ ...g, mine: false, shared: true, photo: photo(i) }));
-  const yours = mapFill === 'empty' ? [] : YOURS.map((g, i) => ({ ...g, mine: true, photo: photo(i + 1) }));
+  const others = mapFill === 'empty' ? [] : OTHERS.map((g, i) => ({ ...g, at: place(g.at), mine: false, shared: true, photo: photo(i) }));
+  const yours = mapFill === 'empty' ? [] : YOURS.map((g, i) => ({ ...g, at: place(g.at), mine: true, photo: photo(i + 1) }));
   gems = [...others, ...yours].map((g) => ({ ...g, id: nextId++ }));
 }
 
@@ -85,7 +81,7 @@ function drawPins() {
     b.dataset.id = String(g.id);
     b.style.left = `${g.at[0] * 100}%`;
     b.style.top = `${g.at[1] * 100}%`;
-    b.innerHTML = diamondSvg(g.mine && !g.shared);
+    b.innerHTML = gemImg(g.mine && !g.shared);
     b.setAttribute('aria-label', g.name);
     b.classList.toggle('is-selected', g.id === openId && !navigating);
     b.classList.toggle('is-nav-target', navigating && g.id === openId);
@@ -105,12 +101,52 @@ function paintEmpty() {
   $('phone').classList.toggle('is-empty', empty);
 }
 
-function paintCreateSpot() {
-  $('phone').classList.toggle('is-create-bar', createSpot === 'bar');
-  $('createFab').hidden = createSpot !== 'map';
-  $('tabCreate').hidden = createSpot !== 'bar';
-  for (const b of document.querySelectorAll('[data-create-spot]')) b.setAttribute('aria-pressed', String(b.dataset.createSpot === createSpot));
+function paintRail() {
   for (const b of document.querySelectorAll('[data-map-fill]')) b.setAttribute('aria-pressed', String(b.dataset.mapFill === mapFill));
+}
+
+function drawStoryPins() {
+  const box = $('storyPins');
+  box.textContent = '';
+  STORY_PINS.forEach((at) => {
+    const [x, y] = place(at);
+    const pin = document.createElement('span');
+    pin.className = 'story-pin';
+    pin.style.left = `${x * 100}%`;
+    pin.style.top = `${y * 100}%`;
+    pin.append(document.createElement('i'));
+    box.append(pin);
+  });
+  const [cx, cy] = place(STORY_CLUSTER.at);
+  const cluster = document.createElement('span');
+  cluster.className = 'story-cluster';
+  cluster.style.left = `${cx * 100}%`;
+  cluster.style.top = `${cy * 100}%`;
+  cluster.innerHTML = `<b>${STORY_CLUSTER.count}</b>`;
+  box.append(cluster);
+}
+
+function drawSteps() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const d = $('stepsProgress').getAttribute('d');
+  const share = Math.min(1, STEPS.today / STEPS.goal);
+  const glow = $('stepsGlow');
+  glow.textContent = '';
+  STEP_GLOW_SPREADS.forEach((spread, i) => {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('pathLength', '100');
+    path.setAttribute('stroke', 'var(--accent)');
+    path.setAttribute('stroke-width', String(STEP_GLOW_BASE + STEP_GLOW_REACH * spread));
+    path.setAttribute('stroke-opacity', String(STEP_GLOW_OPACITY * (STEP_GLOW_FIRST + STEP_GLOW_STEP * i)));
+    path.setAttribute('stroke-dasharray', `${share * 100} 100`);
+    glow.append(path);
+  });
+  const progress = $('stepsProgress');
+  progress.setAttribute('pathLength', '100');
+  progress.setAttribute('stroke-dasharray', `${share * 100} 100`);
+  $('stepsNum').textContent = STEPS.today.toLocaleString('en-CA');
+  $('stepsOf').textContent = COPY.stepsOf(STEPS.goal.toLocaleString('en-CA'));
 }
 
 function openGem(id) {
@@ -124,11 +160,13 @@ function closeCard() {
   if (navigating) cancelNav();
   openId = null;
   $('card').hidden = true;
+  $('phone').classList.remove('is-card');
   drawPins();
 }
 
 function paintCard() {
   const g = gemById(openId);
+  $('phone').classList.toggle('is-card', !!g);
   if (!g) { $('card').hidden = true; return; }
   $('card').hidden = false;
   $('cardPhoto').style.backgroundImage = `url(${g.photo})`;
@@ -193,7 +231,6 @@ function startNav() {
   navigating = true;
   savedView = { ...view };
   const d = routePath(g);
-  $('routeCasing').setAttribute('d', d);
   $('routeLine').setAttribute('d', d);
   $('route').classList.remove('is-on');
   void $('route').getBoundingClientRect();
@@ -310,6 +347,7 @@ function reset() {
   $('dialog').hidden = true;
   openId = null;
   $('card').hidden = true;
+  $('phone').classList.remove('is-card');
   Object.assign(view, { z: 1, x: 0, y: 0 });
   applyView();
   seedGems();
@@ -320,8 +358,11 @@ function fillCopy() {
   $('pageLede').innerHTML = COPY.lede;
   $('emptyTitle').innerHTML = COPY.emptyTitle;
   $('emptyBody').innerHTML = COPY.emptyBody;
-  $('createFabWord').textContent = COPY.create;
-  $('createFab').setAttribute('aria-label', COPY.createGem);
+  $('drawerTitle').textContent = COPY.drawerTitle;
+  $('storyTitle').textContent = COPY.storyTitle;
+  $('storyGenre').textContent = COPY.storyGenre;
+  $('storyAge').textContent = COPY.storyAge;
+  $('storyMore').textContent = COPY.storyMore;
   $('cardClose').setAttribute('aria-label', COPY.close);
   $('editBtn').setAttribute('aria-label', COPY.edit);
   $('reportBtn').setAttribute('aria-label', COPY.report);
@@ -342,8 +383,7 @@ function fillCopy() {
   seg[0].textContent = COPY.private;
   seg[1].textContent = COPY.shared;
   for (const t of document.querySelectorAll('.tab')) {
-    const label = t.dataset.tab === 'create' ? COPY.create : COPY.tabs[t.dataset.tab];
-    t.querySelector(':scope > span:last-child').textContent = label;
+    t.querySelector(':scope > span:last-child').textContent = COPY.tabs[t.dataset.tab];
   }
 }
 
@@ -356,7 +396,6 @@ function bind() {
     const id = openId;
     confirmDialog(COPY.reportTitle, COPY.reportBody, COPY.report, COPY.cancel, () => removeGem(id, COPY.reportedToast));
   });
-  $('createFab').addEventListener('click', openCamera);
   $('tabCreate').addEventListener('click', openCamera);
   $('cameraCancel').addEventListener('click', closeSheet);
   $('shutter').addEventListener('click', () => {
@@ -380,16 +419,25 @@ function bind() {
     dialogYes = null;
     if (fn) fn();
   });
-  for (const b of document.querySelectorAll('[data-create-spot]')) {
-    b.addEventListener('click', () => { createSpot = b.dataset.createSpot; writePref(CREATE_SPOT_KEY, createSpot); paintCreateSpot(); });
+  for (const t of document.querySelectorAll('.tab')) {
+    if (t.dataset.tab === 'home' || t.dataset.tab === 'stories') t.addEventListener('click', () => toast(COPY.otherTab));
   }
+  $('profileBtn').addEventListener('click', () => toast(COPY.otherTab));
+  $('fitBtn').addEventListener('click', () => animateView({ z: 1, x: 0, y: 0 }));
+  $('locateBtn').addEventListener('click', () => {
+    const r = $('phone').getBoundingClientRect();
+    const z = LOCATE_ZOOM;
+    animateView({ z, x: r.width / 2 - YOU_AT[0] * r.width * z, y: r.height * 0.32 - YOU_AT[1] * r.height * z });
+  });
   for (const b of document.querySelectorAll('[data-map-fill]')) {
-    b.addEventListener('click', () => { mapFill = b.dataset.mapFill; writePref(MAP_FILL_KEY, mapFill); paintCreateSpot(); reset(); });
+    b.addEventListener('click', () => { mapFill = b.dataset.mapFill; writePref(MAP_FILL_KEY, mapFill); paintRail(); reset(); });
   }
   $('resetBtn').addEventListener('click', reset);
 }
 
 fillCopy();
 bind();
-paintCreateSpot();
+paintRail();
+drawStoryPins();
+drawSteps();
 reset();

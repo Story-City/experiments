@@ -5,6 +5,13 @@ export const PHOTOS = ['img/find-a.jpg', 'img/find-b.jpg', 'img/find-c.jpg', 'im
 // Where you stand, as a share of the map (x across, y down).
 export const YOU_AT = [0.513, 0.6];
 
+// Story pins already on the app's map, and one cluster bubble (as share of the map, before the drawer band)
+export const STORY_PINS = [[0.4, 0.04], [0.92, 0.66]];
+export const STORY_CLUSTER = { at: [0.93, 0.93], count: 4 };
+
+// Today's steps on the steps arch above the tab bar
+export const STEPS = { today: 4213, goal: 5000 };
+
 // Other people's shared gems. at = [x, y] as a share of the map.
 export const OTHERS = [
   { name: 'Crabapple blossoms', line: 'Pink all of May, right over the bench.', by: 'Priya', at: [0.22, 0.18] },
@@ -47,7 +54,7 @@ export const COPY = {
   create: 'Create',
   createGem: 'Create gem',
   emptyTitle: 'No gems here&nbsp;yet',
-  emptyBody: 'Spot something worth finding? Tap Create to pin it right where you&nbsp;stand.',
+  emptyBody: 'Spot something worth finding? Tap Create in the bar to pin it right where you&nbsp;stand.',
   cameraHint: 'Point at something worth&nbsp;finding',
   shutter: 'Take photo',
   newGem: 'New gem',
@@ -78,5 +85,12 @@ export const COPY = {
   deletedToast: 'Gem deleted',
   reportedToast: 'Reported. Thanks for telling&nbsp;us.',
   nameNeeded: 'Give it a name&nbsp;first',
-  tabs: { feed: 'Feed', stories: 'Stories', map: 'Map' },
+  tabs: { home: 'Home', stories: 'Stories', create: 'Create', map: 'Map' },
+  otherTab: 'This mockup shows the Map&nbsp;tab',
+  drawerTitle: 'Adventures Closest to Me',
+  storyTitle: '[nearby story]',
+  storyGenre: '[genre]',
+  storyAge: '[age]',
+  storyMore: 'More info',
+  stepsOf: (goal) => `out of ${goal} steps today`,
 };

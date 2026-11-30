@@ -27,12 +27,35 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="world" id="world">
           <div class="map" aria-label="Map of central Edmonton"></div>
           <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path class="route-casing" id="routeCasing" d="" />
             <path class="route-line" id="routeLine" d="" />
           </svg>
+          <div class="story-pins" id="storyPins" aria-hidden="true"></div>
           <div class="pins" id="pins"></div>
-          <div class="you-dot" id="youDot" aria-label="You are here"></div>
+          <div class="you-dot" id="youDot" aria-label="You are here"><i></i></div>
         </div>
+      </div>
+      <svg width="0" height="0" class="defs" aria-hidden="true">
+        <!-- The app's dark map style (design/MapStyle.js): ground, roads and labels mapped onto the street image -->
+        <filter id="appMapStyle" color-interpolation-filters="sRGB">
+          <feColorMatrix type="saturate" values="0"/>
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues="0.08 0.1 0.118 0.16 0.192 0.23 0.3 0.45 0.62 0.76 0.84 0.84 0.84 0.84 0.84 0.84 0.84 0.84 0.84 0.84 0.84"/>
+            <feFuncG type="table" tableValues="0.12 0.15 0.176 0.24 0.298 0.34 0.4 0.5 0.64 0.76 0.84 0.84 0.84 0.84 0.84 0.84 0.84 0.84 0.84 0.84 0.84"/>
+            <feFuncB type="table" tableValues="0.22 0.26 0.298 0.4 0.49 0.54 0.58 0.66 0.74 0.82 0.878 0.878 0.878 0.878 0.878 0.878 0.878 0.878 0.878 0.878 0.878"/>
+          </feComponentTransfer>
+        </filter>
+      </svg>
+
+      <button type="button" class="profile-btn" id="profileBtn" aria-label="Profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#CCD2E3"/><circle cx="12" cy="9.5" r="3.6" fill="#170c35"/><path d="M5.5 19.5c1.2-3.3 3.6-5 6.5-5s5.3 1.7 6.5 5" fill="#170c35"/></svg>
+      </button>
+      <div class="map-controls" id="mapControls">
+        <button type="button" class="map-ctl" id="fitBtn" aria-label="Show all">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5a6 6 0 0 0-6 6c0 4.4 6 11 6 11s6-6.6 6-11a6 6 0 0 0-6-6zm0 8.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="#fff"/></svg>
+        </button>
+        <button type="button" class="map-ctl" id="locateBtn" aria-label="Centre on me">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="#fff" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
+        </button>
       </div>
 
       <div class="empty-card" id="emptyCard" hidden>
@@ -40,10 +63,20 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="empty-body" id="emptyBody"></p>
       </div>
 
-      <button type="button" class="create-fab" id="createFab">
-        <span class="create-plus" aria-hidden="true"></span>
-        <span class="create-word" id="createFabWord"></span>
-      </button>
+      <section class="drawer" id="drawer" aria-label="Adventures Closest to Me">
+        <i class="drawer-handle" aria-hidden="true"></i>
+        <h2 class="drawer-title" id="drawerTitle"></h2>
+        <div class="story-card">
+          <div class="story-cover" aria-hidden="true"></div>
+          <div class="story-info">
+            <p class="story-stars" aria-hidden="true">★★★★★</p>
+            <p class="story-title" id="storyTitle"></p>
+            <div class="story-chips"><span id="storyGenre"></span><span id="storyAge"></span></div>
+            <p class="story-more" id="storyMore"></p>
+          </div>
+        </div>
+        <div class="pips" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+      </section>
 
       <section class="card" id="card" hidden aria-label="Gem">
         <button type="button" class="card-close" id="cardClose"></button>
@@ -67,24 +100,37 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
       </section>
 
-      <nav class="tabbar" id="tabbar" aria-label="App">
-        <button type="button" class="tab" data-tab="feed">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
-          <span></span>
-        </button>
-        <button type="button" class="tab" data-tab="stories">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5z"/><path d="M12 6v14.5"/></svg>
-          <span></span>
-        </button>
-        <button type="button" class="tab tab-create" id="tabCreate" data-tab="create">
-          <span class="tab-create-ring" aria-hidden="true"><span class="create-plus"></span></span>
-          <span></span>
-        </button>
-        <button type="button" class="tab is-on" data-tab="map" aria-current="page">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
-          <span></span>
-        </button>
-      </nav>
+      <!-- The app's floating tab bar (v2/routes/Main/FloatingTabBar), V1: Feed and Library become one Stories tab, Map comes back, Create is added -->
+      <div class="tabbar-wrap" id="tabbarWrap">
+        <div class="steps" id="steps" aria-label="Steps today">
+          <svg class="steps-arc" viewBox="0 0 240 106" aria-hidden="true">
+            <path class="steps-disc" d="M 41.2 92.9 A 80 80 0 1 1 198.8 92.9 Z"/>
+            <g class="steps-glow" id="stepsGlow"></g>
+            <path class="steps-track" d="M 41.2 92.9 A 80 80 0 1 1 198.8 92.9"/>
+            <path class="steps-progress" id="stepsProgress" d="M 41.2 92.9 A 80 80 0 1 1 198.8 92.9"/>
+          </svg>
+          <p class="steps-num" id="stepsNum"></p>
+          <p class="steps-of" id="stepsOf"></p>
+        </div>
+        <nav class="tabbar" id="tabbar" aria-label="App">
+          <button type="button" class="tab" data-tab="home">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" stroke="currentColor" stroke-width="1.5" d="M10.9444 4C10.9444 2.89543 10.049 2 8.94439 2H4.5C3.39543 2 2.5 2.89543 2.5 4V12.8C2.5 13.9046 3.39543 14.8 4.5 14.8H8.94439C10.049 14.8 10.9444 13.9046 10.9444 12.8V4ZM21.4998 4C21.4998 2.89543 20.6044 2 19.4998 2H15.0555C13.9509 2 13.0555 2.89543 13.0555 4V4.8C13.0555 5.90457 13.9509 6.8 15.0555 6.8H19.4998C20.6044 6.8 21.4998 5.90457 21.4998 4.8V4ZM2.5 19.2C2.5 18.0954 3.39543 17.2 4.5 17.2H8.94439C10.049 17.2 10.9444 18.0954 10.9444 19.2V20C10.9444 21.1046 10.049 22 8.94439 22H4.5C3.39543 22 2.5 21.1046 2.5 20V19.2ZM21.4998 11.2C21.4998 10.0954 20.6044 9.2 19.4998 9.2H15.0555C13.9509 9.2 13.0555 10.0954 13.0555 11.2V20C13.0555 21.1046 13.9509 22 15.0555 22H19.4998C20.6044 22 21.4998 21.1046 21.4998 20V11.2Z"/></svg>
+            <span></span>
+          </button>
+          <button type="button" class="tab" data-tab="stories">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="13" height="17" rx="2"/><path stroke-linecap="round" d="M15 10V8M4 9H8M4 13H8M4 17H8"/></svg>
+            <span></span>
+          </button>
+          <button type="button" class="tab tab-create" id="tabCreate" data-tab="create">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2 2 0 0 1 5 6.5h2.2l1.4-2h6.8l1.4 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>
+            <span></span>
+          </button>
+          <button type="button" class="tab is-on" data-tab="map" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM10 5.47l4 1.4v11.66l-4-1.4V5.47zm-5 .99l3 1.01v11.7l-3-1.160V6.46zm14 11.08l-3 1.16V7.18l3-1.16v11.52z"/></svg>
+            <span></span>
+          </button>
+        </nav>
+      </div>
 
       <section class="sheet" id="sheet" hidden aria-label="Gem details">
         <div class="camera" id="camera">
@@ -141,14 +187,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     <aside class="gh-rail" aria-label="Options">
       <section class="gh-block">
         <h2 class="gh-title">V1 scope</h2>
-        <p class="gh-note">One gem look (the all-gems diamond, hollow when private). Tap for the card, Navigate in the app, Create, Edit or Delete your own, Report someone else’s. No categories, filter, likes, saves, rarity or Gems&nbsp;tab.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Create button</h2>
-        <div class="gh-pick" role="group" aria-label="Create button">
-          <button type="button" data-create-spot="map" aria-pressed="true">A · On the map</button>
-          <button type="button" data-create-spot="bar" aria-pressed="false">B · In the bar</button>
-        </div>
+        <p class="gh-note">The app’s Map tab as it is today (map, profile, map buttons, stories drawer, steps arch, floating bar), with V1’s bar: Home, Stories (Feed and Library in one, with a bookshelf / feed switch), Create and Map. Gems: Victoria’s gem, her hollow gem when private. Tap for the card, Navigate in the app, Create, Edit or Delete your own, Report someone else’s.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Map</h2>
