@@ -387,8 +387,8 @@ let navigating = false;
 let navSavedView = null;
 let navCamAnim = 0;
 const YOU_SPOT = { x: 50, y: 58 };
-const NAV_ZOOM = 1.85;
-const NAV_GEM_ABOVE_CARD_PX = 72;
+const NAV_ZOOM = 2.35;
+const NAV_GEM_ABOVE_CARD_PX = 120;
 const NAV_CAM_MS = 820;
 let sheetFull = false;
 // Text glow (Melissa, 26 Nov): the Text card with a glowing gem-coloured "min away" and a hollow gem
