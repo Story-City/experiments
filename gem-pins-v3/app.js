@@ -474,6 +474,10 @@ function focusGemAboveCard(g) {
   animateViewTo(target, NAV_CAM_MS);
 }
 
+function setNavHideDisc(on) {
+  $('phone').classList.toggle('is-nav-hide-disc', !!on);
+}
+
 function placeOf(g, box, phone) {
   const cx = phone.width / 2 - (box.left - phone.left);
   const cy = phone.height / 2 - (box.top - phone.top);
@@ -1429,6 +1433,7 @@ function startNavigation() {
   navigating = true;
   navSavedView = { z: view.z, x: view.x, y: view.y };
   clearNavGuideVisual();
+  setNavHideDisc(true);
   focusGemAboveCard(g);
   drawPins();
   requestAnimationFrame(() => {
@@ -1447,6 +1452,7 @@ function cancelNavigation() {
   if (!navigating) return;
   navigating = false;
   clearNavGuideVisual();
+  setNavHideDisc(false);
   if (navSavedView) {
     const back = navSavedView;
     navSavedView = null;
