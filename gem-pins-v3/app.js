@@ -384,7 +384,9 @@ let filterOn = true;
 let stopId = 'all';
 let openId = null;
 let navigating = false;
-const YOU_SPOT = { x: 50, y: 52 };
+let navSavedView = null;
+const YOU_SPOT = { x: 50, y: 68 };
+const NAV_ZOOM = 1.85;
 let sheetFull = false;
 // Text glow (Melissa, 26 Nov): the Text card with a glowing gem-coloured "min away" and a hollow gem
 const TEXT_GLOW_SHEET = 'prompt-glow';
@@ -415,9 +417,62 @@ function clampView() {
   view.x = Math.min(mx, Math.max(-mx, view.x));
   view.y = Math.min(my, Math.max(-my, view.y));
 }
+let navCamAnim = 0;
+
 function applyView() {
   clampView();
+  $('map').style.transition = 'none';
   $('map').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
+}
+
+function navTargetView(g) {
+  const pins = $('pins');
+  const box = pins.getBoundingClientRect();
+  const phone = $('phone').getBoundingClientRect();
+  if (!g || box.width < 1 || phone.width < 1) return null;
+  const cx = phone.width / 2 - (box.left - phone.left);
+  const cy = phone.height / 2 - (box.top - phone.top);
+  const px = g.at[0] * box.width;
+  const py = g.at[1] * box.height;
+  const wantX = cx;
+  const wantY = cy * 0.72;
+  const z = NAV_ZOOM;
+  return {
+    z,
+    x: wantX - cx - (px - cx) * z,
+    y: wantY - cy - (py - cy) * z,
+  };
+}
+
+function animateViewTo(target, ms) {
+  cancelAnimationFrame(navCamAnim);
+  if (!target) return;
+  const start = { z: view.z, x: view.x, y: view.y };
+  const dur = ms || 1100;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const u = Math.min(1, (now - t0) / dur);
+    const e = 1 - (1 - u) ** 3;
+    view.z = start.z + (target.z - start.z) * e;
+    view.x = start.x + (target.x - start.x) * e;
+    view.y = start.y + (target.y - start.y) * e;
+    drawPins();
+    if (u < 1) navCamAnim = requestAnimationFrame(tick);
+    else navCamAnim = 0;
+  };
+  navCamAnim = requestAnimationFrame(tick);
+}
+
+function focusMapOnGem(g, animate) {
+  const target = navTargetView(g);
+  if (!target) return;
+  if (animate) animateViewTo(target, 1100);
+  else {
+    view.z = target.z;
+    view.x = target.x;
+    view.y = target.y;
+    applyView();
+  }
 }
 function placeOf(g, box, phone) {
   const cx = phone.width / 2 - (box.left - phone.left);
@@ -475,7 +530,8 @@ function drawPins(animate) {
       });
       pins.append(b);
     }
-    const size = sizeOf(g);
+    const isNavTarget = navigating && g.id === openId;
+    const size = sizeOf(g) * (isNavTarget ? 1.42 : 1);
     b.style.left = `${p[0]}px`;
     b.style.top = `${p[1]}px`;
     b.style.width = `${size}px`;
@@ -484,7 +540,7 @@ function drawPins(animate) {
     b.style.marginTop = `${-size / 2}px`;
     const nowSelected = g.id === openId;
     const wasSelected = b.classList.contains('selected');
-    if (nowSelected && !wasSelected) {
+    if (nowSelected && !wasSelected && !navigating) {
       b.classList.remove('is-sparkle-out');
       if (b._sparkleOutTimer) {
         clearTimeout(b._sparkleOutTimer);
@@ -503,12 +559,12 @@ function drawPins(animate) {
         pinEl._sparkleOutTimer = 0;
       }, 480);
     } else {
-      b.classList.toggle('selected', nowSelected);
+      b.classList.toggle('selected', nowSelected && !navigating);
       if (nowSelected) b.classList.remove('is-sparkle-out');
     }
-    const isNavTarget = navigating && g.id === openId;
     b.classList.toggle('is-nav-target', isNavTarget);
     b.classList.toggle('is-nav-dim', navigating && !isNavTarget);
+    if (navigating) b.classList.remove('is-enter');
     b.classList.remove('is-out');
     const html = pinFor(g);
     if (b.innerHTML !== html) b.innerHTML = html;
@@ -1330,11 +1386,15 @@ function clearNavGuideVisual() {
   const guide = $('navGuide');
   const line = $('navGuideLine');
   const you = $('youDot');
+  const slide = $('slide');
+  const phone = $('phone');
   if (guide) {
     guide.classList.remove('is-on', 'is-draw');
     if (line) line.setAttribute('d', '');
   }
   if (you) you.classList.remove('is-on');
+  if (slide) slide.classList.remove('is-navigating');
+  if (phone) phone.classList.remove('is-nav-focus');
   for (const b of $('pins').querySelectorAll('.pin')) {
     b.classList.remove('is-nav-dim', 'is-nav-target');
   }
@@ -1354,7 +1414,7 @@ function updateNavGuide() {
   you.style.left = `${YOU_SPOT.x}%`;
   you.style.top = `${YOU_SPOT.y}%`;
   you.classList.add('is-on');
-  line.setAttribute('d', `M${YOU_SPOT.x} ${YOU_SPOT.y} L${tx} ${ty}`);
+  line.setAttribute('d', `M${YOU_SPOT.x} ${YOU_SPOT.y} L${tx.toFixed(2)} ${ty.toFixed(2)}`);
   guide.classList.add('is-on');
 }
 
@@ -1365,27 +1425,67 @@ function syncNavButton() {
   btn.textContent = displayCopy(btnCopy(navigating ? 'cancelNav' : 'navigate'));
 }
 
+function setNavigatingChrome(on) {
+  const slide = $('slide');
+  const phone = $('phone');
+  if (slide) slide.classList.toggle('is-navigating', !!on);
+  if (phone) phone.classList.toggle('is-nav-focus', !!on);
+  if (on) {
+    $('slide').hidden = false;
+    $('slideActions').hidden = false;
+    $('slideMedia').hidden = true;
+    $('slideHead').hidden = true;
+    $('slideTags').hidden = true;
+    $('slideGlass').hidden = true;
+    $('slideMore').hidden = true;
+    $('slideStatus').hidden = true;
+    $('slideActs').hidden = true;
+    const promptDock = $('slidePromptDock');
+    if (promptDock) promptDock.hidden = true;
+    $('hideBtn').hidden = true;
+    $('saveBtn').hidden = true;
+    $('visitBtn').hidden = true;
+  } else if (openId != null) {
+    $('saveBtn').hidden = false;
+    $('hideBtn').hidden = false;
+    $('visitBtn').hidden = false;
+    paintSlide();
+  }
+}
+
 function startNavigation() {
   if (openId == null) return;
+  const g = GEMS[openId];
+  if (!g) return;
   navigating = true;
+  navSavedView = { z: view.z, x: view.x, y: view.y };
   clearNavGuideVisual();
+  setNavigatingChrome(true);
+  focusMapOnGem(g, true);
   drawPins();
-  const guide = $('navGuide');
-  if (guide) {
+  requestAnimationFrame(() => {
+    updateNavGuide();
+    const guide = $('navGuide');
+    if (!guide) return;
+    guide.classList.remove('is-draw');
     void guide.offsetWidth;
     guide.classList.add('is-draw');
-  }
+  });
   syncNavButton();
-  if (sheet === 'prompt' && !sheetFull) paintPromptStrip(GEMS[openId]);
 }
 
 function cancelNavigation() {
   if (!navigating) return;
   navigating = false;
   clearNavGuideVisual();
+  if (navSavedView) {
+    const back = navSavedView;
+    navSavedView = null;
+    animateViewTo(back, 900);
+  }
+  setNavigatingChrome(false);
   syncNavButton();
   drawPins();
-  if (openId != null && sheet === 'prompt' && !sheetFull) paintPromptStrip(GEMS[openId]);
 }
 
 function openGem(g) {
