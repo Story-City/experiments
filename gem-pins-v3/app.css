@@ -246,6 +246,7 @@ h1 { margin: 4px 0; font-size: 32px; font-weight: 900; letter-spacing: -0.02em; 
   padding: 12px 8px 8px;
   pointer-events: none;
 }
+/* Navigate: map camera pans the gem; disc stays put so it never leaves the frame */
 .gbox {
   pointer-events: auto;
   display: grid;
