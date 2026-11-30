@@ -387,7 +387,7 @@ let navigating = false;
 let navSavedView = null;
 let navCamAnim = 0;
 const YOU_SPOT = { x: 50, y: 58 };
-const NAV_ZOOM_FACTOR = 1.16;
+const NAV_ZOOM = 1.85;
 const NAV_GEM_ABOVE_CARD_PX = 72;
 const NAV_CAM_MS = 820;
 let sheetFull = false;
@@ -441,7 +441,7 @@ function navTargetView(g) {
     ? slide.getBoundingClientRect().top - box.top
     : box.height * 0.7;
   const wantY = Math.max(36, slideTopInPins - NAV_GEM_ABOVE_CARD_PX);
-  const z = Math.min(ZMAX, Math.max(view.z, 1) * NAV_ZOOM_FACTOR);
+  const z = Math.min(ZMAX, Math.max(view.z, NAV_ZOOM));
   return {
     z,
     x: wantX - cx - (px - cx) * z,
