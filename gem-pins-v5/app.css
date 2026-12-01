@@ -24,6 +24,8 @@
   --tab-bar: #2a2f5c;
   --text-secondary: rgba(238, 238, 238, 0.78);
   --public-gem: #00c2ff;
+  --disc-all: #9370C4;
+  --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
 }
 
 * { box-sizing: border-box; }
@@ -323,18 +325,7 @@ body:not(.is-embed) .gh-workspace > .phone { width: var(--phone-w); max-width: c
   font-weight: 800;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
 }
-.camera-cancel {
-  position: absolute;
-  top: 40px;
-  left: 16px;
-  height: 34px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  font-size: 15px;
-  font-weight: 800;
-}
+.camera .gtb-cam-back { top: 40px; }
 .shutter {
   position: absolute;
   left: 50%;
@@ -435,109 +426,25 @@ body:not(.is-embed) .gh-workspace > .phone { width: var(--phone-w); max-width: c
   mask: url('img/location-pin.svg') center / contain no-repeat;
 }
 .form-note { margin: -6px 0 0; color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.2; }
-/* tip.png under description — chrome from location-gems */
-.tip-wrap {
-  position: relative;
-  width: 100%;
-  z-index: 2;
-  touch-action: pan-x;
-  opacity: 0;
-  transform: translateX(0);
-  transition: opacity 280ms var(--ease-out), transform 320ms var(--ease-out);
-  pointer-events: none;
-  container-type: inline-size;
-  cursor: pointer;
+/* Approved spotlight sits over the phone; raise above the bar so the hole is visible */
+.phone > .gems-spot {
+  z-index: 36;
 }
-.tip-wrap.is-on {
-  opacity: 1;
+/* Victoria create desc tip — approved tip.png chrome, absolute overlay (no layout shift) */
+.phone > .form-desc-tip {
+  left: 18px;
+  right: 18px;
+  top: 42%;
+  z-index: 37;
+  max-width: none;
+  width: auto;
   pointer-events: auto;
-  animation: tipIn 360ms var(--ease-out) both;
-}
-.tip-wrap.is-dismissing {
-  opacity: 0;
-  transform: translateX(110%);
-  pointer-events: none;
-  animation: none;
-  transition: opacity 280ms var(--ease-out), transform 320ms var(--ease-out);
-}
-.tip-wrap[hidden] { display: none; }
-.tip-layer {
-  position: relative;
-  width: 100%;
-  height: auto;
-  display: block;
-  pointer-events: none;
-  user-select: none;
-}
-.tip-copy {
-  position: absolute;
-  left: calc(30 / 752 * 100%);
-  top: calc(250 / 364 * 100%);
-  width: calc(372 / 752 * 100%);
-  height: calc(96 / 364 * 100%);
-  margin: 0;
-  padding-left: calc(10 / 752 * 100%);
-  display: flex;
-  align-items: center;
-  background: #13123b;
-  color: #fff;
-  font-family: inherit;
-  font-weight: 500;
-  font-size: calc(16 / 352 * 100cqw);
-  line-height: calc(16 / 352 * 100cqw);
-  pointer-events: none;
-}
-@keyframes tipIn {
-  0% { opacity: 0; transform: translateX(0) translateY(14px); }
-  100% { opacity: 1; transform: translateX(0) translateY(0); }
-}
-/* first-story-flow spotlight + elf tip */
-.spot {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  background: radial-gradient(
-    circle at var(--x) var(--y),
-    transparent 0 var(--r, 26px),
-    rgba(7, 8, 15, 0.8) calc(var(--r, 26px) + 4px)
-  );
   cursor: pointer;
 }
-.spot.above .spottip { top: auto; bottom: calc(100% - var(--y) + var(--r, 26px) + 14px); }
-.spottip {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  top: calc(var(--y) + var(--r, 26px) + 14px);
-  padding: 16px 18px;
-  padding-right: 140px;
-  border-radius: 28px;
-  background: var(--bg);
-  border: 2px solid var(--accent);
-  font: 400 15px/21px 'Barlow', system-ui, sans-serif;
-}
-.spottip p { margin: 0; font-weight: 600; font-size: 16px; }
-.spottip small { display: block; margin-top: 6px; color: var(--muted); }
-.spottip em {
-  display: block;
-  font: 700 12px 'Barlow', system-ui, sans-serif;
-  font-style: normal;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 2px;
-}
-.spottip b {
-  display: block;
-  font: 700 18px/22px 'Barlow', system-ui, sans-serif;
-  margin-bottom: 2px;
-}
-.spottip .elf {
-  position: absolute;
-  right: -16px;
-  bottom: -22px;
-  width: 150px;
-  pointer-events: none;
+.phone > .form-desc-tip[hidden] { display: none !important; }
+.phone > .form-desc-tip.is-on {
+  opacity: 1;
+  transform: translateX(0);
 }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > span,
@@ -593,6 +500,7 @@ body.is-victoria-create .field-line textarea {
 .map-top[hidden] { display: none !important; }
 .map-top .disc-stage { pointer-events: auto; overflow: visible; }
 /* Disc haze taken straight from gem-pins-v2 (V4 Disc haze); only the stop list is trimmed in JS */
+/* Disc colour = base arc glow (from V2). Disc haze = lower intensity + blur (from V2). */
 .phone.is-layout-disc-haze .disc-arc-glow,
 .gbox.is-layout-disc-haze .disc-arc-glow {
   opacity: 0.32;

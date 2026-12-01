@@ -42,11 +42,13 @@ const DISC_FADE_DEG = 36;
 const DISC_ANIM_MS = 520;
 const NAME_MAX = 40;
 const LINE_MAX = 120;
+/* Tint always matches the front stop icon (All = gem.svg #9370C4 purple) */
 const DISC_TINT = {
-  all: 'var(--accent)',
+  all: '#9370C4',
   liked: 'var(--like-hot)',
   holo: '#cdd6ea',
 };
+const DISC_STYLES = ['colour', 'haze'];
 /* Liked disc stop heart — taken straight from gem-pins-v3 */
 const GEM_STROKE = 1.5;
 const LIKE_PINK_HOT = '#ff7aab';
@@ -92,6 +94,7 @@ const writePref = (key, value) => {
 };
 let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
 let discShown = false;
+let discStyle = 'haze';
 let stopId = 'all';
 let discAngle = 0;
 let discAnim = 0;
@@ -461,7 +464,7 @@ function fillCopy() {
   $('editBtn').setAttribute('aria-label', COPY.edit);
   $('reportBtn').setAttribute('aria-label', COPY.report);
   $('cameraHint').innerHTML = COPY.cameraHint;
-  $('cameraCancel').textContent = COPY.cancel;
+  $('cameraCancel')?.setAttribute('aria-label', 'Back');
   $('shutter').setAttribute('aria-label', COPY.shutter);
   $('formCancel').textContent = COPY.cancel;
   $('formSave').textContent = createCopy('save');
@@ -634,13 +637,23 @@ function fillDiscWheel() {
   paintDiscAngle(discAngle);
 }
 
+function paintDiscStylePick() {
+  for (const b of document.querySelectorAll('[data-disc-style]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.discStyle === discStyle));
+  }
+}
+
 function paintDisc() {
   const top = $('discTop');
   const phone = $('phone');
   if (!top) return;
   top.hidden = !discShown;
-  if (phone) phone.classList.toggle('is-layout-disc-haze', discShown);
+  if (phone) {
+    phone.classList.toggle('is-layout-disc', discShown && discStyle === 'colour');
+    phone.classList.toggle('is-layout-disc-haze', discShown && discStyle === 'haze');
+  }
   setSwitch($('debugDisc'), discShown);
+  paintDiscStylePick();
   if (discShown) fillDiscWheel();
 }
 
@@ -649,6 +662,12 @@ function setDiscShown(on) {
   if (!discShown) stopId = 'all';
   paintDisc();
   drawPins();
+}
+
+function setDiscStyle(style) {
+  if (!DISC_STYLES.includes(style)) return;
+  discStyle = style;
+  paintDisc();
 }
 
 function paintWhoSegLabels() {
@@ -669,36 +688,53 @@ function paintFormAddress() {
   if (victoriaCreate) $('formAddressText').textContent = VICTORIA_CREATE.addressSpoof;
 }
 
+const TIP_OUT_MS = 360;
+
 function paintDescTip(on) {
   const tip = $('formDescTip');
   if (!tip) return;
-  tip.hidden = !on;
-  tip.classList.remove('is-dismissing');
-  tip.classList.toggle('is-on', !!on);
+  tip.classList.remove('is-out');
   tip.style.transform = '';
-  if (on) {
-    const copy = $('formDescTipCopy');
-    if (copy) copy.textContent = VICTORIA_CREATE.descTip;
+  if (!on) {
+    tip.hidden = true;
+    tip.classList.remove('is-on');
+    return;
   }
+  const copy = $('formDescTipCopy');
+  if (copy) {
+    copy.textContent = VICTORIA_CREATE.descTip;
+    copy.classList.remove('is-swap');
+    void copy.offsetWidth;
+    copy.classList.add('is-swap');
+  }
+  tip.hidden = false;
+  tip.classList.add('is-on');
 }
 
 function dismissDescTip() {
   const tip = $('formDescTip');
   if (!tip || tip.hidden) return;
   tip.classList.remove('is-on');
-  tip.classList.add('is-dismissing');
+  tip.classList.add('is-out');
   setTimeout(() => {
     tip.hidden = true;
-    tip.classList.remove('is-dismissing');
+    tip.classList.remove('is-out');
     tip.style.transform = '';
-  }, 320);
+  }, TIP_OUT_MS);
 }
 
 function hideSpot() {
-  const spot = $('spot');
+  const spot = $('gemsSpot');
+  const tip = $('gemsSpotTip');
   if (!spot) return;
-  spot.hidden = true;
-  spot.onclick = null;
+  tip?.classList.remove('is-on');
+  tip?.classList.add('is-out');
+  setTimeout(() => {
+    tip?.classList.remove('is-out');
+    if (tip) tip.style.transform = '';
+    spot.hidden = true;
+    spot.onclick = null;
+  }, TIP_OUT_MS);
 }
 
 function forceHuntLook() {
@@ -706,25 +742,32 @@ function forceHuntLook() {
   paintBar();
 }
 
-/** Spotlight from first-story-flow; target is Create (Hunt look). */
-function showSpotlight(target, text, opts = {}) {
-  const spot = $('spot');
-  const tip = $('spotTip');
+/** Approved-ui / location-gems spotlight hole + tip.png — overlays only. */
+function placeSpotlightHole(target) {
+  const spot = $('gemsSpot');
+  const tip = $('gemsSpotTip');
   const phone = $('phone');
   if (!spot || !tip || !phone || !target) return;
-  const pr = phone.getBoundingClientRect();
-  const r = target.getBoundingClientRect();
-  const z = parseFloat(getComputedStyle(phone).zoom) || 1;
-  const k = Math.abs(pr.width - phone.offsetWidth) < 2 ? 1 : z;
-  const cx = (r.left - pr.left + r.width / 2) / k;
-  const cy = (r.top - pr.top + r.height / 2) / k;
-  const rad = Math.max(26, Math.min(150, Math.max(r.width, r.height) / k / 2 + 8));
+  const hr = phone.getBoundingClientRect();
+  const tr = target.getBoundingClientRect();
+  const cx = tr.left - hr.left + tr.width / 2;
+  const cy = tr.top - hr.top + tr.height / 2;
+  const rad = Math.max(26, Math.min(120, Math.max(tr.width, tr.height) / 2 + 8));
   spot.style.setProperty('--x', `${cx}px`);
   spot.style.setProperty('--y', `${cy}px`);
   spot.style.setProperty('--r', `${rad}px`);
-  spot.classList.toggle('above', cy > phone.offsetHeight * 0.55);
-  tip.innerHTML = `${opts.step ? `<em>${opts.step}</em>` : ''}${opts.title ? `<b>${opts.title}</b>` : ''}<p>${text}</p><small>[tap anywhere]</small><img class="elf" src="img/elf.png" alt="">`;
+  spot.classList.toggle('above', cy > hr.height * 0.55);
   spot.hidden = false;
+  const copy = $('gemsSpotCopy');
+  if (copy) {
+    copy.textContent = VICTORIA_CREATE.createTip;
+    copy.classList.remove('is-swap');
+    void copy.offsetWidth;
+    copy.classList.add('is-swap');
+  }
+  tip.classList.remove('is-out');
+  tip.style.transform = '';
+  tip.classList.add('is-on');
   spot.onclick = () => hideSpot();
 }
 
@@ -732,7 +775,7 @@ function runOnboardCreateTip() {
   forceHuntLook();
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      showSpotlight($('tabCreate'), VICTORIA_CREATE.createTip, { title: 'HUNT MODE' });
+      placeSpotlightHole($('tabCreate'));
     });
   });
 }
@@ -858,6 +901,9 @@ function bind() {
   $('nameInput').addEventListener('input', paintCharCounts);
   $('lineInput').addEventListener('input', paintCharCounts);
   $('debugDisc')?.addEventListener('click', () => setDiscShown(!discShown));
+  for (const b of document.querySelectorAll('[data-disc-style]')) {
+    b.addEventListener('click', () => setDiscStyle(b.dataset.discStyle));
+  }
   $('debugVictoriaCreate')?.addEventListener('click', () => setVictoriaCreate(!victoriaCreate));
   $('debugOnboardTips')?.addEventListener('click', () => setOnboardTips(!onboardTips));
   $('debugPhotoTip')?.addEventListener('click', () => setMelissaPhotoTip(!melissaPhotoTip));
@@ -895,6 +941,7 @@ function bind() {
     if (d.type === MAP_FILL_MESSAGE && ['full', 'empty'].includes(d.fill)) setMapFill(d.fill);
     if (d.type === 'gem-pins-v5-reset') reset();
     if (d.type === 'gem-pins-v5-disc') setDiscShown(d.show !== false);
+    if (d.type === 'gem-pins-v5-disc-style' && DISC_STYLES.includes(d.style)) setDiscStyle(d.style);
     if (d.type === 'gem-pins-v5-victoria-create') setVictoriaCreate(!!d.on);
     if (d.type === 'gem-pins-v5-onboard-tips') setOnboardTips(!!d.on);
     if (d.type === 'gem-pins-v5-photo-tip') setMelissaPhotoTip(!!d.on);

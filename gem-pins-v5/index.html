@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;700;800;900&display=swap">
 <link rel="stylesheet" href="../shared/gem-tabbar/tabbar.css?v=17">
 <link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
+<link rel="stylesheet" href="../approved-ui/ports/spotlight.css">
 <script>
 window.CACHE_V = '?v=' + Date.now();
 document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
@@ -119,7 +120,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <span class="vf vf-tl" aria-hidden="true"></span><span class="vf vf-tr" aria-hidden="true"></span>
           <span class="vf vf-bl" aria-hidden="true"></span><span class="vf vf-br" aria-hidden="true"></span>
           <p class="camera-hint" id="cameraHint"></p>
-          <button type="button" class="camera-cancel" id="cameraCancel"></button>
+          <button type="button" class="gtb-cam-back" id="cameraCancel" aria-label="Back">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+          </button>
           <button type="button" class="shutter" id="shutter"><span></span></button>
         </div>
         <form class="form" id="form" novalidate>
@@ -151,11 +154,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             </div>
             <textarea id="lineInput" maxlength="120" rows="3" autocomplete="off"></textarea>
           </label>
-          <!-- Victoria create: tip.png under description (same tip chrome as location-gems publish) -->
-          <div class="tip-wrap form-desc-tip" id="formDescTip" hidden>
-            <img class="tip-layer" src="img/tip.png" alt="" decoding="async">
-            <p class="tip-copy" id="formDescTipCopy">[warn address will be shared on publish]</p>
-          </div>
           <div class="field">
             <span id="whoLabel"></span>
             <div class="seg" role="radiogroup" id="whoSeg">
@@ -188,9 +186,17 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 
       <div class="toast" id="toast" role="status" hidden></div>
 
-      <!-- Onboarding tips (Victoria debug): first-story-flow spotlight + elf, aimed at Create / Hunt -->
-      <div class="spot" id="spot" hidden>
-        <div class="spottip" id="spotTip"></div>
+      <!-- Approved-ui spotlight tip (ports/spotlight.css) — overlays only, no layout shift -->
+      <div class="gems-spot" id="gemsSpot" hidden>
+        <div class="gems-spot-tip" id="gemsSpotTip">
+          <img class="gems-spot-tip-layer" src="img/tip.png" alt="" decoding="async">
+          <p class="gems-spot-tip-copy" id="gemsSpotCopy"></p>
+        </div>
+      </div>
+      <!-- Same tip chrome overlay on create (Victoria) — absolute, does not push the form -->
+      <div class="gems-spot-tip form-desc-tip" id="formDescTip" hidden>
+        <img class="gems-spot-tip-layer" src="img/tip.png" alt="" decoding="async">
+        <p class="gems-spot-tip-copy" id="formDescTipCopy">[warn address will be shared on publish]</p>
       </div>
     </main>
 
@@ -211,12 +217,17 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <section class="gh-block">
         <h2 class="gh-title">Debug</h2>
         <div class="gh-toggle">
-          <span>Disc haze</span>
-          <button type="button" class="gh-switch" id="debugDisc" role="switch" aria-checked="false" aria-label="Disc haze">
+          <span>Disc filter</span>
+          <button type="button" class="gh-switch" id="debugDisc" role="switch" aria-checked="false" aria-label="Disc filter">
             <span class="gh-knob" aria-hidden="true"></span>
           </button>
         </div>
         <p class="gh-note">All gems · Liked gems · Holo gems (yours). Flip off to hide.</p>
+        <p class="gh-note">Try Disc colour vs Disc haze (from your Disc):</p>
+        <div class="gh-pick" role="group" aria-label="Disc look" id="discStylePick">
+          <button type="button" data-disc-style="colour" aria-pressed="false">Disc colour</button>
+          <button type="button" data-disc-style="haze" aria-pressed="true">Disc haze</button>
+        </div>
         <div class="gh-toggle">
           <span>Victoria create</span>
           <button type="button" class="gh-switch" id="debugVictoriaCreate" role="switch" aria-checked="false" aria-label="Victoria create">
@@ -230,7 +241,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <span class="gh-knob" aria-hidden="true"></span>
           </button>
         </div>
-        <p class="gh-note">Map lands → elf tip spotlights Create (Hunt look). Flip off to hide.</p>
+        <p class="gh-note">Approved spotlight tip on Create (Hunt look). Overlay only — does not move the page.</p>
         <div class="gh-toggle">
           <span>Melissa photo tip</span>
           <button type="button" class="gh-switch" id="debugPhotoTip" role="switch" aria-checked="false" aria-label="Melissa photo tip">
