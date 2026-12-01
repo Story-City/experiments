@@ -429,6 +429,14 @@ body:not(.is-embed) .gh-workspace > .phone { width: var(--phone-w); max-width: c
 /* Approved spotlight sits over the phone; raise above the bar so the hole is visible */
 .phone > .gems-spot {
   z-index: 36;
+  /* sprites.css vars live on .sprite-host — mirror them here so the tip bubble + char size */
+  --tip-char-w: 168px;
+  --tip-char-h: 151px;
+  --tip-overhang: 14px;
+  --tip-radius: 28px;
+  --tip-border: 2px;
+  --tip-edge: #009EFF;
+  --tip-fill: #170c35;
 }
 /* Tip-sprites tip rides the spotlight hole; reset sprites.css bottom:8px so hole top/bottom win */
 .phone > .gems-spot .gems-spot-tip.sprite-tip-wrap {
