@@ -68,6 +68,12 @@
   const CAMERA = '<svg viewBox="0 0 24 24" fill="none"><path d="M8.6 5.6 9.7 4h4.6l1.1 1.6H19a2.4 2.4 0 0 1 2.4 2.4v9.6a2.4 2.4 0 0 1-2.4 2.4H5a2.4 2.4 0 0 1-2.4-2.4V8A2.4 2.4 0 0 1 5 5.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="3.7" stroke="currentColor" stroke-width="1.7"/></svg>';
   const PLUS = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
   const BACK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>';
+  // Exact app asset: mobile-rn camera_retake.svg on StoryCityRoundedIconButton (ConfirmScreen).
+  const RETAKE = '<svg viewBox="0 0 20 18" width="24" height="24" aria-hidden="true"><path d="M18 1.99927H15L13 -0.000732422H7L5 1.99927H2C1.46957 1.99927 0.960859 2.20998 0.585786 2.58505C0.210714 2.96013 0 3.46883 0 3.99927V15.9993C0 16.5297 0.210714 17.0384 0.585786 17.4135C0.960859 17.7886 1.46957 17.9993 2 17.9993H18C18.5304 17.9993 19.0391 17.7886 19.4142 17.4135C19.7893 17.0384 20 16.5297 20 15.9993V3.99927C20 3.46883 19.7893 2.96013 19.4142 2.58505C19.0391 2.20998 18.5304 1.99927 18 1.99927ZM10 14.9993C8.92 14.9993 7.86 14.6493 7 13.9993L8.44 12.5593C8.91 12.8493 9.45 12.9993 10 12.9993C10.7956 12.9993 11.5587 12.6832 12.1213 12.1206C12.6839 11.558 13 10.7949 13 9.99927C13 9.20362 12.6839 8.44056 12.1213 7.87795C11.5587 7.31534 10.7956 6.99927 10 6.99927C8.74 6.99927 7.6 7.79927 7.18 8.99927H9L6 11.9993L3 8.99927H5.1C5.23084 8.35554 5.48731 7.74393 5.85475 7.19942C6.22219 6.6549 6.69338 6.18818 7.24137 5.82595C7.78936 5.46372 8.40339 5.21309 9.04834 5.0884C9.69328 4.96371 10.3565 4.9674 11 5.09927C12.2152 5.34601 13.2953 6.03547 14.0307 7.03379C14.7661 8.03212 15.1043 9.26809 14.9797 10.5018C14.8551 11.7354 14.2765 12.8788 13.3563 13.7099C12.4361 14.541 11.24 15.0005 10 14.9993Z" fill="#1C90D7"/></svg>';
+  const SCRIPT_BASE = (document.currentScript && document.currentScript.src)
+    ? document.currentScript.src.replace(/[^/]+$/, '')
+    : '../shared/gem-tabbar/';
+  const SPOOF_SHOT = SCRIPT_BASE + 'assets/spoof-shot.jpg';
 
   function tabHtml(t, active) {
     if (t.id === 'add') {
@@ -112,10 +118,10 @@
     '<div class="gtb-cam-bar"><span class="gtb-cam-spacer" aria-hidden="true"></span>' +
     '<button type="button" class="gtb-cam-shutter" aria-label="Take photo"></button>' +
     '<span class="gtb-cam-spacer"><button type="button" class="gtb-cam-flip" aria-label="Flip camera">' + FLIP + '</button></span></div>' +
-    '<div class="gtb-cam-confirm" hidden><div class="gtb-cam-shot"><img alt="The photo you just took"></div>' +
+    '<div class="gtb-cam-confirm" hidden><div class="gtb-cam-shot"><img class="gtb-cam-shot-photo" alt="The photo you just took">' +
+    '<button type="button" class="gtb-cam-retake" data-gtb-cam="retake" aria-label="Retake">' + RETAKE + '</button></div>' +
     '<div class="gtb-cam-actions"><button type="button" class="gtb-btn gtb-btn-primary" data-gtb-cam="now">Create gem now</button>' +
-    '<div class="gtb-cam-row"><button type="button" class="gtb-btn gtb-btn-outline" data-gtb-cam="retake">Retake</button>' +
-    '<button type="button" class="gtb-btn gtb-btn-outline" data-gtb-cam="later">Create gem later</button></div></div></div>';
+    '<button type="button" class="gtb-btn gtb-btn-outline" data-gtb-cam="later">Create gem later</button></div></div>';
 
   function mount(opts) {
     const host = opts.host;
@@ -188,7 +194,7 @@
     const q = (sel) => cam.querySelector(sel);
     const video = q('.gtb-cam-video');
     const confirm = q('.gtb-cam-confirm');
-    const shot = q('.gtb-cam-shot img');
+    const shot = q('.gtb-cam-shot-photo');
     let stream = null;
     let facing = 'environment';
 
@@ -218,23 +224,16 @@
       cam.hidden = true;
     }
     function capture() {
+      if (!(stream && video.videoWidth)) return SPOOF_SHOT;
       const c = document.createElement('canvas');
       c.width = SHOT_W;
       c.height = SHOT_H;
       const ctx = c.getContext('2d');
-      if (stream && video.videoWidth) {
-        const scale = Math.max(SHOT_W / video.videoWidth, SHOT_H / video.videoHeight);
-        const w = video.videoWidth * scale;
-        const h = video.videoHeight * scale;
-        if (facing === 'user') { ctx.translate(SHOT_W, 0); ctx.scale(-1, 1); }
-        ctx.drawImage(video, (SHOT_W - w) / 2, (SHOT_H - h) / 2, w, h);
-      } else {
-        const g = ctx.createLinearGradient(0, 0, 0, SHOT_H);
-        g.addColorStop(0, '#2a1a5e');
-        g.addColorStop(1, '#0a0620');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, SHOT_W, SHOT_H);
-      }
+      const scale = Math.max(SHOT_W / video.videoWidth, SHOT_H / video.videoHeight);
+      const w = video.videoWidth * scale;
+      const h = video.videoHeight * scale;
+      if (facing === 'user') { ctx.translate(SHOT_W, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(video, (SHOT_W - w) / 2, (SHOT_H - h) / 2, w, h);
       return c.toDataURL('image/jpeg', 0.8);
     }
     function openGems() {

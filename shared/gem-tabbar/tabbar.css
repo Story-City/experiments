@@ -114,9 +114,11 @@
 .gtb-cam-flip svg path { fill: #1fa4f4; }
 .gtb-cam-confirm { position: absolute; inset: 0; z-index: 3; background: #000; }
 .gtb-cam-shot { position: absolute; left: 0; right: 0; top: 92px; bottom: 164px; border-radius: 16px; overflow: hidden; box-shadow: 0 0 24px rgba(0, 194, 255, 0.35); background: #111; }
-.gtb-cam-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gtb-cam-shot-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* App ConfirmScreen: StoryCityRoundedIconButton size 50, elevation 0, top/right 20 (camera_retake.svg) */
+.gtb-cam-retake { position: absolute; top: 20px; right: 20px; z-index: 20; width: 50px; height: 50px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.gtb-cam-retake:active { background: #f0f0f0; }
 .gtb-cam-actions { position: absolute; left: 20px; right: 20px; bottom: 30px; display: grid; gap: 12px; }
-.gtb-cam-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 /* Buttons as in the app: GradientButton Primary + Button Outline, Medium (mobile-rn StoryCity) */
 .gtb-btn { min-height: 54px; padding: 16px 12px; border-radius: 12px; font-family: "Darker Grotesque", system-ui, sans-serif; font-weight: 700; font-size: 18px; line-height: 22px; cursor: pointer; }
 .gtb-btn-primary { border: 0; color: #fff; background: linear-gradient(182deg, #0259a1, #009eff); }
