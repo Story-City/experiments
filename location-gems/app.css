@@ -4491,3 +4491,24 @@ body.is-v3.sort-layout-right.sort-variant-split .sort-rail-right { top: 40px; }
 body.is-v3.sort-layout-right.sort-variant-split .sort-rail-left { top: 276px; }
 body.is-v3.sort-layout-right.sort-variant-split .sort-rail-down { top: 158px; left: 0; right: auto; }
 body.is-v3.sort-layout-right.sort-variant-split .sort-rail-down::before { left: auto; right: 0; }
+
+/* V5 (Melissa, 1 Dec): the category picker without cards, just each gem with its label below */
+body.is-v5 .publish-cat-grid { gap: 14px 6px; padding-top: 10px; }
+body.is-v5 .publish-cat-btn,
+body.is-v5 .publish-cat-btn.is-on,
+body.is-v5 .publish-cat-btn:focus-visible {
+  min-height: 0;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  gap: 6px;
+}
+body.is-v5 .publish-cat-btn.is-primary { outline: 0; }
+body.is-v5 .publish-cat-gem { width: 48px; height: 48px; transition: transform 220ms var(--ease-out), filter 280ms var(--ease-out); }
+body.is-v5 .publish-cat-label { min-height: 0; font-size: 13px; color: rgba(255, 255, 255, 0.86); transition: color 280ms var(--ease-out); }
+body.is-v5 .publish-cat-btn.is-on .publish-cat-gem {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--cat-fill, #00c2ff) 95%, transparent));
+}
+body.is-v5 .publish-cat-btn.is-on .publish-cat-label { color: color-mix(in srgb, var(--cat-fill, #00c2ff) 55%, #fff); }
