@@ -770,16 +770,14 @@ function placeSpotlightHole(target) {
   spot.classList.toggle('above', cy > hr.height * 0.55);
   spot.hidden = false;
   const copy = $('gemsSpotCopy');
-  if (copy) {
-    copy.textContent = VICTORIA_CREATE.createTip;
-    copy.classList.remove('is-swap');
-    void copy.offsetWidth;
-    copy.classList.add('is-swap');
-  }
+  if (copy) copy.textContent = VICTORIA_CREATE.createTip;
+  const char = $('gemsSpotChar');
+  if (char && !char.getAttribute('src')) char.src = 'img/gems-onboard-sprite.png';
   tip.classList.remove('is-out');
   tip.style.transform = '';
   tip.classList.add('is-on');
   spot.onclick = () => hideSpot();
+  copy?.addEventListener('click', (e) => { e.stopPropagation(); hideSpot(); }, { once: true });
 }
 
 function runOnboardCreateTip() {

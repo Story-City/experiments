@@ -430,6 +430,27 @@ body:not(.is-embed) .gh-workspace > .phone { width: var(--phone-w); max-width: c
 .phone > .gems-spot {
   z-index: 36;
 }
+/* Tip-sprites tip rides the spotlight hole position; no page layout shift */
+.phone > .gems-spot .gems-spot-tip.sprite-tip-wrap {
+  left: 12px;
+  right: 12px;
+  bottom: auto;
+  width: auto;
+  max-width: none;
+  opacity: 0;
+  transform: translateX(48px);
+  pointer-events: none;
+}
+.phone > .gems-spot .gems-spot-tip.sprite-tip-wrap.is-on {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.phone > .gems-spot .gems-spot-tip.sprite-tip-wrap.is-out {
+  opacity: 0;
+  transform: translateX(110%);
+  pointer-events: none;
+}
 /* Victoria create desc tip — approved tip.png chrome, absolute overlay (no layout shift) */
 .phone > .form-desc-tip {
   left: 18px;

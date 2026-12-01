@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../shared/gem-tabbar/tabbar.css?v=17">
 <link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
 <link rel="stylesheet" href="../approved-ui/ports/spotlight.css">
+<link rel="stylesheet" href="../approved-ui/ports/sprites.css">
 <script>
 window.CACHE_V = '?v=' + Date.now();
 document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
@@ -186,11 +187,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 
       <div class="toast" id="toast" role="status" hidden></div>
 
-      <!-- Approved-ui spotlight tip (ports/spotlight.css) — overlays only, no layout shift -->
+      <!-- Approved spotlight hole + tip-sprites tip with Figma gems onboarding sprite -->
       <div class="gems-spot" id="gemsSpot" hidden>
-        <div class="gems-spot-tip" id="gemsSpotTip">
-          <img class="gems-spot-tip-layer" src="img/tip.png" alt="" decoding="async">
-          <p class="gems-spot-tip-copy" id="gemsSpotCopy"></p>
+        <div class="gems-spot-tip sprite-tip-wrap" id="gemsSpotTip">
+          <button type="button" class="sprite-tip-box" id="gemsSpotCopy"></button>
+          <img class="sprite-tip-char" id="gemsSpotChar" src="img/gems-onboard-sprite.png" alt="" decoding="async">
         </div>
       </div>
       <!-- Same tip chrome overlay on create (Victoria) — absolute, does not push the form -->
