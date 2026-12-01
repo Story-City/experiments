@@ -22,9 +22,24 @@ const DISC_STOPS = [
   { id: 'liked', label: () => COPY.discLiked, note: () => COPY.discLikedNote, art: GEM_ART },
   { id: 'holo', label: () => COPY.discHolo, note: () => COPY.discHoloNote, art: GEM_HOLLOW_ART },
 ];
+/* Disc motion constants taken straight from gem-pins-v3 (Disc haze); only the stop list above is trimmed */
 const DISC_PATH = { x0: 68, y0: 36, cx: 200, cy: 112, x1: 332, y1: 36 };
-const DISC_STEP = 48;
-const DISC_PX_PER_DEG = 2.4;
+const DISC_VB_W = 400;
+const DISC_VB_H = 100;
+const DISC_STAGE_H = 104;
+const DISC_STEP = 18;
+const DISC_PX_PER_DEG = 2.6;
+const DISC_SCALE_MIN = 0.82;
+const DISC_SCALE_MAX = 1.12;
+const DISC_FADE_DEG = 36;
+const DISC_ANIM_MS = 520;
+const NAME_MAX = 40;
+const LINE_MAX = 120;
+const DISC_TINT = {
+  all: 'var(--accent)',
+  liked: 'var(--like-hot)',
+  holo: '#cdd6ea',
+};
 const RETAKE_SVG = '<svg viewBox="0 0 20 18" width="22" height="20" aria-hidden="true"><path d="M18 1.99927H15L13 -0.000732422H7L5 1.99927H2C1.46957 1.99927 0.960859 2.20998 0.585786 2.58505C0.210714 2.96013 0 3.46883 0 3.99927V15.9993C0 16.5297 0.210714 17.0384 0.585786 17.4135C0.960859 17.7886 1.46957 17.9993 2 17.9993H18C18.5304 17.9993 19.0391 17.7886 19.4142 17.4135C19.7893 17.0384 20 16.5297 20 15.9993V3.99927C20 3.46883 19.7893 2.96013 19.4142 2.58505C19.0391 2.20998 18.5304 1.99927 18 1.99927ZM10 14.9993C8.92 14.9993 7.86 14.6493 7 13.9993L8.44 12.5593C8.91 12.8493 9.45 12.9993 10 12.9993C10.7956 12.9993 11.5587 12.6832 12.1213 12.1206C12.6839 11.558 13 10.7949 13 9.99927C13 9.20362 12.6839 8.44056 12.1213 7.87795C11.5587 7.31534 10.7956 6.99927 10 6.99927C8.74 6.99927 7.6 7.79927 7.18 8.99927H9L6 11.9993L3 8.99927H5.1C5.23084 8.35554 5.48731 7.74393 5.85475 7.19942C6.22219 6.6549 6.69338 6.18818 7.24137 5.82595C7.78936 5.46372 8.40339 5.21309 9.04834 5.0884C9.69328 4.96371 10.3565 4.9674 11 5.09927C12.2152 5.34601 13.2953 6.03547 14.0307 7.03379C14.7661 8.03212 15.1043 9.26809 14.9797 10.5018C14.8551 11.7354 14.2765 12.8788 13.3563 13.7099C12.4361 14.541 11.24 15.0005 10 14.9993Z" fill="#1C90D7"/></svg>';
 // The bar choices in the Gem map pins rail (shared/gem-tabbar keeps them in localStorage); V5 follows them
 const BAR_PREFS = {
@@ -289,6 +304,7 @@ function openForm(gem, { keepPhoto = false } = {}) {
   $('nameInput').value = gem ? gem.name : '';
   $('lineInput').value = gem ? gem.line || '' : '';
   $('lineInput').rows = victoriaCreate ? 2 : 3;
+  paintCharCounts();
   paintWho();
   if (!gem) $('nameInput').focus();
 }
@@ -435,6 +451,39 @@ function setSwitch(el, on) {
   el.setAttribute('aria-checked', on ? 'true' : 'false');
 }
 
+function stopDisc(id) {
+  return DISC_TINT[id] || DISC_TINT.all;
+}
+
+function discPeriod(n) {
+  return (n || 1) * DISC_STEP;
+}
+
+function discAngleForIndex(index) {
+  return -index * DISC_STEP;
+}
+
+function nearestDiscIndex(angle, n) {
+  const count = n || 1;
+  let idx = Math.round(-angle / DISC_STEP);
+  idx %= count;
+  if (idx < 0) idx += count;
+  return idx;
+}
+
+function shortestDelta(from, to) {
+  const period = discPeriod(DISC_STOPS.length);
+  let d = to - from;
+  d = ((d % period) + period * 1.5) % period - period / 2;
+  return d;
+}
+
+function wrapDiscDeg(deg, n) {
+  const period = discPeriod(n);
+  return ((deg % period) + period * 1.5) % period - period / 2;
+}
+
+/** Same quadratic as SVG M 68 36 Q 200 112 332 36; t -1..1 = ears to centre. From gem-pins-v3. */
 function discPointOnArc(t) {
   const u = (t + 1) / 2;
   const omu = 1 - u;
@@ -443,42 +492,89 @@ function discPointOnArc(t) {
   const c = u * u;
   const xSvg = a * DISC_PATH.x0 + b * DISC_PATH.cx + c * DISC_PATH.x1;
   const ySvg = a * DISC_PATH.y0 + b * DISC_PATH.cy + c * DISC_PATH.y1;
-  return { leftPct: (xSvg / 400) * 100, topPx: ySvg };
+  return {
+    leftPct: (xSvg / DISC_VB_W) * 100,
+    topPx: (ySvg / DISC_VB_H) * DISC_STAGE_H,
+  };
 }
 
+/* paintDiscAngle taken straight from gem-pins-v3; stops list is the only trim */
 function paintDiscAngle(angle) {
+  const stage = $('discStage');
   const wheel = $('discWheel');
+  const arc = $('discArc');
+  const titleEl = $('discTitle');
+  const noteEl = $('discNote');
   if (!wheel) return;
-  const n = DISC_STOPS.length;
-  const buttons = [...wheel.querySelectorAll('button')];
-  const idx = nearestDiscIndex(angle, n);
-  buttons.forEach((btn, i) => {
-    let delta = i - idx;
-    if (delta > n / 2) delta -= n;
-    if (delta < -n / 2) delta += n;
-    const pt = discPointOnArc(Math.max(-1, Math.min(1, delta * 0.85)));
-    btn.style.left = `${pt.leftPct}%`;
-    btn.style.top = `${pt.topPx}px`;
-    btn.classList.toggle('is-front', i === idx);
-    btn.style.opacity = i === idx ? '1' : '0.45';
+  const list = DISC_STOPS;
+  const n = list.length || 1;
+  const nearest = nearestDiscIndex(angle, n);
+  const buttons = [...wheel.querySelectorAll('button[data-stop]')];
+  buttons.forEach((b, i) => {
+    const deg = wrapDiscDeg(angle + i * DISC_STEP, n);
+    const t = Math.max(-1, Math.min(1, deg / DISC_FADE_DEG));
+    const { leftPct, topPx } = discPointOnArc(t);
+    const abs = Math.abs(deg);
+    const stepsOut = Math.round(abs / DISC_STEP);
+    const proximity = Math.max(0, 1 - abs / DISC_FADE_DEG);
+    const scale = DISC_SCALE_MIN + (DISC_SCALE_MAX - DISC_SCALE_MIN) * proximity;
+    const on = i === nearest;
+    const visible = stepsOut <= 2;
+    b.style.left = leftPct + '%';
+    b.style.top = topPx + 'px';
+    b.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+    b.style.opacity = visible ? String(0.45 + 0.55 * proximity) : '0';
+    b.style.pointerEvents = visible ? 'auto' : 'none';
+    b.style.zIndex = String(on ? 5 : 1 + Math.round(proximity * 3));
+    b.setAttribute('aria-selected', String(on));
+    b.classList.toggle('is-front', on);
+    b.style.setProperty('--stop-disc', stopDisc(b.dataset.stop));
   });
-  const stop = DISC_STOPS[idx];
-  if (stop) {
-    $('discTitle').textContent = stop.label();
-    $('discNote').textContent = stop.note();
-    $('discStage').style.setProperty('--disc-tint', stop.id === 'liked' ? 'var(--like-hot)' : stop.id === 'holo' ? '#cdd6ea' : 'var(--accent)');
+  const front = list[nearest];
+  if (front) {
+    const tint = stopDisc(front.id);
+    if (stage) {
+      stage.style.setProperty('--disc-tint', tint);
+      stage.style.color = tint;
+    }
+    if (arc) {
+      arc.style.color = tint;
+      arc.style.setProperty('--disc-tint', tint);
+    }
+    if (titleEl) titleEl.textContent = front.label();
+    if (noteEl) noteEl.textContent = front.note();
   }
 }
 
-function nearestDiscIndex(angle, n) {
-  let idx = Math.round(-angle / DISC_STEP);
-  idx %= n;
-  if (idx < 0) idx += n;
-  return idx;
-}
-
-function discAngleForIndex(index) {
-  return -index * DISC_STEP;
+function snapDiscTo(id, animate) {
+  const list = DISC_STOPS;
+  const n = list.length || 1;
+  const idx = Math.max(0, list.findIndex((s) => s.id === id));
+  const target = discAngleForIndex(idx);
+  cancelAnimationFrame(discAnim);
+  discAnim = 0;
+  if (!animate) {
+    discAngle = target;
+    paintDiscAngle(discAngle);
+    return;
+  }
+  const from = discAngle;
+  const delta = shortestDelta(from, target);
+  const t0 = performance.now();
+  const tick = (now) => {
+    const t = Math.min(1, (now - t0) / DISC_ANIM_MS);
+    const eased = 1 - ((1 - t) ** 3);
+    discAngle = from + delta * eased;
+    paintDiscAngle(discAngle);
+    if (t < 1) {
+      discAnim = requestAnimationFrame(tick);
+      return;
+    }
+    discAnim = 0;
+    discAngle = wrapDiscDeg(target, n);
+    paintDiscAngle(discAngle);
+  };
+  discAnim = requestAnimationFrame(tick);
 }
 
 function fillDiscWheel() {
@@ -491,7 +587,7 @@ function fillDiscWheel() {
     b.dataset.stop = stop.id;
     b.setAttribute('role', 'option');
     b.setAttribute('aria-label', stop.label());
-    b.innerHTML = `<img src="${stop.art}" alt="">`;
+    b.innerHTML = '<img src="' + stop.art + '" alt="">';
     wheel.append(b);
   }
   const idx = Math.max(0, DISC_STOPS.findIndex((s) => s.id === stopId));
@@ -501,8 +597,10 @@ function fillDiscWheel() {
 
 function paintDisc() {
   const top = $('discTop');
+  const phone = $('phone');
   if (!top) return;
   top.hidden = !discShown;
+  if (phone) phone.classList.toggle('is-layout-disc-haze', discShown);
   setSwitch($('debugDisc'), discShown);
   if (discShown) fillDiscWheel();
 }
@@ -518,6 +616,7 @@ function setVictoriaCreate(on) {
   victoriaCreate = !!on;
   setSwitch($('debugVictoriaCreate'), victoriaCreate);
   fillCopy();
+  paintCharCounts();
   if (!$('form').hidden) openForm(editingId != null ? gemById(editingId) : null);
 }
 
@@ -527,16 +626,23 @@ function setMelissaPhotoTip(on) {
   if (!$('form').hidden) openForm(editingId != null ? gemById(editingId) : null);
 }
 
+function paintCharCounts() {
+  const name = $('nameInput');
+  const line = $('lineInput');
+  const nameCount = $('nameCount');
+  const lineCount = $('lineCount');
+  if (nameCount && name) nameCount.textContent = name.value.length + '/' + NAME_MAX;
+  if (lineCount && line) lineCount.textContent = line.value.length + '/' + LINE_MAX;
+}
+
 function pickDiscStop(id) {
   stopId = id;
-  const idx = Math.max(0, DISC_STOPS.findIndex((s) => s.id === id));
-  discAngle = discAngleForIndex(idx);
-  paintDiscAngle(discAngle);
   if (openId != null && !shown(gemById(openId) || {})) {
     openId = null;
     $('card').hidden = true;
   }
   drawPins();
+  snapDiscTo(id, true);
 }
 
 function bindDisc() {
@@ -547,8 +653,9 @@ function bindDisc() {
   stage.addEventListener('pointerdown', (e) => {
     if (!discShown) return;
     cancelAnimationFrame(discAnim);
+    discAnim = 0;
     const btn = e.target.closest('button[data-stop]');
-    drag = { id: e.pointerId, x: e.clientX, start: discAngle, moved: false, btn };
+    drag = { id: e.pointerId, x: e.clientX, startAngle: discAngle, moved: false, btn };
     try { stage.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
   });
   stage.addEventListener('pointermove', (e) => {
@@ -556,7 +663,7 @@ function bindDisc() {
     const delta = e.clientX - drag.x;
     if (Math.abs(delta) > 4) drag.moved = true;
     if (!drag.moved) return;
-    discAngle = drag.start - delta / DISC_PX_PER_DEG;
+    discAngle = drag.startAngle - delta / DISC_PX_PER_DEG;
     paintDiscAngle(discAngle);
     const next = DISC_STOPS[nearestDiscIndex(discAngle, DISC_STOPS.length)];
     if (next && next.id !== stopId) {
@@ -568,7 +675,7 @@ function bindDisc() {
     if (!drag || drag.id !== e.pointerId) return;
     const { moved, btn } = drag;
     drag = null;
-    if (!moved && btn?.dataset.stop) {
+    if (!moved && btn && btn.dataset.stop) {
       pickDiscStop(btn.dataset.stop);
       return;
     }
@@ -577,6 +684,20 @@ function bindDisc() {
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
+  stage.addEventListener('wheel', (e) => {
+    if (!discShown) return;
+    e.preventDefault();
+    cancelAnimationFrame(discAnim);
+    discAnim = 0;
+    const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
+    discAngle -= delta / DISC_PX_PER_DEG;
+    paintDiscAngle(discAngle);
+    clearTimeout(stage._discWheelSnap);
+    stage._discWheelSnap = setTimeout(() => {
+      const idx = nearestDiscIndex(discAngle, DISC_STOPS.length);
+      pickDiscStop(DISC_STOPS[idx].id);
+    }, 90);
+  }, { passive: false });
 }
 
 function bind() {
@@ -600,6 +721,8 @@ function bind() {
   $('formRetake').addEventListener('click', retakePhoto);
   $('formCancel').addEventListener('click', closeSheet);
   $('form').addEventListener('submit', saveForm);
+  $('nameInput').addEventListener('input', paintCharCounts);
+  $('lineInput').addEventListener('input', paintCharCounts);
   $('debugDisc')?.addEventListener('click', () => setDiscShown(!discShown));
   $('debugVictoriaCreate')?.addEventListener('click', () => setVictoriaCreate(!victoriaCreate));
   $('debugPhotoTip')?.addEventListener('click', () => setMelissaPhotoTip(!melissaPhotoTip));

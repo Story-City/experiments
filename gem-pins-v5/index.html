@@ -133,11 +133,17 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           </div>
           <p class="form-note" id="formPhotoNote"></p>
           <label class="field">
-            <span id="nameLabel"></span>
+            <div class="field-head">
+              <span id="nameLabel"></span>
+              <span class="field-char" id="nameCount" aria-live="polite"></span>
+            </div>
             <input type="text" id="nameInput" maxlength="40" autocomplete="off">
           </label>
           <label class="field field-line">
-            <span id="lineLabel"></span>
+            <div class="field-head">
+              <span id="lineLabel"></span>
+              <span class="field-char" id="lineCount" aria-live="polite"></span>
+            </div>
             <textarea id="lineInput" maxlength="120" rows="3" autocomplete="off"></textarea>
           </label>
           <div class="field">

@@ -403,7 +403,21 @@ body:not(.is-embed) .gh-workspace > .phone { width: var(--phone-w); max-width: c
 .form-retake svg { display: block; }
 .form-note { margin: -6px 0 0; color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.2; }
 .field { display: flex; flex-direction: column; gap: 6px; }
-.field > span { font-size: 14px; font-weight: 800; color: rgba(255, 255, 255, 0.8); }
+.field > span,
+.field-head > span:first-child { font-size: 14px; font-weight: 800; color: rgba(255, 255, 255, 0.8); }
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.field-char {
+  flex: none;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .field input,
 .field textarea {
   padding: 0 14px;
@@ -430,29 +444,117 @@ body.is-victoria-create .field-line textarea {
 .field textarea::placeholder { color: rgba(255, 255, 255, 0.38); }
 .field .form-note { margin: 0; }
 
-/* Disc haze (Victoria debug) — same arc layout as V2, three stops */
 .map-top {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   z-index: 8;
-  padding: 10px 8px 0;
+  padding: 8px 6px 0;
   pointer-events: none;
 }
 .map-top[hidden] { display: none !important; }
-.disc-stage {
-  position: relative;
+.map-top .disc-stage { pointer-events: auto; overflow: visible; }
+/* Disc haze taken straight from gem-pins-v2 (V4 Disc haze); only the stop list is trimmed in JS */
+.phone.is-layout-disc-haze .disc-arc-glow,
+.gbox.is-layout-disc-haze .disc-arc-glow {
+  opacity: 0.32;
+  filter: blur(5px) drop-shadow(0 0 12px color-mix(in srgb, var(--disc-tint) 50%, transparent));
+}
+.phone.is-layout-disc-haze .disc-arc-tint,
+.gbox.is-layout-disc-haze .disc-arc-tint {
+  opacity: 0.7;
+  filter: blur(2.5px) drop-shadow(0 0 6px color-mix(in srgb, var(--disc-tint) 35%, transparent));
+}
+
+/* Corner — same disc arc, slight rotate into top-left (Figma); Disc colour untouched */
+.gbox.is-layout-corner .map-bar { display: none !important; }
+.corner-disc-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
   width: 100%;
+  height: 240px;
+  pointer-events: none;
+  overflow: visible;
+}
+.corner-disc-wrap[hidden] { display: none !important; }
+.corner-disc-caption {
+  position: absolute;
+  top: 124px;
+  left: 18px;
+  z-index: 4;
+  width: min(58%, 210px);
+  margin: 0;
+  text-align: left;
+  pointer-events: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+.corner-disc-caption .disc-title {
+  margin: 0;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.corner-disc-caption .disc-note {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.corner-disc-stage {
+  position: absolute;
+  top: -6px;
+  left: -36px;
+  width: 300px;
   height: 104px;
   overflow: visible;
   touch-action: none;
   cursor: grab;
+  --disc-tint: var(--accent);
+  color: var(--disc-tint);
   pointer-events: auto;
+  /* Slight rotate so the U sits as a top-left corner arc (Figma) */
+  transform: rotate(42deg);
+  transform-origin: 18% 70%;
+}
+.corner-disc-stage:active { cursor: grabbing; }
+.corner-disc-stage .disc-arc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  height: 104px;
+  pointer-events: none;
+  overflow: visible;
+  color: var(--disc-tint);
+  /* Corner arc is a thin line like Figma — keep tint, soft glow only */
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+.corner-disc-stage .disc-wheel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.disc-stage {
+  position: relative;
+  width: 100%;
+  height: 104px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
   --disc-tint: var(--accent);
   color: var(--disc-tint);
 }
 .disc-stage:active { cursor: grabbing; }
+/* GEM-PINS-V2-v38-DISC-SOFT-GLOW — long soft mask; no hard plateau / bloom cut */
 .disc-arc {
   position: absolute;
   left: 0;
@@ -464,12 +566,52 @@ body.is-victoria-create .field-line textarea {
   pointer-events: none;
   overflow: visible;
   color: var(--disc-tint);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 8%, rgba(0,0,0,0.12) 22%, rgba(0,0,0,0.45) 34%, rgba(0,0,0,0.85) 44%, #000 50%, rgba(0,0,0,0.85) 56%, rgba(0,0,0,0.45) 66%, rgba(0,0,0,0.12) 78%, transparent 92%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, transparent 8%, rgba(0,0,0,0.12) 22%, rgba(0,0,0,0.45) 34%, rgba(0,0,0,0.85) 44%, #000 50%, rgba(0,0,0,0.85) 56%, rgba(0,0,0,0.45) 66%, rgba(0,0,0,0.12) 78%, transparent 92%, transparent 100%);
+  transition: color 420ms var(--ease-out);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 8%,
+    rgba(0, 0, 0, 0.12) 22%,
+    rgba(0, 0, 0, 0.45) 34%,
+    rgba(0, 0, 0, 0.85) 44%,
+    #000 50%,
+    rgba(0, 0, 0, 0.85) 56%,
+    rgba(0, 0, 0, 0.45) 66%,
+    rgba(0, 0, 0, 0.12) 78%,
+    transparent 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 8%,
+    rgba(0, 0, 0, 0.12) 22%,
+    rgba(0, 0, 0, 0.45) 34%,
+    rgba(0, 0, 0, 0.85) 44%,
+    #000 50%,
+    rgba(0, 0, 0, 0.85) 56%,
+    rgba(0, 0, 0, 0.45) 66%,
+    rgba(0, 0, 0, 0.12) 78%,
+    transparent 92%,
+    transparent 100%
+  );
 }
-.disc-arc-glow { opacity: 0.32; filter: blur(5px) drop-shadow(0 0 12px color-mix(in srgb, var(--disc-tint) 50%, transparent)); }
-.disc-arc-tint { opacity: 0.7; filter: blur(2.5px) drop-shadow(0 0 6px color-mix(in srgb, var(--disc-tint) 35%, transparent)); }
-.disc-wheel { position: absolute; inset: 0; z-index: 2; pointer-events: auto; }
+.disc-arc-glow,
+.disc-arc-tint {
+  transition: stroke 420ms var(--ease-out), color 420ms var(--ease-out), opacity 420ms var(--ease-out);
+}
+.disc-arc-glow {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--disc-tint) 35%, transparent));
+}
+.disc-arc-tint {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--disc-tint) 40%, transparent));
+}
+.disc-wheel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: auto;
+}
 .disc-wheel button {
   position: absolute;
   width: 38px;
@@ -482,28 +624,121 @@ body.is-victoria-create .field-line textarea {
   display: grid;
   place-items: center;
   transform: translate(-50%, -50%);
+  transform-origin: center center;
   opacity: 0.5;
   z-index: 1;
+  touch-action: manipulation;
+  pointer-events: auto;
+  will-change: left, top, transform, opacity;
 }
-.disc-wheel button img { width: 26px; height: 26px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 5px rgba(0,0,0,0.45)); }
-.disc-wheel button.is-front { opacity: 1; z-index: 3; }
-.disc-wheel button.is-front img {
+.disc-wheel button img,
+.disc-wheel button .pin-gem,
+.disc-wheel button .cat-gem-art,
+.disc-wheel button svg {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.45));
+}
+.disc-wheel button.is-front img,
+.disc-wheel button.is-front .pin-gem,
+.disc-wheel button.is-front .cat-gem-art,
+.disc-wheel button.is-front svg {
   width: 30px;
   height: 30px;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--disc-tint) 45%, transparent)) drop-shadow(0 1px 5px rgba(0,0,0,0.45));
+  filter:
+    drop-shadow(0 0 5px color-mix(in srgb, var(--disc-tint) 45%, transparent))
+    drop-shadow(0 1px 5px rgba(0, 0, 0, 0.45));
+}
+.disc-wheel button.is-front {
+  background: transparent;
+  box-shadow: none;
+}
+/* Disc colour / haze — nature, shop (eat), culture, hollow mine a touch larger */
+.disc-stage .disc-wheel button[data-stop="nature"] img,
+.disc-stage .disc-wheel button[data-stop="nature"] .pin-gem,
+.disc-stage .disc-wheel button[data-stop="nature"] .pin-gem-wrap,
+.disc-stage .disc-wheel button[data-stop="nature"] .cat-gem-art,
+.disc-stage .disc-wheel button[data-stop="nature"] svg,
+.disc-stage .disc-wheel button[data-stop="eat"] img,
+.disc-stage .disc-wheel button[data-stop="eat"] .pin-gem,
+.disc-stage .disc-wheel button[data-stop="eat"] .pin-gem-wrap,
+.disc-stage .disc-wheel button[data-stop="eat"] .cat-gem-art,
+.disc-stage .disc-wheel button[data-stop="eat"] svg,
+.disc-stage .disc-wheel button[data-stop="culture"] img,
+.disc-stage .disc-wheel button[data-stop="culture"] .pin-gem,
+.disc-stage .disc-wheel button[data-stop="culture"] .pin-gem-wrap,
+.disc-stage .disc-wheel button[data-stop="culture"] .cat-gem-art,
+.disc-stage .disc-wheel button[data-stop="culture"] svg,
+.disc-stage .disc-wheel button[data-stop="mine"] img,
+.disc-stage .disc-wheel button[data-stop="mine"] .pin-gem,
+.disc-stage .disc-wheel button[data-stop="mine"] .pin-gem-wrap,
+.disc-stage .disc-wheel button[data-stop="mine"] .cat-gem-art,
+.disc-stage .disc-wheel button[data-stop="mine"] svg {
+  width: 30px;
+  height: 30px;
+}
+.disc-stage .disc-wheel button.is-front[data-stop="nature"] img,
+.disc-stage .disc-wheel button.is-front[data-stop="nature"] .pin-gem,
+.disc-stage .disc-wheel button.is-front[data-stop="nature"] .pin-gem-wrap,
+.disc-stage .disc-wheel button.is-front[data-stop="nature"] .cat-gem-art,
+.disc-stage .disc-wheel button.is-front[data-stop="nature"] svg,
+.disc-stage .disc-wheel button.is-front[data-stop="eat"] img,
+.disc-stage .disc-wheel button.is-front[data-stop="eat"] .pin-gem,
+.disc-stage .disc-wheel button.is-front[data-stop="eat"] .pin-gem-wrap,
+.disc-stage .disc-wheel button.is-front[data-stop="eat"] .cat-gem-art,
+.disc-stage .disc-wheel button.is-front[data-stop="eat"] svg,
+.disc-stage .disc-wheel button.is-front[data-stop="culture"] img,
+.disc-stage .disc-wheel button.is-front[data-stop="culture"] .pin-gem,
+.disc-stage .disc-wheel button.is-front[data-stop="culture"] .pin-gem-wrap,
+.disc-stage .disc-wheel button.is-front[data-stop="culture"] .cat-gem-art,
+.disc-stage .disc-wheel button.is-front[data-stop="culture"] svg,
+.disc-stage .disc-wheel button.is-front[data-stop="mine"] img,
+.disc-stage .disc-wheel button.is-front[data-stop="mine"] .pin-gem,
+.disc-stage .disc-wheel button.is-front[data-stop="mine"] .pin-gem-wrap,
+.disc-stage .disc-wheel button.is-front[data-stop="mine"] .cat-gem-art,
+.disc-stage .disc-wheel button.is-front[data-stop="mine"] svg {
+  width: 34px;
+  height: 34px;
 }
 .disc-caption {
   position: absolute;
   left: 50%;
-  top: 92px;
+  top: 0;
+  z-index: 3;
   transform: translateX(-50%);
-  width: min(78%, 240px);
+  margin: 0;
+  width: min(72%, 240px);
+  padding: 0 4px;
   text-align: center;
   pointer-events: none;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
 }
-.disc-title { margin: 0; color: #fff; font-size: 22px; font-weight: 900; line-height: 1.05; }
-.disc-note { margin: 4px 0 0; color: rgba(255,255,255,0.82); font-size: 13px; font-weight: 700; line-height: 1.15; }
+.disc-title {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.disc-note {
+  margin: 5px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
 .phone:has(#discTop:not([hidden])) .band { inset: 150px 0 84px; }
 
 .gh-toggle {
