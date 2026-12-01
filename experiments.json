@@ -1,5 +1,21 @@
 [
   {
+    "slug": "feature-map",
+    "path": "feature-map/",
+    "area": "design",
+    "title": "Feature map",
+    "what": "Find the feature before you file a design task. A mind map of 174 open app tasks from Notion, switchable By page or By feature, with likely duplicates flagged (e.g. 7 tasks on choosing a step goal). Search, filter (P1, decisions, duplicates, stale, blocked), and set priority, status, owner and decision-needed on any task or feature; flags save for everyone.",
+    "author": "melissa",
+    "authorName": "Melissa",
+    "date": "2026-12",
+    "archived": false,
+    "notionPageId": null,
+    "jira": null,
+    "frame": "wide",
+    "draft": true,
+    "reviewer": "Melissa"
+  },
+  {
     "slug": "starting-a-story",
     "path": "starting-a-story/",
     "area": "map",

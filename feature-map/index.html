@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Feature map</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <h1>Feature map</h1>
+    <p class="sub" id="sub">Find the feature before you file a design task.</p>
+  </div>
+  <div class="controls">
+    <div class="switch" role="tablist" aria-label="Group by">
+      <button type="button" role="tab" data-view="page">By page</button>
+      <button type="button" role="tab" data-view="feature">By feature</button>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Find a feature or task…" autocomplete="off">
+    </label>
+  </div>
+  <div class="filters" id="filters"></div>
+</header>
+<main class="stage" id="stage">
+  <div class="canvas" id="canvas">
+    <svg class="links" id="links" aria-hidden="true"></svg>
+    <div id="nodes"></div>
+  </div>
+</main>
+<div class="tools">
+  <button type="button" id="expand">Expand all</button>
+  <button type="button" id="collapse">Collapse</button>
+  <button type="button" id="legendBtn">Key</button>
+</div>
+<aside class="legend" id="legend" hidden>
+  <h3>Key</h3>
+  <ul>
+    <li><span class="chip pri-p1">P1</span> Now · <span class="chip pri-p2">P2</span> Next · <span class="chip pri-p3">P3</span> Later</li>
+    <li><span class="chip decide">Decision</span> a question to settle, not design work</li>
+    <li><span class="chip stale">Stale</span> nobody touched it in Notion for 30+ days</li>
+    <li><span class="chip dupe">Same as…</span> likely duplicates: open one to see the others</li>
+    <li><span class="dot st-review"></span> Notion status: <span class="dot st-progress"></span> in progress, <span class="dot st-review"></span> ready for review, <span class="dot st-blocked"></span> blocked, <span class="dot st-todo"></span> to do</li>
+  </ul>
+  <p>Tap a task or feature to set its flags. On the experiments site, flags save for everyone.</p>
+</aside>
+<aside class="panel" id="panel" hidden aria-live="polite"></aside>
+<div class="toast" id="toast" hidden></div>
+<script type="module">import(`./app.js${window.CACHE_V}`);</script>
+</body>
+</html>
