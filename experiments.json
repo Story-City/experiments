@@ -584,6 +584,21 @@
     "jira": null
   },
   {
+    "slug": "navigate-to-pin",
+    "path": "navigate-to-pin/?v=1",
+    "area": "map",
+    "title": "Navigate to the pin",
+    "what": "Path mode arrive: walk to the pin, tip asks you toward the center, you confirm you’re here — chapter does not unlock by itself. Pulls live Path card, tip.png, and the gem-pins map. Debug: FTUE, Simple, Less simple.",
+    "author": "victoria",
+    "authorName": "Victoria",
+    "date": "2026-12",
+    "archived": false,
+    "notionPageId": null,
+    "jira": null,
+    "draft": true,
+    "reviewer": "Victoria"
+  },
+  {
     "slug": "map-modes",
     "path": "map-modes/",
     "area": "map",
