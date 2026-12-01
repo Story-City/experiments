@@ -51,7 +51,14 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="tool-note">Your title, description, smaller note, retake on photo, Save. Off keeps Melissa’s create wording.</p>
+      <p class="tool-note">Your title, description, smaller note, retake on photo, Save, address pin, tip under description, Private/Public icons. Off keeps Melissa’s create wording.</p>
+      <div class="tool-toggle">
+        <span>Onboarding tips</span>
+        <button type="button" class="switch" id="debugOnboardTips" role="switch" aria-checked="false" aria-label="Onboarding tips">
+          <span class="switch-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="tool-note">Map lands → elf tip spotlights Create (Hunt look).</p>
     </div>
     <div class="edition-extra" id="editionExtra">
       <p class="edition-label">Slide-out</p>
@@ -274,9 +281,10 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
   }
   // Versions shown in the frame. V3 is Melissa's copy of V2 (26 Nov), so it uses the same
   // V2 controls (the is-v2 class). Bump a ?v= here when that version's files change.
-const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=6' };
+const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=7' };
   let discShown = false;
   let victoriaCreate = false;
+  let onboardTips = false;
   function sendDiscVisible() {
     if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
     frame.contentWindow.postMessage({ type: 'gem-pins-v5-disc', show: discShown }, '*');
@@ -284,6 +292,10 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
   function sendVictoriaCreate() {
     if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
     frame.contentWindow.postMessage({ type: 'gem-pins-v5-victoria-create', on: victoriaCreate }, '*');
+  }
+  function sendOnboardTips() {
+    if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
+    frame.contentWindow.postMessage({ type: 'gem-pins-v5-onboard-tips', on: onboardTips }, '*');
   }
   function apply(edition) {
     const src = FRAMES[edition];
@@ -299,7 +311,7 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
       showFrame();
       sendSheet();
       sendFilterLayout();
-      if (edition === 'v5') { sendDiscVisible(); sendVictoriaCreate(); }
+      if (edition === 'v5') { sendDiscVisible(); sendVictoriaCreate(); sendOnboardTips(); }
     } else {
       frame.classList.remove('is-shown');
     }
@@ -326,7 +338,7 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
     showFrame();
     sendSheet();
     sendFilterLayout();
-    if (frame.dataset.edition === 'v5') { sendDiscVisible(); sendVictoriaCreate(); }
+    if (frame.dataset.edition === 'v5') { sendDiscVisible(); sendVictoriaCreate(); sendOnboardTips(); }
   });
   import(`../shared/versions/versions.js?v=3`).then(({ mountVersions }) => mountVersions({
     el: document.getElementById('versionPick'),
@@ -351,6 +363,15 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
       debugVictoriaCreate.setAttribute('aria-checked', victoriaCreate ? 'true' : 'false');
       debugVictoriaCreate.classList.toggle('is-on', victoriaCreate);
       sendVictoriaCreate();
+    });
+  }
+  const debugOnboardTips = document.getElementById('debugOnboardTips');
+  if (debugOnboardTips) {
+    debugOnboardTips.addEventListener('click', () => {
+      onboardTips = debugOnboardTips.getAttribute('aria-checked') !== 'true';
+      debugOnboardTips.setAttribute('aria-checked', onboardTips ? 'true' : 'false');
+      debugOnboardTips.classList.toggle('is-on', onboardTips);
+      sendOnboardTips();
     });
   }
   document.querySelectorAll('[data-sheet]').forEach((b) => {

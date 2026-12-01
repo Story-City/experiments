@@ -17,6 +17,13 @@ const MAP_FILL_MESSAGE = 'gem-pins-v5-map-fill';
 const GEM_ART = 'img/gem.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
 const OTHER_TABS = ['home', 'feed', 'library', 'you'];
+/* Public jam gem mark — same paths / fill as location-gems management tabs */
+const PUBLIC_GEM_FILL = '#00c2ff';
+const GEM_OUTLINE = 'M7 1.5H17L22.5 7.5L12 20.5L1.5 7.5Z';
+const GEM_TABLE = 'M7 1.5H17L15 7.5H9Z';
+const GEM_SHADE = 'M9 7.5H15L12 20.5Z';
+const GEM_FACETS = 'M9 7.5L12 20.5L15 7.5M1.5 7.5H22.5';
+const GEM_STROKE_MARK = 1.5;
 const DISC_STOPS = [
   { id: 'all', label: () => COPY.discAll, note: () => COPY.discAllNote, art: GEM_ART },
   { id: 'liked', label: () => COPY.discLiked, note: () => COPY.discLikedNote, art: GEM_ART },
@@ -90,6 +97,7 @@ let discAngle = 0;
 let discAnim = 0;
 let victoriaCreate = false;
 let melissaPhotoTip = false;
+let onboardTips = false;
 
 function gemImg(hollow) {
   return `<img src="${hollow ? GEM_HOLLOW_ART : GEM_ART}" alt="" decoding="async">`;
@@ -105,6 +113,20 @@ function heartMark() {
 function discStopArt(stop) {
   if (stop.id === 'liked') return heartMark();
   return `<img src="${stop.art}" alt="">`;
+}
+
+function gemSvg(fill) {
+  return `<svg viewBox="0 0 24 22" aria-hidden="true">
+    <path d="${GEM_OUTLINE}" fill="${fill}"/>
+    <path d="${GEM_TABLE}" fill="#fff" fill-opacity="0.3"/>
+    <path d="${GEM_SHADE}" fill="#000" fill-opacity="0.22"/>
+    <path d="${GEM_FACETS}" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
+    <path d="${GEM_OUTLINE}" fill="none" stroke="#fff" stroke-opacity="1" stroke-width="${GEM_STROKE_MARK}" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function hollowWhoMark() {
+  return `<img src="${GEM_HOLLOW_ART}" alt="" decoding="async">`;
 }
 
 function createCopy(key) {
@@ -323,6 +345,8 @@ function openForm(gem, { keepPhoto = false } = {}) {
   $('lineInput').rows = victoriaCreate ? 2 : 3;
   paintCharCounts();
   paintWho();
+  paintFormAddress();
+  paintDescTip(victoriaCreate && !gem);
   if (!gem) $('nameInput').focus();
 }
 
@@ -449,13 +473,11 @@ function fillCopy() {
   $('lineLabel').textContent = createCopy('lineLabel');
   $('lineInput').placeholder = createCopy('linePlaceholder');
   $('lineInput').rows = victoriaCreate ? 2 : 3;
-  $('whoLabel').textContent = COPY.whoLabel;
+  $('whoLabel').textContent = victoriaCreate ? createCopy('whoLabel') : COPY.whoLabel;
   $('pinNote').innerHTML = COPY.pinNote;
   $('deleteBtn').textContent = COPY.deleteGem;
   document.body.classList.toggle('is-victoria-create', victoriaCreate);
-  const seg = $('whoSeg').querySelectorAll('button');
-  seg[0].textContent = COPY.private;
-  seg[1].textContent = COPY.shared;
+  paintWhoSegLabels();
   for (const t of document.querySelectorAll('.gtb-tab')) {
     t.querySelector(':scope > span:last-child').textContent = COPY.tabs[t.dataset.tab];
     t.setAttribute('aria-label', COPY.tabs[t.dataset.tab]);
@@ -629,12 +651,107 @@ function setDiscShown(on) {
   drawPins();
 }
 
+function paintWhoSegLabels() {
+  const privateLab = document.querySelector('[data-who-lab="private"]');
+  const publicLab = document.querySelector('[data-who-lab="public"]');
+  if (privateLab) privateLab.textContent = victoriaCreate ? createCopy('private') : COPY.private;
+  if (publicLab) publicLab.textContent = victoriaCreate ? createCopy('public') : COPY.shared;
+  const privIco = $('whoPrivateIco');
+  const pubIco = $('whoPublicIco');
+  if (privIco) privIco.innerHTML = victoriaCreate ? hollowWhoMark() : '';
+  if (pubIco) pubIco.innerHTML = victoriaCreate ? gemSvg(PUBLIC_GEM_FILL) : '';
+}
+
+function paintFormAddress() {
+  const addr = $('formAddress');
+  if (!addr) return;
+  addr.hidden = !victoriaCreate;
+  if (victoriaCreate) $('formAddressText').textContent = VICTORIA_CREATE.addressSpoof;
+}
+
+function paintDescTip(on) {
+  const tip = $('formDescTip');
+  if (!tip) return;
+  tip.hidden = !on;
+  tip.classList.remove('is-dismissing');
+  tip.classList.toggle('is-on', !!on);
+  tip.style.transform = '';
+  if (on) {
+    const copy = $('formDescTipCopy');
+    if (copy) copy.textContent = VICTORIA_CREATE.descTip;
+  }
+}
+
+function dismissDescTip() {
+  const tip = $('formDescTip');
+  if (!tip || tip.hidden) return;
+  tip.classList.remove('is-on');
+  tip.classList.add('is-dismissing');
+  setTimeout(() => {
+    tip.hidden = true;
+    tip.classList.remove('is-dismissing');
+    tip.style.transform = '';
+  }, 320);
+}
+
+function hideSpot() {
+  const spot = $('spot');
+  if (!spot) return;
+  spot.hidden = true;
+  spot.onclick = null;
+}
+
+function forceHuntLook() {
+  try { localStorage.setItem(BAR_PREFS.look.key, 'hunt'); } catch (_) { /* private window */ }
+  paintBar();
+}
+
+/** Spotlight from first-story-flow; target is Create (Hunt look). */
+function showSpotlight(target, text, opts = {}) {
+  const spot = $('spot');
+  const tip = $('spotTip');
+  const phone = $('phone');
+  if (!spot || !tip || !phone || !target) return;
+  const pr = phone.getBoundingClientRect();
+  const r = target.getBoundingClientRect();
+  const z = parseFloat(getComputedStyle(phone).zoom) || 1;
+  const k = Math.abs(pr.width - phone.offsetWidth) < 2 ? 1 : z;
+  const cx = (r.left - pr.left + r.width / 2) / k;
+  const cy = (r.top - pr.top + r.height / 2) / k;
+  const rad = Math.max(26, Math.min(150, Math.max(r.width, r.height) / k / 2 + 8));
+  spot.style.setProperty('--x', `${cx}px`);
+  spot.style.setProperty('--y', `${cy}px`);
+  spot.style.setProperty('--r', `${rad}px`);
+  spot.classList.toggle('above', cy > phone.offsetHeight * 0.55);
+  tip.innerHTML = `${opts.step ? `<em>${opts.step}</em>` : ''}${opts.title ? `<b>${opts.title}</b>` : ''}<p>${text}</p><small>[tap anywhere]</small><img class="elf" src="img/elf.png" alt="">`;
+  spot.hidden = false;
+  spot.onclick = () => hideSpot();
+}
+
+function runOnboardCreateTip() {
+  forceHuntLook();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      showSpotlight($('tabCreate'), VICTORIA_CREATE.createTip, { title: 'HUNT MODE' });
+    });
+  });
+}
+
 function setVictoriaCreate(on) {
   victoriaCreate = !!on;
   setSwitch($('debugVictoriaCreate'), victoriaCreate);
   fillCopy();
   paintCharCounts();
+  paintFormAddress();
   if (!$('form').hidden) openForm(editingId != null ? gemById(editingId) : null);
+  else paintDescTip(false);
+}
+
+function setOnboardTips(on) {
+  onboardTips = !!on;
+  setSwitch($('debugOnboardTips'), onboardTips);
+  if (onboardTips) runOnboardCreateTip();
+  else hideSpot();
 }
 
 function setMelissaPhotoTip(on) {
@@ -742,7 +859,9 @@ function bind() {
   $('lineInput').addEventListener('input', paintCharCounts);
   $('debugDisc')?.addEventListener('click', () => setDiscShown(!discShown));
   $('debugVictoriaCreate')?.addEventListener('click', () => setVictoriaCreate(!victoriaCreate));
+  $('debugOnboardTips')?.addEventListener('click', () => setOnboardTips(!onboardTips));
   $('debugPhotoTip')?.addEventListener('click', () => setMelissaPhotoTip(!melissaPhotoTip));
+  $('formDescTip')?.addEventListener('click', () => dismissDescTip());
   for (const b of $('whoSeg').querySelectorAll('button')) {
     b.addEventListener('click', () => { draftShared = b.dataset.shared === 'true'; paintWho(); });
   }
@@ -777,6 +896,7 @@ function bind() {
     if (d.type === 'gem-pins-v5-reset') reset();
     if (d.type === 'gem-pins-v5-disc') setDiscShown(d.show !== false);
     if (d.type === 'gem-pins-v5-victoria-create') setVictoriaCreate(!!d.on);
+    if (d.type === 'gem-pins-v5-onboard-tips') setOnboardTips(!!d.on);
     if (d.type === 'gem-pins-v5-photo-tip') setMelissaPhotoTip(!!d.on);
   });
 }

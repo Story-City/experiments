@@ -130,6 +130,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           </header>
           <div class="form-photo" id="formPhoto">
             <button type="button" class="form-retake" id="formRetake" aria-label="Retake" hidden></button>
+            <!-- Victoria create: address pin from location-gems publish photo -->
+            <p class="form-photo-address" id="formAddress" hidden aria-label="Address">
+              <span class="form-photo-pin" aria-hidden="true"></span>
+              <span id="formAddressText"></span>
+            </p>
           </div>
           <p class="form-note" id="formPhotoNote"></p>
           <label class="field">
@@ -146,11 +151,22 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             </div>
             <textarea id="lineInput" maxlength="120" rows="3" autocomplete="off"></textarea>
           </label>
+          <!-- Victoria create: tip.png under description (same tip chrome as location-gems publish) -->
+          <div class="tip-wrap form-desc-tip" id="formDescTip" hidden>
+            <img class="tip-layer" src="img/tip.png" alt="" decoding="async">
+            <p class="tip-copy" id="formDescTipCopy">[warn address will be shared on publish]</p>
+          </div>
           <div class="field">
             <span id="whoLabel"></span>
             <div class="seg" role="radiogroup" id="whoSeg">
-              <button type="button" role="radio" data-shared="false"></button>
-              <button type="button" role="radio" data-shared="true"></button>
+              <button type="button" role="radio" data-shared="false">
+                <span class="who-ico" id="whoPrivateIco" aria-hidden="true"></span>
+                <span class="who-lab" data-who-lab="private"></span>
+              </button>
+              <button type="button" role="radio" data-shared="true">
+                <span class="who-ico" id="whoPublicIco" aria-hidden="true"></span>
+                <span class="who-lab" data-who-lab="public"></span>
+              </button>
             </div>
             <p class="form-note" id="whoNote"></p>
           </div>
@@ -171,6 +187,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
 
       <div class="toast" id="toast" role="status" hidden></div>
+
+      <!-- Onboarding tips (Victoria debug): first-story-flow spotlight + elf, aimed at Create / Hunt -->
+      <div class="spot" id="spot" hidden>
+        <div class="spottip" id="spotTip"></div>
+      </div>
     </main>
 
     <aside class="gh-rail" aria-label="Options">
@@ -202,7 +223,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <span class="gh-knob" aria-hidden="true"></span>
           </button>
         </div>
-        <p class="gh-note">Your title, description, smaller note, retake on the photo, Save. Off keeps Melissa’s create wording.</p>
+        <p class="gh-note">Your title, description, smaller note, retake on the photo, Save, address pin, tip under description, Private/Public icons. Off keeps Melissa’s create wording.</p>
+        <div class="gh-toggle">
+          <span>Onboarding tips</span>
+          <button type="button" class="gh-switch" id="debugOnboardTips" role="switch" aria-checked="false" aria-label="Onboarding tips">
+            <span class="gh-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="gh-note">Map lands → elf tip spotlights Create (Hunt look). Flip off to hide.</p>
         <div class="gh-toggle">
           <span>Melissa photo tip</span>
           <button type="button" class="gh-switch" id="debugPhotoTip" role="switch" aria-checked="false" aria-label="Melissa photo tip">

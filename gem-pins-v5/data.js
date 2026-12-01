@@ -95,4 +95,13 @@ export const VICTORIA_CREATE = {
   lineLabel: 'What makes this spot special?',
   linePlaceholder: 'It looks like it’s crying. Every single day.',
   save: 'Save',
+  private: 'Private',
+  public: 'Public',
+  whoLabel: 'Who can see this?',
+  /** Spoof place for the address pin look (location-gems sample). */
+  addressSpoof: 'Kennedale Ravine',
+  /** Writing placeholder — tip under description. */
+  descTip: '[warn address will be shared on publish]',
+  /** Writing placeholder — elf tip on map for Create / Hunt. */
+  createTip: '[explain you can create gems]',
 };
