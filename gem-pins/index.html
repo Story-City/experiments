@@ -26,6 +26,18 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
   <section class="tool-block">
     <h2 class="edition-title">Versions</h2>
     <div id="versionPick"></div>
+    <!-- V5, the MVP: V4 with everything outside the MVP taken out, so only its map choice is left -->
+    <div class="v5-extra">
+      <p class="edition-label">MVP map</p>
+      <div class="edition-sheets" role="group" aria-label="MVP map">
+        <button type="button" data-v5-fill="full" aria-pressed="true">A · Gems nearby</button>
+        <button type="button" data-v5-fill="empty" aria-pressed="false">B · Empty map</button>
+      </div>
+      <p class="edition-note">B is what most people see first: nobody near them has made a gem&nbsp;yet.</p>
+      <div class="edition-sheets">
+        <button type="button" id="v5Reset">Reset the map</button>
+      </div>
+    </div>
     <div class="edition-extra" id="editionExtra">
       <p class="edition-label">Slide-out</p>
       <div class="edition-sheets" role="group" aria-label="Slide-out">
@@ -244,11 +256,12 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
   }
   // Versions shown in the frame. V3 is Melissa's copy of V2 (26 Nov), so it uses the same
   // V2 controls (the is-v2 class). Bump a ?v= here when that version's files change.
-const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38' };
+const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=1' };
   function apply(edition) {
     const src = FRAMES[edition];
     document.body.classList.toggle('is-v2', !!src);
     document.body.classList.toggle('is-v3', edition === 'v3' || edition === 'v4');
+    document.body.classList.toggle('is-v5', edition === 'v5');
     if (src && frame.dataset.edition !== edition) {
       frame.classList.remove('is-shown');
       frame.src = src + '&embed=1&sheet=' + sheet;
@@ -269,7 +282,15 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
     {"id": "v2", "label": "V2", "note": "Victoria's build: Text and Image slide-outs, white map gems, Disc haze."},
     {"id": "v3", "label": "V3", "note": "Melissa's copy of V2 (26 Nov): gems in category colours, Navigate first, visited ✓, ＋ opens the camera."},
     {"id": "v4", "label": "V4", "note": "Handoff default — category-colour map pins (same build as V3). Opens first for developers."},
+    {"id": "v5", "label": "V5", "note": "The MVP (1 Dec): V4 with only Create in the bar, one gem look, title, description, photo, private or shared, Navigate, Like, Edit, Delete, Report."},
   ];
+  document.querySelectorAll('[data-v5-fill]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-v5-fill]').forEach((n) => n.setAttribute('aria-pressed', String(n === b)));
+    if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'gem-pins-v5-map-fill', fill: b.dataset.v5Fill }, '*');
+  }));
+  document.getElementById('v5Reset').addEventListener('click', () => {
+    if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'gem-pins-v5-reset' }, '*');
+  });
   frame.addEventListener('load', () => { showFrame(); sendSheet(); sendFilterLayout(); });
   import(`../shared/versions/versions.js?v=3`).then(({ mountVersions }) => mountVersions({
     el: document.getElementById('versionPick'),

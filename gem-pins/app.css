@@ -876,3 +876,16 @@ body:not(.is-v3) .v3-only-group { display: none; }
 .is-v2 #phone > .gtb-feed { display: none; }
 .is-v2 #phone > .gtb-you { display: none; }
 @media (max-width: 819px) { body:has(#phone.gtb-you-right) .settings-eye { right: 58px; } }
+
+/* V5, the MVP: only its own map choice in the rail; the V1 options panel and V2-V4 options step aside */
+.v5-extra { display: none; gap: 8px; margin-top: 10px; }
+body.is-v5 .v5-extra { display: grid; }
+body.is-v5 .edition-extra,
+body.is-v5 .reset-filter,
+body.is-v5 .options-btn { display: none; }
+@media (min-width: 820px) {
+  body.is-v5 .layout { grid-template-columns: 390px; justify-content: center; padding-right: 20px; }
+  body.is-v5 .phone { grid-column: 1; }
+  body.is-v5 .panel { position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+}
+@media (max-width: 819px) { body.is-v5 .panel { display: none; } }
