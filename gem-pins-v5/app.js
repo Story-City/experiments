@@ -772,7 +772,7 @@ function placeSpotlightHole(target) {
   const copy = $('gemsSpotCopy');
   if (copy) copy.textContent = VICTORIA_CREATE.createTip;
   const char = $('gemsSpotChar');
-  if (char && !char.getAttribute('src')) char.src = 'img/gems-onboard-sprite.png';
+  if (char && !char.getAttribute('src')) char.src = 'img/gems-onboard-clear.png';
   tip.classList.remove('is-out');
   tip.style.transform = '';
   tip.classList.add('is-on');
