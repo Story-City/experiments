@@ -656,6 +656,14 @@ body.is-victoria-create .field-line textarea {
   background: transparent;
   box-shadow: none;
 }
+.disc-wheel button .pin-gem.is-heart {
+  width: 26px;
+  height: 24px;
+}
+.disc-wheel button.is-front .pin-gem.is-heart {
+  width: 30px;
+  height: 28px;
+}
 /* Disc colour / haze — nature, shop (eat), culture, hollow mine a touch larger */
 .disc-stage .disc-wheel button[data-stop="nature"] img,
 .disc-stage .disc-wheel button[data-stop="nature"] .pin-gem,
