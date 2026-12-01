@@ -76,7 +76,7 @@ export const COPY = {
   deletedToast: 'Gem deleted',
   reportedToast: 'Reported. Thanks for telling&nbsp;us.',
   nameNeeded: 'Give it a title&nbsp;first',
-  tabs: { home: 'Home', feed: 'Feed', create: 'Create', map: 'Map', library: 'Library' },
+  tabs: { home: 'Home', feed: 'Feed', create: 'Create', map: 'Map', library: 'Library', you: 'You' },
   otherTab: 'This mockup shows the Map&nbsp;tab',
   profile: 'Profile',
 };

@@ -1,21 +1,5 @@
 [
   {
-    "slug": "location-gems-v1",
-    "path": "location-gems-v1/",
-    "area": "gems",
-    "frame": "wide",
-    "title": "Location Gems V1",
-    "what": "The gems MVP on the app's real Map tab, two versions (switch inside): V2 barebones from Daniel's list (Home, Feed, Create, Map, Library; likes on the card) and V1 plan (Home, Stories, Create, Map). Victoria's gem (hollow when private); tap for a card, Navigate in the Path mode look, Create a gem (private or shared), Edit or Delete your own, Report others'. Rail: an empty map.",
-    "author": "melissa",
-    "authorName": "Melissa",
-    "date": "2026-11",
-    "archived": false,
-    "notionPageId": null,
-    "jira": null,
-    "draft": true,
-    "reviewer": "Melissa"
-  },
-  {
     "slug": "starting-a-story",
     "path": "starting-a-story/",
     "area": "map",

@@ -889,3 +889,6 @@ body.is-v5 .options-btn { display: none; }
   body.is-v5 .panel { position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 }
 @media (max-width: 819px) { body.is-v5 .panel { display: none; } }
+/* V5 has its own Home tab, so the Feed / Map home choice doesn't apply */
+body.is-v5 .not-v5 { display: none; }
+.not-v5 { display: grid; gap: 8px; }

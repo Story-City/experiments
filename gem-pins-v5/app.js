@@ -16,7 +16,20 @@ const MAP_FILL_KEY = 'gem-pins-v5-map-fill';
 const MAP_FILL_MESSAGE = 'gem-pins-v5-map-fill';
 const GEM_ART = 'img/gem.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
-const OTHER_TABS = ['home', 'feed', 'library'];
+const OTHER_TABS = ['home', 'feed', 'library', 'you'];
+// The bar choices in the Gem map pins rail (shared/gem-tabbar keeps them in localStorage); V5 follows them
+const BAR_PREFS = {
+  look: { key: 'gem-pins-create-look', values: ['subtle', 'capture', 'camera', 'hunt'] },
+  labels: { key: 'gem-pins-tab-labels', values: ['on', 'off'] },
+  width: { key: 'gem-pins-tab-width', values: ['compact', 'medium', 'spread'] },
+  you: { key: 'gem-pins-you', values: ['right', 'left', 'tab'] },
+};
+const CREATE_ICONS = {
+  subtle: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  capture: '<svg viewBox="0 0 24 24" fill="none"><path d="M2 6.5V4a2 2 0 0 1 2-2h2.5M17.5 2H20a2 2 0 0 1 2 2v2.5M22 17.5V20a2 2 0 0 1-2 2h-2.5M6.5 22H4a2 2 0 0 1-2-2v-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.1 8.4 10.8 7.4h2.4l.7 1h1.9a1.4 1.4 0 0 1 1.4 1.4v5.4a1.4 1.4 0 0 1-1.4 1.4H8.2a1.4 1.4 0 0 1-1.4-1.4V9.8a1.4 1.4 0 0 1 1.4-1.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="2.1" stroke="currentColor" stroke-width="1.4"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none"><path d="M8.6 5.6 9.7 4h4.6l1.1 1.6H19a2.4 2.4 0 0 1 2.4 2.4v9.6a2.4 2.4 0 0 1-2.4 2.4H5a2.4 2.4 0 0 1-2.4-2.4V8A2.4 2.4 0 0 1 5 5.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="3.7" stroke="currentColor" stroke-width="1.7"/></svg>',
+};
+CREATE_ICONS.hunt = CREATE_ICONS.camera;
 
 let gems = [];
 let nextId = 1;
@@ -315,6 +328,29 @@ function setMapFill(fill) {
   reset();
 }
 
+function readBarPref({ key, values }) {
+  try {
+    const v = localStorage.getItem(key);
+    return values.includes(v) ? v : values[0];
+  } catch (e) { return values[0]; }
+}
+
+function paintBar() {
+  const nav = $('tabbar');
+  const look = readBarPref(BAR_PREFS.look);
+  const width = readBarPref(BAR_PREFS.width);
+  const you = readBarPref(BAR_PREFS.you);
+  nav.querySelector('.gtb-add-plus').innerHTML = CREATE_ICONS[look];
+  BAR_PREFS.look.values.forEach((l) => nav.classList.toggle(`is-${l}`, l === look));
+  nav.classList.toggle('is-no-labels', readBarPref(BAR_PREFS.labels) === 'off');
+  nav.classList.toggle('is-medium', width === 'medium');
+  nav.classList.toggle('is-spread', width === 'spread');
+  nav.classList.toggle('has-you-tab', you === 'tab');
+  $('tabYou').hidden = you !== 'tab';
+  $('profileBtn').hidden = you === 'tab';
+  $('profileBtn').classList.toggle('is-left', you === 'left');
+}
+
 function fillCopy() {
   $('emptyTitle').innerHTML = COPY.emptyTitle;
   $('emptyBody').innerHTML = COPY.emptyBody;
@@ -383,6 +419,10 @@ function bind() {
     b.addEventListener('click', () => setMapFill(b.dataset.mapFill));
   }
   $('resetBtn').addEventListener('click', reset);
+  // The rail writes these from the parent page, which fires a storage event here
+  window.addEventListener('storage', (e) => {
+    if (Object.values(BAR_PREFS).some((p) => p.key === e.key)) paintBar();
+  });
   // The Gem map pins page sends the rail's choices into this frame
   window.addEventListener('message', (e) => {
     const d = e.data || {};
@@ -392,6 +432,7 @@ function bind() {
 }
 
 fillCopy();
+paintBar();
 bind();
 paintRail();
 reset();
