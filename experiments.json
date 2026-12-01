@@ -585,10 +585,10 @@
   },
   {
     "slug": "navigate-to-pin",
-    "path": "navigate-to-pin/?v=2",
+    "path": "navigate-to-pin/?v=3",
     "area": "map",
     "title": "Navigate to the pin",
-    "what": "Everyday App’s live Path walk map (not remade). Near the pin it stops; approved tip asks toward the center; you confirm — no auto chapter. Debug: FTUE / Simple / Less simple + Simulate near pin.",
+    "what": "Everyday App live Path map only. Near pin: approved tip.png + existing I’m Here card. No remade controls. Debug: FTUE / Simple / Less simple + Simulate near pin.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

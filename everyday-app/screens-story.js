@@ -415,7 +415,7 @@ reg('walkmap', {
   },
   mount(p, scr) {
     Object.assign(walk, { f: F.carry || 0, done: false, gps: false, located: F.mode !== 'path', hunt2: false, navPinHeld: false }); F.carry = 0;
-    bindNavPinDeps({ F, walkState: walk, arrive });
+    bindNavPinDeps({ F, walkState: walk, arrive, showImHere: mockGps });
     if (!S.perm && !isNavPin()) later(() => openSheet('perm'), 350);
     if (F.mode === 'path') later(() => { walk.located = true; const l = $('#locating'); if (l) l.hidden = true; const st = $('#lwm-status'); if (st && !walk.done) { st.innerHTML = liveStatus('path', goalFor()); livePaint(goalFor()); } }, isNavPin() ? 400 : 1400);
     if (liveLook()) liveMount(scr);
@@ -470,6 +470,9 @@ export function arrive() {
   closeSheet(true);
   const g = $('#gpscard'); if (g) g.hidden = true;
   const a = $('#arrival'); if (a) a.hidden = false;
+  if (isNavPin()) {
+    import('./navigate-pin-bridge.js').then((m) => m.onNavPinArrived?.());
+  }
   liveArrive();
   if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(60); } catch (e) {}
 }
