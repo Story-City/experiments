@@ -14,6 +14,7 @@ import { storyCard, coverOf, thumb, bubble, modeSwitch, factsRow, chip, toggle }
 import { storyMap, liveWorld, routePreview, treadMap, postcardRoute, TRACK, ROUTE, along, slice, isRural, W as MAP_W, H as MAP_H } from './maps.js';
 import { SQUEAKY, PREVIOUSLY } from './stories.js';
 import { stepsFor, treadMinutes, curStory, chapterTitle, priceTxt, familyLine, lenTrail, lenScale, storyLen, fmtMins, sinceCard } from './screens-tabs.js';
+import { isNavPin, navPinNearFrac, holdNavPinNear, bindNavPinDeps } from './navigate-pin-bridge.js';
 
 // the one flow being played
 export const F = { id: 'squeaky', way: 'door', length: 'written', ch: 3, mode: 'walk', remember: false, custom: false, time: 15, kids: false, route: null, radius: 0, newStory: false, carry: 0 };
@@ -413,14 +414,23 @@ reg('walkmap', {
       </div>`;
   },
   mount(p, scr) {
-    Object.assign(walk, { f: F.carry || 0, done: false, gps: false, located: F.mode !== 'path', hunt2: false }); F.carry = 0;
-    if (!S.perm) later(() => openSheet('perm'), 350);
-    if (F.mode === 'path') later(() => { walk.located = true; const l = $('#locating'); if (l) l.hidden = true; const st = $('#lwm-status'); if (st && !walk.done) { st.innerHTML = liveStatus('path', goalFor()); livePaint(goalFor()); } }, 1400);
+    Object.assign(walk, { f: F.carry || 0, done: false, gps: false, located: F.mode !== 'path', hunt2: false, navPinHeld: false }); F.carry = 0;
+    bindNavPinDeps({ F, walkState: walk, arrive });
+    if (!S.perm && !isNavPin()) later(() => openSheet('perm'), 350);
+    if (F.mode === 'path') later(() => { walk.located = true; const l = $('#locating'); if (l) l.hidden = true; const st = $('#lwm-status'); if (st && !walk.done) { st.innerHTML = liveStatus('path', goalFor()); livePaint(goalFor()); } }, isNavPin() ? 400 : 1400);
     if (liveLook()) liveMount(scr);
     const goal = goalFor();
     const speed = Math.max(1, goal / 70);
+    const near = navPinNearFrac();
     every(() => {
       if (walk.done || walk.gps || !walk.located || document.getElementById('sheet').hidden === false) return;
+      // navigate-to-pin: stop short of auto-chapter; tip asks for center + confirm
+      if (isNavPin() && F.mode === 'path') {
+        walk.f = Math.min(near, walk.f + speed / goal);
+        paint(goal);
+        if (walk.f >= near - 0.0001) holdNavPinNear();
+        return;
+      }
       walk.f = Math.min(1, walk.f + speed / goal);
       paint(goal);
       if (walk.f >= 1 && F.mode !== 'hunt') arrive();

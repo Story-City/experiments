@@ -1,8 +1,4 @@
-/* Navigate to the pin — Path mode walk map.
-   Map photo: gem-pins edmonton-map.
-   Card / Path segment: approved-ui map-mode-switch (FtueMap colours).
-   Tip chrome: approved-ui tip.png + spotlight.css (no remake).
-   Dot / pin / fades: everyday-app live walk map (app 4.28.1). */
+/* Shell only — the phone UI is Everyday App in the iframe (not remade here). */
 
 :root {
   --bg: #170c35;
@@ -10,16 +6,12 @@
   --line: #3d3170;
   --text: #fff;
   --muted: #b9b2d9;
-  --path: #2f8bff;
   --font: "Darker Grotesque", system-ui, sans-serif;
-  --ease-out: cubic-bezier(0.33, 0, 0.2, 1);
-  --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
   --phone-w: 390px;
   --phone-h: 844px;
 }
 
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
 html, body {
   margin: 0;
   min-height: 100%;
@@ -65,209 +57,23 @@ h1 { margin: 4px 0; font-size: 32px; font-weight: 900; letter-spacing: -0.02em; 
   max-width: 920px;
 }
 
-.phone {
-  position: relative;
+.phone-frame {
   width: min(100%, var(--phone-w));
   height: min(92dvh, var(--phone-h));
-  overflow: hidden;
   border-radius: 36px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  overflow: hidden;
+  background: #0e0a22;
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
 }
-
-/* —— Live walk map chrome (everyday-app .lwm, Path locked on) —— */
-.lwm {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: #170c35;
-  color: #fff;
-  font-family: "Barlow", system-ui, sans-serif;
-  letter-spacing: 0;
-}
-.lwm-topfade {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 114px;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(to bottom, rgba(36, 27, 70, 0.86) 0%, rgba(36, 27, 70, 0.86) 62%, rgba(36, 27, 70, 0) 100%);
-}
-.lwm-top {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  padding: 10px 8px 8px;
-}
-.lwm-back {
-  flex: 0 0 56px;
-  width: 56px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #fff;
-}
-.lwm-chev { width: 8px; height: 16px; margin-bottom: 2px; flex: 0 0 auto; }
-.lwm-book { width: 24px; height: 24px; flex: 0 0 auto; }
-.lwm-layers { justify-content: flex-end; pointer-events: none; }
-.lwm-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  font: 700 18px/1.2 "Barlow", system-ui, sans-serif;
-  text-align: center;
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lwm-map {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 auto;
-  min-height: 240px;
-  overflow: hidden;
-}
-.map-photo {
-  position: absolute;
-  inset: 0;
-  background: #1d1b3d url(../gem-pins/img/edmonton-map.jpg) center / cover no-repeat;
-}
-.route-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-.route-line {
-  fill: none;
-  stroke: #2f8bff;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-.lwm-bottomfade {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 56px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, rgba(23, 12, 53, 0), #170c35);
-  z-index: 2;
-}
-.lwm-dot {
-  position: absolute;
-  z-index: 2;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 4px solid #fff;
-  background: #007aff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-  pointer-events: none;
-  left: 28%;
-  top: 72%;
-}
-.lwm-pin {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -100%);
-  pointer-events: none;
-  left: 62%;
-  top: 34%;
-}
-.lwm-pin b {
-  margin-bottom: 4px;
-  font: 600 14px/1.2 "Barlow", system-ui, sans-serif;
-  color: #fff;
-  white-space: nowrap;
-  text-shadow: 0 0 3px #170c35, 0 0 3px #170c35;
-}
-.lwm-pin svg { width: 30px; height: 40px; display: block; }
-
-/* Tip overlay sits in the map (spotlight port classes) */
-.lwm-map > .gems-spot {
-  z-index: 6;
-}
-.lwm-map > .gems-spot .gems-spot-tip {
-  left: 10px;
-  right: 10px;
-  top: auto;
-  bottom: 18px;
-}
-
-.map-mode-host {
-  position: relative;
-  z-index: 3;
-  flex: 0 0 auto;
-  padding: 0 8px 20px;
-  background: transparent;
-  justify-content: flex-end;
-  height: auto;
-}
-.map-mode-host .map-mode-segment.is-locked,
-.map-mode-host .map-mode-segment:disabled {
-  cursor: default;
-}
-.map-mode-host .map-mode-segment:disabled .map-mode-lock,
-.map-mode-host .map-mode-segment.is-locked .map-mode-lock {
+.phone-frame iframe {
   display: block;
-}
-.map-mode-host .map-mode-card {
-  background: #241b46;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.here-btn,
-.continue-btn {
   width: 100%;
-  padding: 10px 16px;
+  height: 100%;
   border: 0;
-  border-radius: 10px;
-  background: linear-gradient(182deg, #0259a1, #009eff);
-  color: #fff;
-  font: 700 20px/22px "Darker Grotesque", system-ui, sans-serif;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-}
-.here-btn {
-  border-radius: 999px;
-  font-size: 18px;
+  background: #170c35;
 }
 
-.unlocked-banner {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 58px;
-  z-index: 8;
-  padding: 10px 14px;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #2a2f5c;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-  font: 700 15px/1.3 "Barlow", system-ui, sans-serif;
-  text-align: center;
-  pointer-events: none;
-}
-
-/* —— Debug rail —— */
 .debug {
   width: min(100%, 280px);
   padding: 16px;
@@ -314,7 +120,7 @@ h1 { margin: 4px 0; font-size: 32px; font-weight: 900; letter-spacing: -0.02em; 
 }
 .debug-btn {
   flex: 1 1 auto;
-  min-height: 36px;
+  min-height: 40px;
   padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);

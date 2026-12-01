@@ -585,10 +585,10 @@
   },
   {
     "slug": "navigate-to-pin",
-    "path": "navigate-to-pin/?v=1",
+    "path": "navigate-to-pin/?v=2",
     "area": "map",
     "title": "Navigate to the pin",
-    "what": "Path mode arrive: walk to the pin, tip asks you toward the center, you confirm you’re here — chapter does not unlock by itself. Pulls live Path card, tip.png, and the gem-pins map. Debug: FTUE, Simple, Less simple.",
+    "what": "Everyday App’s live Path walk map (not remade). Near the pin it stops; approved tip asks toward the center; you confirm — no auto chapter. Debug: FTUE / Simple / Less simple + Simulate near pin.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

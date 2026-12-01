@@ -418,7 +418,14 @@ const ACT = {
     toast(WALKMAP.stopped(ch)); go(homeTab(), {}, { root: true });
   },
   finishHome: () => { if (homeOff()) return; const g = goalFor(); F.carryHome = [Math.round(g * walkState.f), g]; F.way = indoorWay() === 'tread' ? 'sofa' : indoorWay(); go('sofa', {}, { replace: true }); },
-  mockAhead: () => { walkState.f = Math.max(walkState.f, 0.94); walkState.located = true; },
+  mockAhead: () => {
+    walkState.f = Math.max(walkState.f, 0.94);
+    walkState.located = true;
+    // navigate-to-pin experiment: Skip Ahead = near pin (tip + confirm), not auto chapter
+    if (document.documentElement.dataset.navPin === '1') {
+      import('./navigate-pin-bridge.js').then((m) => m.holdNavPinNear());
+    }
+  },
   mockGps: () => mockGps(),
   mockClosed: () => { const c = $('#closedcard'); if (c) c.hidden = false; },
   swapStop: () => { const c = $('#closedcard'); if (c) c.hidden = true; toast(SHEETS_W.moveDone); },
@@ -722,5 +729,18 @@ const startJ = qs.get('j') || (hash.startsWith('j-') ? hash.slice(2) : null);
 if (qs.get('view') === 'problems' || hash === 'problems') { journey('first', true); openProblems(); }
 // Today card options (Melissa, Nov 5): Priya's midday Today, then the A / B / C view
 else if (qs.get('view') === 'cards' || hash === 'cards') { journey('priya', true); go('cards', {}, { root: true }); }
+else if (qs.get('view') === 'navigate-pin') {
+  // experiments/navigate-to-pin: real live Path walk map; tip confirm instead of auto-chapter
+  import('./navigate-pin-bridge.js').then((m) => {
+    m.applyNavPinSession();
+    journey('marcus', true);
+    Object.assign(F, { id: 'squeaky', way: 'door', length: 'written', mode: 'path', ch: 3, route: null, carry: 0, carryHome: null, remember: false });
+    S.progress.squeaky = { ch: 3, of: 5 };
+    S.perm = true;
+    S.lastStory = 'squeaky';
+    go('walkmap', {}, { root: true });
+    m.installNavPinApi();
+  });
+}
 else if (startJ && JSTATE[startJ]) journey(startJ);
 else journey('first');
