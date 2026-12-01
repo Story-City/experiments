@@ -16,7 +16,7 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
 <link rel="stylesheet" href="../shared/gem-tabbar/tabbar.css?v=17">
 </head>
 <body>
-<!-- GEM-PINS-EDITION-v40: V5 Disc + Victoria create debug on MVP -->
+<!-- GEM-PINS-EDITION-v41: V5 Disc + Victoria create live in v5-extra rail -->
 <button type="button" class="settings-eye" id="settingsEye" aria-pressed="true" aria-label="Hide settings">
   <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
   <svg class="eye-shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M2 12s4-7 10-7c1.7 0 3.2.4 4.5 1.1M22 12s-4 7-10 7c-1.7 0-3.2-.4-4.5-1.1"/><path d="M9.5 9.5a3 3 0 0 0 4.2 4.2"/></svg>
@@ -37,6 +37,21 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
       <div class="edition-sheets">
         <button type="button" id="v5Reset">Reset the map</button>
       </div>
+      <p class="edition-label">Victoria debug</p>
+      <div class="tool-toggle">
+        <span>Disc haze</span>
+        <button type="button" class="switch" id="debugDisc" role="switch" aria-checked="false" aria-label="Disc haze">
+          <span class="switch-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="tool-note">All gems · Liked gems · Holo gems. Flip on to show, off to hide.</p>
+      <div class="tool-toggle">
+        <span>Victoria create</span>
+        <button type="button" class="switch" id="debugVictoriaCreate" role="switch" aria-checked="false" aria-label="Victoria create">
+          <span class="switch-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="tool-note">Your title, description, smaller note, retake on photo, Save. Off keeps Melissa’s create wording.</p>
     </div>
     <div class="edition-extra" id="editionExtra">
       <p class="edition-label">Slide-out</p>
@@ -59,20 +74,6 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <div class="tool-toggle v5-only">
-        <span>Disc haze</span>
-        <button type="button" class="switch" id="debugDisc" role="switch" aria-checked="false" aria-label="Disc haze">
-          <span class="switch-knob" aria-hidden="true"></span>
-        </button>
-      </div>
-      <p class="tool-note v5-only">V5 only — your Disc with All gems, Liked gems, Holo gems. Flip on to show, off to hide.</p>
-      <div class="tool-toggle v5-only">
-        <span>Victoria create</span>
-        <button type="button" class="switch" id="debugVictoriaCreate" role="switch" aria-checked="false" aria-label="Victoria create">
-          <span class="switch-knob" aria-hidden="true"></span>
-        </button>
-      </div>
-      <p class="tool-note v5-only">V5 only — your title, description, smaller note, retake on photo, Save. Off keeps Melissa’s create wording.</p>
       <p class="edition-label">Filter layout</p>
       <div class="edition-sheets" role="group" aria-label="Filter layout">
         <button type="button" data-filter-layout="quarter-left" aria-pressed="false" class="v3-only is-fav" title="Favourite, V3 only">Quarter left</button>
