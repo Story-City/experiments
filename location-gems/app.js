@@ -1,4 +1,4 @@
-/** Location Gems hub — LOCATION-GEMS-HUB-v174 */
+/** Location Gems hub — LOCATION-GEMS-HUB-v176 */
 const SPOOF_COLLECTED_GEM_ID = 'spoof-collected-gem-prototype';
 const SPOOF_COLLECTED_GEM_AUTHOR = 'RiverWalker';
 const PROTOTYPE_GEM_IMAGE = 'assets/prototype-gem.webp';
@@ -305,6 +305,17 @@ const COPY = {
   publishCatMorePrompt: '[any other categories that apply]',
 };
 
+/** Victoria create (V5 debug) — her wording; Melissa’s COPY stays the default when the switch is off. */
+const VICTORIA_CREATE_COPY = {
+  publishTitleLabel: 'Name it',
+  publishTitlePh: 'e.g. The hydrant who cried',
+  publishWriteLabel: 'What makes this spot special?',
+  publishNotePh: 'It looks like it’s crying. Every single day.',
+  publishNext: 'Save Gem to My Map',
+};
+const PUBLISH_NOTE_ROWS_DEFAULT = 5;
+const PUBLISH_NOTE_ROWS_VICTORIA = 2;
+
 const SPOOF_COPY = {
   railPrivate: 'Keep hidden',
   railPublic: 'Publish',
@@ -557,6 +568,8 @@ const debugDragMode = document.getElementById('debugDragMode');
 const debugLikesStack = document.getElementById('debugLikesStack');
 const debugSubcats = document.getElementById('debugSubcats');
 const debugAppPages = document.getElementById('debugAppPages');
+const debugVictoriaCreate = document.getElementById('debugVictoriaCreate');
+let victoriaCreateMode = false;
 // The same bottom bar as every Gem map pins version (shared/gem-tabbar). Its + camera hands a photo
 // to this page: Gems re-reads the hand-off, Map goes back to the version you came from.
 const appPagesNav = GemTabBar.mount({
@@ -2515,23 +2528,40 @@ function flyGemIntoSection(photoSrc) {
   });
 }
 
+function publishCopy(key) {
+  if (victoriaCreateMode && Object.prototype.hasOwnProperty.call(VICTORIA_CREATE_COPY, key)) {
+    return VICTORIA_CREATE_COPY[key];
+  }
+  return t(key);
+}
+
 function syncPublishSheetCopy() {
   if (publishTipCopy) publishTipCopy.textContent = t('publishTip');
-  if (publishTitleLabel) publishTitleLabel.textContent = t('publishTitleLabel');
+  if (publishTitleLabel) publishTitleLabel.textContent = publishCopy('publishTitleLabel');
   if (publishTitle) {
-    publishTitle.placeholder = t('publishTitlePh');
+    publishTitle.placeholder = publishCopy('publishTitlePh');
     publishTitle.maxLength = PUBLISH_TITLE_MAX;
   }
-  if (publishWriteLabel) publishWriteLabel.textContent = t('publishWriteLabel');
+  if (publishWriteLabel) publishWriteLabel.textContent = publishCopy('publishWriteLabel');
   if (publishNote) {
-    publishNote.placeholder = t('publishNotePh');
+    publishNote.placeholder = publishCopy('publishNotePh');
     publishNote.maxLength = PUBLISH_NOTE_MAX;
+    publishNote.rows = victoriaCreateMode ? PUBLISH_NOTE_ROWS_VICTORIA : PUBLISH_NOTE_ROWS_DEFAULT;
   }
-  if (publishNext) publishNext.textContent = t('publishNext');
+  if (publishNext) publishNext.textContent = publishCopy('publishNext');
   if (publishCatNext) publishCatNext.textContent = t('publishNext');
+  document.body.classList.toggle('is-victoria-create', victoriaCreateMode);
   syncPublishCatPrompt();
   syncPublishCharCounts();
 }
+
+function setVictoriaCreateMode(on) {
+  victoriaCreateMode = !!on && document.body.classList.contains('is-v5');
+  setSwitch(debugVictoriaCreate, victoriaCreateMode);
+  if (debugVictoriaCreate) debugVictoriaCreate.classList.toggle('is-on', victoriaCreateMode);
+  syncPublishSheetCopy();
+}
+window.setVictoriaCreateMode = setVictoriaCreateMode;
 
 function syncPublishCatPrompt() {
   if (!publishCatPrompt) return;
@@ -4191,6 +4221,9 @@ debugSpoof.addEventListener('click', () => setSpoofWording(!spoofWording));
 debugDragMode.addEventListener('click', () => setDragMode(!dragMode));
 if (debugSubcats) {
   debugSubcats.addEventListener('click', () => setSubcatsMode(!subcatsMode));
+}
+if (debugVictoriaCreate) {
+  debugVictoriaCreate.addEventListener('click', () => setVictoriaCreateMode(!victoriaCreateMode));
 }
 
 function setAppPagesMode(on) {

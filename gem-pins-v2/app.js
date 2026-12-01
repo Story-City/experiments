@@ -1,10 +1,13 @@
-/* GEM-PINS-V2-v36 — Category ids align with location-gems (eat). */
+/* GEM-PINS-V2-v37 — V5 trio disc (All / Liked / Holo) behind debug; layout unchanged. */
 if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('is-embed');
 import { CATS, COPY, LOVE, NAMES, OWNERS, PHOTOS, RARITY } from '../gem-pins/data.js';
 import { pinSvg } from '../gem-pins/gems.js';
 import { ART } from '../gem-pins/gem-art.js';
 
 const $ = (id) => document.getElementById(id);
+/** V5: Victoria’s Disc haze with only All gems · Liked gems · Holo gems (yours). */
+const isV5Trio = new URLSearchParams(location.search).get('trio') === '1';
+let discVisible = true;
 const DENSITY = 40;
 /** V1 rarityBy none — every pin the same size; keep uploaded category gems */
 const PIN_SIZE = 28;
@@ -165,6 +168,13 @@ function bookmarkMark() {
 }
 
 function stops() {
+  if (isV5Trio) {
+    return [
+      { id: 'all', label: labelOf('all') },
+      { id: 'liked', label: 'Liked gems' },
+      { id: 'mine', label: 'Holo gems' },
+    ];
+  }
   return [
     { id: 'all', label: labelOf('all') },
     ...FILTER_CATS.map((c) => ({ id: c.id, label: c.label, match: c.match, art: c.art })),
@@ -521,7 +531,7 @@ function paintBar() {
   const cornerDisc = isCornerDiscLayout();
   $('rollerWrap').hidden = !rollerVisible || topDisc || cornerDisc;
   const discStage = $('discStage');
-  if (discStage) discStage.hidden = !topDisc;
+  if (discStage) discStage.hidden = !topDisc || !discVisible;
   const cornerWrap = $('cornerDiscWrap');
   if (cornerWrap) cornerWrap.hidden = !cornerDisc;
   /* Disc: no separate legend — title sits under the selected gem on the arc */
@@ -1358,7 +1368,18 @@ window.addEventListener('message', (e) => {
   if (data.type === 'gem-pins-reset-filter') resetFilter();
   if (data.type === 'gem-pins-spoof') setSpoofWording(!!data.spoof);
   if (data.type === 'gem-pins-filter-layout') setFilterLayout(data.layout);
+  if (data.type === 'gem-pins-disc-visible') {
+    discVisible = data.show !== false;
+    paintBar();
+  }
 });
+
+if (isV5Trio) {
+  wording.explain.mine = '[your hollow gems]';
+  SPOOF_LABELS.explain.mine = 'Your hollow gems';
+  wording.explain.liked = '[gems you hearted]';
+  setFilterLayout('disc-haze');
+}
 
 let panMoved = false;
 let dragging = false;

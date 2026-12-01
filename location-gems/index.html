@@ -18,7 +18,7 @@
     size-adjust: 120%;
   }
 </style>
-<link rel="stylesheet" href="app.css?v=175">
+<link rel="stylesheet" href="app.css?v=176">
 <link rel="stylesheet" href="../shared/gem-tabbar/tabbar.css?v=17">
 <meta http-equiv="Cache-Control" content="no-cache">
   <link rel="stylesheet" href="../shared/versions/versions.css?v=3">
@@ -71,6 +71,13 @@
             <span class="switch-knob" aria-hidden="true"></span>
           </button>
         </div>
+        <div class="tool-toggle v5-only">
+          <span>Victoria create</span>
+          <button type="button" class="switch" id="debugVictoriaCreate" role="switch" aria-checked="false" aria-label="Victoria create">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="tool-note v5-only">V5 debug — your title, description, smaller note, and Save. Off keeps Melissa’s publish wording.</p>
         <p class="hint" id="hint">Press + hold a card, then swipe.</p>
       </section>
 
@@ -548,7 +555,7 @@
   </main>
 
   <p class="meta" id="hubMeta">
-    LOCATION-GEMS-HUB-v174 · V1. Figma gems, no rarity.
+    LOCATION-GEMS-HUB-v176 · V1. Figma gems, no rarity.
   </p>
     </div>
 
@@ -645,8 +652,8 @@
     </aside>
   </div>
   <script src="corner-ribbon.js?v=109"></script>
-  <script src="../shared/gem-tabbar/tabbar.js?v=14"></script>
-  <script src="app.js?v=175"></script>
+  <script src="../shared/gem-tabbar/tabbar.js?v=17"></script>
+  <script src="app.js?v=176"></script>
   <script type="module">
     import { mountVersions } from '../shared/versions/versions.js?v=3';
     mountVersions({
@@ -658,11 +665,9 @@
         { id: 'v2', label: 'V2', note: 'Keeps rarity: aquamarine, moonstone, topaz, opal, diamond.' },
         { id: 'v3', label: 'V3', note: 'Melissa’s' },
         { id: 'v4', label: 'V4', note: 'Full page-anchor list (Melissa included); Cascade + Polaroid seeds; subcategories on. Default for handoff.' },
-        { id: 'v5', label: 'V5', note: 'Melissa’s copy of V4 (1 Dec): the category picker without the cards, just the gems with labels below.' },
+        { id: 'v5', label: 'V5', note: 'Melissa’s gem labels (no cards). Victoria create (title, description, Save) stays behind debug.' },
       ],
-      // V3 (Melissa, 27 Nov) locks her no-camera top. V4 keeps Victoria’s full haze list —
-      // Melissa is one pickable option, not a forced layout.
-      // V5 (Melissa, 1 Dec) is V4 with the category picker's cards taken away.
+      // V3 locks Melissa’s no-camera top. V4 keeps Victoria’s haze list. V5 = Melissa picker + Victoria create debug.
       onPick: (base) => {
         const v4Build = base === 'v4' || base === 'v5';
         document.body.classList.toggle('is-v3', base === 'v3');
@@ -671,6 +676,9 @@
         setHubEdition(base === 'v3' || v4Build ? 'v1' : base);
         if (v4Build && typeof window.applyV4Defaults === 'function') {
           window.applyV4Defaults();
+        }
+        if (typeof window.setVictoriaCreateMode === 'function' && base !== 'v5') {
+          window.setVictoriaCreateMode(false);
         }
       },
     });
