@@ -16,7 +16,7 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
 <link rel="stylesheet" href="../shared/gem-tabbar/tabbar.css?v=17">
 </head>
 <body>
-<!-- GEM-PINS-EDITION-v39: V5 trio Disc (All / Liked / Holo) + Disc debug -->
+<!-- GEM-PINS-EDITION-v40: V5 Disc + Victoria create debug on MVP -->
 <button type="button" class="settings-eye" id="settingsEye" aria-pressed="true" aria-label="Hide settings">
   <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
   <svg class="eye-shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M2 12s4-7 10-7c1.7 0 3.2.4 4.5 1.1M22 12s-4 7-10 7c-1.7 0-3.2-.4-4.5-1.1"/><path d="M9.5 9.5a3 3 0 0 0 4.2 4.2"/></svg>
@@ -61,11 +61,18 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
       </div>
       <div class="tool-toggle v5-only">
         <span>Disc haze</span>
-        <button type="button" class="switch is-on" id="debugDisc" role="switch" aria-checked="true" aria-label="Disc haze">
+        <button type="button" class="switch" id="debugDisc" role="switch" aria-checked="false" aria-label="Disc haze">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="tool-note v5-only">V5 only — your Disc with All gems, Liked gems, Holo gems. Flip off to hide it.</p>
+      <p class="tool-note v5-only">V5 only — your Disc with All gems, Liked gems, Holo gems. Flip on to show, off to hide.</p>
+      <div class="tool-toggle v5-only">
+        <span>Victoria create</span>
+        <button type="button" class="switch" id="debugVictoriaCreate" role="switch" aria-checked="false" aria-label="Victoria create">
+          <span class="switch-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="tool-note v5-only">V5 only — your title, description, smaller note, retake on photo, Save. Off keeps Melissa’s create wording.</p>
       <p class="edition-label">Filter layout</p>
       <div class="edition-sheets" role="group" aria-label="Filter layout">
         <button type="button" data-filter-layout="quarter-left" aria-pressed="false" class="v3-only is-fav" title="Favourite, V3 only">Quarter left</button>
@@ -266,11 +273,16 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
   }
   // Versions shown in the frame. V3 is Melissa's copy of V2 (26 Nov), so it uses the same
   // V2 controls (the is-v2 class). Bump a ?v= here when that version's files change.
-const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=3' };
-  let discShown = true;
+const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=4' };
+  let discShown = false;
+  let victoriaCreate = false;
   function sendDiscVisible() {
     if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
     frame.contentWindow.postMessage({ type: 'gem-pins-v5-disc', show: discShown }, '*');
+  }
+  function sendVictoriaCreate() {
+    if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
+    frame.contentWindow.postMessage({ type: 'gem-pins-v5-victoria-create', on: victoriaCreate }, '*');
   }
   function apply(edition) {
     const src = FRAMES[edition];
@@ -286,7 +298,7 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
       showFrame();
       sendSheet();
       sendFilterLayout();
-      if (edition === 'v5') sendDiscVisible();
+      if (edition === 'v5') { sendDiscVisible(); sendVictoriaCreate(); }
     } else {
       frame.classList.remove('is-shown');
     }
@@ -313,7 +325,7 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
     showFrame();
     sendSheet();
     sendFilterLayout();
-    if (frame.dataset.edition === 'v5') sendDiscVisible();
+    if (frame.dataset.edition === 'v5') { sendDiscVisible(); sendVictoriaCreate(); }
   });
   import(`../shared/versions/versions.js?v=3`).then(({ mountVersions }) => mountVersions({
     el: document.getElementById('versionPick'),
@@ -329,6 +341,15 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
       debugDisc.setAttribute('aria-checked', discShown ? 'true' : 'false');
       debugDisc.classList.toggle('is-on', discShown);
       sendDiscVisible();
+    });
+  }
+  const debugVictoriaCreate = document.getElementById('debugVictoriaCreate');
+  if (debugVictoriaCreate) {
+    debugVictoriaCreate.addEventListener('click', () => {
+      victoriaCreate = debugVictoriaCreate.getAttribute('aria-checked') !== 'true';
+      debugVictoriaCreate.setAttribute('aria-checked', victoriaCreate ? 'true' : 'false');
+      debugVictoriaCreate.classList.toggle('is-on', victoriaCreate);
+      sendVictoriaCreate();
     });
   }
   document.querySelectorAll('[data-sheet]').forEach((b) => {

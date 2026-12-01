@@ -35,6 +35,20 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <div class="you-dot" id="youDot" aria-label="You are here"></div>
           </div>
         </div>
+        <!-- Victoria Disc haze (debug): same arc layout as V2, three stops only -->
+        <header class="map-top" id="discTop" hidden>
+          <div class="disc-stage" id="discStage">
+            <svg class="disc-arc" id="discArc" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="disc-arc-glow" d="M 68 36 Q 200 112 332 36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+              <path class="disc-arc-tint" d="M 68 36 Q 200 112 332 36" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" opacity="0.92"/>
+            </svg>
+            <div class="disc-wheel" id="discWheel" role="listbox" aria-label="Filter gems on disc"></div>
+            <div class="disc-caption" id="discCaption">
+              <p class="disc-title" id="discTitle"></p>
+              <p class="disc-note" id="discNote"></p>
+            </div>
+          </div>
+        </header>
       </div>
 
       <button type="button" class="gtb-you" id="profileBtn"><b class="gtb-av" aria-hidden="true">M</b></button>
@@ -114,15 +128,17 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <h2 id="formTitle"></h2>
             <button type="submit" class="text-btn is-strong" id="formSave"></button>
           </header>
-          <div class="form-photo" id="formPhoto"></div>
+          <div class="form-photo" id="formPhoto">
+            <button type="button" class="form-retake" id="formRetake" aria-label="Retake" hidden></button>
+          </div>
           <p class="form-note" id="formPhotoNote"></p>
           <label class="field">
             <span id="nameLabel"></span>
             <input type="text" id="nameInput" maxlength="40" autocomplete="off">
           </label>
-          <label class="field">
+          <label class="field field-line">
             <span id="lineLabel"></span>
-            <input type="text" id="lineInput" maxlength="120" autocomplete="off">
+            <textarea id="lineInput" maxlength="120" rows="3" autocomplete="off"></textarea>
           </label>
           <div class="field">
             <span id="whoLabel"></span>
@@ -164,6 +180,30 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-map-fill="empty" aria-pressed="false">B · Empty map</button>
         </div>
         <p class="gh-note">B is what most people see first: nobody near them has made a gem&nbsp;yet.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Debug</h2>
+        <div class="gh-toggle">
+          <span>Disc haze</span>
+          <button type="button" class="gh-switch" id="debugDisc" role="switch" aria-checked="false" aria-label="Disc haze">
+            <span class="gh-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="gh-note">All gems · Liked gems · Holo gems (yours). Flip off to hide.</p>
+        <div class="gh-toggle">
+          <span>Victoria create</span>
+          <button type="button" class="gh-switch" id="debugVictoriaCreate" role="switch" aria-checked="false" aria-label="Victoria create">
+            <span class="gh-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="gh-note">Your title, description, smaller note, retake on the photo, Save. Off keeps Melissa’s create wording.</p>
+        <div class="gh-toggle">
+          <span>Melissa photo tip</span>
+          <button type="button" class="gh-switch" id="debugPhotoTip" role="switch" aria-checked="false" aria-label="Melissa photo tip">
+            <span class="gh-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="gh-note">Shows “delete the gem and make it again” on edit. Off uses retake on the picture instead.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Start over</h2>

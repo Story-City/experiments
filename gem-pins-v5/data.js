@@ -61,6 +61,7 @@ export const COPY = {
   sharedNote: 'Everyone sees it on their&nbsp;map.',
   pinNote: 'It goes where you&nbsp;stand.',
   photoNote: 'To change the photo, delete the gem and make it&nbsp;again.',
+  retake: 'Retake',
   save: 'Save',
   cancel: 'Cancel',
   deleteGem: 'Delete gem',
@@ -79,4 +80,19 @@ export const COPY = {
   tabs: { home: 'Home', feed: 'Feed', create: 'Create', map: 'Map', library: 'Library', you: 'You' },
   otherTab: 'This mockup shows the Map&nbsp;tab',
   profile: 'Profile',
+  discAll: 'All gems',
+  discLiked: 'Liked gems',
+  discHolo: 'Holo gems',
+  discAllNote: 'Every gem nearby',
+  discLikedNote: 'Gems you hearted',
+  discHoloNote: 'Your hollow gems',
+};
+
+/** Victoria create debug — her wording; Melissa’s COPY stays default when the switch is off. */
+export const VICTORIA_CREATE = {
+  nameLabel: 'Name it',
+  namePlaceholder: 'e.g. The hydrant who cried',
+  lineLabel: 'What makes this spot special?',
+  linePlaceholder: 'It looks like it’s crying. Every single day.',
+  save: 'Save',
 };

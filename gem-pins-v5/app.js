@@ -1,4 +1,4 @@
-const { PHOTOS, YOU_AT, OTHERS, YOURS, COPY } = await import(`./data.js${window.CACHE_V || ''}`);
+const { PHOTOS, YOU_AT, OTHERS, YOURS, COPY, VICTORIA_CREATE } = await import(`./data.js${window.CACHE_V || ''}`);
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -17,6 +17,15 @@ const MAP_FILL_MESSAGE = 'gem-pins-v5-map-fill';
 const GEM_ART = 'img/gem.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
 const OTHER_TABS = ['home', 'feed', 'library', 'you'];
+const DISC_STOPS = [
+  { id: 'all', label: () => COPY.discAll, note: () => COPY.discAllNote, art: GEM_ART },
+  { id: 'liked', label: () => COPY.discLiked, note: () => COPY.discLikedNote, art: GEM_ART },
+  { id: 'holo', label: () => COPY.discHolo, note: () => COPY.discHoloNote, art: GEM_HOLLOW_ART },
+];
+const DISC_PATH = { x0: 68, y0: 36, cx: 200, cy: 112, x1: 332, y1: 36 };
+const DISC_STEP = 48;
+const DISC_PX_PER_DEG = 2.4;
+const RETAKE_SVG = '<svg viewBox="0 0 20 18" width="22" height="20" aria-hidden="true"><path d="M18 1.99927H15L13 -0.000732422H7L5 1.99927H2C1.46957 1.99927 0.960859 2.20998 0.585786 2.58505C0.210714 2.96013 0 3.46883 0 3.99927V15.9993C0 16.5297 0.210714 17.0384 0.585786 17.4135C0.960859 17.7886 1.46957 17.9993 2 17.9993H18C18.5304 17.9993 19.0391 17.7886 19.4142 17.4135C19.7893 17.0384 20 16.5297 20 15.9993V3.99927C20 3.46883 19.7893 2.96013 19.4142 2.58505C19.0391 2.20998 18.5304 1.99927 18 1.99927ZM10 14.9993C8.92 14.9993 7.86 14.6493 7 13.9993L8.44 12.5593C8.91 12.8493 9.45 12.9993 10 12.9993C10.7956 12.9993 11.5587 12.6832 12.1213 12.1206C12.6839 11.558 13 10.7949 13 9.99927C13 9.20362 12.6839 8.44056 12.1213 7.87795C11.5587 7.31534 10.7956 6.99927 10 6.99927C8.74 6.99927 7.6 7.79927 7.18 8.99927H9L6 11.9993L3 8.99927H5.1C5.23084 8.35554 5.48731 7.74393 5.85475 7.19942C6.22219 6.6549 6.69338 6.18818 7.24137 5.82595C7.78936 5.46372 8.40339 5.21309 9.04834 5.0884C9.69328 4.96371 10.3565 4.9674 11 5.09927C12.2152 5.34601 13.2953 6.03547 14.0307 7.03379C14.7661 8.03212 15.1043 9.26809 14.9797 10.5018C14.8551 11.7354 14.2765 12.8788 13.3563 13.7099C12.4361 14.541 11.24 15.0005 10 14.9993Z" fill="#1C90D7"/></svg>';
 // The bar choices in the Gem map pins rail (shared/gem-tabbar keeps them in localStorage); V5 follows them
 const BAR_PREFS = {
   look: { key: 'gem-pins-create-look', values: ['subtle', 'capture', 'camera', 'hunt'] },
@@ -55,17 +64,40 @@ const writePref = (key, value) => {
   try { localStorage.setItem(key, value); } catch (e) { /* private window: the choice lasts until reload */ }
 };
 let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
+let discShown = false;
+let stopId = 'all';
+let discAngle = 0;
+let discAnim = 0;
+let victoriaCreate = false;
+let melissaPhotoTip = false;
 
 function gemImg(hollow) {
   return `<img src="${hollow ? GEM_HOLLOW_ART : GEM_ART}" alt="" decoding="async">`;
 }
 
+function createCopy(key) {
+  if (victoriaCreate && Object.prototype.hasOwnProperty.call(VICTORIA_CREATE, key)) return VICTORIA_CREATE[key];
+  return COPY[key];
+}
+
 function seedGems() {
   nextId = 1;
   const photo = (i) => PHOTOS[i % PHOTOS.length];
-  const others = mapFill === 'empty' ? [] : OTHERS.map((g, i) => ({ ...g, mine: false, shared: true, liked: false, photo: photo(i) }));
+  const others = mapFill === 'empty' ? [] : OTHERS.map((g, i) => ({
+    ...g,
+    mine: false,
+    shared: true,
+    liked: i % 5 === 0,
+    photo: photo(i),
+  }));
   const yours = mapFill === 'empty' ? [] : YOURS.map((g, i) => ({ ...g, mine: true, liked: false, photo: photo(i + 1) }));
   gems = [...others, ...yours].map((g) => ({ ...g, id: nextId++ }));
+}
+
+function shown(g) {
+  if (stopId === 'liked') return g.liked;
+  if (stopId === 'holo') return g.mine && !g.shared;
+  return true;
 }
 
 const gemById = (id) => gems.find((g) => g.id === id);
@@ -79,7 +111,8 @@ function applyView() {
 function drawPins() {
   const box = $('pins');
   box.textContent = '';
-  for (const g of gems) {
+  const list = gems.filter(shown);
+  for (const g of list) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'pin';
@@ -95,7 +128,7 @@ function drawPins() {
   }
   $('youDot').style.left = `${YOU_AT[0] * 100}%`;
   $('youDot').style.top = `${YOU_AT[1] * 100}%`;
-  const empty = gems.length === 0;
+  const empty = list.length === 0;
   $('emptyCard').hidden = !empty;
 }
 
@@ -239,22 +272,35 @@ function openCamera() {
   $('form').hidden = true;
 }
 
-function openForm(gem) {
+function openForm(gem, { keepPhoto = false } = {}) {
   editingId = gem ? gem.id : null;
-  if (gem) draftPhoto = gem.photo;
+  if (gem && !keepPhoto) draftPhoto = gem.photo;
   draftShared = gem ? gem.shared : false;
   $('sheet').hidden = false;
   $('camera').hidden = true;
   $('form').hidden = false;
   $('formTitle').innerHTML = gem ? COPY.editGem : COPY.newGem;
   $('formPhoto').style.backgroundImage = `url(${draftPhoto})`;
-  $('formPhotoNote').hidden = !gem;
+  const showMelissaTip = !!gem && melissaPhotoTip && !victoriaCreate;
+  $('formPhotoNote').hidden = !showMelissaTip;
+  $('formRetake').hidden = showMelissaTip;
   $('pinNote').hidden = !!gem;
   $('deleteBtn').hidden = !gem;
   $('nameInput').value = gem ? gem.name : '';
   $('lineInput').value = gem ? gem.line || '' : '';
+  $('lineInput').rows = victoriaCreate ? 2 : 3;
   paintWho();
   if (!gem) $('nameInput').focus();
+}
+
+function retakePhoto() {
+  const keepEdit = editingId;
+  draftPhoto = PHOTOS[photoTurn % PHOTOS.length];
+  photoTurn += 1;
+  $('cameraView').style.backgroundImage = `url(${draftPhoto})`;
+  $('camera').hidden = false;
+  $('form').hidden = true;
+  editingId = keepEdit;
 }
 
 function paintWho() {
@@ -280,7 +326,7 @@ function saveForm(e) {
   const line = $('lineInput').value.trim();
   if (editingId != null) {
     const g = gemById(editingId);
-    Object.assign(g, { name, line, shared: draftShared });
+    Object.assign(g, { name, line, shared: draftShared, photo: draftPhoto });
     closeSheet();
     openGem(g.id);
     toast(COPY.updatedToast);
@@ -361,15 +407,19 @@ function fillCopy() {
   $('cameraCancel').textContent = COPY.cancel;
   $('shutter').setAttribute('aria-label', COPY.shutter);
   $('formCancel').textContent = COPY.cancel;
-  $('formSave').textContent = COPY.save;
+  $('formSave').textContent = createCopy('save');
   $('formPhotoNote').innerHTML = COPY.photoNote;
-  $('nameLabel').textContent = COPY.nameLabel;
-  $('nameInput').placeholder = COPY.namePlaceholder;
-  $('lineLabel').textContent = COPY.lineLabel;
-  $('lineInput').placeholder = COPY.linePlaceholder;
+  $('formRetake').innerHTML = RETAKE_SVG;
+  $('formRetake').setAttribute('aria-label', COPY.retake);
+  $('nameLabel').textContent = createCopy('nameLabel');
+  $('nameInput').placeholder = createCopy('namePlaceholder');
+  $('lineLabel').textContent = createCopy('lineLabel');
+  $('lineInput').placeholder = createCopy('linePlaceholder');
+  $('lineInput').rows = victoriaCreate ? 2 : 3;
   $('whoLabel').textContent = COPY.whoLabel;
   $('pinNote').innerHTML = COPY.pinNote;
   $('deleteBtn').textContent = COPY.deleteGem;
+  document.body.classList.toggle('is-victoria-create', victoriaCreate);
   const seg = $('whoSeg').querySelectorAll('button');
   seg[0].textContent = COPY.private;
   seg[1].textContent = COPY.shared;
@@ -377,6 +427,156 @@ function fillCopy() {
     t.querySelector(':scope > span:last-child').textContent = COPY.tabs[t.dataset.tab];
     t.setAttribute('aria-label', COPY.tabs[t.dataset.tab]);
   }
+  paintDisc();
+}
+
+function setSwitch(el, on) {
+  if (!el) return;
+  el.setAttribute('aria-checked', on ? 'true' : 'false');
+}
+
+function discPointOnArc(t) {
+  const u = (t + 1) / 2;
+  const omu = 1 - u;
+  const a = omu * omu;
+  const b = 2 * omu * u;
+  const c = u * u;
+  const xSvg = a * DISC_PATH.x0 + b * DISC_PATH.cx + c * DISC_PATH.x1;
+  const ySvg = a * DISC_PATH.y0 + b * DISC_PATH.cy + c * DISC_PATH.y1;
+  return { leftPct: (xSvg / 400) * 100, topPx: ySvg };
+}
+
+function paintDiscAngle(angle) {
+  const wheel = $('discWheel');
+  if (!wheel) return;
+  const n = DISC_STOPS.length;
+  const buttons = [...wheel.querySelectorAll('button')];
+  const idx = nearestDiscIndex(angle, n);
+  buttons.forEach((btn, i) => {
+    let delta = i - idx;
+    if (delta > n / 2) delta -= n;
+    if (delta < -n / 2) delta += n;
+    const pt = discPointOnArc(Math.max(-1, Math.min(1, delta * 0.85)));
+    btn.style.left = `${pt.leftPct}%`;
+    btn.style.top = `${pt.topPx}px`;
+    btn.classList.toggle('is-front', i === idx);
+    btn.style.opacity = i === idx ? '1' : '0.45';
+  });
+  const stop = DISC_STOPS[idx];
+  if (stop) {
+    $('discTitle').textContent = stop.label();
+    $('discNote').textContent = stop.note();
+    $('discStage').style.setProperty('--disc-tint', stop.id === 'liked' ? 'var(--like-hot)' : stop.id === 'holo' ? '#cdd6ea' : 'var(--accent)');
+  }
+}
+
+function nearestDiscIndex(angle, n) {
+  let idx = Math.round(-angle / DISC_STEP);
+  idx %= n;
+  if (idx < 0) idx += n;
+  return idx;
+}
+
+function discAngleForIndex(index) {
+  return -index * DISC_STEP;
+}
+
+function fillDiscWheel() {
+  const wheel = $('discWheel');
+  if (!wheel) return;
+  wheel.replaceChildren();
+  for (const stop of DISC_STOPS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.stop = stop.id;
+    b.setAttribute('role', 'option');
+    b.setAttribute('aria-label', stop.label());
+    b.innerHTML = `<img src="${stop.art}" alt="">`;
+    wheel.append(b);
+  }
+  const idx = Math.max(0, DISC_STOPS.findIndex((s) => s.id === stopId));
+  discAngle = discAngleForIndex(idx);
+  paintDiscAngle(discAngle);
+}
+
+function paintDisc() {
+  const top = $('discTop');
+  if (!top) return;
+  top.hidden = !discShown;
+  setSwitch($('debugDisc'), discShown);
+  if (discShown) fillDiscWheel();
+}
+
+function setDiscShown(on) {
+  discShown = !!on;
+  if (!discShown) stopId = 'all';
+  paintDisc();
+  drawPins();
+}
+
+function setVictoriaCreate(on) {
+  victoriaCreate = !!on;
+  setSwitch($('debugVictoriaCreate'), victoriaCreate);
+  fillCopy();
+  if (!$('form').hidden) openForm(editingId != null ? gemById(editingId) : null);
+}
+
+function setMelissaPhotoTip(on) {
+  melissaPhotoTip = !!on;
+  setSwitch($('debugPhotoTip'), melissaPhotoTip);
+  if (!$('form').hidden) openForm(editingId != null ? gemById(editingId) : null);
+}
+
+function pickDiscStop(id) {
+  stopId = id;
+  const idx = Math.max(0, DISC_STOPS.findIndex((s) => s.id === id));
+  discAngle = discAngleForIndex(idx);
+  paintDiscAngle(discAngle);
+  if (openId != null && !shown(gemById(openId) || {})) {
+    openId = null;
+    $('card').hidden = true;
+  }
+  drawPins();
+}
+
+function bindDisc() {
+  const stage = $('discStage');
+  if (!stage || stage.dataset.bound === '1') return;
+  stage.dataset.bound = '1';
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (!discShown) return;
+    cancelAnimationFrame(discAnim);
+    const btn = e.target.closest('button[data-stop]');
+    drag = { id: e.pointerId, x: e.clientX, start: discAngle, moved: false, btn };
+    try { stage.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const delta = e.clientX - drag.x;
+    if (Math.abs(delta) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    discAngle = drag.start - delta / DISC_PX_PER_DEG;
+    paintDiscAngle(discAngle);
+    const next = DISC_STOPS[nearestDiscIndex(discAngle, DISC_STOPS.length)];
+    if (next && next.id !== stopId) {
+      stopId = next.id;
+      drawPins();
+    }
+  });
+  const end = (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const { moved, btn } = drag;
+    drag = null;
+    if (!moved && btn?.dataset.stop) {
+      pickDiscStop(btn.dataset.stop);
+      return;
+    }
+    const idx = nearestDiscIndex(discAngle, DISC_STOPS.length);
+    pickDiscStop(DISC_STOPS[idx].id);
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
 }
 
 function bind() {
@@ -392,10 +592,17 @@ function bind() {
   $('cameraCancel').addEventListener('click', closeSheet);
   $('shutter').addEventListener('click', () => {
     $('camera').classList.add('is-flash');
-    setTimeout(() => { $('camera').classList.remove('is-flash'); openForm(null); }, FLASH_MS);
+    setTimeout(() => {
+      $('camera').classList.remove('is-flash');
+      openForm(editingId != null ? gemById(editingId) : null, { keepPhoto: true });
+    }, FLASH_MS);
   });
+  $('formRetake').addEventListener('click', retakePhoto);
   $('formCancel').addEventListener('click', closeSheet);
   $('form').addEventListener('submit', saveForm);
+  $('debugDisc')?.addEventListener('click', () => setDiscShown(!discShown));
+  $('debugVictoriaCreate')?.addEventListener('click', () => setVictoriaCreate(!victoriaCreate));
+  $('debugPhotoTip')?.addEventListener('click', () => setMelissaPhotoTip(!melissaPhotoTip));
   for (const b of $('whoSeg').querySelectorAll('button')) {
     b.addEventListener('click', () => { draftShared = b.dataset.shared === 'true'; paintWho(); });
   }
@@ -428,11 +635,16 @@ function bind() {
     const d = e.data || {};
     if (d.type === MAP_FILL_MESSAGE && ['full', 'empty'].includes(d.fill)) setMapFill(d.fill);
     if (d.type === 'gem-pins-v5-reset') reset();
+    if (d.type === 'gem-pins-v5-disc') setDiscShown(d.show !== false);
+    if (d.type === 'gem-pins-v5-victoria-create') setVictoriaCreate(!!d.on);
+    if (d.type === 'gem-pins-v5-photo-tip') setMelissaPhotoTip(!!d.on);
   });
 }
 
 fillCopy();
 paintBar();
 bind();
+bindDisc();
+paintDisc();
 paintRail();
 reset();
