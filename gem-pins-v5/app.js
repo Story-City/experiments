@@ -42,13 +42,14 @@ const DISC_FADE_DEG = 36;
 const DISC_ANIM_MS = 520;
 const NAME_MAX = 40;
 const LINE_MAX = 120;
-/* Tint always matches the front stop icon (All = gem.svg #9370C4 purple) */
+/* Published / All gems: purple (current V5 gem) or white (V2 all-gems). Debug switches this. */
+const PUBLISHED_GEM_PURPLE = '#9370C4';
+const PUBLISHED_GEM_WHITE = '#ffffff';
+const PUBLISHED_GEM_COLORS = ['purple', 'white'];
 const DISC_TINT = {
-  all: '#9370C4',
   liked: 'var(--like-hot)',
   holo: '#cdd6ea',
 };
-const DISC_STYLES = ['colour', 'haze'];
 /* Liked disc stop heart — taken straight from gem-pins-v3 */
 const GEM_STROKE = 1.5;
 const LIKE_PINK_HOT = '#ff7aab';
@@ -94,7 +95,7 @@ const writePref = (key, value) => {
 };
 let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
 let discShown = false;
-let discStyle = 'haze';
+let publishedGemColor = 'purple';
 let stopId = 'all';
 let discAngle = 0;
 let discAnim = 0;
@@ -102,8 +103,13 @@ let victoriaCreate = false;
 let melissaPhotoTip = false;
 let onboardTips = false;
 
+function publishedFill() {
+  return publishedGemColor === 'white' ? PUBLISHED_GEM_WHITE : PUBLISHED_GEM_PURPLE;
+}
+
 function gemImg(hollow) {
-  return `<img src="${hollow ? GEM_HOLLOW_ART : GEM_ART}" alt="" decoding="async">`;
+  if (hollow) return `<img src="${GEM_HOLLOW_ART}" alt="" decoding="async">`;
+  return gemSvg(publishedFill());
 }
 
 function heartMark() {
@@ -115,6 +121,8 @@ function heartMark() {
 
 function discStopArt(stop) {
   if (stop.id === 'liked') return heartMark();
+  if (stop.id === 'all') return gemSvg(publishedFill());
+  if (stop.id === 'holo') return `<img src="${GEM_HOLLOW_ART}" alt="">`;
   return `<img src="${stop.art}" alt="">`;
 }
 
@@ -494,7 +502,8 @@ function setSwitch(el, on) {
 }
 
 function stopDisc(id) {
-  return DISC_TINT[id] || DISC_TINT.all;
+  if (id === 'all') return publishedFill();
+  return DISC_TINT[id] || publishedFill();
 }
 
 function discPeriod(n) {
@@ -637,9 +646,9 @@ function fillDiscWheel() {
   paintDiscAngle(discAngle);
 }
 
-function paintDiscStylePick() {
-  for (const b of document.querySelectorAll('[data-disc-style]')) {
-    b.setAttribute('aria-pressed', String(b.dataset.discStyle === discStyle));
+function paintPublishedGemPick() {
+  for (const b of document.querySelectorAll('[data-published-gem]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.publishedGem === publishedGemColor));
   }
 }
 
@@ -649,11 +658,11 @@ function paintDisc() {
   if (!top) return;
   top.hidden = !discShown;
   if (phone) {
-    phone.classList.toggle('is-layout-disc', discShown && discStyle === 'colour');
-    phone.classList.toggle('is-layout-disc-haze', discShown && discStyle === 'haze');
+    phone.classList.toggle('is-layout-disc', false);
+    phone.classList.toggle('is-layout-disc-haze', discShown);
   }
   setSwitch($('debugDisc'), discShown);
-  paintDiscStylePick();
+  paintPublishedGemPick();
   if (discShown) fillDiscWheel();
 }
 
@@ -664,10 +673,13 @@ function setDiscShown(on) {
   drawPins();
 }
 
-function setDiscStyle(style) {
-  if (!DISC_STYLES.includes(style)) return;
-  discStyle = style;
+function setPublishedGemColor(color) {
+  if (!PUBLISHED_GEM_COLORS.includes(color)) return;
+  publishedGemColor = color;
+  paintPublishedGemPick();
   paintDisc();
+  drawPins();
+  if (openId != null) paintCard();
 }
 
 function paintWhoSegLabels() {
@@ -901,8 +913,8 @@ function bind() {
   $('nameInput').addEventListener('input', paintCharCounts);
   $('lineInput').addEventListener('input', paintCharCounts);
   $('debugDisc')?.addEventListener('click', () => setDiscShown(!discShown));
-  for (const b of document.querySelectorAll('[data-disc-style]')) {
-    b.addEventListener('click', () => setDiscStyle(b.dataset.discStyle));
+  for (const b of document.querySelectorAll('[data-published-gem]')) {
+    b.addEventListener('click', () => setPublishedGemColor(b.dataset.publishedGem));
   }
   $('debugVictoriaCreate')?.addEventListener('click', () => setVictoriaCreate(!victoriaCreate));
   $('debugOnboardTips')?.addEventListener('click', () => setOnboardTips(!onboardTips));
@@ -941,7 +953,7 @@ function bind() {
     if (d.type === MAP_FILL_MESSAGE && ['full', 'empty'].includes(d.fill)) setMapFill(d.fill);
     if (d.type === 'gem-pins-v5-reset') reset();
     if (d.type === 'gem-pins-v5-disc') setDiscShown(d.show !== false);
-    if (d.type === 'gem-pins-v5-disc-style' && DISC_STYLES.includes(d.style)) setDiscStyle(d.style);
+    if (d.type === 'gem-pins-v5-published-gem' && PUBLISHED_GEM_COLORS.includes(d.color)) setPublishedGemColor(d.color);
     if (d.type === 'gem-pins-v5-victoria-create') setVictoriaCreate(!!d.on);
     if (d.type === 'gem-pins-v5-onboard-tips') setOnboardTips(!!d.on);
     if (d.type === 'gem-pins-v5-photo-tip') setMelissaPhotoTip(!!d.on);
