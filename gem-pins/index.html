@@ -44,11 +44,11 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="tool-note">All gems · Liked gems · Holo gems. Flip on to show, off to hide.</p>
-      <p class="tool-note">Published gems colour (map + All on the disc):</p>
-      <div class="edition-sheets" role="group" aria-label="Published gem colour" id="publishedGemPick">
-        <button type="button" data-published-gem="purple" aria-pressed="true">Purple</button>
-        <button type="button" data-published-gem="white" aria-pressed="false">White</button>
+      <p class="tool-note">All gems · Liked gems · Holo gems. Flip on to show, off to hide. Disc haze stays as your Disc.</p>
+      <p class="tool-note">Published gems colour (All stop + shared map gems):</p>
+      <div class="edition-sheets" role="group" aria-label="Published gems colour" id="publishedColourPick">
+        <button type="button" data-published-colour="purple" aria-pressed="true">Purple</button>
+        <button type="button" data-published-colour="white" aria-pressed="false">White</button>
       </div>
       <div class="tool-toggle">
         <span>Victoria create</span>
@@ -288,16 +288,16 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
   // V2 controls (the is-v2 class). Bump a ?v= here when that version's files change.
 const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=10' };
   let discShown = false;
-  let publishedGemColor = 'purple';
+  let publishedColour = 'purple';
   let victoriaCreate = false;
   let onboardTips = false;
   function sendDiscVisible() {
     if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
     frame.contentWindow.postMessage({ type: 'gem-pins-v5-disc', show: discShown }, '*');
   }
-  function sendPublishedGemColor() {
+  function sendPublishedColour() {
     if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
-    frame.contentWindow.postMessage({ type: 'gem-pins-v5-published-gem', color: publishedGemColor }, '*');
+    frame.contentWindow.postMessage({ type: 'gem-pins-v5-published-colour', colour: publishedColour }, '*');
   }
   function sendVictoriaCreate() {
     if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
@@ -321,7 +321,7 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
       showFrame();
       sendSheet();
       sendFilterLayout();
-      if (edition === 'v5') { sendDiscVisible(); sendPublishedGemColor(); sendVictoriaCreate(); sendOnboardTips(); }
+      if (edition === 'v5') { sendDiscVisible(); sendPublishedColour(); sendVictoriaCreate(); sendOnboardTips(); }
     } else {
       frame.classList.remove('is-shown');
     }
@@ -348,7 +348,7 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
     showFrame();
     sendSheet();
     sendFilterLayout();
-    if (frame.dataset.edition === 'v5') { sendDiscVisible(); sendPublishedGemColor(); sendVictoriaCreate(); sendOnboardTips(); }
+    if (frame.dataset.edition === 'v5') { sendDiscVisible(); sendPublishedColour(); sendVictoriaCreate(); sendOnboardTips(); }
   });
   import(`../shared/versions/versions.js?v=3`).then(({ mountVersions }) => mountVersions({
     el: document.getElementById('versionPick'),
@@ -366,13 +366,13 @@ const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '..
       sendDiscVisible();
     });
   }
-  document.querySelectorAll('[data-published-gem]').forEach((b) => {
+  document.querySelectorAll('[data-published-colour]').forEach((b) => {
     b.addEventListener('click', () => {
-      publishedGemColor = b.dataset.publishedGem;
-      document.querySelectorAll('[data-published-gem]').forEach((n) => {
-        n.setAttribute('aria-pressed', String(n.dataset.publishedGem === publishedGemColor));
+      publishedColour = b.dataset.publishedColour;
+      document.querySelectorAll('[data-published-colour]').forEach((n) => {
+        n.setAttribute('aria-pressed', String(n.dataset.publishedColour === publishedColour));
       });
-      sendPublishedGemColor();
+      sendPublishedColour();
     });
   });
   const debugVictoriaCreate = document.getElementById('debugVictoriaCreate');

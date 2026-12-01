@@ -15,6 +15,7 @@ const FLASH_MS = 220;
 const MAP_FILL_KEY = 'gem-pins-v5-map-fill';
 const MAP_FILL_MESSAGE = 'gem-pins-v5-map-fill';
 const GEM_ART = 'img/gem.svg';
+const GEM_ART_WHITE = 'img/gem-white.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
 const OTHER_TABS = ['home', 'feed', 'library', 'you'];
 /* Public jam gem mark — same paths / fill as location-gems management tabs */
@@ -24,9 +25,13 @@ const GEM_TABLE = 'M7 1.5H17L15 7.5H9Z';
 const GEM_SHADE = 'M9 7.5H15L12 20.5Z';
 const GEM_FACETS = 'M9 7.5L12 20.5L15 7.5M1.5 7.5H22.5';
 const GEM_STROKE_MARK = 1.5;
+const PUBLISHED_COLOURS = {
+  purple: { tint: '#9370C4', art: GEM_ART },
+  white: { tint: '#ffffff', art: GEM_ART_WHITE },
+};
 const DISC_STOPS = [
-  { id: 'all', label: () => COPY.discAll, note: () => COPY.discAllNote, art: GEM_ART },
-  { id: 'liked', label: () => COPY.discLiked, note: () => COPY.discLikedNote, art: GEM_ART },
+  { id: 'all', label: () => COPY.discAll, note: () => COPY.discAllNote },
+  { id: 'liked', label: () => COPY.discLiked, note: () => COPY.discLikedNote },
   { id: 'holo', label: () => COPY.discHolo, note: () => COPY.discHoloNote, art: GEM_HOLLOW_ART },
 ];
 /* Disc motion constants taken straight from gem-pins-v3 (Disc haze); only the stop list above is trimmed */
@@ -42,14 +47,6 @@ const DISC_FADE_DEG = 36;
 const DISC_ANIM_MS = 520;
 const NAME_MAX = 40;
 const LINE_MAX = 120;
-/* Published / All gems: purple (current V5 gem) or white (V2 all-gems). Debug switches this. */
-const PUBLISHED_GEM_PURPLE = '#9370C4';
-const PUBLISHED_GEM_WHITE = '#ffffff';
-const PUBLISHED_GEM_COLORS = ['purple', 'white'];
-const DISC_TINT = {
-  liked: 'var(--like-hot)',
-  holo: '#cdd6ea',
-};
 /* Liked disc stop heart — taken straight from gem-pins-v3 */
 const GEM_STROKE = 1.5;
 const LIKE_PINK_HOT = '#ff7aab';
@@ -95,7 +92,7 @@ const writePref = (key, value) => {
 };
 let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
 let discShown = false;
-let publishedGemColor = 'purple';
+let publishedColour = 'purple';
 let stopId = 'all';
 let discAngle = 0;
 let discAnim = 0;
@@ -103,13 +100,12 @@ let victoriaCreate = false;
 let melissaPhotoTip = false;
 let onboardTips = false;
 
-function publishedFill() {
-  return publishedGemColor === 'white' ? PUBLISHED_GEM_WHITE : PUBLISHED_GEM_PURPLE;
+function publishedLook() {
+  return PUBLISHED_COLOURS[publishedColour] || PUBLISHED_COLOURS.purple;
 }
 
 function gemImg(hollow) {
-  if (hollow) return `<img src="${GEM_HOLLOW_ART}" alt="" decoding="async">`;
-  return gemSvg(publishedFill());
+  return `<img src="${hollow ? GEM_HOLLOW_ART : publishedLook().art}" alt="" decoding="async">`;
 }
 
 function heartMark() {
@@ -121,9 +117,14 @@ function heartMark() {
 
 function discStopArt(stop) {
   if (stop.id === 'liked') return heartMark();
-  if (stop.id === 'all') return gemSvg(publishedFill());
   if (stop.id === 'holo') return `<img src="${GEM_HOLLOW_ART}" alt="">`;
-  return `<img src="${stop.art}" alt="">`;
+  return `<img src="${publishedLook().art}" alt="">`;
+}
+
+function stopDisc(id) {
+  if (id === 'liked') return 'var(--like-hot)';
+  if (id === 'holo') return '#cdd6ea';
+  return publishedLook().tint;
 }
 
 function gemSvg(fill) {
@@ -501,11 +502,6 @@ function setSwitch(el, on) {
   el.setAttribute('aria-checked', on ? 'true' : 'false');
 }
 
-function stopDisc(id) {
-  if (id === 'all') return publishedFill();
-  return DISC_TINT[id] || publishedFill();
-}
-
 function discPeriod(n) {
   return (n || 1) * DISC_STEP;
 }
@@ -646,9 +642,9 @@ function fillDiscWheel() {
   paintDiscAngle(discAngle);
 }
 
-function paintPublishedGemPick() {
-  for (const b of document.querySelectorAll('[data-published-gem]')) {
-    b.setAttribute('aria-pressed', String(b.dataset.publishedGem === publishedGemColor));
+function paintPublishedColourPick() {
+  for (const b of document.querySelectorAll('[data-published-colour]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.publishedColour === publishedColour));
   }
 }
 
@@ -658,11 +654,11 @@ function paintDisc() {
   if (!top) return;
   top.hidden = !discShown;
   if (phone) {
-    phone.classList.toggle('is-layout-disc', false);
     phone.classList.toggle('is-layout-disc-haze', discShown);
+    phone.classList.remove('is-layout-disc');
   }
   setSwitch($('debugDisc'), discShown);
-  paintPublishedGemPick();
+  paintPublishedColourPick();
   if (discShown) fillDiscWheel();
 }
 
@@ -673,13 +669,16 @@ function setDiscShown(on) {
   drawPins();
 }
 
-function setPublishedGemColor(color) {
-  if (!PUBLISHED_GEM_COLORS.includes(color)) return;
-  publishedGemColor = color;
-  paintPublishedGemPick();
-  paintDisc();
+function setPublishedColour(colour) {
+  if (!Object.prototype.hasOwnProperty.call(PUBLISHED_COLOURS, colour)) return;
+  publishedColour = colour;
+  paintPublishedColourPick();
+  if (discShown) fillDiscWheel();
   drawPins();
-  if (openId != null) paintCard();
+  if (openId != null) {
+    const g = gemById(openId);
+    if (g) $('cardGem').innerHTML = gemImg(g.mine && !g.shared);
+  }
 }
 
 function paintWhoSegLabels() {
@@ -913,8 +912,8 @@ function bind() {
   $('nameInput').addEventListener('input', paintCharCounts);
   $('lineInput').addEventListener('input', paintCharCounts);
   $('debugDisc')?.addEventListener('click', () => setDiscShown(!discShown));
-  for (const b of document.querySelectorAll('[data-published-gem]')) {
-    b.addEventListener('click', () => setPublishedGemColor(b.dataset.publishedGem));
+  for (const b of document.querySelectorAll('[data-published-colour]')) {
+    b.addEventListener('click', () => setPublishedColour(b.dataset.publishedColour));
   }
   $('debugVictoriaCreate')?.addEventListener('click', () => setVictoriaCreate(!victoriaCreate));
   $('debugOnboardTips')?.addEventListener('click', () => setOnboardTips(!onboardTips));
@@ -953,7 +952,7 @@ function bind() {
     if (d.type === MAP_FILL_MESSAGE && ['full', 'empty'].includes(d.fill)) setMapFill(d.fill);
     if (d.type === 'gem-pins-v5-reset') reset();
     if (d.type === 'gem-pins-v5-disc') setDiscShown(d.show !== false);
-    if (d.type === 'gem-pins-v5-published-gem' && PUBLISHED_GEM_COLORS.includes(d.color)) setPublishedGemColor(d.color);
+    if (d.type === 'gem-pins-v5-published-colour') setPublishedColour(d.colour);
     if (d.type === 'gem-pins-v5-victoria-create') setVictoriaCreate(!!d.on);
     if (d.type === 'gem-pins-v5-onboard-tips') setOnboardTips(!!d.on);
     if (d.type === 'gem-pins-v5-photo-tip') setMelissaPhotoTip(!!d.on);
