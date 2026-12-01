@@ -80,12 +80,12 @@ export const COPY = {
   tabs: { home: 'Home', feed: 'Feed', create: 'Create', map: 'Map', library: 'Library', you: 'You' },
   otherTab: 'This mockup shows the Map&nbsp;tab',
   profile: 'Profile',
-  discAll: 'All gems',
-  discLiked: 'Liked gems',
-  discHolo: 'Holo gems',
-  discAllNote: 'Every gem nearby',
-  discLikedNote: 'Gems you hearted',
-  discHoloNote: 'Your hollow gems',
+  discAll: '[all gems]',
+  discLiked: '[liked gems]',
+  discHolo: '[holo gems]',
+  discAllNote: '[explain every gem nearby]',
+  discLikedNote: '[explain gems you hearted]',
+  discHoloNote: '[explain your hollow gems]',
 };
 
 /** Victoria create debug — her wording; Melissa’s COPY stays default when the switch is off. */
