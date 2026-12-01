@@ -1,4 +1,8 @@
-const { PHOTOS, YOU_AT: YOU_RAW, OTHERS, YOURS, STORY_PINS, STORY_CLUSTER, STEPS, COPY } = await import(`./data.js${window.CACHE_V || ''}`);
+const {
+  PHOTOS, YOU_AT: YOU_RAW, OTHERS, YOURS, OTHER_LIKES, YOUR_LIKES, STORY_PINS, STORY_CLUSTER, STEPS,
+  VERSIONS, DEFAULT_VERSION, VERSION_COPY, COPY: BASE_COPY,
+} = await import(`./data.js${window.CACHE_V || ''}`);
+const { mountVersions } = await import(`../shared/versions/versions.js${window.CACHE_V || ''}`);
 
 const $ = (id) => document.getElementById(id);
 // The stories drawer covers the bottom of the map, so sample places sit in the band above it
@@ -24,6 +28,12 @@ const TOAST_MS = 2400;
 const MAP_FILL_KEY = 'location-gems-v1-map-fill';
 const GEM_ART = 'img/gem.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
+const VERSION_SLUG = 'location-gems-v1';
+const LIKES_VERSION = 'v2';
+const OTHER_TABS = ['home', 'feed', 'stories', 'library'];
+
+let version = DEFAULT_VERSION;
+let COPY = BASE_COPY;
 
 let gems = [];
 let nextId = 1;
@@ -58,8 +68,8 @@ function gemImg(hollow) {
 function seedGems() {
   nextId = 1;
   const photo = (i) => PHOTOS[i % PHOTOS.length];
-  const others = mapFill === 'empty' ? [] : OTHERS.map((g, i) => ({ ...g, at: place(g.at), mine: false, shared: true, photo: photo(i) }));
-  const yours = mapFill === 'empty' ? [] : YOURS.map((g, i) => ({ ...g, at: place(g.at), mine: true, photo: photo(i + 1) }));
+  const others = mapFill === 'empty' ? [] : OTHERS.map((g, i) => ({ ...g, at: place(g.at), mine: false, shared: true, photo: photo(i), likes: OTHER_LIKES[i] || 0, liked: false }));
+  const yours = mapFill === 'empty' ? [] : YOURS.map((g, i) => ({ ...g, at: place(g.at), mine: true, photo: photo(i + 1), likes: YOUR_LIKES[i] || 0, liked: false }));
   gems = [...others, ...yours].map((g) => ({ ...g, id: nextId++ }));
 }
 
@@ -177,12 +187,30 @@ function paintCard() {
   $('cardLine').hidden = !g.line;
   $('cardWho').textContent = g.mine ? COPY.yours(g.shared) : COPY.by(g.by);
   $('cardWho').classList.toggle('is-yours', g.mine);
+  paintLike(g);
   $('editBtn').hidden = !g.mine;
   $('reportBtn').hidden = g.mine;
   const nav = $('navBtn');
   nav.textContent = navigating ? COPY.cancelNav : COPY.navigate;
   nav.classList.toggle('is-cancel', navigating);
   nav.hidden = mins < 1;
+}
+
+function paintLike(g) {
+  const like = $('likeBtn');
+  like.hidden = version !== LIKES_VERSION || !g.shared;
+  like.disabled = g.mine;
+  like.setAttribute('aria-pressed', String(g.liked));
+  like.setAttribute('aria-label', `${g.liked ? COPY.liked : COPY.like}, ${g.likes}`);
+  $('likeCount').textContent = String(g.likes);
+}
+
+function toggleLike() {
+  const g = gemById(openId);
+  if (!g || g.mine) return;
+  g.liked = !g.liked;
+  g.likes += g.liked ? 1 : -1;
+  paintLike(g);
 }
 
 function routePath(g) {
@@ -318,7 +346,7 @@ function saveForm(e) {
     toast(COPY.updatedToast);
     return;
   }
-  const g = { id: nextId++, name, line, shared: draftShared, mine: true, photo: draftPhoto, at: [...YOU_AT] };
+  const g = { id: nextId++, name, line, shared: draftShared, mine: true, photo: draftPhoto, at: [...YOU_AT], likes: 0, liked: false };
   gems.push(g);
   closeSheet();
   openGem(g.id);
@@ -356,6 +384,7 @@ function reset() {
 
 function fillCopy() {
   $('pageLede').innerHTML = COPY.lede;
+  $('scopeNote').innerHTML = COPY.scope;
   $('emptyTitle').innerHTML = COPY.emptyTitle;
   $('emptyBody').innerHTML = COPY.emptyBody;
   $('drawerTitle').textContent = COPY.drawerTitle;
@@ -391,6 +420,7 @@ function bind() {
   $('screen').addEventListener('click', () => { if (openId != null) closeCard(); });
   $('cardClose').addEventListener('click', closeCard);
   $('navBtn').addEventListener('click', () => (navigating ? cancelNav() : startNav()));
+  $('likeBtn').addEventListener('click', toggleLike);
   $('editBtn').addEventListener('click', () => openForm(gemById(openId)));
   $('reportBtn').addEventListener('click', () => {
     const id = openId;
@@ -420,7 +450,7 @@ function bind() {
     if (fn) fn();
   });
   for (const t of document.querySelectorAll('.tab')) {
-    if (t.dataset.tab === 'home' || t.dataset.tab === 'stories') t.addEventListener('click', () => toast(COPY.otherTab));
+    if (OTHER_TABS.includes(t.dataset.tab)) t.addEventListener('click', () => toast(COPY.otherTab));
   }
   $('profileBtn').addEventListener('click', () => toast(COPY.otherTab));
   $('fitBtn').addEventListener('click', () => animateView({ z: 1, x: 0, y: 0 }));
@@ -435,9 +465,16 @@ function bind() {
   $('resetBtn').addEventListener('click', reset);
 }
 
-fillCopy();
+function setVersion(id) {
+  version = id;
+  COPY = { ...BASE_COPY, ...(VERSION_COPY[id] || {}) };
+  $('phone').dataset.version = id;
+  fillCopy();
+  reset();
+}
+
 bind();
 paintRail();
 drawStoryPins();
 drawSteps();
-reset();
+mountVersions({ el: $('versions'), slug: VERSION_SLUG, versions: VERSIONS, defaultId: DEFAULT_VERSION, onPick: setVersion });

@@ -39,7 +39,33 @@ export const YOURS = [
   { name: 'Lost-mitten fence', line: 'Every lost mitten ends up here.', shared: false, at: [0.56, 0.7] },
 ];
 
+// Likes on each gem, in the same order as OTHERS and YOURS (barebones version only; private gems get none)
+export const OTHER_LIKES = [12, 31, 7, 48, 5, 19, 23, 9, 14, 3, 27, 11, 6, 17, 21, 8];
+export const YOUR_LIKES = [0, 4, 0];
+
+// The versions in the switcher. v1 = the V1 plan; v2 = the barebones list from Daniel's thread (Dec 1)
+export const VERSIONS = [
+  { id: 'v1', label: 'V1', note: 'V1 plan: Home · Stories · Create · Map, Feed and Library in one Stories tab. No likes.' },
+  { id: 'v2', label: 'V2', note: 'Barebones (Daniel’s list, Dec 1): Home · Feed · Create · Map · Library, likes on the card.' },
+];
+export const DEFAULT_VERSION = 'v2';
+
+// Words that change in a version; anything not listed comes from COPY
+export const VERSION_COPY = {
+  v2: {
+    lede: 'Barebones: make a gem, see it on the map, go&nbsp;to&nbsp;it, like&nbsp;it.',
+    nameLabel: 'Title',
+    namePlaceholder: 'What did you find?',
+    lineLabel: 'Description (optional)',
+    linePlaceholder: 'What makes it worth the walk?',
+    scope: 'Daniel’s barebones list (Dec 1): Create in the bar next to Home, Feed, Map and Library. Make a gem (title, description, photo, where you stand), see gems on the map, Navigate in the app, Like. Kept from the V1 plan: Private / Shared, Edit and Delete your own, Report someone else’s.',
+  },
+};
+
 export const COPY = {
+  scope: 'The app’s Map tab as it is today (map, profile, map buttons, stories drawer, steps arch, floating bar), with V1’s bar: Home, Stories (Feed and Library in one, with a bookshelf / feed switch), Create and Map. Gems: Victoria’s gem, her hollow gem when private. Tap for the card, Navigate in the app, Create, Edit or Delete your own, Report someone else’s.',
+  like: 'Like',
+  liked: 'Liked',
   title: 'Location Gems V1',
   lede: 'The MVP: find gems on the map, go&nbsp;to&nbsp;them, and make your&nbsp;own.',
   minAway: (n) => `${n} min away`,
@@ -85,7 +111,7 @@ export const COPY = {
   deletedToast: 'Gem deleted',
   reportedToast: 'Reported. Thanks for telling&nbsp;us.',
   nameNeeded: 'Give it a name&nbsp;first',
-  tabs: { home: 'Home', stories: 'Stories', create: 'Create', map: 'Map' },
+  tabs: { home: 'Home', feed: 'Feed', stories: 'Stories', create: 'Create', map: 'Map', library: 'Library' },
   otherTab: 'This mockup shows the Map&nbsp;tab',
   drawerTitle: 'Adventures Closest to Me',
   storyTitle: '[nearby story]',

@@ -719,3 +719,25 @@ body:not(.is-embed) .gh-workspace > .phone { width: var(--phone-w); max-width: c
 }
 .tab svg { width: 23px; height: 23px; }
 .tab.is-on { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+/* —— Versions: which tabs show, and likes (barebones version) —— */
+.phone[data-version="v1"] .tab[data-only="v2"],
+.phone[data-version="v2"] .tab[data-only="v1"] { display: none; }
+.phone[data-version="v2"] .tab { padding: 5px 13px; }
+.like-btn {
+  flex: none;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+.like-btn svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
+.like-btn[aria-pressed="true"] svg { fill: #ff5a8a; stroke: #ff5a8a; }
+.like-btn:disabled { opacity: 0.7; }
