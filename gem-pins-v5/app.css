@@ -106,14 +106,14 @@ body.is-published-white .pin:not(.is-selected) {
 }
 body.is-published-white .gem-card {
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 58%),
+    radial-gradient(100% 70% at 0% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 50%),
     var(--bg);
 }
 body.is-published-white .kicker-gem img {
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.55));
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.28));
 }
 body.is-published-white .kicker {
-  background: linear-gradient(105deg, #ffffff 0%, #f3eefc 48%, #e6dff4 100%);
+  background: linear-gradient(105deg, #ffffff 0%, #f0ebf8 52%, #ddd5ee 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -487,11 +487,12 @@ body.is-published-white .kicker {
   top: auto;
   bottom: calc(100% - var(--y) + var(--r) + 10px);
 }
-/* Victoria create desc tip — approved tip.png chrome, absolute overlay (no layout shift) */
+/* Victoria create desc tip — approved tip.png chrome, absolute overlay (no layout shift).
+   Height sits just under the photo / over the name field (Victoria’s second-tip mark). */
 .phone > .form-desc-tip {
   left: 18px;
   right: 18px;
-  top: 42%;
+  top: 30%;
   z-index: 37;
   max-width: none;
   width: auto;
