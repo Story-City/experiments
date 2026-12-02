@@ -19,7 +19,7 @@ const GEM_ART_WHITE = 'img/gem-white.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
 const OTHER_TABS = ['home', 'feed', 'library', 'you'];
 /* Public jam gem mark — same paths / fill as location-gems management tabs */
-const PUBLIC_GEM_FILL = '#00c2ff';
+const PUBLIC_GEM_FILL = '#ffffff';
 const GEM_OUTLINE = 'M7 1.5H17L22.5 7.5L12 20.5L1.5 7.5Z';
 const GEM_TABLE = 'M7 1.5H17L15 7.5H9Z';
 const GEM_SHADE = 'M9 7.5H15L12 20.5Z';
@@ -360,6 +360,7 @@ function openCamera() {
   $('sheet').hidden = false;
   $('camera').hidden = false;
   $('form').hidden = true;
+  paintProfileOnMap();
   showCameraTake();
 }
 
@@ -370,6 +371,7 @@ function openForm(gem, { keepPhoto = false } = {}) {
   $('sheet').hidden = false;
   $('camera').hidden = true;
   $('form').hidden = false;
+  paintProfileOnMap();
   $('formTitle').innerHTML = gem ? COPY.editGem : COPY.newGem;
   $('formPhoto').style.backgroundImage = `url(${draftPhoto})`;
   const showMelissaTip = !!gem && melissaPhotoTip && !victoriaCreate;
@@ -416,6 +418,7 @@ function paintWho() {
 function closeSheet() {
   $('sheet').hidden = true;
   editingId = null;
+  paintProfileOnMap();
 }
 
 function gemFocusView(g) {
@@ -513,8 +516,14 @@ function paintBar() {
   nav.classList.toggle('is-spread', width === 'spread');
   nav.classList.toggle('has-you-tab', you === 'tab');
   $('tabYou').hidden = you !== 'tab';
-  $('profileBtn').hidden = you === 'tab';
   $('profileBtn').classList.toggle('is-left', you === 'left');
+  paintProfileOnMap();
+}
+
+function paintProfileOnMap() {
+  const you = readBarPref(BAR_PREFS.you);
+  const onMap = $('sheet').hidden;
+  $('profileBtn').hidden = you === 'tab' || !onMap;
 }
 
 function fillCopy() {
@@ -531,7 +540,7 @@ function fillCopy() {
     $('cameraRetake').innerHTML = RETAKE_SVG;
     $('cameraRetake').setAttribute('aria-label', COPY.retake);
   }
-  $('formCancel').textContent = COPY.cancel;
+  $('formCancel').setAttribute('aria-label', 'Back');
   $('formSave').textContent = createCopy('save');
   $('formPhotoNote').innerHTML = COPY.photoNote;
   $('formRetake').innerHTML = RETAKE_SVG;

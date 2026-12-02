@@ -147,7 +147,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
         <form class="form" id="form" novalidate>
           <header class="form-head">
-            <button type="button" class="text-btn" id="formCancel"></button>
+            <button type="button" class="form-back" id="formCancel" aria-label="Back">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+            </button>
             <h2 id="formTitle"></h2>
             <span class="form-head-spacer" aria-hidden="true"></span>
           </header>
