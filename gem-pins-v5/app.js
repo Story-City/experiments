@@ -95,7 +95,7 @@ const writePref = (key, value) => {
 };
 let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
 let discShown = true;
-let publishedColour = 'purple';
+let publishedColour = 'white';
 let stopId = 'all';
 let discAngle = 0;
 let discAnim = 0;
@@ -699,6 +699,7 @@ function fillDiscWheel() {
 }
 
 function paintPublishedColourPick() {
+  document.body.classList.toggle('is-published-white', publishedColour === 'white');
   for (const b of document.querySelectorAll('[data-published-colour]')) {
     b.setAttribute('aria-pressed', String(b.dataset.publishedColour === publishedColour));
   }

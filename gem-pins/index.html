@@ -47,8 +47,8 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
       <p class="tool-note">All gems · Liked gems · Holo gems. Flip on to show, off to hide. Disc haze stays as your Disc.</p>
       <p class="tool-note">Published gems colour (All stop + shared map gems):</p>
       <div class="edition-sheets" role="group" aria-label="Published gems colour" id="publishedColourPick">
-        <button type="button" data-published-colour="purple" aria-pressed="true">Purple</button>
-        <button type="button" data-published-colour="white" aria-pressed="false">White</button>
+        <button type="button" data-published-colour="purple" aria-pressed="false">Purple</button>
+        <button type="button" data-published-colour="white" aria-pressed="true">White</button>
       </div>
       <div class="tool-toggle">
         <span>Victoria create</span>
@@ -286,9 +286,9 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
   }
   // Versions shown in the frame. V3 is Melissa's copy of V2 (26 Nov), so it uses the same
   // V2 controls (the is-v2 class). Bump a ?v= here when that version's files change.
-const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=17' };
+const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=18' };
   let discShown = true;
-  let publishedColour = 'purple';
+  let publishedColour = 'white';
   let victoriaCreate = true;
   let onboardTips = true;
   function sendDiscVisible() {
