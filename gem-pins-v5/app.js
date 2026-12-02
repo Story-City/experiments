@@ -52,8 +52,8 @@ const GEM_STROKE = 1.5;
 const LIKE_PINK_HOT = '#ff7aab';
 const HEART_PATH =
   'M15.0007 10.0002C16.2423 8.7835 17.5007 7.32516 17.5007 5.41683C17.5007 4.20125 17.0178 3.03547 16.1582 2.17592C15.2987 1.31638 14.1329 0.833496 12.9173 0.833496C11.4507 0.833496 10.4173 1.25016 9.16732 2.50016C7.91732 1.25016 6.88398 0.833496 5.41732 0.833496C4.20174 0.833496 3.03595 1.31638 2.17641 2.17592C1.31687 3.03547 0.833984 4.20125 0.833984 5.41683C0.833984 7.3335 2.08398 8.79183 3.33398 10.0002L9.16732 15.8335L15.0007 10.0002Z';
-/* App ConfirmScreen camera_retake.svg on StoryCityRoundedIconButton (shared/gem-tabbar) */
-const RETAKE_SVG = '<svg viewBox="0 0 20 18" width="24" height="24" aria-hidden="true"><path d="M18 1.99927H15L13 -0.000732422H7L5 1.99927H2C1.46957 1.99927 0.960859 2.20998 0.585786 2.58505C0.210714 2.96013 0 3.46883 0 3.99927V15.9993C0 16.5297 0.210714 17.0384 0.585786 17.4135C0.960859 17.7886 1.46957 17.9993 2 17.9993H18C18.5304 17.9993 19.0391 17.7886 19.4142 17.4135C19.7893 17.0384 20 16.5297 20 15.9993V3.99927C20 3.46883 19.7893 2.96013 19.4142 2.58505C19.0391 2.20998 18.5304 1.99927 18 1.99927ZM10 14.9993C8.92 14.9993 7.86 14.6493 7 13.9993L8.44 12.5593C8.91 12.8493 9.45 12.9993 10 12.9993C10.7956 12.9993 11.5587 12.6832 12.1213 12.1206C12.6839 11.558 13 10.7949 13 9.99927C13 9.20362 12.6839 8.44056 12.1213 7.87795C11.5587 7.31534 10.7956 6.99927 10 6.99927C8.74 6.99927 7.6 7.79927 7.18 8.99927H9L6 11.9993L3 8.99927H5.1C5.23084 8.35554 5.48731 7.74393 5.85475 7.19942C6.22219 6.6549 6.69338 6.18818 7.24137 5.82595C7.78936 5.46372 8.40339 5.21309 9.04834 5.0884C9.69328 4.96371 10.3565 4.9674 11 5.09927C12.2152 5.34601 13.2953 6.03547 14.0307 7.03379C14.7661 8.03212 15.1043 9.26809 14.9797 10.5018C14.8551 11.7354 14.2765 12.8788 13.3563 13.7099C12.4361 14.541 11.24 15.0005 10 14.9993Z" fill="#1C90D7"/></svg>';
+/* App icon library: mobile-rn refresh_icon.svg (circular retry arrow), not camera_retake */
+const RETAKE_SVG = '<svg viewBox="0 0 14 14" width="22" height="22" aria-hidden="true"><path d="M11.7085 2.29134C10.5001 1.08301 8.8418 0.333008 7.00013 0.333008C3.3168 0.333008 0.341797 3.31634 0.341797 6.99967C0.341797 10.683 3.3168 13.6663 7.00013 13.6663C10.1085 13.6663 12.7001 11.5413 13.4418 8.66634H11.7085C11.0251 10.608 9.17513 11.9997 7.00013 11.9997C4.2418 11.9997 2.00013 9.75801 2.00013 6.99967C2.00013 4.24134 4.2418 1.99967 7.00013 1.99967C8.38346 1.99967 9.6168 2.57467 10.5168 3.48301L7.83346 6.16634H13.6668V0.333008L11.7085 2.29134Z" fill="#CCD2E3"/></svg>';
 const ONBOARD_SPRITE = 'img/gems-onboard-clear.svg';
 // The bar choices in the Gem map pins rail (shared/gem-tabbar keeps them in localStorage); V5 follows them
 const BAR_PREFS = {
@@ -378,7 +378,7 @@ function openForm(gem, { keepPhoto = false } = {}) {
   $('formPhotoNote').hidden = !showMelissaTip;
   /* Retake lives on camera confirm; Melissa edit tip keeps the form retake only when that tip is on */
   $('formRetake').hidden = !showMelissaTip;
-  $('pinNote').hidden = !!gem;
+  $('pinNote').hidden = true;
   $('deleteBtn').hidden = !gem;
   $('nameInput').value = gem ? gem.name : '';
   $('lineInput').value = gem ? gem.line || '' : '';
@@ -551,7 +551,6 @@ function fillCopy() {
   $('lineInput').placeholder = createCopy('linePlaceholder');
   $('lineInput').rows = victoriaCreate ? 2 : 3;
   $('whoLabel').textContent = victoriaCreate ? createCopy('whoLabel') : COPY.whoLabel;
-  $('pinNote').innerHTML = COPY.pinNote;
   $('deleteBtn').textContent = COPY.deleteGem;
   document.body.classList.toggle('is-victoria-create', victoriaCreate);
   paintWhoSegLabels();

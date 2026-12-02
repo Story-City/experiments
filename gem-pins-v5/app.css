@@ -347,7 +347,11 @@ body.is-published-white .kicker {
   font-weight: 800;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
 }
-.camera .gtb-cam-back { top: 40px; }
+.camera .gtb-cam-back {
+  top: 40px;
+  /* Above confirm overlay so the same chevron stays on take + confirm */
+  z-index: 4;
+}
 .camera .gtb-cam-bar { bottom: 48px; }
 .camera-view.is-front { transform: scaleX(-1); }
 .camera .gtb-cam-confirm { background: #0a0618; }
@@ -356,6 +360,13 @@ body.is-published-white .kicker {
   height: 100%;
   background: #111 center / cover no-repeat;
 }
+/* Dark retry — app refresh_icon on raised dark circle (not white camera_retake) */
+.camera .gtb-cam-retake {
+  background: #1a1236;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.camera .gtb-cam-retake:active { background: #241b46; }
+.camera .gtb-cam-retake svg { display: block; }
 .camera .gtb-cam-actions { bottom: 16px; }
 .camera .gtb-btn { width: 100%; }
 
@@ -426,11 +437,12 @@ body.is-published-white .kicker {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  background: #1a1236;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
+.form-retake:active { background: #241b46; }
 .form-retake svg { display: block; }
 .form-photo-address {
   position: absolute;
