@@ -108,9 +108,16 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <button type="button" class="icon-act" id="editBtn">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
             </button>
-            <button type="button" class="icon-act" id="reportBtn">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
-            </button>
+            <!-- Report behind ⋯ — same meatball pattern as location-gems detail-menu -->
+            <div class="card-menu-wrap" id="cardMenuWrap" hidden>
+              <button type="button" class="icon-act card-menu" id="cardMenu" aria-label="More" aria-haspopup="menu" aria-expanded="false">⋯</button>
+              <div class="card-menu-pop" id="cardMenuPop" hidden role="menu">
+                <button type="button" class="card-menu-item" id="reportBtn" role="menuitem">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+                  <span id="reportLab"></span>
+                </button>
+              </div>
+            </div>
           </div>
         </article>
       </section>
@@ -227,61 +234,80 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     </main>
 
     <aside class="gh-rail" aria-label="Options">
-      <section class="gh-block">
-        <h2 class="gh-title">MVP scope</h2>
-        <p class="gh-note">V4 with everything outside the MVP taken out. Kept: Create in the bar (Home, Feed, Create, Map, Library), a gem with title, description, photo and where you stand, private or shared, gems on the map in one look (Victoria’s gem, hollow when private), Navigate, Like, Edit and Delete your own, Report someone else’s.</p>
-        <p class="gh-note">Taken out: categories and their colours, the filter, wishlist, hide, visited, rarity, the slide-out choices, the Gems tab and the bar options.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Map</h2>
-        <div class="gh-pick" role="group" aria-label="Map">
-          <button type="button" data-map-fill="full" aria-pressed="true">A · Gems nearby</button>
-          <button type="button" data-map-fill="empty" aria-pressed="false">B · Empty map</button>
-        </div>
-        <p class="gh-note">B is what most people see first: nobody near them has made a gem&nbsp;yet.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Debug</h2>
-        <div class="gh-toggle">
-          <span>Disc filter</span>
-          <button type="button" class="gh-switch" id="debugDisc" role="switch" aria-checked="true" aria-label="Disc filter">
-            <span class="gh-knob" aria-hidden="true"></span>
-          </button>
-        </div>
-        <p class="gh-note">All gems · Liked gems · Holo gems (yours). Flip off to hide. Disc haze stays as your Disc.</p>
-        <p class="gh-note">Published gems colour (All stop + shared gems on the map):</p>
-        <div class="gh-pick" role="group" aria-label="Published gems colour" id="publishedColourPick">
-          <button type="button" data-published-colour="purple" aria-pressed="false">Purple</button>
-          <button type="button" data-published-colour="white" aria-pressed="true">White</button>
-        </div>
-        <div class="gh-toggle">
-          <span>Victoria create</span>
-          <button type="button" class="gh-switch" id="debugVictoriaCreate" role="switch" aria-checked="true" aria-label="Victoria create">
-            <span class="gh-knob" aria-hidden="true"></span>
-          </button>
-        </div>
-        <p class="gh-note">Your title, description, smaller note, retake on the photo, Save, address pin, tip under description, Private/Public icons. Off keeps Melissa’s create wording.</p>
-        <div class="gh-toggle">
-          <span>Onboarding tips</span>
-          <button type="button" class="gh-switch" id="debugOnboardTips" role="switch" aria-checked="true" aria-label="Onboarding tips">
-            <span class="gh-knob" aria-hidden="true"></span>
-          </button>
-        </div>
-        <p class="gh-note">Approved spotlight tip on Create (Hunt look). Overlay only — does not move the page.</p>
-        <div class="gh-toggle">
-          <span>Melissa photo tip</span>
-          <button type="button" class="gh-switch" id="debugPhotoTip" role="switch" aria-checked="false" aria-label="Melissa photo tip">
-            <span class="gh-knob" aria-hidden="true"></span>
-          </button>
-        </div>
-        <p class="gh-note">Shows “delete the gem and make it again” on edit. Off uses retake on the picture instead.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Start over</h2>
-        <div class="gh-pick">
-          <button type="button" id="resetBtn">Reset the map</button>
-        </div>
-      </section>
+      <div class="gh-pick" role="tablist" aria-label="Rail page">
+        <button type="button" data-rail-page="mvp" aria-pressed="true">MVP</button>
+        <button type="button" data-rail-page="oos" aria-pressed="false">Out of scope</button>
+      </div>
+
+      <div id="railPageMvp">
+        <section class="gh-block">
+          <h2 class="gh-title">MVP scope</h2>
+          <p class="gh-note">V4 with everything outside the MVP taken out. Kept: Create in the bar (Home, Feed, Create, Map, Library), a gem with title, description, photo and where you stand, private or shared, gems on the map in one look (Victoria’s gem, hollow when private), Navigate, Like, Edit and Delete your&nbsp;own.</p>
+          <p class="gh-note">Taken out: categories and their colours, the filter, wishlist, hide, visited, rarity, the slide-out choices, the Gems tab and the bar options. Report and the rest live on Out of&nbsp;scope.</p>
+        </section>
+        <section class="gh-block">
+          <h2 class="gh-title">Map</h2>
+          <div class="gh-pick" role="group" aria-label="Map">
+            <button type="button" data-map-fill="full" aria-pressed="true">A · Gems nearby</button>
+            <button type="button" data-map-fill="empty" aria-pressed="false">B · Empty map</button>
+          </div>
+          <p class="gh-note">B is what most people see first: nobody near them has made a gem&nbsp;yet.</p>
+        </section>
+        <section class="gh-block">
+          <h2 class="gh-title">Start over</h2>
+          <div class="gh-pick">
+            <button type="button" id="resetBtn">Reset the map</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="railPageOos" hidden>
+        <section class="gh-block">
+          <h2 class="gh-title">Out of scope</h2>
+          <p class="gh-note">Everything here is outside the MVP cut. It stays in the prototype so you can still try it, but it is not part of what ships in this&nbsp;slice.</p>
+        </section>
+        <section class="gh-block">
+          <h2 class="gh-title">Report · meatball</h2>
+          <p class="gh-note">Report is not on the primary action row. On someone else’s gem card, open the ⋯ meatball, then Report — same pattern as Location Gems’ detail menu. Your own gems keep Edit on the&nbsp;row.</p>
+          <p class="gh-note">The flag icon stays the Report mark; it only appears inside the&nbsp;menu.</p>
+        </section>
+        <section class="gh-block">
+          <h2 class="gh-title">Debug</h2>
+          <div class="gh-toggle">
+            <span>Disc filter</span>
+            <button type="button" class="gh-switch" id="debugDisc" role="switch" aria-checked="true" aria-label="Disc filter">
+              <span class="gh-knob" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="gh-note">All gems · Liked gems · Holo gems (yours). Flip off to hide. Disc haze stays as your Disc.</p>
+          <p class="gh-note">Published gems colour (All stop + shared gems on the map):</p>
+          <div class="gh-pick" role="group" aria-label="Published gems colour" id="publishedColourPick">
+            <button type="button" data-published-colour="purple" aria-pressed="false">Purple</button>
+            <button type="button" data-published-colour="white" aria-pressed="true">White</button>
+          </div>
+          <div class="gh-toggle">
+            <span>Victoria create</span>
+            <button type="button" class="gh-switch" id="debugVictoriaCreate" role="switch" aria-checked="true" aria-label="Victoria create">
+              <span class="gh-knob" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="gh-note">Your title, description, smaller note, retake on the photo, Save, address pin, tip under description, Private/Public icons. Off keeps Melissa’s create wording.</p>
+          <div class="gh-toggle">
+            <span>Onboarding tips</span>
+            <button type="button" class="gh-switch" id="debugOnboardTips" role="switch" aria-checked="true" aria-label="Onboarding tips">
+              <span class="gh-knob" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="gh-note">Approved spotlight tip on Create (Hunt look). Overlay only — does not move the page.</p>
+          <div class="gh-toggle">
+            <span>Melissa photo tip</span>
+            <button type="button" class="gh-switch" id="debugPhotoTip" role="switch" aria-checked="false" aria-label="Melissa photo tip">
+              <span class="gh-knob" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="gh-note">Shows “delete the gem and make it again” on edit. Off uses retake on the picture instead.</p>
+        </section>
+      </div>
     </aside>
   </div>
 

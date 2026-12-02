@@ -302,6 +302,61 @@ body.is-published-white .kicker {
   background: rgba(23, 12, 53, 0.55);
 }
 .icon-act svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Meatball · Report — location-gems detail-menu pattern, sized to icon-act */
+.card-menu-wrap {
+  position: relative;
+  flex: none;
+}
+.card-menu {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+.card-menu-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 148px;
+  padding: 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--raised) 92%, #000);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  z-index: 5;
+}
+.card-menu-pop[hidden] { display: none !important; }
+.card-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.card-menu-item svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card-menu-item:hover,
+.card-menu-item:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+}
 #card:not([hidden]) ~ .gtb, .phone:has(#card:not([hidden])) .gtb { visibility: hidden; }
 
 /* —— Create / edit sheet —— */

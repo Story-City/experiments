@@ -215,8 +215,28 @@ function openGem(id) {
 function closeCard() {
   if (navigating) cancelNav();
   openId = null;
+  setCardMenuOpen(false);
   $('card').hidden = true;
   drawPins();
+}
+
+function setCardMenuOpen(on) {
+  const pop = $('cardMenuPop');
+  const btn = $('cardMenu');
+  if (!pop || !btn) return;
+  pop.hidden = !on;
+  btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+
+function setRailPage(page) {
+  const mvp = page !== 'oos';
+  const pageMvp = $('railPageMvp');
+  const pageOos = $('railPageOos');
+  if (pageMvp) pageMvp.hidden = !mvp;
+  if (pageOos) pageOos.hidden = mvp;
+  for (const b of document.querySelectorAll('[data-rail-page]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.railPage === (mvp ? 'mvp' : 'oos')));
+  }
 }
 
 function paintCard() {
@@ -234,7 +254,9 @@ function paintCard() {
   $('cardWho').classList.toggle('is-yours', g.mine);
   paintLike(g);
   $('editBtn').hidden = !g.mine;
-  $('reportBtn').hidden = g.mine;
+  const menuWrap = $('cardMenuWrap');
+  if (menuWrap) menuWrap.hidden = g.mine;
+  setCardMenuOpen(false);
   const nav = $('navBtn');
   nav.textContent = navigating ? COPY.cancelNav : COPY.navigate;
   nav.classList.toggle('is-cancel', navigating);
@@ -532,6 +554,9 @@ function fillCopy() {
   $('profileBtn').setAttribute('aria-label', COPY.profile);
   $('editBtn').setAttribute('aria-label', COPY.edit);
   $('reportBtn').setAttribute('aria-label', COPY.report);
+  const reportLab = $('reportLab');
+  if (reportLab) reportLab.textContent = COPY.report;
+  $('cardMenu')?.setAttribute('aria-label', 'More');
   $('cameraHint').innerHTML = COPY.cameraHint;
   $('cameraCancel')?.setAttribute('aria-label', 'Back');
   $('shutter').setAttribute('aria-label', COPY.shutter);
@@ -956,10 +981,23 @@ function bind() {
   $('navBtn').addEventListener('click', () => (navigating ? cancelNav() : startNav()));
   $('likeBtn').addEventListener('click', toggleLike);
   $('editBtn').addEventListener('click', () => openForm(gemById(openId)));
+  $('cardMenu')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setCardMenuOpen(!!$('cardMenuPop')?.hidden);
+  });
+  $('cardMenuPop')?.addEventListener('click', (e) => e.stopPropagation());
   $('reportBtn').addEventListener('click', () => {
     const id = openId;
+    setCardMenuOpen(false);
     confirmDialog(COPY.reportTitle, COPY.reportBody, COPY.report, COPY.cancel, () => removeGem(id, COPY.reportedToast));
   });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.card-menu-wrap')) return;
+    setCardMenuOpen(false);
+  });
+  for (const b of document.querySelectorAll('[data-rail-page]')) {
+    b.addEventListener('click', () => setRailPage(b.dataset.railPage));
+  }
   $('tabCreate').addEventListener('click', openCamera);
   $('cameraCancel').addEventListener('click', () => {
     if (!$('cameraConfirm').hidden) showCameraTake();
