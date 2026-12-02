@@ -124,13 +124,32 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" class="gtb-cam-back" id="cameraCancel" aria-label="Back">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
           </button>
-          <button type="button" class="shutter" id="shutter"><span></span></button>
+          <!-- Take: shutter + flip (shared/gem-tabbar · app CameraSheet) -->
+          <div class="gtb-cam-bar" id="cameraTakeBar">
+            <span class="gtb-cam-spacer" aria-hidden="true"></span>
+            <button type="button" class="gtb-cam-shutter" id="shutter" aria-label="Take photo"></button>
+            <span class="gtb-cam-spacer">
+              <button type="button" class="gtb-cam-flip" id="cameraFlip" aria-label="Flip camera">
+                <svg viewBox="0 0 18 21" aria-hidden="true"><path d="M8.75.83C6.54.83 4.54 1.66 3 3L0 0v7.5h7.5L4.48 4.48a6.2 6.2 0 0 1 4.27-1.56c2.95 0 5.46 1.92 6.33 4.58l1.98-.65C15.9 3.36 12.63.83 8.75.83Z"/><path d="M8.31 20.17c2.2 0 4.2-.83 5.75-2.17l3 3v-7.5h-7.5l3.02 3.02a6.2 6.2 0 0 1-4.27 1.56c-2.95 0-5.46-1.92-6.33-4.58L0 14.15c1.16 3.49 4.43 6.02 8.31 6.02Z"/></svg>
+              </button>
+            </span>
+          </div>
+          <!-- Confirm: retake (app ConfirmScreen) then primary at bottom -->
+          <div class="gtb-cam-confirm" id="cameraConfirm" hidden>
+            <div class="gtb-cam-shot">
+              <div class="gtb-cam-shot-photo" id="cameraShot"></div>
+              <button type="button" class="gtb-cam-retake" id="cameraRetake" aria-label="Retake"></button>
+            </div>
+            <div class="gtb-cam-actions">
+              <button type="button" class="gtb-btn gtb-btn-primary" id="cameraUse">Create gem now</button>
+            </div>
+          </div>
         </div>
         <form class="form" id="form" novalidate>
           <header class="form-head">
             <button type="button" class="text-btn" id="formCancel"></button>
             <h2 id="formTitle"></h2>
-            <button type="submit" class="text-btn is-strong" id="formSave"></button>
+            <span class="form-head-spacer" aria-hidden="true"></span>
           </header>
           <div class="form-photo" id="formPhoto">
             <button type="button" class="form-retake" id="formRetake" aria-label="Retake" hidden></button>
@@ -171,6 +190,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           </div>
           <p class="form-note" id="pinNote"></p>
           <button type="button" class="danger-btn" id="deleteBtn"></button>
+          <!-- Primary Save — same height as app bottom primaries (gtb-btn); disabled until title -->
+          <div class="form-foot">
+            <button type="submit" class="gtb-btn gtb-btn-primary" id="formSave" disabled></button>
+          </div>
         </form>
       </section>
 
@@ -191,7 +214,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <div class="gems-spot" id="gemsSpot" hidden>
         <div class="gems-spot-tip sprite-tip-wrap" id="gemsSpotTip">
           <button type="button" class="sprite-tip-box" id="gemsSpotCopy"></button>
-          <img class="sprite-tip-char" id="gemsSpotChar" src="img/gems-onboard-clear.png" alt="" decoding="async">
+          <img class="sprite-tip-char" id="gemsSpotChar" src="img/gems-onboard-clear.svg" alt="" decoding="async">
         </div>
       </div>
       <!-- Same tip chrome overlay on create (Victoria) — absolute, does not push the form -->
@@ -219,7 +242,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <h2 class="gh-title">Debug</h2>
         <div class="gh-toggle">
           <span>Disc filter</span>
-          <button type="button" class="gh-switch" id="debugDisc" role="switch" aria-checked="false" aria-label="Disc filter">
+          <button type="button" class="gh-switch" id="debugDisc" role="switch" aria-checked="true" aria-label="Disc filter">
             <span class="gh-knob" aria-hidden="true"></span>
           </button>
         </div>
@@ -231,14 +254,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
         <div class="gh-toggle">
           <span>Victoria create</span>
-          <button type="button" class="gh-switch" id="debugVictoriaCreate" role="switch" aria-checked="false" aria-label="Victoria create">
+          <button type="button" class="gh-switch" id="debugVictoriaCreate" role="switch" aria-checked="true" aria-label="Victoria create">
             <span class="gh-knob" aria-hidden="true"></span>
           </button>
         </div>
         <p class="gh-note">Your title, description, smaller note, retake on the photo, Save, address pin, tip under description, Private/Public icons. Off keeps Melissa’s create wording.</p>
         <div class="gh-toggle">
           <span>Onboarding tips</span>
-          <button type="button" class="gh-switch" id="debugOnboardTips" role="switch" aria-checked="false" aria-label="Onboarding tips">
+          <button type="button" class="gh-switch" id="debugOnboardTips" role="switch" aria-checked="true" aria-label="Onboarding tips">
             <span class="gh-knob" aria-hidden="true"></span>
           </button>
         </div>

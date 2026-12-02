@@ -40,7 +40,7 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
       <p class="edition-label">Victoria debug</p>
       <div class="tool-toggle">
         <span>Disc haze</span>
-        <button type="button" class="switch" id="debugDisc" role="switch" aria-checked="false" aria-label="Disc haze">
+        <button type="button" class="switch" id="debugDisc" role="switch" aria-checked="true" aria-label="Disc haze">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
@@ -52,14 +52,14 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
       </div>
       <div class="tool-toggle">
         <span>Victoria create</span>
-        <button type="button" class="switch" id="debugVictoriaCreate" role="switch" aria-checked="false" aria-label="Victoria create">
+        <button type="button" class="switch" id="debugVictoriaCreate" role="switch" aria-checked="true" aria-label="Victoria create">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
       <p class="tool-note">Your title, description, smaller note, retake on photo, Save, address pin, tip under description, Private/Public icons. Off keeps Melissa’s create wording.</p>
       <div class="tool-toggle">
         <span>Onboarding tips</span>
-        <button type="button" class="switch" id="debugOnboardTips" role="switch" aria-checked="false" aria-label="Onboarding tips">
+        <button type="button" class="switch" id="debugOnboardTips" role="switch" aria-checked="true" aria-label="Onboarding tips">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
@@ -286,11 +286,11 @@ document.write(`<link rel="stylesheet" href="../shared/versions/versions.css${CA
   }
   // Versions shown in the frame. V3 is Melissa's copy of V2 (26 Nov), so it uses the same
   // V2 controls (the is-v2 class). Bump a ?v= here when that version's files change.
-const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=15' };
-  let discShown = false;
+const FRAMES = { v2: '../gem-pins-v2/?v=65', v3: '../gem-pins-v3/?v=38', v4: '../gem-pins-v3/?v=38', v5: '../gem-pins-v5/?v=16' };
+  let discShown = true;
   let publishedColour = 'purple';
-  let victoriaCreate = false;
-  let onboardTips = false;
+  let victoriaCreate = true;
+  let onboardTips = true;
   function sendDiscVisible() {
     if (!frame.contentWindow || frame.dataset.edition !== 'v5') return;
     frame.contentWindow.postMessage({ type: 'gem-pins-v5-disc', show: discShown }, '*');
