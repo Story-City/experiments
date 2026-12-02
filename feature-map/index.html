@@ -14,7 +14,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <body>
 <header class="top">
   <div class="title">
-    <h1>Feature map</h1>
+    <h1 id="title">Feature map</h1>
     <p class="sub" id="sub">Find the feature before you file a design task.</p>
   </div>
   <div class="controls">
@@ -49,7 +49,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     <li><span class="chip dupe">Same as…</span> likely duplicates: open one to see the others</li>
     <li><span class="dot st-review"></span> Notion status: <span class="dot st-progress"></span> in progress, <span class="dot st-review"></span> ready for review, <span class="dot st-blocked"></span> blocked, <span class="dot st-todo"></span> to do</li>
   </ul>
-  <p>Tap a task or feature to set its flags. On the experiments site, flags save for everyone.</p>
+  <p>Tap a task or feature to set its flags. Double-click (or double-tap) any name to rename it on the map; clear it to go back to the Notion name. On the experiments site, flags and names save for everyone. Notion stays as it is.</p>
 </aside>
 <aside class="panel" id="panel" hidden aria-live="polite"></aside>
 <div class="toast" id="toast" hidden></div>

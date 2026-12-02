@@ -18,6 +18,10 @@ const PRIORITIES = [['p1', 'P1 · Now'], ['p2', 'P2 · Next'], ['p3', 'P3 · Lat
 const FEATURE_STATUSES = ['Idea', 'Planned', 'In design', 'In development', 'Live'];
 const DECIDE_RE = /^(decide|decision|confirm|pick|settle|should)\b|\bdecide\b|\bdecision needed\b|keep or drop/i;
 const STATUS_CLASS = { 'In progress': 'st-progress', 'Ready for Review': 'st-review', Blocked: 'st-blocked', Backlog: 'st-todo', 'Ready to Start': 'st-todo' };
+const DOUBLE_TAP_MS = 260;
+const MAX_TEXT = 200;
+const ROOT_NAME = 'Story City app';
+const MAP_TITLE = 'Feature map';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -34,6 +38,17 @@ const state = {
 
 const dupeCount = {};
 for (const t of TASKS) if (t.dupe) dupeCount[t.dupe] = (dupeCount[t.dupe] || 0) + 1;
+
+const renamed = (key, field, original) => flags.get(key)[field] || original;
+const pageName = (k) => renamed(`page:${k}`, 'name', PAGES[k]);
+const featName = (k) => renamed(`feature:${k}`, 'name', FEATURES[k]);
+const dupeName = (d) => renamed(`dupe:${d}`, 'name', DUPES[d]);
+const taskTitle = (t) => renamed(`task:${t.n}`, 'title', t.title || '(untitled)');
+const nameOf = (kind, k) => (kind === 'page' ? pageName(k) : featName(k));
+const NAMES = { page: PAGES, feature: FEATURES };
+const groupEdit = (kind, k, after) => ({ key: `${kind}:${k}`, field: 'name', original: NAMES[kind][k], after });
+const taskEdit = (t, after) => ({ key: `task:${t.n}`, field: 'title', original: t.title, after });
+const dupeEdit = (d, after) => ({ key: `dupe:${d}`, field: 'name', original: DUPES[d], after });
 
 const isStale = (t) => pulledMs - Date.parse(t.edited) > STALE_DAYS * DAY_MS;
 const taskFlags = (t) => {
@@ -60,7 +75,7 @@ function matches(t) {
   if (!pass) return false;
   const q = state.q.trim().toLowerCase();
   if (!q) return true;
-  const hay = [t.title, `nsc-${t.n}`, String(t.n), PAGES[t.page], FEATURES[t.feature], t.dupe ? DUPES[t.dupe] : '', t.owners.join(' ')].join(' ').toLowerCase();
+  const hay = [taskTitle(t), t.title, `nsc-${t.n}`, String(t.n), pageName(t.page), PAGES[t.page], featName(t.feature), FEATURES[t.feature], t.dupe ? `${dupeName(t.dupe)} ${DUPES[t.dupe]}` : '', t.owners.join(' ')].join(' ').toLowerCase();
   return q.split(/\s+/).every((w) => hay.includes(w));
 }
 const narrowing = () => state.filter !== 'all' || state.q.trim() !== '';
@@ -68,18 +83,18 @@ const narrowing = () => state.filter !== 'all' || state.q.trim() !== '';
 function tree() {
   const [l1Key, l2Key, L1, L2] = state.view === 'page' ? ['page', 'feature', PAGES, FEATURES] : ['feature', 'page', FEATURES, PAGES];
   const shown = TASKS.filter(matches);
-  const root = { id: 'root', depth: 0, label: 'Story City app', count: shown.length, children: [] };
+  const root = { id: 'root', depth: 0, label: renamed('map:root', 'name', ROOT_NAME), count: shown.length, children: [], edit: { key: 'map:root', field: 'name', original: ROOT_NAME } };
   Object.keys(L1).forEach((k1, i) => {
     const inL1 = shown.filter((t) => t[l1Key] === k1);
     if (!inL1.length && narrowing()) return;
-    const n1 = { id: `${l1Key}:${k1}`, depth: 1, kind: l1Key, key: k1, label: L1[k1], count: inL1.length, colour: BRANCH[i % BRANCH.length], children: [] };
+    const n1 = { id: `${l1Key}:${k1}`, depth: 1, kind: l1Key, key: k1, label: nameOf(l1Key, k1), edit: groupEdit(l1Key, k1), count: inL1.length, colour: BRANCH[i % BRANCH.length], children: [] };
     for (const k2 of Object.keys(L2)) {
       const inL2 = inL1.filter((t) => t[l2Key] === k2);
       if (!inL2.length) continue;
       n1.children.push({
-        id: `${n1.id}/${k2}`, depth: 2, kind: l2Key, key: k2, label: L2[k2], count: inL2.length, colour: n1.colour,
+        id: `${n1.id}/${k2}`, depth: 2, kind: l2Key, key: k2, label: nameOf(l2Key, k2), edit: groupEdit(l2Key, k2), count: inL2.length, colour: n1.colour,
         page: l1Key === 'page' ? k1 : k2, feature: l1Key === 'feature' ? k1 : k2,
-        children: inL2.map((t) => ({ id: `${n1.id}/${k2}/t${t.n}`, depth: 3, task: t, colour: n1.colour, children: [] })),
+        children: inL2.map((t) => ({ id: `${n1.id}/${k2}/t${t.n}`, depth: 3, task: t, edit: taskEdit(t), colour: n1.colour, children: [] })),
       });
     }
     root.children.push(n1);
@@ -138,15 +153,15 @@ function nodeEl(n) {
     const t = n.task;
     const f = taskFlags(t);
     b.classList.toggle('sel', state.selected === `task:${t.n}`);
-    b.append(el('span', `dot ${STATUS_CLASS[t.status] || 'st-todo'}`), el('span', 'nsc', String(t.n)), el('span', 'label', t.title || '(untitled)'));
+    b.append(el('span', `dot ${STATUS_CLASS[t.status] || 'st-todo'}`), el('span', 'nsc', String(t.n)), el('span', 'label', taskTitle(t)));
     const chips = el('span', 'chips');
     if (f.priority) chips.append(chip(`pri-${f.priority}`, f.priority.toUpperCase()));
     if (f.decision) chips.append(chip('decide', 'Decision'));
     if (isStale(t)) chips.append(chip('stale', 'Stale', `Last edited ${t.edited}`));
-    if (t.dupe) chips.append(chip('dupe', `${dupeCount[t.dupe] - 1} similar`, `Likely duplicates: ${DUPES[t.dupe]}`));
+    if (t.dupe) chips.append(chip('dupe', `${dupeCount[t.dupe] - 1} similar`, `Likely duplicates: ${dupeName(t.dupe)}`));
     b.append(chips);
-    b.title = `NSC-${t.n} ${t.title}\n${t.status}${t.owners.length ? ' · ' + t.owners.join(', ') : ''}`;
-    b.addEventListener('click', () => openTask(t));
+    b.title = `NSC-${t.n} ${taskTitle(t)}\n${t.status}${t.owners.length ? ' · ' + t.owners.join(', ') : ''}\nDouble-click to rename`;
+    onTap(b, n, () => openTask(t));
     return b;
   }
   const row1 = el('span', 'row1');
@@ -162,7 +177,8 @@ function nodeEl(n) {
     row1.append(el('span', 'count', String(n.count)));
     b.classList.add(isOpen(n) ? 'open' : 'shut');
     b.setAttribute('aria-expanded', String(isOpen(n)));
-    b.addEventListener('click', (e) => {
+    b.title = 'Double-click to rename';
+    onTap(b, n, (e) => {
       if (n.kind === 'feature' && e.target.closest('.chips')) { openFeature(n); return; }
       if (state.open.has(n.id)) state.open.delete(n.id); else state.open.add(n.id);
       state.focus = n.id;
@@ -177,8 +193,71 @@ function nodeEl(n) {
     row1.append(el('span', 'chev'));
   } else {
     b.append(el('span', 'rootsub', `${n.count} open tasks`));
+    b.title = 'Double-click to rename';
+    onTap(b, n, () => {});
   }
   return b;
+}
+
+// One tap runs the node's action after a short wait; a second tap on the same node within that
+// wait renames it instead. Native dblclick can't be used: the first click re-renders the map.
+let lastTap = { id: null, at: 0 };
+let tapTimer;
+function onTap(b, n, action) {
+  b.addEventListener('click', (e) => {
+    const now = Date.now();
+    clearTimeout(tapTimer);
+    if (lastTap.id === n.id && now - lastTap.at < DOUBLE_TAP_MS) {
+      lastTap = { id: null, at: 0 };
+      startEdit(b.querySelector('.label'), { ...n.edit, after: render });
+      return;
+    }
+    lastTap = { id: n.id, at: now };
+    tapTimer = setTimeout(() => action(e), DOUBLE_TAP_MS);
+  });
+}
+
+function editable(node, ed) {
+  node.classList.add('editable');
+  node.title = 'Double-click to rename';
+  let last = 0;
+  node.addEventListener('click', (e) => {
+    const now = Date.now();
+    if (now - last < DOUBLE_TAP_MS * 2) { e.preventDefault(); last = 0; startEdit(node, ed); } else last = now;
+  });
+  return node;
+}
+
+function startEdit(anchor, ed) {
+  if (!anchor || document.querySelector('.edit')) return;
+  const current = anchor.textContent;
+  const r = anchor.getBoundingClientRect();
+  const left = Math.max(8, r.left - 6);
+  const width = Math.min(Math.max(r.width + 12, 220), innerWidth - left - 8);
+  const inp = Object.assign(el('input', 'edit'), { value: current, maxLength: MAX_TEXT, type: 'text' });
+  inp.style.cssText = `left:${left}px;top:${r.top + r.height / 2}px;width:${width}px`;
+  inp.setAttribute('aria-label', 'Rename');
+  document.body.append(inp);
+  inp.focus();
+  inp.select();
+  let done = false;
+  const finish = (save) => {
+    if (done) return;
+    done = true;
+    const v = inp.value.trim();
+    inp.remove();
+    if (!save || v === current) return;
+    const value = !v || v === ed.original ? '' : v;
+    flags.set(ed.key, ed.field, value).then((res) => {
+      toast(value ? `Renamed ${res.shared ? 'for everyone' : 'in this browser only'}. Notion is unchanged.` : 'Back to the original name.');
+      (ed.after || render)();
+    });
+  };
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
+  });
+  inp.addEventListener('blur', () => finish(true));
 }
 
 function linkPath(p, c) {
@@ -231,7 +310,8 @@ function renderTop(root) {
     b.addEventListener('click', () => { state.filter = id; sync(); render(); });
     box.append(b);
   }
-  $('sub').textContent = `Find the feature before you file a design task. ${root.count} of ${TASKS.length} open tasks · from Notion ${new Date(pulledMs).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })}.`;
+  $('title').textContent = renamed('map:title', 'name', MAP_TITLE);
+  $('sub').textContent =`Find the feature before you file a design task. ${root.count} of ${TASKS.length} open tasks · from Notion ${new Date(pulledMs).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })}.`;
 }
 
 function sync() {
@@ -246,7 +326,7 @@ function sync() {
 
 function closePanel() { $('panel').hidden = true; state.selected = null; render(); }
 
-function panelShell(kicker, title, colour) {
+function panelShell(kicker, title, colour, ed) {
   const p = $('panel');
   p.replaceChildren();
   p.style.setProperty('--c', colour || 'var(--ink)');
@@ -254,7 +334,8 @@ function panelShell(kicker, title, colour) {
   const x = el('button', 'p-close', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
   x.addEventListener('click', closePanel);
   head.append(el('p', 'p-kicker', kicker), x);
-  p.append(head, el('h2', 'p-title', title));
+  const h = el('h2', 'p-title', title);
+  p.append(head, ed ? editable(h, ed) : h);
   p.hidden = false;
   return p;
 }
@@ -297,7 +378,7 @@ async function setFlag(key, field, value) {
 
 function taskRow(t, onClick) {
   const r = el('button', 'p-task'); r.type = 'button';
-  r.append(el('span', `dot ${STATUS_CLASS[t.status] || 'st-todo'}`), el('span', 'nsc', String(t.n)), el('span', 'label', t.title));
+  r.append(el('span', `dot ${STATUS_CLASS[t.status] || 'st-todo'}`), el('span', 'nsc', String(t.n)), el('span', 'label', taskTitle(t)));
   r.addEventListener('click', onClick || (() => openTask(t)));
   return r;
 }
@@ -305,7 +386,8 @@ function taskRow(t, onClick) {
 function openTask(t) {
   state.selected = `task:${t.n}`;
   const colour = BRANCH[Object.keys(state.view === 'page' ? PAGES : FEATURES).indexOf(state.view === 'page' ? t.page : t.feature) % BRANCH.length];
-  const p = panelShell(`NSC-${t.n}`, t.title, colour);
+  const reopen = () => openTask(t);
+  const p = panelShell(`NSC-${t.n}`, taskTitle(t), colour, taskEdit(t, reopen));
   const meta = el('dl', 'meta');
   const row = (k, v) => { meta.append(el('dt', null, k)); const d = el('dd'); d.append(v); meta.append(d); };
   const st = el('span'); st.append(el('span', `dot ${STATUS_CLASS[t.status] || 'st-todo'}`), document.createTextNode(` ${t.status}`));
@@ -313,8 +395,9 @@ function openTask(t) {
   row('On point', document.createTextNode(t.owners.join(', ') || 'Nobody yet'));
   if (t.types.length) row('Type', document.createTextNode(t.types.join(', ')));
   row('Last edited', document.createTextNode(`${t.edited}${isStale(t) ? ' (stale)' : ''}`));
-  row('Page', document.createTextNode(PAGES[t.page]));
-  row('Feature', document.createTextNode(FEATURES[t.feature]));
+  if (taskTitle(t) !== (t.title || '(untitled)')) row('Notion title', document.createTextNode(t.title));
+  row('Page', editable(el('span', null, pageName(t.page)), groupEdit('page', t.page, reopen)));
+  row('Feature', editable(el('span', null, featName(t.feature)), groupEdit('feature', t.feature, reopen)));
   p.append(meta);
   const open = Object.assign(el('a', 'p-link', 'Open in Notion ↗'), { href: t.url, target: '_blank', rel: 'noopener' });
   p.append(open);
@@ -329,7 +412,9 @@ function openTask(t) {
   p.append(el('p', 'hint', 'Status and who’s on point come from Notion. Change those there.'));
 
   if (t.dupe) {
-    p.append(el('h3', 'p-sec', `Likely duplicates · ${DUPES[t.dupe]}`));
+    const sec = el('h3', 'p-sec', 'Likely duplicates · ');
+    sec.append(editable(el('span', null, dupeName(t.dupe)), dupeEdit(t.dupe, reopen)));
+    p.append(sec);
     for (const o of TASKS.filter((x) => x.dupe === t.dupe && x.n !== t.n)) p.append(taskRow(o));
   }
   const uniq = TASKS.filter((x) => x.feature === t.feature && x.page === t.page && x.n !== t.n && !(t.dupe && x.dupe === t.dupe));
@@ -345,7 +430,7 @@ function openFeature(n) {
   if (!key) return;
   const page = n.page && n.depth === 2 ? n.page : null;
   state.selected = `feature:${key}`;
-  const p = panelShell(page ? `Feature · on ${PAGES[page]}` : 'Feature', FEATURES[key], n.colour);
+  const p = panelShell(page ? `Feature · on ${pageName(page)}` : 'Feature', featName(key), n.colour, groupEdit('feature', key, () => openFeature(n)));
   const f = featureFlags(key);
   p.append(segmented('Status', FEATURE_STATUSES.map((s) => [s, s]), f.status, (v) => setFlag(`feature:${key}`, 'status', v).then(() => openFeature(n))));
   p.append(segmented('Priority', PRIORITIES, f.priority, (v) => setFlag(`feature:${key}`, 'priority', v).then(() => openFeature(n))));
@@ -366,7 +451,7 @@ function openFeature(n) {
   existing.sort((a, b) => (b.dupe ? 1 : 0) - (a.dupe ? 1 : 0) || a.n - b.n).forEach((t) => p.append(taskRow(t)));
   const add = el('button', 'p-add', 'Nothing fits: start a task in Notion'); add.type = 'button';
   add.addEventListener('click', async () => {
-    const text = `Feature: ${FEATURES[key]}${page ? `\nPage: ${PAGES[page]}` : ''}\nChecked the feature map: no open task covers this.`;
+    const text = `Feature: ${featName(key)}${page ? `\nPage: ${pageName(page)}` : ''}\nChecked the feature map: no open task covers this.`;
     try { await navigator.clipboard.writeText(text); toast('Copied the feature line. Paste it into the new task.'); } catch (e) { toast('Opening Notion…'); }
     window.open(TASKS_DB, '_blank', 'noopener');
   });
@@ -400,6 +485,7 @@ $('expand').addEventListener('click', () => {
   render();
 });
 $('collapse').addEventListener('click', () => { state.open.clear(); state.q = ''; q.value = ''; state.filter = 'all'; sync(); render(); });
+editable($('title'), { key: 'map:title', field: 'name', original: MAP_TITLE, after: render });
 $('legendBtn').addEventListener('click', () => { $('legend').hidden = !$('legend').hidden; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('panel').hidden) closePanel(); });
 

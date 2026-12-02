@@ -142,6 +142,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .p-task .label { flex: 1; min-width: 0; }
 .p-add { margin-top: 10px; width: 100%; border: 1.5px dashed var(--c); background: none; color: var(--c); border-radius: 10px; padding: 10px; font-weight: 600; }
 
+.node { touch-action: manipulation; }
+.editable { cursor: text; border-radius: 4px; touch-action: manipulation; }
+.editable:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.edit {
+  position: fixed; z-index: 8; transform: translateY(-50%); height: 32px; padding: 0 8px;
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--card);
+  border: 2px solid #3d7bfd; border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); outline: none;
+}
+
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 8px 14px; border-radius: 999px; font-size: 13px; z-index: 7; max-width: calc(100vw - 32px); text-align: center; }
 
 @media (max-width: 700px) {
