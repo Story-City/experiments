@@ -155,8 +155,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   width: 86%;
   scroll-snap-align: center;
   display: grid;
-  gap: 8px;
-  padding: 14px;
+  gap: 6px;
+  padding: 8px 10px 10px;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background:
@@ -164,7 +164,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
     var(--surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
-.card-top { display: flex; align-items: flex-start; gap: 8px; }
+.card-top { display: flex; align-items: flex-start; gap: 6px; }
+.has-badge .card-top { padding-left: 24px; }
+.corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: #e19820;
+  border-radius: 17px 0 12px 0;
+}
+.corner svg { width: 14px; height: 14px; fill: #170c35; }
+.corner.is-line svg { fill: none; stroke: #170c35; stroke-width: 2; }
 .desc {
   margin: 0;
   flex: 1;
@@ -186,20 +201,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   place-items: center;
 }
 .info svg { width: 15px; height: 15px; display: block; }
-.rated {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 8px 0 6px;
-  border-radius: 999px;
-  background: rgba(225, 152, 32, 0.18);
-  color: #ffd48a;
-  font-size: 12px;
-  font-weight: 800;
-}
-.rated svg { width: 12px; height: 12px; fill: #ffd48a; }
-.travel { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.travel { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .pair { display: inline-flex; align-items: center; gap: 5px; }
 .pair svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pair.is-hot { color: #fff; font-size: 16px; font-weight: 800; }

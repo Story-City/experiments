@@ -85,6 +85,11 @@ const ROUTES = [
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>';
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.4L20 9.2l-4 3.8.9 5.8L12 16.8 7.1 18.8 8 13 4 9.2l5.6-.8L12 3z"/></svg>';
+const CORNER = {
+  admin: { icon: STAR, label: 'Story City', line: false },
+  close: { icon: PIN, label: 'Closest start', line: true },
+  match: { icon: CLOCK, label: 'Best match', line: true },
+};
 
 const dbg = {
   stops: 'all',
@@ -200,14 +205,14 @@ function show(route, fit = true) {
 
 function card(route) {
   const words = COPY[dbg.copy][route.key];
-  const rated = route.rated ? `<span class="rated">${STAR} Story City</span>` : '';
+  const badge = CORNER[route.key];
   const awayCls = route.hot === 'away' ? 'pair is-hot' : 'pair';
-  return `<article class="card" data-id="${route.id}">
+  return `<article class="card has-badge" data-id="${route.id}">
+    <span class="corner${badge.line ? ' is-line' : ''}" aria-label="${badge.label}">${badge.icon}</span>
     <div class="card-top">
       <h2 class="desc">${words.desc}</h2>
       <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
     </div>
-    ${rated}
     <p class="travel">
       <span class="${awayCls}">${PIN}${route.away} to start</span>
       <span class="pair">${CLOCK}${route.time}</span>
