@@ -236,18 +236,44 @@ function closeInfo() {
   $('sheet').hidden = true;
 }
 
-function settle() {
+function cardNodes() {
+  return [...$('cards').children];
+}
+
+function centeredIndex() {
   const cards = $('cards');
-  const nodes = [...cards.children];
-  if (!nodes.length) return;
+  const nodes = cardNodes();
   const mid = cards.scrollLeft + cards.clientWidth / 2;
-  let best = nodes[0];
+  let best = 0;
   let bestDist = Infinity;
-  for (const node of nodes) {
+  nodes.forEach((node, i) => {
     const dist = Math.abs(node.offsetLeft + node.offsetWidth / 2 - mid);
-    if (dist < bestDist) { best = node; bestDist = dist; }
-  }
-  const route = ROUTES.find((r) => r.id === best.dataset.id);
+    if (dist < bestDist) { best = i; bestDist = dist; }
+  });
+  return best;
+}
+
+function scrollToIndex(i) {
+  const nodes = cardNodes();
+  const node = nodes[Math.max(0, Math.min(nodes.length - 1, i))];
+  if (!node) return;
+  const cards = $('cards');
+  const left = node.offsetLeft - (cards.clientWidth - node.offsetWidth) / 2;
+  cards.scrollTo({ left, behavior: 'smooth' });
+}
+
+function paintCardNav() {
+  const i = centeredIndex();
+  const last = cardNodes().length - 1;
+  $('cardPrev').disabled = i <= 0;
+  $('cardNext').disabled = i >= last;
+}
+
+function settle() {
+  const nodes = cardNodes();
+  if (!nodes.length) return;
+  const route = ROUTES.find((r) => r.id === nodes[centeredIndex()].dataset.id);
+  paintCardNav();
   if (route && route !== active) show(route, true);
 }
 
@@ -405,10 +431,55 @@ $('cards').addEventListener('scroll', () => {
   $('cards')._t = setTimeout(settle, 90);
 });
 
+$('cards').addEventListener('wheel', (e) => {
+  const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (!delta) return;
+  e.preventDefault();
+  $('cards').scrollLeft += delta;
+}, { passive: false });
+
+let cardDrag = null;
+let cardDragged = false;
+$('cards').addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  cardDrag = { id: e.pointerId, x: e.clientX, left: $('cards').scrollLeft, moved: false };
+  $('cards').setPointerCapture(e.pointerId);
+});
+$('cards').addEventListener('pointermove', (e) => {
+  if (!cardDrag || e.pointerId !== cardDrag.id) return;
+  const dx = e.clientX - cardDrag.x;
+  if (Math.abs(dx) > 4) {
+    cardDrag.moved = true;
+    $('cards').classList.add('is-drag');
+  }
+  if (!cardDrag.moved) return;
+  $('cards').scrollLeft = cardDrag.left - dx;
+});
+function endCardDrag(e) {
+  if (!cardDrag || e.pointerId !== cardDrag.id) return;
+  const moved = cardDrag.moved;
+  cardDrag = null;
+  $('cards').classList.remove('is-drag');
+  if (moved) {
+    cardDragged = true;
+    scrollToIndex(centeredIndex());
+  }
+}
+$('cards').addEventListener('pointerup', endCardDrag);
+$('cards').addEventListener('pointercancel', endCardDrag);
+
+$('cardPrev').addEventListener('click', () => scrollToIndex(centeredIndex() - 1));
+$('cardNext').addEventListener('click', () => scrollToIndex(centeredIndex() + 1));
+
 $('cards').addEventListener('click', (e) => {
+  if (cardDragged) { cardDragged = false; return; }
+  const cardEl = e.target.closest('.card');
   const btn = e.target.closest('button');
+  if (!btn && cardEl) {
+    scrollToIndex(cardNodes().indexOf(cardEl));
+    return;
+  }
   if (!btn) return;
-  const cardEl = btn.closest('.card');
   if (btn.dataset.act === 'info') {
     const route = ROUTES.find((r) => r.id === cardEl.dataset.id);
     if (route) openInfo(route);
@@ -456,6 +527,7 @@ map.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 paint();
+paintCardNav();
 show(ROUTES[0], true);
 requestAnimationFrame(fogLoop);
 window.addEventListener('resize', () => frameRoute(active));

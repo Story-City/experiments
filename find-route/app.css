@@ -147,7 +147,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
   scroll-snap-type: x mandatory;
   padding: 0 27px 4px;
   scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x;
 }
+.cards.is-drag { cursor: grabbing; scroll-snap-type: none; }
+.card-nav {
+  pointer-events: auto;
+  position: absolute;
+  top: 38%;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(23, 12, 53, 0.78);
+  display: grid;
+  place-items: center;
+}
+.card-nav svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.card-nav.is-prev { left: 4px; }
+.card-nav.is-next { right: 4px; }
+.card-nav:disabled { opacity: 0.28; }
 .cards::-webkit-scrollbar { display: none; }
 .card {
   position: relative;

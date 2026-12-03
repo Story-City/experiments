@@ -39,7 +39,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-zoom="fit" aria-label="Show the whole route">Whole route</button>
         </div>
         <div class="dock">
+          <button type="button" class="card-nav is-prev" id="cardPrev" aria-label="Previous route">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
           <div class="cards" id="cards"></div>
+          <button type="button" class="card-nav is-next" id="cardNext" aria-label="Next route">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
         </div>
       </div>
       <div class="sheet" id="sheet" hidden>

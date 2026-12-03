@@ -125,7 +125,7 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=4",
+    "path": "find-route/?v=5",
     "area": "map",
     "title": "Find a route near you",
     "what": "Find a route for design. Each walk fits on the screen, with its own street path. Stops show by default. Melissa's fog sits only around that stretch, see-through. Zoom out, or tap Whole route. Info opens the app's small explanation.",
