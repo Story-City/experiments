@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=5",
+    "path": "find-route/?v=6",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Each walk fits on the screen, with its own street path. Stops show by default. Melissa's fog sits only around that stretch, see-through. Zoom out, or tap Whole route. Info opens the app's small explanation.",
+    "what": "Find a route for design. Default is a loose sketched area and little dots, light enough to read street names. Lines, outlines, and all of Melissa's fog looks are in Debug. Each card's icon and color says certified or fastest.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

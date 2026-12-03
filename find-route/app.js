@@ -3,7 +3,7 @@ const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`
 
 const Z_MIN = 0.42;
 const Z_MAX = 2.8;
-const FOG_ALPHA = 0.46;
+const FOG_ALPHA = { light: 0.18, mid: 0.36, strong: 0.58 };
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 
 const COPY = {
@@ -85,17 +85,15 @@ const ROUTES = [
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>';
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.4L20 9.2l-4 3.8.9 5.8L12 16.8 7.1 18.8 8 13 4 9.2l5.6-.8L12 3z"/></svg>';
-const CORNER = {
-  admin: { icon: STAR, label: 'Story City', line: false },
-  close: { icon: PIN, label: 'Closest start', line: true },
-  match: { icon: CLOCK, label: 'Best match', line: true },
-};
-
 const dbg = {
-  stops: 'all',
-  line: 'solid',
-  area: 'fog',
+  stops: 'dots',
+  line: 'off',
+  lineColor: 'orange',
+  area: 'loose',
+  fill: 'wash',
   look: 'swirl',
+  strength: 'light',
+  outline: 'sketch',
   fork: false,
   copy: 'mine',
 };
@@ -162,7 +160,72 @@ function attr(pts) {
 }
 
 function usesFog() {
-  return dbg.area === 'fog' || dbg.area === 'both';
+  return dbg.area !== 'off' && (dbg.fill === 'fog' || dbg.outline === 'fog');
+}
+
+function hull(points) {
+  const pts = points.map((p) => [p[0], p[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (pts.length < 3) return pts;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const build = (list) => {
+    const out = [];
+    for (const p of list) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop();
+      out.push(p);
+    }
+    return out;
+  };
+  const lower = build(pts);
+  const upper = build(pts.slice().reverse());
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
+}
+
+function looseRing(stops, seed) {
+  const base = hull(stops);
+  const src = base.length >= 3 ? base : stops;
+  let x = 0;
+  let y = 0;
+  for (const p of src) { x += p[0]; y += p[1]; }
+  const c = [x / src.length, y / src.length];
+  const rand = rng(seed + 3);
+  const ring = [];
+  for (let i = 0; i < src.length; i += 1) {
+    const p = src[i];
+    const n = src[(i + 1) % src.length];
+    const samples = [p, [(p[0] * 2 + n[0]) / 3, (p[1] * 2 + n[1]) / 3], [(p[0] + n[0] * 2) / 3, (p[1] + n[1] * 2) / 3]];
+    for (const s of samples) {
+      const dx = s[0] - c[0];
+      const dy = s[1] - c[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const grow = 8 + rand() * 6;
+      ring.push([
+        Math.round((s[0] + (dx / len) * grow + (rand() - 0.5) * 3.2) * 10) / 10,
+        Math.round((s[1] + (dy / len) * grow + (rand() - 0.5) * 3.2) * 10) / 10,
+      ]);
+    }
+  }
+  return ring;
+}
+
+function jitterRing(ring, seed) {
+  const rand = rng(seed + 17);
+  return ring.map(([x, y]) => [
+    Math.round((x + (rand() - 0.5) * 1.8) * 10) / 10,
+    Math.round((y + (rand() - 0.5) * 1.8) * 10) / 10,
+  ]);
+}
+
+function markFor(route) {
+  const writing = dbg.copy === 'writing';
+  if (route.key === 'admin') {
+    return { color: '#c9a6ff', icon: STAR, line: false, label: writing ? '[say Story City certified this]' : 'Story City' };
+  }
+  if (route.key === 'close') {
+    return { color: '#00c2ff', icon: PIN, line: true, label: writing ? '[say the minutes to the start]' : `${route.away} to start` };
+  }
+  return { color: '#ffffff', icon: CLOCK, line: true, label: writing ? '[say this matches the whole walk]' : 'Best match' };
 }
 
 function show(route, fit = true) {
@@ -170,29 +233,44 @@ function show(route, fit = true) {
   const main = chain(route.stops, route.seed);
   const forkAt = main[Math.floor(main.length * 0.62)] || route.stops[0];
   const fork = dbg.fork ? street(forkAt, route.fork, rng(route.seed + 90)) : null;
-  const dots = dbg.line === 'dots' ? ' is-dotted' : '';
-  const bandOn = dbg.area === 'band' || dbg.area === 'both';
   const lineOn = dbg.line !== 'off';
+  const tone = ` tone-${dbg.lineColor}`;
+  const dotted = dbg.line === 'dots' ? ' is-dotted' : '';
+  const spotList = dbg.stops === 'off'
+    ? []
+    : dbg.stops === 'ends'
+      ? [route.stops[0], route.stops[route.stops.length - 1]]
+      : route.stops.slice();
+  if (dbg.fork && dbg.stops !== 'off') spotList.push(route.fork);
+  const ring = dbg.area === 'loose' ? looseRing(spotList.length ? spotList : route.stops, route.seed) : null;
   const parts = [];
-  if (bandOn) {
-    parts.push(`<polyline class="band${dots}" points="${attr(main)}"></polyline>`);
-    if (fork) parts.push(`<polyline class="band${dots}" points="${attr(fork)}"></polyline>`);
+  if (dbg.area === 'tight' && dbg.fill === 'wash') {
+    parts.push(`<polyline class="band" points="${attr(main)}"></polyline>`);
+    if (fork) parts.push(`<polyline class="band" points="${attr(fork)}"></polyline>`);
+  }
+  if (ring && dbg.fill === 'wash') {
+    parts.push(`<polygon class="area-fill" points="${attr(ring)}"></polygon>`);
+  }
+  if (ring && dbg.outline !== 'off' && dbg.outline !== 'fog') {
+    const cls = dbg.outline === 'dotted' ? ' is-dotted' : dbg.outline === 'sketch' ? ' is-sketch' : '';
+    const closed = `${attr(ring)} ${ring[0][0]},${ring[0][1]}`;
+    parts.push(`<polyline class="area-line${cls}" points="${closed}"></polyline>`);
+    if (dbg.outline === 'sketch') {
+      const rough = jitterRing(ring, route.seed);
+      parts.push(`<polyline class="area-line is-sketch" points="${attr(rough)} ${rough[0][0]},${rough[0][1]}"></polyline>`);
+    }
   }
   if (lineOn) {
-    parts.push(`<polyline class="line${dots}" points="${attr(main)}"></polyline>`);
-    if (fork) parts.push(`<polyline class="line${dots}" points="${attr(fork)}"></polyline>`);
+    parts.push(`<polyline class="line${tone}${dotted}" points="${attr(main)}"></polyline>`);
+    if (fork) parts.push(`<polyline class="line${tone}${dotted}" points="${attr(fork)}"></polyline>`);
   }
   $('route').innerHTML = parts.join('');
-
-  const pins = dbg.stops === 'ends'
-    ? [route.stops[0], route.stops[route.stops.length - 1]]
-    : route.stops.slice();
-  if (dbg.fork) pins.push(route.fork);
-  drawn = { main, fork, pins };
-  $('pins').innerHTML = pins.map(([x, y], i) => {
-    const last = i === pins.length - 1;
+  drawn = { main, fork, pins: spotList, ring, area: dbg.area };
+  $('pins').innerHTML = spotList.map(([x, y], i) => {
+    if (dbg.stops !== 'pins') return `<span class="dot" style="left:${x}%;top:${y}%"></span>`;
+    const last = i === spotList.length - 1;
     const forkEnd = dbg.fork && last;
-    const mainEnd = dbg.fork ? i === pins.length - 2 : last;
+    const mainEnd = dbg.fork ? i === spotList.length - 2 : last;
     const kind = i === 0 ? 'is-start' : forkEnd || mainEnd ? 'is-end' : 'is-mid';
     return `<span class="pin ${kind}" style="left:${x}%;top:${y}%"></span>`;
   }).join('');
@@ -205,16 +283,18 @@ function show(route, fit = true) {
 
 function card(route) {
   const words = COPY[dbg.copy][route.key];
-  const badge = CORNER[route.key];
-  const awayCls = route.hot === 'away' ? 'pair is-hot' : 'pair';
-  return `<article class="card has-badge" data-id="${route.id}">
-    <span class="corner${badge.line ? ' is-line' : ''}" aria-label="${badge.label}">${badge.icon}</span>
+  const mark = markFor(route);
+  const away = route.key === 'close' ? '' : `<span class="pair">${PIN}${route.away} to start</span>`;
+  return `<article class="card" style="--mark:${mark.color}" data-id="${route.id}">
     <div class="card-top">
-      <h2 class="desc">${words.desc}</h2>
+      <div class="copy">
+        <p class="mark"><span class="mark-icon${mark.line ? ' is-line' : ''}">${mark.icon}</span>${mark.label}</p>
+        <h2 class="desc">${words.desc}</h2>
+      </div>
       <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
     </div>
     <p class="travel">
-      <span class="${awayCls}">${PIN}${route.away} to start</span>
+      ${away}
       <span class="pair">${CLOCK}${route.time}</span>
     </p>
     <button type="button" class="use" data-act="use">Use This Route</button>
@@ -304,7 +384,7 @@ function frameRoute(route) {
   const padY = 36;
   const top = padY;
   const bottom = h - dock - padY;
-  const pts = [...(drawn.main || []), ...(drawn.fork || []), ...route.stops, route.you];
+  const pts = [...(drawn.ring || []), ...(drawn.main || []), ...(drawn.fork || []), ...route.stops, route.you];
   const xs = pts.map((p) => (p[0] / 100) * w);
   const ys = pts.map((p) => (p[1] / 100) * h);
   const minX = Math.min(...xs);
@@ -366,20 +446,36 @@ function paintFog(now) {
   const mp = fogMask.getContext('2d');
   mp.setTransform(dpr, 0, 0, dpr, 0, 0);
   mp.clearRect(0, 0, w, h);
-  const radius = Math.min(w, h) * 0.12;
-  const walk = (pts) => {
-    for (let i = 0; i < pts.length; i += 1) {
-      stamp(mp, (pts[i][0] / 100) * w, (pts[i][1] / 100) * h, radius);
+  const edgeOnly = dbg.outline === 'fog' && dbg.fill !== 'fog';
+  if (drawn.area === 'tight' || !drawn.ring) {
+    const radius = Math.min(w, h) * (edgeOnly ? 0.045 : 0.1);
+    const walk = (pts) => {
+      for (let i = 0; i < pts.length; i += 1) stamp(mp, (pts[i][0] / 100) * w, (pts[i][1] / 100) * h, radius);
+    };
+    walk(drawn.main);
+    if (drawn.fork) walk(drawn.fork);
+  } else {
+    const px = drawn.ring.map(([x, y]) => [(x / 100) * w, (y / 100) * h]);
+    mp.beginPath();
+    px.forEach((p, i) => (i ? mp.lineTo(p[0], p[1]) : mp.moveTo(p[0], p[1])));
+    mp.closePath();
+    if (edgeOnly) {
+      mp.lineWidth = Math.min(w, h) * 0.07;
+      mp.lineJoin = 'round';
+      mp.lineCap = 'round';
+      mp.strokeStyle = '#fff';
+      mp.stroke();
+    } else {
+      mp.fillStyle = '#fff';
+      mp.fill();
     }
-  };
-  walk(drawn.main);
-  if (drawn.fork) walk(drawn.fork);
-  for (const p of drawn.pins) stamp(mp, (p[0] / 100) * w, (p[1] / 100) * h, radius * 1.35);
+    for (const p of px) stamp(mp, p[0], p[1], Math.min(w, h) * (edgeOnly ? 0.04 : 0.055));
+  }
 
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pw, ph);
-  ctx.globalAlpha = FOG_ALPHA;
+  ctx.globalAlpha = FOG_ALPHA[dbg.strength] || FOG_ALPHA.light;
   ctx.drawImage(fogLayer, 0, 0, pw, ph);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'destination-in';
@@ -402,16 +498,21 @@ function pick(attrName, key) {
       }
       const id = active.id;
       if (key === 'copy') paint();
+      const refit = key === 'stops' || key === 'area' || key === 'fork';
       active = null;
-      show(ROUTES.find((r) => r.id === id), key !== 'copy');
+      show(ROUTES.find((r) => r.id === id), refit);
     });
   }
 }
 
 pick('data-stops', 'stops');
 pick('data-line', 'line');
+pick('data-line-color', 'lineColor');
 pick('data-area', 'area');
+pick('data-fill', 'fill');
+pick('data-strength', 'strength');
 pick('data-look', 'look');
+pick('data-outline', 'outline');
 pick('data-copy', 'copy');
 
 $('dbgFork').addEventListener('click', () => {

@@ -60,37 +60,73 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
       </div>
     </main>
-    <aside class="gh-rail" id="rail" hidden aria-label="Debug">
+    <aside class="gh-rail" id="rail" aria-label="Debug">
       <section class="gh-block">
         <h2 class="gh-title">Stops</h2>
         <div class="gh-pick" role="group" aria-label="Stops">
-          <button type="button" data-stops="all" aria-pressed="true">All stops</button>
+          <button type="button" data-stops="dots" aria-pressed="true">Little dots</button>
+          <button type="button" data-stops="pins" aria-pressed="false">Map pins</button>
           <button type="button" data-stops="ends" aria-pressed="false">Start and end</button>
+          <button type="button" data-stops="off" aria-pressed="false">Off</button>
         </div>
-        <p class="gh-note">Default shows the stops between the start and the end. Start and end hides those.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Line</h2>
         <div class="gh-pick is-3" role="group" aria-label="Line">
-          <button type="button" data-line="solid" aria-pressed="true">Street</button>
+          <button type="button" data-line="off" aria-pressed="true">Off</button>
+          <button type="button" data-line="solid" aria-pressed="false">Street</button>
           <button type="button" data-line="dots" aria-pressed="false">Dotted</button>
-          <button type="button" data-line="off" aria-pressed="false">Off</button>
+        </div>
+        <div class="gh-pick is-3" role="group" aria-label="Line color">
+          <button type="button" data-line-color="orange" aria-pressed="true">Orange</button>
+          <button type="button" data-line-color="blue" aria-pressed="false">Blue</button>
+          <button type="button" data-line-color="green" aria-pressed="false">Green</button>
+        </div>
+        <p class="gh-note">Off is the look. A line is only here so you can compare. Each color is one Google could draw.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Area</h2>
+        <div class="gh-pick is-3" role="group" aria-label="Area">
+          <button type="button" data-area="loose" aria-pressed="true">Loose sketch</button>
+          <button type="button" data-area="tight" aria-pressed="false">Along the path</button>
+          <button type="button" data-area="off" aria-pressed="false">Off</button>
         </div>
       </section>
       <section class="gh-block">
-        <h2 class="gh-title">Area around the stops</h2>
-        <div class="gh-pick" role="group" aria-label="Area">
-          <button type="button" data-area="fog" aria-pressed="true">Fog</button>
-          <button type="button" data-area="band" aria-pressed="false">Soft band</button>
-          <button type="button" data-area="both" aria-pressed="false">Fog and band</button>
-          <button type="button" data-area="off" aria-pressed="false">Off</button>
+        <h2 class="gh-title">Fill</h2>
+        <div class="gh-pick is-3" role="group" aria-label="Fill">
+          <button type="button" data-fill="wash" aria-pressed="true">Light wash</button>
+          <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
+          <button type="button" data-fill="off" aria-pressed="false">Off</button>
         </div>
+        <div class="gh-pick is-3" role="group" aria-label="Fog strength">
+          <button type="button" data-strength="light" aria-pressed="true">See-through</button>
+          <button type="button" data-strength="mid" aria-pressed="false">Medium</button>
+          <button type="button" data-strength="strong" aria-pressed="false">Strong</button>
+        </div>
+        <p class="gh-note">See-through stays under the street names.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Fog look</h2>
         <div class="gh-pick is-3" role="group" aria-label="Fog look">
           <button type="button" data-look="swirl" aria-pressed="true">Soft swirl</button>
-          <button type="button" data-look="night" aria-pressed="false">Night mist</button>
           <button type="button" data-look="paper" aria-pressed="false">Topo paper</button>
+          <button type="button" data-look="night" aria-pressed="false">Night mist</button>
+          <button type="button" data-look="darkClouds" aria-pressed="false">Dark clouds</button>
+          <button type="button" data-look="stars" aria-pressed="false">Starry void</button>
+          <button type="button" data-look="tide" aria-pressed="false">Teal tide</button>
         </div>
-        <p class="gh-note">Fog is Melissa’s fog, kept see-through and only in the stretch around this route.</p>
+        <p class="gh-note">These are Melissa’s fog looks, only inside this walk.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Outline</h2>
+        <div class="gh-pick" role="group" aria-label="Outline">
+          <button type="button" data-outline="sketch" aria-pressed="true">Sketch</button>
+          <button type="button" data-outline="solid" aria-pressed="false">Solid</button>
+          <button type="button" data-outline="dotted" aria-pressed="false">Dotted</button>
+          <button type="button" data-outline="fog" aria-pressed="false">Fog on the edge</button>
+          <button type="button" data-outline="off" aria-pressed="false">Off</button>
+        </div>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Endings</h2>
@@ -105,7 +141,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="gh-note">Writing team is brackets only. Nothing in there is final copy.</p>
       </section>
     </aside>
-    <button type="button" class="rail-tab" id="railTab" aria-pressed="false">Debug</button>
+    <button type="button" class="rail-tab" id="railTab" aria-pressed="true">Debug</button>
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 </body>

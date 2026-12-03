@@ -89,7 +89,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.band { stroke: var(--band); stroke-width: 22; }
+.area-fill { fill: rgba(255, 255, 255, 0.16); stroke: none; }
+.area-line { fill: none; stroke: rgba(255, 255, 255, 0.78); stroke-width: 1.25; }
+.area-line.is-sketch { stroke-width: 1.15; }
+.area-line.is-dotted { stroke-dasharray: 1.1 1.5; }
+.band { stroke: rgba(255, 255, 255, 0.2); stroke-width: 28; }
+.line.tone-orange { stroke: #e19820; }
+.line.tone-blue { stroke: #2f8bff; }
+.line.tone-green { stroke: #3ddc97; }
+.dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(23, 12, 53, 0.55);
+  transform: scale(var(--unscale));
+  pointer-events: none;
+}
 .line {
   stroke: var(--route);
   stroke-width: 4;
@@ -181,30 +199,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background:
-    radial-gradient(120% 80% at 0% 0%, rgba(185, 140, 255, 0.22), transparent 55%),
+    radial-gradient(110% 70% at 0% 0%, color-mix(in srgb, var(--mark, #fff) 34%, transparent), transparent 52%),
     var(--surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 .card-top { display: flex; align-items: flex-start; gap: 6px; }
-.has-badge .card-top { padding-left: 24px; }
-.corner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 30px;
-  height: 30px;
+.copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--mark, #fff);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.mark-icon {
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
-  background: #e19820;
-  border-radius: 17px 0 12px 0;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mark, #fff) 55%, transparent));
 }
-.corner svg { width: 14px; height: 14px; fill: #170c35; }
-.corner.is-line svg { fill: none; stroke: #170c35; stroke-width: 2; }
+.mark-icon svg { width: 18px; height: 18px; fill: currentColor; }
+.mark-icon.is-line svg { fill: none; stroke: currentColor; stroke-width: 2.2; }
 .desc {
   margin: 0;
-  flex: 1;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -225,7 +248,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .travel { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .pair { display: inline-flex; align-items: center; gap: 5px; }
 .pair svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pair.is-hot { color: #fff; font-size: 16px; font-weight: 800; }
+.pair.is-fast { color: var(--mark, #00c2ff); font-size: 16px; font-weight: 900; }
 .use {
   height: 44px;
   border: 0;
