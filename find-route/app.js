@@ -1,4 +1,4 @@
-// find-route fit fog corridor v3
+// find-route fogClear app pins v7
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -82,9 +82,9 @@ const ROUTES = [
   },
 ];
 
-const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
-const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>';
-const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.4L20 9.2l-4 3.8.9 5.8L12 16.8 7.1 18.8 8 13 4 9.2l5.6-.8L12 3z"/></svg>';
+const GEM = '<img src="../gem-pins-v5/img/gem.svg" alt="">';
+const LOC = '<svg viewBox="0 0 127.335 159.167" aria-hidden="true"><path fill="currentColor" d="M63.6673 0C28.5631 0 0.000648163 28.5625 0.000648163 63.6269C-0.230144 114.918 61.248 157.448 63.6673 159.167C63.6673 159.167 127.565 114.918 127.334 63.6667C127.334 28.5625 98.7715 0 63.6673 0ZM63.6673 95.5C46.0794 95.5 31.834 81.2546 31.834 63.6667C31.834 46.0788 46.0794 31.8333 63.6673 31.8333C81.2552 31.8333 95.5006 46.0788 95.5006 63.6667C95.5006 81.2546 81.2552 95.5 63.6673 95.5Z"/></svg>';
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 1 0 .01 19.6A9.8 9.8 0 0 0 12 2.2zm1.05 4.5v5.15l3.2 1.9-1.05 1.76-4.25-2.52V6.7h2.1z"/></svg>';
 const dbg = {
   stops: 'dots',
   line: 'off',
@@ -220,12 +220,12 @@ function jitterRing(ring, seed) {
 function markFor(route) {
   const writing = dbg.copy === 'writing';
   if (route.key === 'admin') {
-    return { color: '#c9a6ff', icon: STAR, line: false, label: writing ? '[say Story City certified this]' : 'Story City' };
+    return { color: '#b98cff', icon: GEM, kind: 'gem', label: writing ? '[say Story City certified this]' : 'Story City' };
   }
   if (route.key === 'close') {
-    return { color: '#00c2ff', icon: PIN, line: true, label: writing ? '[say the minutes to the start]' : `${route.away} to start` };
+    return { color: '#00c2ff', icon: LOC, kind: 'pin', label: writing ? '[say the minutes to the start]' : `${route.away} to start` };
   }
-  return { color: '#ffffff', icon: CLOCK, line: true, label: writing ? '[say this matches the whole walk]' : 'Best match' };
+  return { color: '#ffffff', icon: CLOCK, kind: 'clock', label: writing ? '[say this matches the whole walk]' : 'Best match' };
 }
 
 function show(route, fit = true) {
@@ -236,13 +236,18 @@ function show(route, fit = true) {
   const lineOn = dbg.line !== 'off';
   const tone = ` tone-${dbg.lineColor}`;
   const dotted = dbg.line === 'dots' ? ' is-dotted' : '';
-  const spotList = dbg.stops === 'off'
-    ? []
-    : dbg.stops === 'ends'
-      ? [route.stops[0], route.stops[route.stops.length - 1]]
-      : route.stops.slice();
-  if (dbg.fork && dbg.stops !== 'off') spotList.push(route.fork);
-  const ring = dbg.area === 'loose' ? looseRing(spotList.length ? spotList : route.stops, route.seed) : null;
+  const markers = [];
+  if (dbg.stops !== 'off') {
+    route.stops.forEach((p, i) => {
+      const role = i === 0 ? 'start' : i === route.stops.length - 1 ? 'end' : 'mid';
+      if (dbg.stops === 'ends' && role === 'mid') return;
+      markers.push({ x: p[0], y: p[1], role });
+    });
+    if (dbg.fork) markers.push({ x: route.fork[0], y: route.fork[1], role: 'end' });
+  }
+  const areaPts = route.stops.slice();
+  if (dbg.fork) areaPts.push(route.fork);
+  const ring = dbg.area === 'loose' ? looseRing(areaPts, route.seed) : null;
   const parts = [];
   if (dbg.area === 'tight' && dbg.fill === 'wash') {
     parts.push(`<polyline class="band" points="${attr(main)}"></polyline>`);
@@ -265,14 +270,12 @@ function show(route, fit = true) {
     if (fork) parts.push(`<polyline class="line${tone}${dotted}" points="${attr(fork)}"></polyline>`);
   }
   $('route').innerHTML = parts.join('');
-  drawn = { main, fork, pins: spotList, ring, area: dbg.area };
-  $('pins').innerHTML = spotList.map(([x, y], i) => {
-    if (dbg.stops !== 'pins') return `<span class="dot" style="left:${x}%;top:${y}%"></span>`;
-    const last = i === spotList.length - 1;
-    const forkEnd = dbg.fork && last;
-    const mainEnd = dbg.fork ? i === spotList.length - 2 : last;
-    const kind = i === 0 ? 'is-start' : forkEnd || mainEnd ? 'is-end' : 'is-mid';
-    return `<span class="pin ${kind}" style="left:${x}%;top:${y}%"></span>`;
+  drawn = { main, fork, pins: markers.map((m) => [m.x, m.y]), markers, ring, area: dbg.area };
+  $('pins').innerHTML = markers.map((m) => {
+    const usePin = dbg.stops === 'pins' || m.role === 'start' || m.role === 'end';
+    if (!usePin) return `<span class="dot" style="left:${m.x}%;top:${m.y}%"></span>`;
+    const kind = m.role === 'start' ? 'is-start' : m.role === 'end' ? 'is-end' : 'is-mid';
+    return `<span class="pin ${kind}" style="left:${m.x}%;top:${m.y}%"></span>`;
   }).join('');
   $('you').style.left = `${route.you[0]}%`;
   $('you').style.top = `${route.you[1]}%`;
@@ -284,11 +287,11 @@ function show(route, fit = true) {
 function card(route) {
   const words = COPY[dbg.copy][route.key];
   const mark = markFor(route);
-  const away = route.key === 'close' ? '' : `<span class="pair">${PIN}${route.away} to start</span>`;
+  const away = route.key === 'close' ? '' : `<span class="pair">${LOC}${route.away} to start</span>`;
   return `<article class="card" style="--mark:${mark.color}" data-id="${route.id}">
     <div class="card-top">
       <div class="copy">
-        <p class="mark"><span class="mark-icon${mark.line ? ' is-line' : ''}">${mark.icon}</span>${mark.label}</p>
+        <p class="mark-row"><span class="mark-icon${mark.kind === 'clock' ? ' is-clock' : ''}">${mark.icon}</span><span class="mark">${mark.label}</span></p>
         <h2 class="desc">${words.desc}</h2>
       </div>
       <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
@@ -469,7 +472,6 @@ function paintFog(now) {
       mp.fillStyle = '#fff';
       mp.fill();
     }
-    for (const p of px) stamp(mp, p[0], p[1], Math.min(w, h) * (edgeOnly ? 0.04 : 0.055));
   }
 
   const ctx = canvas.getContext('2d');
@@ -480,6 +482,16 @@ function paintFog(now) {
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'destination-in';
   ctx.drawImage(fogMask, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = 'destination-out';
+  for (const m of drawn.markers || []) {
+    const pin = dbg.stops === 'pins' || m.role === 'start' || m.role === 'end';
+    const r = (pin ? 18 : 9) / Math.max(view.z, Z_MIN);
+    ctx.beginPath();
+    ctx.arc((m.x / 100) * w, (m.y / 100) * h, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'source-over';
 }
 

@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=6",
+    "path": "find-route/?v=7",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Default is a loose sketched area and little dots, light enough to read street names. Lines, outlines, and all of Melissa's fog looks are in Debug. Each card's icon and color says certified or fastest.",
+    "what": "Find a route for design. A loose sketch and little dots, with the app's start and end pins. Fog stays off the marks. Story City uses the gem, and the fastest start is blue.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

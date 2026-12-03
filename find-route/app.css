@@ -199,37 +199,48 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background:
-    radial-gradient(110% 70% at 0% 0%, color-mix(in srgb, var(--mark, #fff) 34%, transparent), transparent 52%),
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--mark, #fff) 18%, transparent) 0%, transparent 55%),
     var(--surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 .card-top { display: flex; align-items: flex-start; gap: 6px; }
 .copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.mark {
+.mark-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   color: var(--mark, #fff);
-  font-size: 20px;
+}
+.mark {
+  margin: 0;
+  font-size: 19px;
   font-weight: 900;
-  line-height: 1;
   letter-spacing: -0.02em;
+  line-height: 1.1;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--mark, #fff) 42%, #fff) 0%, var(--mark, #fff) 48%, color-mix(in srgb, var(--mark, #fff) 65%, #ffe08a) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 .mark-icon {
   width: 22px;
   height: 22px;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mark, #fff) 55%, transparent));
+  flex: none;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mark, #fff) 45%, transparent));
 }
-.mark-icon svg { width: 18px; height: 18px; fill: currentColor; }
-.mark-icon.is-line svg { fill: none; stroke: currentColor; stroke-width: 2.2; }
+.mark-icon img { width: 22px; height: 22px; display: block; }
+.mark-icon svg { width: 15px; height: 19px; display: block; }
+.mark-icon.is-clock svg { width: 18px; height: 18px; }
 .desc {
   margin: 0;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 .info {
@@ -247,7 +258,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .info svg { width: 15px; height: 15px; display: block; }
 .travel { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .pair { display: inline-flex; align-items: center; gap: 5px; }
-.pair svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pair svg { height: 13px; width: auto; display: block; }
 .pair.is-fast { color: var(--mark, #00c2ff); font-size: 16px; font-weight: 900; }
 .use {
   height: 44px;
