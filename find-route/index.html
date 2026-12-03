@@ -27,24 +27,68 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <div class="map-area">
         <div class="map" id="map">
           <div class="world" id="world">
+            <canvas class="fog" id="fog" aria-hidden="true"></canvas>
             <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <div class="fog" id="fog" hidden></div>
             <div class="pins" id="pins"></div>
             <div class="you" id="you" aria-hidden="true"></div>
           </div>
+        </div>
+        <div class="zoom" aria-label="Map zoom">
+          <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+          <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+          <button type="button" data-zoom="fit" aria-label="Show the whole route">Whole route</button>
         </div>
         <div class="dock">
           <div class="cards" id="cards"></div>
         </div>
       </div>
+      <div class="sheet" id="sheet" hidden>
+        <button type="button" class="sheet-back" data-act="close-info" aria-label="Close"></button>
+        <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="sheet-icon" aria-hidden="true">
+            <svg viewBox="0 0 512 512"><path d="M256 56a200 200 0 1 0 0 400 200 200 0 0 0 0-400zm0 88a24 24 0 1 1 0 48 24 24 0 0 1 0-48zm32 232h-64v-24h16V232h-16v-24h48v144h16v24z"/></svg>
+          </div>
+          <h2 id="sheetTitle"></h2>
+          <p id="sheetBody"></p>
+          <button type="button" class="use" data-act="close-info">Got It</button>
+        </div>
+      </div>
     </main>
     <aside class="gh-rail" id="rail" hidden aria-label="Debug">
       <section class="gh-block">
+        <h2 class="gh-title">Stops</h2>
+        <div class="gh-pick" role="group" aria-label="Stops">
+          <button type="button" data-stops="all" aria-pressed="true">All stops</button>
+          <button type="button" data-stops="ends" aria-pressed="false">Start and end</button>
+        </div>
+        <p class="gh-note">Default shows the stops between the start and the end. Start and end hides those.</p>
+      </section>
+      <section class="gh-block">
         <h2 class="gh-title">Line</h2>
-        <div class="gh-toggle"><span>Start and end pins only</span><button type="button" class="gh-switch" id="dbgEnds" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
-        <div class="gh-toggle"><span>Dotted line</span><button type="button" class="gh-switch" id="dbgDots" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+        <div class="gh-pick is-3" role="group" aria-label="Line">
+          <button type="button" data-line="solid" aria-pressed="true">Street</button>
+          <button type="button" data-line="dots" aria-pressed="false">Dotted</button>
+          <button type="button" data-line="off" aria-pressed="false">Off</button>
+        </div>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Area around the stops</h2>
+        <div class="gh-pick" role="group" aria-label="Area">
+          <button type="button" data-area="fog" aria-pressed="true">Fog</button>
+          <button type="button" data-area="band" aria-pressed="false">Soft band</button>
+          <button type="button" data-area="both" aria-pressed="false">Fog and band</button>
+          <button type="button" data-area="off" aria-pressed="false">Off</button>
+        </div>
+        <div class="gh-pick is-3" role="group" aria-label="Fog look">
+          <button type="button" data-look="swirl" aria-pressed="true">Soft swirl</button>
+          <button type="button" data-look="night" aria-pressed="false">Night mist</button>
+          <button type="button" data-look="paper" aria-pressed="false">Topo paper</button>
+        </div>
+        <p class="gh-note">Fog is Melissa’s fog, kept see-through and only in the stretch around this route.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Endings</h2>
         <div class="gh-toggle"><span>Multiple endings</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
-        <div class="gh-toggle"><span>Area and fog only</span><button type="button" class="gh-switch" id="dbgFog" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Card words</h2>

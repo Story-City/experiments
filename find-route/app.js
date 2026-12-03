@@ -1,30 +1,42 @@
-const STEP = 3.2;
+// find-route fit fog corridor v3
+const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
+
+const Z_MIN = 0.42;
+const Z_MAX = 2.8;
+const FOG_ALPHA = 0.46;
+const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 
 const COPY = {
   mine: {
     admin: {
+      title: 'Story City rated',
       desc: 'Admin placed this walk. Story City rated it.',
       info: 'Keeps a route a person at Story City already set down. The star is that rating.',
     },
     close: {
+      title: 'Closest start',
       desc: 'Closest start. Least time to get there.',
       info: 'Picks the start you can reach soonest. Time to the start is what this card is for.',
     },
     match: {
+      title: 'Best whole walk',
       desc: 'Best match for the whole walk, not just the start.',
       info: 'Weighs the whole route, not only how near the first stop is.',
     },
   },
   writing: {
     admin: {
+      title: '[name what this card is for]',
       desc: '[say an admin placed this walk]',
       info: '[say this card keeps a route a person already placed] [say the star is a rating]',
     },
     close: {
+      title: '[name what this card is for]',
       desc: '[say this start is the closest]',
       info: '[say this card prioritizes time to the start]',
     },
     match: {
+      title: '[name what this card is for]',
       desc: '[say this route matches the whole walk]',
       info: '[say this card prioritizes the whole route over the nearest start]',
     },
@@ -35,38 +47,38 @@ const ROUTES = [
   {
     id: 'admin',
     key: 'admin',
+    seed: 11,
     rated: true,
     away: '11 min',
     time: '46 min',
     hot: null,
-    you: [28, 78],
-    start: [30, 74],
-    end: [62, 22],
-    fork: [74, 18],
+    you: [30, 84],
+    stops: [[34, 72], [48, 58], [40, 42], [58, 24]],
+    fork: [74, 32],
   },
   {
     id: 'close',
     key: 'close',
+    seed: 29,
     rated: false,
     away: '4 min',
     time: '31 min',
     hot: 'away',
-    you: [36, 70],
-    start: [40, 64],
-    end: [58, 16],
-    fork: [70, 20],
+    you: [46, 68],
+    stops: [[50, 62], [56, 48], [62, 34]],
+    fork: [76, 26],
   },
   {
     id: 'match',
     key: 'match',
+    seed: 47,
     rated: false,
     away: '9 min',
     time: '38 min',
     hot: null,
-    you: [22, 76],
-    start: [24, 70],
-    end: [78, 24],
-    fork: [84, 36],
+    you: [16, 78],
+    stops: [[20, 70], [34, 60], [28, 46], [50, 36], [68, 22]],
+    fork: [84, 38],
   },
 ];
 
@@ -75,36 +87,68 @@ const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="1
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5.4L20 9.2l-4 3.8.9 5.8L12 16.8 7.1 18.8 8 13 4 9.2l5.6-.8L12 3z"/></svg>';
 
 const dbg = {
-  ends: true,
-  dots: false,
+  stops: 'all',
+  line: 'solid',
+  area: 'fog',
+  look: 'swirl',
   fork: false,
-  fog: false,
   copy: 'mine',
 };
 
-let view = { x: 0, y: 0, z: 1 };
+const view = { x: 0, y: 0, z: 1 };
 let active = ROUTES[0];
+let drawn = { main: [], fork: null, pins: [] };
+const fogLayer = document.createElement('canvas');
+const fogMask = document.createElement('canvas');
+const t0 = performance.now();
 
 function $(id) { return document.getElementById(id); }
 
-function street(a, b) {
+function rng(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+function street(a, b, rand) {
   const pts = [[a[0], a[1]]];
   let x = a[0];
   let y = a[1];
-  let hop = 0;
-  while (Math.abs(b[1] - y) > STEP || Math.abs(b[0] - x) > STEP) {
-    const up = b[1] < y;
-    const side = b[0] > x ? 1 : -1;
-    if (hop % 3 === 2) x += side * STEP * 1.4;
-    else y += up ? -STEP : STEP;
-    if (hop % 5 === 4) x += side * STEP * 0.6;
-    x = Math.max(8, Math.min(92, x));
-    y = Math.max(8, Math.min(92, y));
-    pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
-    hop += 1;
-    if (hop > 80) break;
+  let guard = 0;
+  while ((Math.abs(b[0] - x) > 1.4 || Math.abs(b[1] - y) > 1.4) && guard < 140) {
+    const dx = b[0] - x;
+    const dy = b[1] - y;
+    const preferX = Math.abs(dx) >= Math.abs(dy);
+    const goX = preferX ? rand() < 0.78 : rand() < 0.22;
+    const step = 1.3 + rand() * 2.3;
+    if (goX && Math.abs(dx) > 0.4) x += Math.sign(dx) * Math.min(step, Math.abs(dx));
+    else if (Math.abs(dy) > 0.4) y += Math.sign(dy) * Math.min(step, Math.abs(dy));
+    else if (Math.abs(dx) > 0.4) x += Math.sign(dx) * Math.min(step, Math.abs(dx));
+    if (rand() < 0.36) {
+      const j = (rand() * 2 - 1) * (1.05 + rand() * 2.5);
+      if (goX) y += j;
+      else x += j;
+    }
+    x = Math.max(6, Math.min(94, x));
+    y = Math.max(6, Math.min(94, y));
+    const nx = Math.round(x * 10) / 10;
+    const ny = Math.round(y * 10) / 10;
+    const last = pts[pts.length - 1];
+    if (nx !== last[0] || ny !== last[1]) pts.push([nx, ny]);
+    guard += 1;
   }
   pts.push([b[0], b[1]]);
+  return pts;
+}
+
+function chain(stops, seed) {
+  const rand = rng(seed);
+  const pts = [];
+  for (let i = 0; i < stops.length - 1; i += 1) {
+    const seg = street(stops[i], stops[i + 1], rand);
+    if (i > 0) seg.shift();
+    pts.push(...seg);
+  }
   return pts;
 }
 
@@ -112,32 +156,46 @@ function attr(pts) {
   return pts.map(([x, y]) => `${x},${y}`).join(' ');
 }
 
-function poly(cls, pts) {
-  return `<polyline class="${cls}" points="${attr(pts)}" pathLength="1"></polyline>`;
+function usesFog() {
+  return dbg.area === 'fog' || dbg.area === 'both';
 }
 
-function show(route) {
+function show(route, fit = true) {
   active = route;
-  const main = street(route.start, route.end);
-  const forkAt = main[Math.floor(main.length * 0.62)];
-  const fork = dbg.fork ? street(forkAt, route.fork) : null;
-  const dots = dbg.dots ? ' is-dotted' : '';
-  const len = dbg.dots ? '' : ' pathLength="1"';
-  const lineCls = dbg.fog ? '' : `<polyline class="line${dots}" points="${attr(main)}"${len}></polyline>${fork ? `<polyline class="line${dots}" points="${attr(fork)}"${len}></polyline>` : ''}`;
-  $('route').innerHTML = `${poly('band' + dots, main)}${fork ? poly('band' + dots, fork) : ''}${lineCls}`;
-  const stops = [route.start];
-  if (!dbg.ends) {
-    stops.push(main[Math.floor(main.length * 0.35)], main[Math.floor(main.length * 0.62)]);
+  const main = chain(route.stops, route.seed);
+  const forkAt = main[Math.floor(main.length * 0.62)] || route.stops[0];
+  const fork = dbg.fork ? street(forkAt, route.fork, rng(route.seed + 90)) : null;
+  const dots = dbg.line === 'dots' ? ' is-dotted' : '';
+  const bandOn = dbg.area === 'band' || dbg.area === 'both';
+  const lineOn = dbg.line !== 'off';
+  const parts = [];
+  if (bandOn) {
+    parts.push(`<polyline class="band${dots}" points="${attr(main)}"></polyline>`);
+    if (fork) parts.push(`<polyline class="band${dots}" points="${attr(fork)}"></polyline>`);
   }
-  stops.push(route.end);
-  if (dbg.fork) stops.push(route.fork);
-  $('pins').innerHTML = stops.map(([x, y], i) => {
-    const kind = i === 0 ? 'is-start' : i === stops.length - 1 || (dbg.fork && i === stops.length - 2) ? 'is-end' : 'is-mid';
+  if (lineOn) {
+    parts.push(`<polyline class="line${dots}" points="${attr(main)}"></polyline>`);
+    if (fork) parts.push(`<polyline class="line${dots}" points="${attr(fork)}"></polyline>`);
+  }
+  $('route').innerHTML = parts.join('');
+
+  const pins = dbg.stops === 'ends'
+    ? [route.stops[0], route.stops[route.stops.length - 1]]
+    : route.stops.slice();
+  if (dbg.fork) pins.push(route.fork);
+  drawn = { main, fork, pins };
+  $('pins').innerHTML = pins.map(([x, y], i) => {
+    const last = i === pins.length - 1;
+    const forkEnd = dbg.fork && last;
+    const mainEnd = dbg.fork ? i === pins.length - 2 : last;
+    const kind = i === 0 ? 'is-start' : forkEnd || mainEnd ? 'is-end' : 'is-mid';
     return `<span class="pin ${kind}" style="left:${x}%;top:${y}%"></span>`;
   }).join('');
   $('you').style.left = `${route.you[0]}%`;
   $('you').style.top = `${route.you[1]}%`;
-  $('fog').hidden = !dbg.fog;
+  $('fog').hidden = !usesFog();
+  if (fit) frameRoute(route);
+  paintFog(performance.now());
 }
 
 function card(route) {
@@ -147,10 +205,9 @@ function card(route) {
   return `<article class="card" data-id="${route.id}">
     <div class="card-top">
       <h2 class="desc">${words.desc}</h2>
-      <button type="button" class="info" data-act="info" aria-label="Why this route">i</button>
+      <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
     </div>
     ${rated}
-    <p class="note" data-note hidden>${words.info}</p>
     <p class="travel">
       <span class="${awayCls}">${PIN}${route.away} to start</span>
       <span class="pair">${CLOCK}${route.time}</span>
@@ -161,6 +218,17 @@ function card(route) {
 
 function paint() {
   $('cards').innerHTML = ROUTES.map(card).join('');
+}
+
+function openInfo(route) {
+  const words = COPY[dbg.copy][route.key];
+  $('sheetTitle').textContent = words.title;
+  $('sheetBody').textContent = words.info;
+  $('sheet').hidden = false;
+}
+
+function closeInfo() {
+  $('sheet').hidden = true;
 }
 
 function settle() {
@@ -175,39 +243,151 @@ function settle() {
     if (dist < bestDist) { best = node; bestDist = dist; }
   }
   const route = ROUTES.find((r) => r.id === best.dataset.id);
-  if (route && route !== active) show(route);
+  if (route && route !== active) show(route, true);
 }
 
 function applyView() {
   $('world').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
+  $('world').style.setProperty('--unscale', String(1 / view.z));
 }
 
-function bindSwitch(id, key) {
-  const btn = $(id);
-  btn.addEventListener('click', () => {
-    dbg[key] = !dbg[key];
-    btn.setAttribute('aria-checked', String(dbg[key]));
-    show(active);
-  });
+function zoomAt(clientX, clientY, nextZ) {
+  const rect = $('map').getBoundingClientRect();
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+  const wx = (px - view.x) / view.z;
+  const wy = (py - view.y) / view.z;
+  view.z = Math.min(Z_MAX, Math.max(Z_MIN, nextZ));
+  view.x = px - wx * view.z;
+  view.y = py - wy * view.z;
+  applyView();
 }
 
-bindSwitch('dbgEnds', 'ends');
-bindSwitch('dbgDots', 'dots');
-bindSwitch('dbgFork', 'fork');
-bindSwitch('dbgFog', 'fog');
+function frameRoute(route) {
+  const map = $('map');
+  const w = map.clientWidth;
+  const h = map.clientHeight;
+  if (!w || !h) return;
+  const dock = document.querySelector('.dock').offsetHeight;
+  const padX = 28;
+  const padY = 36;
+  const top = padY;
+  const bottom = h - dock - padY;
+  const pts = [...(drawn.main || []), ...(drawn.fork || []), ...route.stops, route.you];
+  const xs = pts.map((p) => (p[0] / 100) * w);
+  const ys = pts.map((p) => (p[1] / 100) * h);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const spanX = Math.max(48, maxX - minX);
+  const spanY = Math.max(48, maxY - minY);
+  const availH = Math.max(80, bottom - top);
+  const z = Math.min(Z_MAX, Math.max(Z_MIN, Math.min((w - padX * 2) / spanX, availH / spanY)));
+  view.z = z;
+  view.x = w / 2 - ((minX + maxX) / 2) * z;
+  view.y = (top + bottom) / 2 - ((minY + maxY) / 2) * z;
+  applyView();
+}
 
-for (const b of document.querySelectorAll('[data-copy]')) {
-  b.addEventListener('click', () => {
-    dbg.copy = b.dataset.copy;
-    for (const n of document.querySelectorAll('[data-copy]')) {
-      n.setAttribute('aria-pressed', String(n === b));
+function stamp(ctx, x, y, r) {
+  const g = ctx.createRadialGradient(x, y, r * 0.2, x, y, r);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.62, 'rgba(255,255,255,0.72)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function paintFog(now) {
+  const canvas = $('fog');
+  if (!usesFog()) {
+    canvas.hidden = true;
+    return;
+  }
+  canvas.hidden = false;
+  const world = $('world');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(1, world.clientWidth);
+  const h = Math.max(1, world.clientHeight);
+  const pw = Math.round(w * dpr);
+  const ph = Math.round(h * dpr);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw;
+    canvas.height = ph;
+  }
+  const look = LOOKS[dbg.look] || LOOKS.swirl;
+  if (fogLayer.width !== 390 || fogLayer.height !== 640) {
+    fogLayer.width = 390;
+    fogLayer.height = 640;
+  }
+  const lp = fogLayer.getContext('2d');
+  lp.setTransform(1, 0, 0, 1, 0, 0);
+  lp.clearRect(0, 0, 390, 640);
+  look.paint(lp, (now - t0) / 1000, [390 * 0.5, 640 * 0.55]);
+
+  if (fogMask.width !== pw) {
+    fogMask.width = pw;
+    fogMask.height = ph;
+  }
+  const mp = fogMask.getContext('2d');
+  mp.setTransform(dpr, 0, 0, dpr, 0, 0);
+  mp.clearRect(0, 0, w, h);
+  const radius = Math.min(w, h) * 0.12;
+  const walk = (pts) => {
+    for (let i = 0; i < pts.length; i += 1) {
+      stamp(mp, (pts[i][0] / 100) * w, (pts[i][1] / 100) * h, radius);
     }
-    const id = active.id;
-    paint();
-    active = null;
-    show(ROUTES.find((r) => r.id === id));
-  });
+  };
+  walk(drawn.main);
+  if (drawn.fork) walk(drawn.fork);
+  for (const p of drawn.pins) stamp(mp, (p[0] / 100) * w, (p[1] / 100) * h, radius * 1.35);
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, pw, ph);
+  ctx.globalAlpha = FOG_ALPHA;
+  ctx.drawImage(fogLayer, 0, 0, pw, ph);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.drawImage(fogMask, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
 }
+
+function fogLoop(now) {
+  const look = LOOKS[dbg.look];
+  if (usesFog() && look && look.animated) paintFog(now);
+  requestAnimationFrame(fogLoop);
+}
+
+function pick(attrName, key) {
+  for (const b of document.querySelectorAll(`[${attrName}]`)) {
+    b.addEventListener('click', () => {
+      dbg[key] = b.getAttribute(attrName);
+      for (const n of document.querySelectorAll(`[${attrName}]`)) {
+        n.setAttribute('aria-pressed', String(n === b));
+      }
+      const id = active.id;
+      if (key === 'copy') paint();
+      active = null;
+      show(ROUTES.find((r) => r.id === id), key !== 'copy');
+    });
+  }
+}
+
+pick('data-stops', 'stops');
+pick('data-line', 'line');
+pick('data-area', 'area');
+pick('data-look', 'look');
+pick('data-copy', 'copy');
+
+$('dbgFork').addEventListener('click', () => {
+  dbg.fork = !dbg.fork;
+  $('dbgFork').setAttribute('aria-checked', String(dbg.fork));
+  show(active, true);
+});
 
 $('railTab').addEventListener('click', () => {
   const open = $('rail').hidden;
@@ -225,18 +405,33 @@ $('cards').addEventListener('click', (e) => {
   if (!btn) return;
   const cardEl = btn.closest('.card');
   if (btn.dataset.act === 'info') {
-    const note = cardEl.querySelector('[data-note]');
-    note.hidden = !note.hidden;
+    const route = ROUTES.find((r) => r.id === cardEl.dataset.id);
+    if (route) openInfo(route);
   }
   if (btn.dataset.act === 'use') {
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
   }
 });
 
+$('sheet').addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="close-info"]')) closeInfo();
+});
+
+for (const b of document.querySelectorAll('[data-zoom]')) {
+  b.addEventListener('click', () => {
+    const map = $('map');
+    const rect = map.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    if (b.dataset.zoom === 'in') zoomAt(cx, cy, view.z * 1.25);
+    if (b.dataset.zoom === 'out') zoomAt(cx, cy, view.z / 1.25);
+    if (b.dataset.zoom === 'fit') frameRoute(active);
+  });
+}
+
 const map = $('map');
 let drag = null;
 map.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('.dock')) return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: view.x, oy: view.y };
   map.classList.add('is-drag');
   map.setPointerCapture(e.pointerId);
@@ -248,13 +443,16 @@ map.addEventListener('pointermove', (e) => {
   applyView();
 });
 map.addEventListener('pointerup', () => { drag = null; map.classList.remove('is-drag'); });
+map.addEventListener('pointercancel', () => { drag = null; map.classList.remove('is-drag'); });
 map.addEventListener('wheel', (e) => {
   e.preventDefault();
-  const next = Math.min(2.6, Math.max(1, view.z * (e.deltaY < 0 ? 1.08 : 0.92)));
-  view.z = next;
-  applyView();
+  const factor = e.deltaY < 0 ? 1.08 : 0.92;
+  zoomAt(e.clientX, e.clientY, view.z * factor);
 }, { passive: false });
 
 paint();
-show(ROUTES[0]);
-applyView();
+show(ROUTES[0], true);
+requestAnimationFrame(fogLoop);
+window.addEventListener('resize', () => frameRoute(active));
+const fitWatch = new ResizeObserver(() => frameRoute(active));
+fitWatch.observe($('map'));
