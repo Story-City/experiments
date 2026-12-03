@@ -124,6 +124,20 @@
     "reviewer": "Melissa"
   },
   {
+    "slug": "find-route",
+    "path": "find-route/?v=1",
+    "area": "map",
+    "title": "Find a route near you",
+    "what": "The app Find a route screen for design: walking line, the band between stops, start and end pins, and the route cards. Swipe a card to change the line. Generate a route near me adds the generated card.",
+    "author": "victoria",
+    "authorName": "Victoria",
+    "date": "2026-12",
+    "archived": false,
+    "notionPageId": null,
+    "jira": null,
+    "draft": true
+  },
+  {
     "slug": "gem-pins",
     "path": "gem-pins/?v=101&edition=v5",
     "area": "gems",
