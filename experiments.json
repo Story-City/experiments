@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=1",
+    "path": "find-route/?v=2",
     "area": "map",
     "title": "Find a route near you",
-    "what": "The app Find a route screen for design: walking line, the band between stops, start and end pins, and the route cards. Swipe a card to change the line. Generate a route near me adds the generated card.",
+    "what": "Find a route for design. Street-step line draws upward, area band, start and end pins. Three cards: admin-placed Story City rating, closest start, best whole-walk match. Debug: pins, dots, forks, fog, and writing-team brackets. Drag and scroll to move the map.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

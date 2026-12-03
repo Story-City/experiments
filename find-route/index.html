@@ -8,35 +8,55 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
 <script>
 window.CACHE_V = '?v=' + Date.now();
 document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </script>
 </head>
 <body>
-  <main class="phone" id="phone">
-    <header class="head">
-      <button type="button" class="back" aria-label="Back">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <h1>Find a route near you</h1>
-      <span class="head-spacer" aria-hidden="true"></span>
-    </header>
-    <div class="map-area">
-      <div class="map" id="map">
-        <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polyline id="band" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline id="line" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="pins" id="pins"></div>
-        <div class="you" id="you" aria-hidden="true"></div>
+  <div class="stage">
+    <main class="phone" id="phone">
+      <header class="head">
+        <button type="button" class="back" aria-label="Back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1>Find a route near you</h1>
+        <span class="head-spacer" aria-hidden="true"></span>
+      </header>
+      <div class="map-area">
+        <div class="map" id="map">
+          <div class="world" id="world">
+            <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="fog" id="fog" hidden></div>
+            <div class="pins" id="pins"></div>
+            <div class="you" id="you" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="dock">
+          <div class="cards" id="cards"></div>
+        </div>
       </div>
-      <div class="dock">
-        <button type="button" class="gen" id="gen">Generate a route near me</button>
-        <div class="cards" id="cards"></div>
-      </div>
-    </div>
-  </main>
+    </main>
+    <aside class="gh-rail" id="rail" hidden aria-label="Debug">
+      <section class="gh-block">
+        <h2 class="gh-title">Line</h2>
+        <div class="gh-toggle"><span>Start and end pins only</span><button type="button" class="gh-switch" id="dbgEnds" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
+        <div class="gh-toggle"><span>Dotted line</span><button type="button" class="gh-switch" id="dbgDots" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+        <div class="gh-toggle"><span>Multiple endings</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+        <div class="gh-toggle"><span>Area and fog only</span><button type="button" class="gh-switch" id="dbgFog" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Card words</h2>
+        <div class="gh-pick" role="group" aria-label="Card words">
+          <button type="button" data-copy="mine" aria-pressed="true">For me</button>
+          <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
+        </div>
+        <p class="gh-note">Writing team is brackets only. Nothing in there is final copy.</p>
+      </section>
+    </aside>
+    <button type="button" class="rail-tab" id="railTab" aria-pressed="false">Debug</button>
+  </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 </body>
 </html>
