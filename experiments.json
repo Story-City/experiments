@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=7",
+    "path": "find-route/?v=8",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. A loose sketch and little dots, with the app's start and end pins. Fog stays off the marks. Story City uses the gem, and the fastest start is blue.",
+    "what": "Find a route for design. Pencil hatch over the walk, with separate opacity for fill, outline and fog. Start and end are the app pins. Onboarding tips explain them when that debug is on.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

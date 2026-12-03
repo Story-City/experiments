@@ -82,18 +82,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transform-origin: 0 0;
   --unscale: 1;
 }
-.route { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  --fill-a: 0.28;
+  --outline-a: 0.78;
+  --outline-w: 2.4;
+}
 .route polyline {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.area-fill { fill: rgba(255, 255, 255, 0.16); stroke: none; }
-.area-line { fill: none; stroke: rgba(255, 255, 255, 0.78); stroke-width: 1.25; }
-.area-line.is-sketch { stroke-width: 1.15; }
-.area-line.is-dotted { stroke-dasharray: 1.1 1.5; }
-.band { stroke: rgba(255, 255, 255, 0.2); stroke-width: 28; }
+.area-fill { fill: rgba(255, 255, 255, var(--fill-a)); stroke: none; }
+.area-hatch { fill: url(#hatchA); stroke: none; opacity: var(--fill-a); }
+.area-hatch.is-cross { fill: url(#hatchB); opacity: calc(var(--fill-a) * 0.85); }
+.area-hit { fill: transparent; stroke: none; pointer-events: auto; cursor: pointer; }
+.area-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, var(--outline-a));
+  stroke-width: var(--outline-w);
+}
+.area-line.is-sketch { stroke-width: calc(var(--outline-w) * 0.92); }
+.area-line.is-dotted { stroke-dasharray: 1.4 1.8; }
+.band { stroke: rgba(255, 255, 255, calc(var(--fill-a) * 1.1)); stroke-width: 28; }
 .line.tone-orange { stroke: #e19820; }
 .line.tone-blue { stroke: #2f8bff; }
 .line.tone-green { stroke: #3ddc97; }
@@ -123,11 +140,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 0;
   display: block;
   pointer-events: none;
 }
 .fog[hidden] { display: none; }
-.pins { position: absolute; inset: 0; }
+.pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .pin {
   position: absolute;
   width: 28px;
@@ -136,18 +154,77 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: center / contain no-repeat;
   pointer-events: none;
 }
+.pins.is-tips .pin.is-start,
+.pins.is-tips .pin.is-end {
+  pointer-events: auto;
+  cursor: pointer;
+}
 .pin.is-start { background-image: url(img/route_marker_start.png); }
 .pin.is-mid { background-image: url(img/route_marker.png); }
 .pin.is-end { background-image: url(img/route_marker_end.png); }
 .pin, .you { transform: scale(var(--unscale)); }
 .you {
   position: absolute;
+  z-index: 4;
   width: 16px;
   height: 16px;
   margin: -8px 0 0 -8px;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #fff 0%, #7ad4ff 42%, #0259a1 100%);
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
+}
+.you[hidden] { display: none; }
+.map-tip {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 28%;
+  z-index: 20;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.map-tip[hidden] { display: none; }
+.map-tip-layer {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.map-tip-copy {
+  position: absolute;
+  left: 18px;
+  right: 72px;
+  top: 22%;
+  margin: 0;
+  color: #170c35;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  pointer-events: none;
+}
+.accent-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.accent-pick > span:first-child { flex: 1; }
+.accent-pick input[type="range"] { width: 78px; }
+.tool-value {
+  min-width: 36px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.62);
 }
 .dock {
   position: absolute;

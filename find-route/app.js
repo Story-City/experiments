@@ -1,10 +1,14 @@
-// find-route fogClear app pins v7
+// find-route hatch look tips v8
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
 const Z_MAX = 2.8;
-const FOG_ALPHA = { light: 0.18, mid: 0.36, strong: 0.58 };
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
+const TIP_COPY = {
+  start: '[explain this is where the walk begins]',
+  end: '[explain this is where the walk ends]',
+  area: '[explain this sketched area is what people will explore]',
+};
 
 const COPY = {
   mine: {
@@ -90,12 +94,17 @@ const dbg = {
   line: 'off',
   lineColor: 'orange',
   area: 'loose',
-  fill: 'wash',
+  fill: 'hatch',
   look: 'swirl',
-  strength: 'light',
   outline: 'sketch',
+  you: 'drawn',
+  tips: false,
   fork: false,
   copy: 'mine',
+  fillOpacity: 28,
+  outlineOpacity: 78,
+  outlineWidth: 2.4,
+  fogOpacity: 18,
 };
 
 const view = { x: 0, y: 0, z: 1 };
@@ -161,6 +170,35 @@ function attr(pts) {
 
 function usesFog() {
   return dbg.area !== 'off' && (dbg.fill === 'fog' || dbg.outline === 'fog');
+}
+
+function usesWash() {
+  return dbg.fill === 'wash' || dbg.fill === 'both';
+}
+
+function usesHatch() {
+  return dbg.fill === 'hatch' || dbg.fill === 'both';
+}
+
+function applyLook() {
+  const route = $('route');
+  route.style.setProperty('--fill-a', String(dbg.fillOpacity / 100));
+  route.style.setProperty('--outline-a', String(dbg.outlineOpacity / 100));
+  route.style.setProperty('--outline-w', String(dbg.outlineWidth));
+  $('fillOpacityValue').textContent = `${dbg.fillOpacity}%`;
+  $('outlineOpacityValue').textContent = `${dbg.outlineOpacity}%`;
+  $('outlineWidthValue').textContent = String(dbg.outlineWidth);
+  $('fogOpacityValue').textContent = `${dbg.fogOpacity}%`;
+}
+
+function openMapTip(kind) {
+  if (!dbg.tips) return;
+  $('mapTipCopy').textContent = TIP_COPY[kind] || TIP_COPY.area;
+  $('mapTip').hidden = false;
+}
+
+function closeMapTip() {
+  $('mapTip').hidden = true;
 }
 
 function hull(points) {
@@ -248,13 +286,18 @@ function show(route, fit = true) {
   const areaPts = route.stops.slice();
   if (dbg.fork) areaPts.push(route.fork);
   const ring = dbg.area === 'loose' ? looseRing(areaPts, route.seed) : null;
+  const defs = $('route').querySelector('defs');
   const parts = [];
-  if (dbg.area === 'tight' && dbg.fill === 'wash') {
+  if (dbg.area === 'tight' && usesWash()) {
     parts.push(`<polyline class="band" points="${attr(main)}"></polyline>`);
     if (fork) parts.push(`<polyline class="band" points="${attr(fork)}"></polyline>`);
   }
-  if (ring && dbg.fill === 'wash') {
+  if (ring && usesWash()) {
     parts.push(`<polygon class="area-fill" points="${attr(ring)}"></polygon>`);
+  }
+  if (ring && usesHatch()) {
+    parts.push(`<polygon class="area-hatch" points="${attr(ring)}"></polygon>`);
+    parts.push(`<polygon class="area-hatch is-cross" points="${attr(ring)}"></polygon>`);
   }
   if (ring && dbg.outline !== 'off' && dbg.outline !== 'fog') {
     const cls = dbg.outline === 'dotted' ? ' is-dotted' : dbg.outline === 'sketch' ? ' is-sketch' : '';
@@ -265,20 +308,30 @@ function show(route, fit = true) {
       parts.push(`<polyline class="area-line is-sketch" points="${attr(rough)} ${rough[0][0]},${rough[0][1]}"></polyline>`);
     }
   }
+  if (ring && dbg.tips) {
+    parts.push(`<polygon class="area-hit" data-tip="area" points="${attr(ring)}"></polygon>`);
+  }
   if (lineOn) {
     parts.push(`<polyline class="line${tone}${dotted}" points="${attr(main)}"></polyline>`);
     if (fork) parts.push(`<polyline class="line${tone}${dotted}" points="${attr(fork)}"></polyline>`);
   }
-  $('route').innerHTML = parts.join('');
+  $('route').innerHTML = (defs ? defs.outerHTML : '') + parts.join('');
   drawn = { main, fork, pins: markers.map((m) => [m.x, m.y]), markers, ring, area: dbg.area };
+  applyLook();
+  $('pins').classList.toggle('is-tips', dbg.tips);
   $('pins').innerHTML = markers.map((m) => {
     const usePin = dbg.stops === 'pins' || m.role === 'start' || m.role === 'end';
     if (!usePin) return `<span class="dot" style="left:${m.x}%;top:${m.y}%"></span>`;
     const kind = m.role === 'start' ? 'is-start' : m.role === 'end' ? 'is-end' : 'is-mid';
-    return `<span class="pin ${kind}" style="left:${m.x}%;top:${m.y}%"></span>`;
+    const tip = (m.role === 'start' || m.role === 'end') ? ` data-tip="${m.role}"` : '';
+    return `<span class="pin ${kind}" style="left:${m.x}%;top:${m.y}%"${tip}></span>`;
   }).join('');
-  $('you').style.left = `${route.you[0]}%`;
-  $('you').style.top = `${route.you[1]}%`;
+  const youPt = dbg.you === 'atStart' ? route.stops[0] : route.you;
+  $('you').hidden = dbg.you === 'off';
+  if (dbg.you !== 'off') {
+    $('you').style.left = `${youPt[0]}%`;
+    $('you').style.top = `${youPt[1]}%`;
+  }
   $('fog').hidden = !usesFog();
   if (fit) frameRoute(route);
   paintFog(performance.now());
@@ -477,7 +530,7 @@ function paintFog(now) {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pw, ph);
-  ctx.globalAlpha = FOG_ALPHA[dbg.strength] || FOG_ALPHA.light;
+  ctx.globalAlpha = dbg.fogOpacity / 100;
   ctx.drawImage(fogLayer, 0, 0, pw, ph);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'destination-in';
@@ -510,7 +563,7 @@ function pick(attrName, key) {
       }
       const id = active.id;
       if (key === 'copy') paint();
-      const refit = key === 'stops' || key === 'area' || key === 'fork';
+      const refit = key === 'stops' || key === 'area' || key === 'fork' || key === 'you';
       active = null;
       show(ROUTES.find((r) => r.id === id), refit);
     });
@@ -522,16 +575,55 @@ pick('data-line', 'line');
 pick('data-line-color', 'lineColor');
 pick('data-area', 'area');
 pick('data-fill', 'fill');
-pick('data-strength', 'strength');
 pick('data-look', 'look');
 pick('data-outline', 'outline');
+pick('data-you', 'you');
 pick('data-copy', 'copy');
+
+function bindSlider(id, key, paintFogOnly = false) {
+  const el = $(id);
+  el.addEventListener('input', () => {
+    dbg[key] = Number(el.value);
+    applyLook();
+    if (paintFogOnly || key === 'fogOpacity') paintFog(performance.now());
+    else if (key === 'fillOpacity' || key === 'outlineOpacity' || key === 'outlineWidth') {
+      /* look vars already applied */
+    }
+  });
+}
+bindSlider('fillOpacity', 'fillOpacity');
+bindSlider('outlineOpacity', 'outlineOpacity');
+bindSlider('outlineWidth', 'outlineWidth');
+bindSlider('fogOpacity', 'fogOpacity', true);
 
 $('dbgFork').addEventListener('click', () => {
   dbg.fork = !dbg.fork;
   $('dbgFork').setAttribute('aria-checked', String(dbg.fork));
   show(active, true);
 });
+
+$('dbgTips').addEventListener('click', () => {
+  dbg.tips = !dbg.tips;
+  $('dbgTips').setAttribute('aria-checked', String(dbg.tips));
+  if (!dbg.tips) closeMapTip();
+  show(active, false);
+});
+
+$('pins').addEventListener('click', (e) => {
+  const tip = e.target.closest('[data-tip]');
+  if (!tip || !dbg.tips) return;
+  e.stopPropagation();
+  openMapTip(tip.dataset.tip);
+});
+
+$('route').addEventListener('click', (e) => {
+  const tip = e.target.closest('[data-tip]');
+  if (!tip || !dbg.tips) return;
+  e.stopPropagation();
+  openMapTip(tip.dataset.tip);
+});
+
+$('mapTip').addEventListener('click', closeMapTip);
 
 $('railTab').addEventListener('click', () => {
   const open = $('rail').hidden;

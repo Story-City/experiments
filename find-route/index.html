@@ -28,7 +28,16 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="map" id="map">
           <div class="world" id="world">
             <canvas class="fog" id="fog" aria-hidden="true"></canvas>
-            <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="hatchA" width="1.8" height="1.8" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+                  <line x1="0" y1="0" x2="0" y2="1.8" stroke="#fff" stroke-opacity="0.7" stroke-width="0.35"/>
+                </pattern>
+                <pattern id="hatchB" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+                  <line x1="0" y1="0" x2="0" y2="2.4" stroke="#fff" stroke-opacity="0.35" stroke-width="0.28"/>
+                </pattern>
+              </defs>
+            </svg>
             <div class="pins" id="pins"></div>
             <div class="you" id="you" aria-hidden="true"></div>
           </div>
@@ -59,6 +68,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" class="use" data-act="close-info">Got It</button>
         </div>
       </div>
+      <button type="button" class="map-tip" id="mapTip" hidden>
+        <img class="map-tip-layer" src="../gem-pins-v5/img/tip.png" alt="" decoding="async">
+        <p class="map-tip-copy" id="mapTipCopy"></p>
+      </button>
     </main>
     <aside class="gh-rail" id="rail" aria-label="Debug">
       <section class="gh-block">
@@ -95,17 +108,38 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Fill</h2>
-        <div class="gh-pick is-3" role="group" aria-label="Fill">
-          <button type="button" data-fill="wash" aria-pressed="true">Light wash</button>
+        <div class="gh-pick" role="group" aria-label="Fill">
+          <button type="button" data-fill="wash" aria-pressed="false">Light wash</button>
+          <button type="button" data-fill="hatch" aria-pressed="true">Pencil hatch</button>
+          <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
           <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
           <button type="button" data-fill="off" aria-pressed="false">Off</button>
         </div>
-        <div class="gh-pick is-3" role="group" aria-label="Fog strength">
-          <button type="button" data-strength="light" aria-pressed="true">See-through</button>
-          <button type="button" data-strength="mid" aria-pressed="false">Medium</button>
-          <button type="button" data-strength="strong" aria-pressed="false">Strong</button>
-        </div>
-        <p class="gh-note">See-through stays under the street names.</p>
+        <p class="gh-note">Pencil hatch is a light sketch over the walk, under the street names.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Look</h2>
+        <label class="accent-pick is-rail" title="How strong the fill is">
+          <span>Fill opacity</span>
+          <input type="range" id="fillOpacity" min="4" max="70" value="28" aria-label="Fill opacity">
+          <span class="tool-value" id="fillOpacityValue">28%</span>
+        </label>
+        <label class="accent-pick is-rail" title="How strong the outline is">
+          <span>Outline opacity</span>
+          <input type="range" id="outlineOpacity" min="10" max="100" value="78" aria-label="Outline opacity">
+          <span class="tool-value" id="outlineOpacityValue">78%</span>
+        </label>
+        <label class="accent-pick is-rail" title="How thick the outline is">
+          <span>Outline width</span>
+          <input type="range" id="outlineWidth" min="1" max="5" step="0.1" value="2.4" aria-label="Outline width">
+          <span class="tool-value" id="outlineWidthValue">2.4</span>
+        </label>
+        <label class="accent-pick is-rail" title="How strong Melissa’s fog is">
+          <span>Fog opacity</span>
+          <input type="range" id="fogOpacity" min="4" max="80" value="18" aria-label="Fog opacity">
+          <span class="tool-value" id="fogOpacityValue">18%</span>
+        </label>
+        <p class="gh-note">Same Look sliders as the gem experiments. Fill and fog each have their own opacity.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Fog look</h2>
@@ -117,7 +151,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-look="stars" aria-pressed="false">Starry void</button>
           <button type="button" data-look="tide" aria-pressed="false">Teal tide</button>
         </div>
-        <p class="gh-note">These are Melissa’s fog looks, only inside this walk.</p>
+        <p class="gh-note">These are Melissa’s fog looks, only inside this walk. Use Fill → Fog to show them.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Outline</h2>
@@ -128,6 +162,20 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-outline="fog" aria-pressed="false">Fog on the edge</button>
           <button type="button" data-outline="off" aria-pressed="false">Off</button>
         </div>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Start location</h2>
+        <div class="gh-pick is-3" role="group" aria-label="Start location">
+          <button type="button" data-you="drawn" aria-pressed="true">As drawn</button>
+          <button type="button" data-you="atStart" aria-pressed="false">At the start</button>
+          <button type="button" data-you="off" aria-pressed="false">Off</button>
+        </div>
+        <p class="gh-note">This is the blue you-dot. At the start puts it on the start pin.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Onboarding tips</h2>
+        <div class="gh-toggle"><span>Tap start, end, or area</span><button type="button" class="gh-switch" id="dbgTips" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+        <p class="gh-note">When this is on, a tip explains the start pin, the end pin, or the sketched area.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Endings</h2>
