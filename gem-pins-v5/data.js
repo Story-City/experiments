@@ -46,7 +46,7 @@ export const COPY = {
   close: 'Close',
   emptyTitle: 'No gems here&nbsp;yet',
   emptyBody: 'Spot something worth finding? Tap Create to pin it right where you&nbsp;stand.',
-  cameraHint: 'Point at something worth&nbsp;finding',
+  cameraHint: 'Point at something worth&nbsp;sharing',
   shutter: 'Take photo',
   newGem: 'New gem',
   editGem: 'Edit gem',
