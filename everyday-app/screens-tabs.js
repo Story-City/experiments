@@ -634,7 +634,7 @@ regSheet('fits', () => {
   }
   return {
     jewel: '#C49BFF', label: FITS.kicker,
-    html: `<p class="kicker">${esc(FITS.kicker)}</p><h3>${esc(f.shown && f.energy === 'low' ? 'Start tiny.' : FITS.title)}</h3>
+    html: `<h3>${esc(f.shown && f.energy === 'low' ? 'Start tiny.' : FITS.title)}</h3>
       ${f.shown ? '' : `<p class="fit-energy">Energy: <b>${esc((FITS.energies.find((t) => t.id === f.energy) || FITS.energies[1]).t)}</b> · <button class="link" data-act="fit" data-k="energy" data-v="low">I Only Have a Little</button></p>
       <div class="ft-head"><p class="lbl">${esc(f.unit === 'steps' && f.energy !== 'low' ? 'How far?' : 'How long have you got?')}</p><div class="seg minis ft-unit" role="group" aria-label="Pick by">${[['time', 'Time'], ['steps', 'Steps']].map(([k, t]) => `<button class="${f.unit === k ? 'on' : ''}" aria-pressed="${f.unit === k}" data-act="fitUnit" data-v="${k}">${t}</button>`).join('')}</div></div>
       ${fitTrail(f.time, f.unit)}<input type="range" id="fitRange" class="ft-range" min="5" max="120" step="5" value="${f.time}" style="--p:${Math.round((f.time - 5) / 115 * 100)}%" aria-label="${f.unit === 'steps' ? 'Steps' : 'Minutes'}"><div class="ft-scale" aria-hidden="true">${f.unit === 'steps' ? '<span>500</span><span>6,000</span><span>12,000</span>' : '<span>5 min</span><span>1 h</span><span>2 h</span>'}</div>

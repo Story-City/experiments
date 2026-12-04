@@ -979,7 +979,7 @@ button.helppick .ic { width: 18px; height: 18px; color: var(--glow); }
 /* What Fits: the website's trail slider with a Time / Steps toggle */
 .ft-head { display: flex; align-items: center; justify-content: flex-start; gap: 10px; margin-top: 12px; }
 .ft-head .lbl { margin: 0; }
-.ft-unit { flex: 0 0 auto; order: -1; }
+.ft-head .seg.minis.ft-unit { flex: 0 0 auto; width: min(155px, 40%); grid-auto-columns: 1fr; order: -1; }
 .ftrail { display: grid; gap: 4px; margin-top: 8px; }
 .ft-out { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .ft-out b { font: 600 26px/1.1 var(--f-head); color: var(--starlight); font-variant-numeric: tabular-nums; }

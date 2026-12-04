@@ -272,7 +272,7 @@ export const FITS = {
   weather: 'Weather',
   weatherAuto: 'read automatically · tap to change',
   company: 'Who’s walking?',
-  companies: [{ id: 'solo', t: 'Just Me' }, { id: 'kids', t: 'With Kids' }, { id: 'friends', t: 'With Friends' }, { id: 'date', t: 'Date' }],
+  companies: [{ id: 'solo', t: 'Just Me' }, { id: 'kids', t: 'With Kids' }, { id: 'friends', t: 'With Friends' }, { id: 'date', t: 'On a Date' }],
   go: 'Show My Pick',
   pickKicker: 'Your pick',
   alts: 'Or one of these',
