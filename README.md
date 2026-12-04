@@ -16,6 +16,8 @@ Every entry has an `area`: the part of the app it belongs to. The Experiments ta
 
 An experiment with more than one page can list them as `tabs`: `[{ "label": "Mockup", "path": "<slug>/" }, { "label": "Vote", "path": "<slug>/vote.html" }]`. The viewer shows them as tabs at the top of the main column (in the top bar on phones), and the tab follows the page when a link inside it opens another page.
 
+**In the app now.** Every experiment can show what its screen looks like in the app today, before any change. Put the pictures in `<slug>/now/` with a `now.json`: `{ "title": "…", "app": "<app version>", "captured": "YYYY-MM-DD", "note": "…", "screens": [{ "src": "1.png", "caption": "…" }], "copy": "index.html" }` (`copy` is optional: a coded copy of today's screen that new versions can start from). Then add `"now": true` to the entry: the viewer gets a Mockup | In app now tab pair. Experiments using the shared version switcher (`shared/versions`) also pass `now: '<slug>'` to `mountVersions`, which adds a **Now** row above V1. Real app captures only.
+
 Once a feature ships, add `live`: `{ "since": "YYYY-MM", "shots": ["<slug>/live/1.png", "<slug>/live/2.mp4"], "note": "Shipped: …" }`. The card then shows up to two little phone-shaped snippets of the real app (screenshots, or short muted looping clips as .mp4/.webm, portrait, under ~1 MB each) with a green "Live in the app" badge and the note. Put the files in the experiment's own `live/` folder. Use real app captures only, not the mockup.
 
 The author colour comes from `--author-<key>` in `theme.css`; add a token and a matching CSS rule in `index.html` for a new author. Filter chips build themselves from the entries. Set `archived: true` once something newer replaces it.

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In the app now · Story City</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📱</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@600;700;800&family=Karla:wght@400;600;700&display=swap">
+<style>
+  :root { --bg: #170c35; --raised: #241b46; --text: #fff; --soft: rgba(255,255,255,.66); --accent: #009EFF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 15px/1.4 Karla, system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { margin: 0; font: 800 28px/1.1 'Darker Grotesque', sans-serif; text-wrap: balance; }
+  .meta { margin: 6px 0 0; color: var(--soft); font-size: 13px; text-wrap: pretty; }
+  .note { margin: 10px 0 0; max-width: 60ch; color: var(--soft); text-wrap: pretty; }
+  .shots { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 20px; }
+  figure { margin: 0; width: 240px; }
+  .phone { width: 240px; aspect-ratio: 9 / 19.5; border-radius: 28px; overflow: hidden; background: var(--raised); box-shadow: 0 0 0 6px #0b0620, 0 10px 30px rgba(0,0,0,.45); }
+  .phone img, .phone video, .phone iframe { width: 100%; height: 100%; object-fit: cover; object-position: top; border: 0; display: block; }
+  .phone iframe { width: 390px; height: 845px; transform: scale(calc(240 / 390)); transform-origin: 0 0; }
+  figcaption { margin-top: 10px; color: var(--soft); font-size: 13px; text-wrap: balance; }
+  .tag { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(0,158,255,.18); color: #8fd3ff; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .empty { margin-top: 24px; padding: 16px; max-width: 60ch; border-radius: 14px; background: var(--raised); color: var(--soft); text-wrap: pretty; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">In the app now</h1>
+  <p class="meta" id="meta"></p>
+  <p class="note" id="note" hidden></p>
+  <div class="shots" id="shots"></div>
+</main>
+<script>
+(async function () {
+  const folder = new URLSearchParams(location.search).get('d') || '';
+  const base = '../../' + folder.replace(/[^a-z0-9-]/gi, '') + '/now/';
+  const $ = (id) => document.getElementById(id);
+  let now;
+  try { now = await (await fetch(base + 'now.json?v=' + Date.now())).json(); }
+  catch (e) {
+    $('shots').innerHTML = '<p class="empty">Not captured yet: this experiment has no picture of the app today.</p>';
+    return;
+  }
+  $('title').textContent = now.title || 'In the app now';
+  $('meta').textContent = ['Before any changes', now.app && 'app ' + now.app, now.captured && 'captured ' + now.captured].filter(Boolean).join(' · ');
+  if (now.note) { $('note').textContent = now.note; $('note').hidden = false; }
+  const items = [];
+  if (now.copy) items.push({ copy: now.copy, caption: now.copyCaption || 'Coded copy of today’s screen: new versions can start from it' });
+  (now.screens || []).forEach((s) => items.push(s));
+  if (!items.length) $('shots').innerHTML = '<p class="empty">Nothing captured yet.</p>';
+  for (const it of items) {
+    const fig = document.createElement('figure');
+    const phone = document.createElement('div');
+    phone.className = 'phone';
+    let media;
+    if (it.copy) { media = document.createElement('iframe'); media.src = base + it.copy; media.title = it.caption; }
+    else if (/\.(mp4|webm)$/i.test(it.src)) { media = document.createElement('video'); Object.assign(media, { src: base + it.src, muted: true, loop: true, autoplay: true, playsInline: true }); }
+    else { media = document.createElement('img'); media.src = base + it.src; media.alt = it.caption || 'App screen'; media.loading = 'lazy'; }
+    phone.append(media);
+    const cap = document.createElement('figcaption');
+    if (it.copy) cap.innerHTML = '<span class="tag">Starting point</span><br>';
+    cap.append(it.caption || '');
+    fig.append(phone, cap);
+    $('shots').append(fig);
+  }
+})();
+</script>
+</body>
+</html>

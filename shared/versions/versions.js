@@ -9,6 +9,8 @@
 //   versions   the versions that exist in code, oldest first
 //   onPick     shows a version: baseId is the code version to render, id the version picked
 //   defaultId  version that loads when the URL has no ?edition= (falls back to versions[0])
+//   now        the experiment's folder, when it has <folder>/now/now.json: adds a "Now" row first
+//              that shows the screen in the app today (shared/now), over the page
 
 const NOTE_MAX = 240;
 const PARAM = 'edition';
@@ -46,7 +48,10 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* pri
 const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const num = (id) => Number(String(id).replace(/\D/g, '')) || 0;
 
-export function mountVersions({ el, slug, versions, onPick, defaultId }) {
+const NOW = 'now';
+const NOW_NOTE = 'In the app today, before any changes.';
+
+export function mountVersions({ el, slug, versions, onPick, defaultId, now }) {
   const noteSlug = 'notes:' + slug;
   const localKey = 'sc-versions:' + slug;
   const coded = new Map(versions.map((v) => [v.id, v]));
@@ -64,7 +69,7 @@ export function mountVersions({ el, slug, versions, onPick, defaultId }) {
   const status = el.querySelector('.scv-status');
 
   function all() {
-    const out = versions.map((v) => ({ ...v }));
+    const out = (now ? [{ id: NOW, label: 'Now', note: NOW_NOTE }] : []).concat(versions.map((v) => ({ ...v })));
     entries.filter((e) => e.kind === 'version-new' && !coded.has(e.edition))
       .sort((a, b) => num(a.edition) - num(b.edition))
       .forEach((e) => { if (!out.some((v) => v.id === e.edition)) out.push({ id: e.edition, label: e.edition.toUpperCase(), note: e.note, from: e.from }); });
@@ -76,7 +81,8 @@ export function mountVersions({ el, slug, versions, onPick, defaultId }) {
   const byId = (id) => all().find((v) => v.id === id);
   function baseOf(id) {
     let v = byId(id);
-    for (let i = 0; v && v.from && !coded.has(v.id) && i < 20; i++) v = byId(v.from);
+    for (let i = 0; v && v.from && v.id !== NOW && !coded.has(v.id) && i < 20; i++) v = byId(v.from);
+    if (v && v.id === NOW && now) return NOW;
     return v && coded.has(v.id) ? v.id : versions[0].id;
   }
 
@@ -137,13 +143,38 @@ export function mountVersions({ el, slug, versions, onPick, defaultId }) {
     newBtn.title = 'Makes a new version that starts as a copy of ' + label;
   }
 
+  let nowLayer = null;
+  function show(id) {
+    const base = baseOf(id);
+    if (base === NOW) {
+      if (!nowLayer) {
+        nowLayer = document.createElement('div');
+        nowLayer.className = 'scv-now';
+        const frame = document.createElement('iframe');
+        frame.title = 'In the app now';
+        frame.src = new URL('../now/?d=' + encodeURIComponent(now), import.meta.url).href;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'scv-now-close';
+        close.textContent = '‹ Back to ' + (byId(fallbackId)?.label || 'the experiment');
+        close.addEventListener('click', () => pick(fallbackId));
+        nowLayer.append(frame, close);
+        document.body.append(nowLayer);
+      }
+      nowLayer.hidden = false;
+      return;
+    }
+    if (nowLayer) nowLayer.hidden = true;
+    onPick(base, id);
+  }
+
   function pick(id) {
     current = id;
     const url = new URL(location.href);
     if (id === fallbackId) url.searchParams.delete(PARAM); else url.searchParams.set(PARAM, id);
     history.replaceState(null, '', url);
     render();
-    onPick(baseOf(id), id);
+    show(id);
   }
 
   newBtn.addEventListener('click', async () => {
@@ -155,12 +186,12 @@ export function mountVersions({ el, slug, versions, onPick, defaultId }) {
   });
 
   render();
-  onPick(baseOf(current), current);
+  show(current);
   connect(noteSlug, (docs) => {
     entries = docs.map((d) => { try { return JSON.parse(d.text); } catch (e) { return null; } }).filter(Boolean);
     const before = baseOf(current);
     if (!el.contains(document.activeElement)) render();
-    if (baseOf(current) !== before) onPick(baseOf(current), current);
+    if (baseOf(current) !== before) show(current);
   }).then((d) => { db = d; }).catch(() => {});
 
   return { pick, current: () => current, base: () => baseOf(current) };

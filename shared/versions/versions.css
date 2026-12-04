@@ -63,3 +63,12 @@
 .scv-new:hover { background: rgba(167, 139, 250, 0.12); box-shadow: 0 0 12px rgba(167, 139, 250, 0.3); }
 .scv-status { margin: 0; color: rgba(167, 139, 250, 0.95); font-size: 12px; font-weight: 700; }
 .scv-status:empty { display: none; }
+.scv-now { position: fixed; inset: 0; z-index: 9999; background: #170c35; }
+.scv-now[hidden] { display: none; }
+.scv-now iframe { width: 100%; height: 100%; border: 0; display: block; }
+.scv-now-close {
+  position: absolute; top: 14px; right: 16px; height: 32px; padding: 0 12px;
+  border: 1px solid rgba(167, 139, 250, 0.55); border-radius: 10px;
+  background: rgba(36, 27, 70, 0.92); color: #fff; font: 700 13px/1 inherit; font-family: inherit; cursor: pointer;
+}
+.scv-now-close:hover { box-shadow: 0 0 12px rgba(167, 139, 250, 0.4); }

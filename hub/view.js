@@ -50,6 +50,12 @@ $('direct').href = new URL(startPath, root).href;
 // the main column (in the top bar on phones). The tab follows the page, even when
 // the page links to another one.
 const tabs = Array.isArray(entry.tabs) ? entry.tabs.filter(t => t?.label && t?.path) : [];
+// "now": true in experiments.json: an "In app now" tab showing that screen in the app today,
+// from <folder>/now/now.json (screenshots and/or a coded copy to start new versions from).
+if (entry.now) {
+  if (!tabs.length) tabs.push({ label: 'Mockup', path: entry.path });
+  tabs.push({ label: 'In app now', path: `shared/now/?d=${entry.path.split(/[/?#]/)[0]}` });
+}
 const bare = p => norm(p).replace(/[?#].*$/, '');
 function tabFor(url) {
   const here = bare(url);
