@@ -189,7 +189,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             </div>
             <textarea id="lineInput" maxlength="120" rows="3" autocomplete="off"></textarea>
           </label>
-          <div class="field">
+          <div class="sprite-tip-wrap entry-see-tip" id="entrySeeTip" hidden>
+            <p class="sprite-tip-box" id="entrySeeCopy"></p>
+            <img class="sprite-tip-char" src="img/gems-onboard-clear.svg" alt="" decoding="async">
+          </div>
+          <div class="field field-who">
             <span id="whoLabel"></span>
             <div class="seg" role="radiogroup" id="whoSeg">
               <button type="button" role="radio" data-shared="false">

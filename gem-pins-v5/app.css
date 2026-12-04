@@ -331,15 +331,40 @@ body.is-published-white .kicker {
   filter: drop-shadow(0 0 16px rgba(179, 107, 255, 0.9));
   pointer-events: none;
 }
-.form-photo.is-empty .form-retake {
-  top: 50%;
-  left: 50%;
+.form.is-entry .form-retake { display: none; }
+.form.is-entry .field-who { display: none; }
+.form.is-entry .form-photo-address { display: none !important; }
+.phone.is-entry-open #card:not([hidden]) ~ .gtb,
+.phone.is-entry-open:has(#card:not([hidden])) .gtb,
+.phone.is-entry-open .gtb { visibility: visible; z-index: 32; }
+.phone.is-entry-open .form { padding-bottom: 96px; }
+.phone.is-entry-open .form-foot {
+  position: relative;
+  bottom: auto;
+  margin: 8px -18px 0;
+}
+.entry-see-tip[hidden] { display: none !important; }
+.form.is-entry .entry-see-tip {
+  position: relative;
+  left: auto;
   right: auto;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  color: #fff;
-  background: var(--btn-radial-wash), linear-gradient(180deg, var(--accent), var(--accent-deep));
-  box-shadow: 0 0 18px rgba(0, 194, 255, 0.55);
+  bottom: auto;
+  display: block;
+  opacity: 1;
+  transform: none;
+  margin: 0;
+  pointer-events: none;
+  --tip-char-w: 168px;
+  --tip-char-h: 151px;
+  --tip-overhang: 14px;
+  --tip-radius: 28px;
+  --tip-border: 2px;
+  --tip-edge: #009EFF;
+  --tip-fill: #170c35;
+}
+.form.is-entry .entry-see-tip .sprite-tip-box {
+  min-height: 112px;
+  cursor: default;
 }
 .like-btn {
   flex: none;
