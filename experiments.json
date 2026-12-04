@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=27",
+    "path": "find-route/?v=28",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. You-to-start link is a quiet hairline with soft minutes; still hideable in Debug.",
+    "what": "Find a route for design. You-to-start minutes use normal HTML text so they are not squashed; still hideable in Debug.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

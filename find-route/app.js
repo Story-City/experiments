@@ -1,4 +1,4 @@
-// find-route quiet away link v27
+// find-route unsquished away label v28
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -490,19 +490,16 @@ function show(route, fit = true) {
   const startPt = route.stops[0];
   const showAwayLink = dbg.awayLink && dbg.you !== 'off' && startPt
     && (Math.abs(youPt[0] - startPt[0]) > 0.4 || Math.abs(youPt[1] - startPt[1]) > 0.4);
-  if (showAwayLink) {
-    const midX = (youPt[0] + startPt[0]) / 2;
-    const midY = (youPt[1] + startPt[1]) / 2;
-    const dx = startPt[0] - youPt[0];
-    const dy = startPt[1] - youPt[1];
-    const len = Math.hypot(dx, dy) || 1;
-    const ox = (-dy / len) * 1.4;
-    const oy = (dx / len) * 1.4;
-    parts.push(`<line class="to-start" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
-    parts.push(`<text class="to-start-label" x="${midX + ox}" y="${midY + oy}">${route.away}</text>`);
-  }
   $('route').innerHTML = (defs ? defs.outerHTML : '') + parts.join('');
-  drawn = { main, fork, pins: markers.map((m) => [m.x, m.y]), markers, ring, area: dbg.area };
+  drawn = {
+    main,
+    fork,
+    pins: markers.map((m) => [m.x, m.y]),
+    markers,
+    ring,
+    area: dbg.area,
+    away: showAwayLink ? { you: youPt, start: startPt, label: route.away } : null,
+  };
   applyLook();
   $('pins').classList.toggle('is-tips', dbg.tips);
   $('route').classList.toggle('is-tips', dbg.tips);
@@ -519,9 +516,38 @@ function show(route, fit = true) {
     $('you').style.left = `${youPt[0]}%`;
     $('you').style.top = `${youPt[1]}%`;
   }
+  paintAwayOverlay();
   $('fog').hidden = !usesFog();
   if (fit) frameRoute(route);
   paintFog(performance.now());
+}
+
+function paintAwayOverlay() {
+  const el = $('awayLink');
+  const a = drawn.away;
+  if (!a) {
+    el.innerHTML = '';
+    return;
+  }
+  const world = $('world');
+  const w = world.clientWidth || 1;
+  const h = world.clientHeight || 1;
+  const x1 = (a.you[0] / 100) * w;
+  const y1 = (a.you[1] / 100) * h;
+  const x2 = (a.start[0] / 100) * w;
+  const y2 = (a.start[1] / 100) * h;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const ox = (-dy / len) * 14;
+  const oy = (dx / len) * 14;
+  el.innerHTML = `
+    <span class="away-line" style="width:${len}px;left:${x1}px;top:${y1}px;transform:rotate(${ang}deg)"></span>
+    <span class="away-label" style="left:${mx + ox}px;top:${my + oy}px">${a.label}</span>
+  `;
 }
 
 function card(route) {
@@ -651,6 +677,7 @@ function settle() {
 function applyView() {
   $('world').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
   $('world').style.setProperty('--unscale', String(1 / view.z));
+  paintAwayOverlay();
 }
 
 function zoomAt(clientX, clientY, nextZ) {
