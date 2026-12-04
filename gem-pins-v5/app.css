@@ -317,12 +317,30 @@ body.is-published-white .kicker {
 .entry-photo[hidden] { display: none !important; }
 .entry-photo-ico { width: 22px; height: 22px; display: grid; place-items: center; }
 .entry-photo-ico svg { width: 22px; height: 22px; display: block; }
-.form.is-entry > .field:not(.field-line),
-.form.is-entry #deleteBtn,
-.form.is-entry #pinNote,
-.form.is-entry #formPhotoNote,
-.form.is-entry #formAddress,
-.form.is-entry #formPhoto.is-optional-empty { display: none; }
+.form.is-entry .field-title { display: none; }
+.form-photo.is-empty { background: #2b2257; }
+.form-photo.is-empty::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 72px;
+  height: 66px;
+  transform: translate(-50%, -50%);
+  background: url(img/gem.svg) center / contain no-repeat;
+  filter: drop-shadow(0 0 16px rgba(179, 107, 255, 0.9));
+  pointer-events: none;
+}
+.form-photo.is-empty .form-retake {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  background: var(--btn-radial-wash), linear-gradient(180deg, var(--accent), var(--accent-deep));
+  box-shadow: 0 0 18px rgba(0, 194, 255, 0.55);
+}
 .like-btn {
   flex: none;
   height: 40px;
@@ -552,7 +570,7 @@ body.is-published-white .kicker {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 .form-retake:active { background: #241b46; }
-.form-retake svg { display: block; }
+.form-retake svg { display: block; width: 22px; height: 22px; }
 .form-photo-address {
   position: absolute;
   left: 10px;
@@ -1268,7 +1286,7 @@ body:not(.is-embed) .gh-workspace > .phone { width: var(--phone-w); max-width: c
 .likes-copy {
   position: absolute;
   left: 16px;
-  right: 64px;
+  right: 16px;
   top: 16px;
   z-index: 7;
   text-align: center;

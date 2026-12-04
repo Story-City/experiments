@@ -75,7 +75,7 @@ export const COPY = {
   savedToast: (shared) => `Gem saved · ${shared ? 'Shared' : 'Private'}`,
   updatedToast: 'Gem updated',
   arriveKicker: '[you arrived at this gem]',
-  arriveWalk: '[keep walking to the center of the circle until you see it]',
+  arriveWalk: '[keep walking inside the circle]',
   arriveCollect: '[say something new and collect this gem]',
   addEntry: '[add your own entry]',
   addPicture: '[add a picture]',

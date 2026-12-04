@@ -280,7 +280,7 @@ function paintCard() {
   const nav = $('navBtn');
   nav.textContent = navigating ? COPY.cancelNav : COPY.navigate;
   nav.classList.toggle('is-cancel', navigating);
-  nav.hidden = navigating ? false : mins < 1;
+  nav.hidden = !!arrivalPhase || (!navigating && mins < 1);
   const here = arrivalPhase === 'here';
   $('card').classList.toggle('is-here', here);
   $('addEntry').hidden = !here;
@@ -422,7 +422,11 @@ function clearArrival() {
   hideArriveBanner();
 }
 
-function animateYou(from, to, ms, token) {
+function closeEnough(pos, gem) {
+  return distPx(pos, gem.at) <= bandSize().w * RING_RADIUS_X * 0.5;
+}
+
+function animateYou(from, to, ms, token, onFrame) {
   return new Promise((resolve) => {
     const t0 = performance.now();
     const tick = (now) => {
@@ -433,6 +437,7 @@ function animateYou(from, to, ms, token) {
         from[0] + (to[0] - from[0]) * e,
         from[1] + (to[1] - from[1]) * e,
       ]);
+      if (onFrame) onFrame(youPos);
       if (u < 1) requestAnimationFrame(tick);
       else resolve(true);
     };
@@ -520,7 +525,14 @@ async function beginArrival(g) {
   if (!await playArriveBanner(g, token)) return;
   if (token !== arrivalToken) return;
   const rest = Math.max(700, ((total - enter) / total) * 1800);
-  if (!await animateYou(edge, [...g.at], rest, token)) return;
+  const openHere = (pos) => {
+    if (arrivalPhase === 'here' || !closeEnough(pos, g)) return;
+    arrivalPhase = 'here';
+    paintCard();
+  };
+  openHere(edge);
+  if (!await animateYou(edge, [...g.at], rest, token, openHere)) return;
+  if (token !== arrivalToken) return;
   arrivalPhase = 'here';
   paintCard();
 }
@@ -574,16 +586,19 @@ function showCameraConfirm() {
   $('cameraHint').hidden = true;
   for (const el of document.querySelectorAll('.camera .vf')) el.hidden = true;
   $('cameraShot').style.backgroundImage = `url(${draftPhoto})`;
-  if ($('cameraUse')) $('cameraUse').textContent = entryMode ? COPY.usePicture : COPY.cameraUse;
+  if ($('cameraUse')) $('cameraUse').textContent = COPY.cameraUse;
 }
 
-function paintEntryChrome() {
-  $('form').classList.toggle('is-entry', entryMode);
-  $('entryPhoto').hidden = !entryMode;
-  $('entryPhotoLab').textContent = COPY.addPicture;
-  $('entryPhotoIco').innerHTML = CREATE_ICONS.hunt;
-  $('formPhoto').classList.toggle('is-optional-empty', entryMode && !draftPhoto);
-  if (draftPhoto) $('formPhoto').style.backgroundImage = `url(${draftPhoto})`;
+function paintEntryPhoto() {
+  const photo = $('formPhoto');
+  const empty = entryMode && !draftPhoto;
+  photo.hidden = false;
+  photo.classList.toggle('is-empty', empty);
+  if (draftPhoto) photo.style.backgroundImage = `url(${draftPhoto})`;
+  else photo.style.backgroundImage = '';
+  $('entryPhoto').hidden = true;
+  $('formRetake').hidden = !entryMode;
+  $('formRetake').innerHTML = empty ? CREATE_ICONS.hunt : RETAKE_SVG;
 }
 
 function showEntryForm() {
@@ -591,7 +606,7 @@ function showEntryForm() {
   $('camera').hidden = true;
   $('form').hidden = false;
   paintProfileOnMap();
-  paintEntryChrome();
+  paintEntryPhoto();
   paintSaveEnabled();
 }
 
@@ -602,16 +617,27 @@ function openEntry() {
   editingId = g.id;
   draftPhoto = null;
   entryPhotoBefore = null;
-  $('formTitle').textContent = COPY.addEntry;
-  $('lineLabel').textContent = COPY.arriveCollect;
+  draftShared = !!g.shared;
+  $('form').classList.add('is-entry');
+  $('sheet').hidden = false;
+  $('camera').hidden = true;
+  $('form').hidden = false;
+  paintProfileOnMap();
+  $('formTitle').innerHTML = COPY.newGem;
+  $('lineLabel').textContent = createCopy('lineLabel');
+  $('lineInput').placeholder = createCopy('linePlaceholder');
   $('lineInput').value = '';
-  $('lineInput').placeholder = COPY.arriveCollect;
+  $('lineInput').rows = victoriaCreate ? 2 : 3;
+  $('nameInput').value = '';
   $('formPhotoNote').hidden = true;
-  $('formRetake').hidden = true;
-  $('pinNote').hidden = true;
   $('deleteBtn').hidden = true;
-  paintDescTip(false);
-  showEntryForm();
+  $('pinNote').hidden = true;
+  paintCharCounts();
+  paintWho();
+  paintFormAddress();
+  paintDescTip(victoriaCreate);
+  paintEntryPhoto();
+  paintSaveEnabled();
   $('lineInput').focus();
 }
 
@@ -648,7 +674,7 @@ function openForm(gem, { keepPhoto = false } = {}) {
   entryMode = false;
   $('form').classList.remove('is-entry');
   $('entryPhoto').hidden = true;
-  $('formPhoto').classList.remove('is-optional-empty');
+  $('formPhoto').classList.remove('is-empty');
   $('lineLabel').textContent = createCopy('lineLabel');
   $('lineInput').placeholder = createCopy('linePlaceholder');
   editingId = gem ? gem.id : null;
@@ -705,7 +731,7 @@ function closeSheet() {
   entryMode = false;
   $('form').classList.remove('is-entry');
   $('entryPhoto').hidden = true;
-  $('formPhoto').classList.remove('is-optional-empty');
+  $('formPhoto').classList.remove('is-empty');
   $('sheet').hidden = true;
   editingId = null;
   paintProfileOnMap();
@@ -749,6 +775,7 @@ function saveForm(e) {
     const g = gemById(editingId);
     if (g) {
       g.line = note;
+      g.shared = draftShared;
       if (draftPhoto) g.photo = draftPhoto;
     }
     closeSheet();
@@ -1323,7 +1350,10 @@ function bind() {
     if (entryMode) showEntryForm();
     else openForm(editingId != null ? gemById(editingId) : null, { keepPhoto: true });
   });
-  $('formRetake').addEventListener('click', retakePhoto);
+  $('formRetake').addEventListener('click', () => {
+    if (entryMode) openEntryCamera();
+    else retakePhoto();
+  });
   $('formCancel').addEventListener('click', closeSheet);
   $('form').addEventListener('submit', saveForm);
   $('nameInput').addEventListener('input', () => { paintCharCounts(); paintSaveEnabled(); });
