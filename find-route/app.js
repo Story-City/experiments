@@ -1,14 +1,15 @@
-// find-route ceremonial badge icons v17
+// find-route info snack tips custom v18
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
 const Z_MAX = 2.8;
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 const TIP_COPY = {
-  start: '[explain this is where the walk begins]',
-  end: '[explain this is where the walk ends]',
-  area: '[explain this sketched area is what people will explore]',
+  start: '[say this is your starting location]',
+  end: '[say this is your potential end location]',
+  area: '[say your walking route will be in the shaded area]',
 };
+const CUSTOM_CTA = '[fine-tune and generate your own route]';
 
 const COPY = {
   mine: {
@@ -144,9 +145,11 @@ const dbg = {
   look: 'swirl',
   outline: 'sketch',
   you: 'drawn',
-  tips: false,
+  tips: true,
   fork: false,
   copy: 'mine',
+  infoMode: 'sheet',
+  customCard: true,
   certIcon: 'badge',
   nearIcon: 'distance',
   cardMark: 'row',
@@ -280,14 +283,29 @@ function applyLook() {
   $('fogOpacityValue').textContent = `${dbg.fogOpacity}%`;
 }
 
+function clearSpotlight() {
+  $('map').classList.remove('is-spot');
+  $('pins').querySelectorAll('.pin.is-spot').forEach((el) => el.classList.remove('is-spot'));
+  $('route').classList.remove('is-spot-area');
+}
+
 function openMapTip(kind) {
   if (!dbg.tips) return;
+  clearSpotlight();
   $('mapTipCopy').textContent = TIP_COPY[kind] || TIP_COPY.area;
   $('mapTip').hidden = false;
+  $('map').classList.add('is-spot');
+  if (kind === 'start' || kind === 'end') {
+    const pin = $('pins').querySelector(`.pin.is-${kind}`);
+    if (pin) pin.classList.add('is-spot');
+  } else if (kind === 'area') {
+    $('route').classList.add('is-spot-area');
+  }
 }
 
 function closeMapTip() {
   $('mapTip').hidden = true;
+  clearSpotlight();
 }
 
 function hull(points) {
@@ -489,12 +507,38 @@ function card(route) {
   </article>`;
 }
 
+function customCard() {
+  return `<article class="card is-custom is-pad-roomy" data-id="custom">
+    <button type="button" class="use is-wide" data-act="custom">${CUSTOM_CTA}</button>
+  </article>`;
+}
+
 function paint() {
-  $('cards').innerHTML = ROUTES.map(card).join('');
+  const cards = ROUTES.map(card);
+  if (dbg.customCard) cards.push(customCard());
+  $('cards').innerHTML = cards.join('');
+}
+
+function fillInfoIcon(el, mark) {
+  el.innerHTML = mark.icon || '';
+  el.className = `sheet-icon is-${mark.kind || 'fill'}`;
+  el.style.setProperty('--mark', mark.color);
+  el.style.background = mark.color;
+  el.style.color = '#170c35';
 }
 
 function openInfo(route) {
   const words = COPY[dbg.copy][route.key];
+  const mark = markFor(route);
+  closeInfo();
+  if (dbg.infoMode === 'snack') {
+    fillInfoIcon($('snackIcon'), mark);
+    $('snackTitle').textContent = words.title;
+    $('snackBody').textContent = words.info;
+    $('infoSnack').hidden = false;
+    return;
+  }
+  fillInfoIcon($('sheetIcon'), mark);
   $('sheetTitle').textContent = words.title;
   $('sheetBody').textContent = words.info;
   $('sheet').hidden = false;
@@ -502,6 +546,7 @@ function openInfo(route) {
 
 function closeInfo() {
   $('sheet').hidden = true;
+  $('infoSnack').hidden = true;
 }
 
 function cardNodes() {
@@ -540,8 +585,10 @@ function paintCardNav() {
 function settle() {
   const nodes = cardNodes();
   if (!nodes.length) return;
-  const route = ROUTES.find((r) => r.id === nodes[centeredIndex()].dataset.id);
   paintCardNav();
+  const id = nodes[centeredIndex()].dataset.id;
+  if (id === 'custom') return;
+  const route = ROUTES.find((r) => r.id === id);
   if (route && route !== active) show(route, true);
 }
 
@@ -694,14 +741,15 @@ function pick(attrName, key) {
         n.setAttribute('aria-pressed', String(n === b));
       }
       const id = active.id;
-      const cardKeys = key === 'copy' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel';
+      const cardKeys = key === 'copy' || key === 'infoMode' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel';
       if (cardKeys) {
+        if (key === 'infoMode') closeInfo();
         paint();
         paintCardNav();
         return;
       }
       const refit = key === 'stops' || key === 'area' || key === 'fork' || key === 'you';
-      show(ROUTES.find((r) => r.id === id), refit);
+      show(ROUTES.find((r) => r.id === id) || active, refit);
     });
   }
 }
@@ -714,6 +762,7 @@ pick('data-fill', 'fill');
 pick('data-look', 'look');
 pick('data-outline', 'outline');
 pick('data-you', 'you');
+pick('data-info-mode', 'infoMode');
 pick('data-cert-icon', 'certIcon');
 pick('data-near-icon', 'nearIcon');
 pick('data-card-mark', 'cardMark');
@@ -753,6 +802,13 @@ $('dbgTips').addEventListener('click', () => {
   $('dbgTips').setAttribute('aria-checked', String(dbg.tips));
   if (!dbg.tips) closeMapTip();
   show(active, false);
+});
+
+$('dbgCustom').addEventListener('click', () => {
+  dbg.customCard = !dbg.customCard;
+  $('dbgCustom').setAttribute('aria-checked', String(dbg.customCard));
+  paint();
+  paintCardNav();
 });
 
 function tipFromEvent(e) {
@@ -833,6 +889,11 @@ $('cards').addEventListener('click', (e) => {
     if (route) openInfo(route);
     return;
   }
+  if (btn?.dataset.act === 'custom') {
+    cardDragged = false;
+    btn.classList.add('is-on');
+    return;
+  }
   if (btn?.dataset.act === 'use') {
     cardDragged = false;
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
@@ -843,6 +904,9 @@ $('cards').addEventListener('click', (e) => {
 });
 
 $('sheet').addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="close-info"]')) closeInfo();
+});
+$('infoSnack').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="close-info"]')) closeInfo();
 });
 

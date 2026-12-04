@@ -53,6 +53,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
           <button type="button" data-zoom="fit" aria-label="Show the whole route">Whole route</button>
         </div>
+        <div class="info-snack" id="infoSnack" hidden>
+          <div class="sheet-icon" id="snackIcon" aria-hidden="true"></div>
+          <div class="info-snack-copy">
+            <strong id="snackTitle"></strong>
+            <p id="snackBody"></p>
+          </div>
+          <button type="button" class="info-snack-close" data-act="close-info" aria-label="Close">×</button>
+        </div>
         <div class="dock">
           <button type="button" class="card-nav is-prev" id="cardPrev" aria-label="Previous route">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -66,9 +74,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <div class="sheet" id="sheet" hidden>
         <button type="button" class="sheet-back" data-act="close-info" aria-label="Close"></button>
         <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-          <div class="sheet-icon" aria-hidden="true">
-            <svg viewBox="0 0 512 512"><path d="M256 56a200 200 0 1 0 0 400 200 200 0 0 0 0-400zm0 88a24 24 0 1 1 0 48 24 24 0 0 1 0-48zm32 232h-64v-24h16V232h-16v-24h48v144h16v24z"/></svg>
-          </div>
+          <div class="sheet-icon" id="sheetIcon" aria-hidden="true"></div>
           <h2 id="sheetTitle"></h2>
           <p id="sheetBody"></p>
           <button type="button" class="use" data-act="close-info">Got It</button>
@@ -81,115 +87,12 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     </main>
     <aside class="gh-rail" id="rail" aria-label="Debug">
       <section class="gh-block">
-        <h2 class="gh-title">Stops</h2>
-        <div class="gh-pick" role="group" aria-label="Stops">
-          <button type="button" data-stops="dots" aria-pressed="true">Little dots</button>
-          <button type="button" data-stops="pins" aria-pressed="false">Map pins</button>
-          <button type="button" data-stops="ends" aria-pressed="false">Start and end</button>
-          <button type="button" data-stops="off" aria-pressed="false">Off</button>
+        <h2 class="gh-title">1 · Cards</h2>
+        <div class="gh-pick" role="group" aria-label="Info popup">
+          <button type="button" data-info-mode="sheet" aria-pressed="true">Sheet popup</button>
+          <button type="button" data-info-mode="snack" aria-pressed="false">Snack above cards</button>
         </div>
-        <p class="gh-note">Start and end stay the app pins. Little dots are only the stops between them. Fog keeps off those marks.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Line</h2>
-        <div class="gh-pick is-3" role="group" aria-label="Line">
-          <button type="button" data-line="off" aria-pressed="true">Off</button>
-          <button type="button" data-line="solid" aria-pressed="false">Street</button>
-          <button type="button" data-line="dots" aria-pressed="false">Dotted</button>
-        </div>
-        <div class="gh-pick is-3" role="group" aria-label="Line color">
-          <button type="button" data-line-color="orange" aria-pressed="true">Orange</button>
-          <button type="button" data-line-color="blue" aria-pressed="false">Blue</button>
-          <button type="button" data-line-color="green" aria-pressed="false">Green</button>
-        </div>
-        <p class="gh-note">Off is the look. A line is only here so you can compare. Each color is one Google could draw.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Area</h2>
-        <div class="gh-pick is-3" role="group" aria-label="Area">
-          <button type="button" data-area="loose" aria-pressed="true">Loose sketch</button>
-          <button type="button" data-area="tight" aria-pressed="false">Along the path</button>
-          <button type="button" data-area="off" aria-pressed="false">Off</button>
-        </div>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Fill</h2>
-        <div class="gh-pick" role="group" aria-label="Fill">
-          <button type="button" data-fill="edge" aria-pressed="true">Edge hatch</button>
-          <button type="button" data-fill="hatch" aria-pressed="false">Full hatch</button>
-          <button type="button" data-fill="wash" aria-pressed="false">Light wash</button>
-          <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
-          <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
-          <button type="button" data-fill="off" aria-pressed="false">Off</button>
-        </div>
-        <p class="gh-note">Edge hatch stays clear in the middle and gets denser and more uneven toward the outline.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Look</h2>
-        <label class="accent-pick is-rail" title="How strong the fill is">
-          <span>Fill opacity</span>
-          <input type="range" id="fillOpacity" min="4" max="70" value="34" aria-label="Fill opacity">
-          <span class="tool-value" id="fillOpacityValue">34%</span>
-        </label>
-        <label class="accent-pick is-rail" title="How strong the outline is">
-          <span>Outline opacity</span>
-          <input type="range" id="outlineOpacity" min="10" max="100" value="78" aria-label="Outline opacity">
-          <span class="tool-value" id="outlineOpacityValue">78%</span>
-        </label>
-        <label class="accent-pick is-rail" title="How thick the outline is">
-          <span>Outline width</span>
-          <input type="range" id="outlineWidth" min="1" max="5" step="0.1" value="2.4" aria-label="Outline width">
-          <span class="tool-value" id="outlineWidthValue">2.4</span>
-        </label>
-        <label class="accent-pick is-rail" title="How strong Melissa’s fog is">
-          <span>Fog opacity</span>
-          <input type="range" id="fogOpacity" min="4" max="80" value="18" aria-label="Fog opacity">
-          <span class="tool-value" id="fogOpacityValue">18%</span>
-        </label>
-        <p class="gh-note">Same Look sliders as the gem experiments. Fill and fog each have their own opacity.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Fog look</h2>
-        <div class="gh-pick is-3" role="group" aria-label="Fog look">
-          <button type="button" data-look="swirl" aria-pressed="true">Soft swirl</button>
-          <button type="button" data-look="paper" aria-pressed="false">Topo paper</button>
-          <button type="button" data-look="night" aria-pressed="false">Night mist</button>
-          <button type="button" data-look="darkClouds" aria-pressed="false">Dark clouds</button>
-          <button type="button" data-look="stars" aria-pressed="false">Starry void</button>
-          <button type="button" data-look="tide" aria-pressed="false">Teal tide</button>
-        </div>
-        <p class="gh-note">These are Melissa’s fog looks, only inside this walk. Use Fill → Fog to show them.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Outline</h2>
-        <div class="gh-pick" role="group" aria-label="Outline">
-          <button type="button" data-outline="sketch" aria-pressed="true">Sketch</button>
-          <button type="button" data-outline="solid" aria-pressed="false">Solid</button>
-          <button type="button" data-outline="dotted" aria-pressed="false">Dotted</button>
-          <button type="button" data-outline="fog" aria-pressed="false">Fog on the edge</button>
-          <button type="button" data-outline="off" aria-pressed="false">Off</button>
-        </div>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Start location</h2>
-        <div class="gh-pick is-3" role="group" aria-label="Start location">
-          <button type="button" data-you="drawn" aria-pressed="true">As drawn</button>
-          <button type="button" data-you="atStart" aria-pressed="false">At the start</button>
-          <button type="button" data-you="off" aria-pressed="false">Off</button>
-        </div>
-        <p class="gh-note">This is the blue you-dot. At the start puts it on the start pin.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Onboarding tips</h2>
-        <div class="gh-toggle"><span>Tap start, end, or area</span><button type="button" class="gh-switch" id="dbgTips" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
-        <p class="gh-note">When this is on, a tip explains the start pin, the end pin, or the sketched area.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Endings</h2>
-        <div class="gh-toggle"><span>Multiple endings</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">Cards</h2>
+        <div class="gh-toggle"><span>Custom route card</span><button type="button" class="gh-switch" id="dbgCustom" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <div class="gh-pick is-3" role="group" aria-label="Mark place">
           <button type="button" data-card-mark="row" aria-pressed="true">Mark row</button>
           <button type="button" data-card-mark="chip" aria-pressed="false">Chip</button>
@@ -216,8 +119,15 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-card-pad="roomy" aria-pressed="true">Roomy pad</button>
           <button type="button" data-card-pad="tight" aria-pressed="false">Tight pad</button>
         </div>
-        <p class="gh-note">One-liner sits under the title, in the same spot and weight as minutes away / duration.</p>
-        <h2 class="gh-title">Story City mark</h2>
+        <div class="gh-pick" role="group" aria-label="Card words">
+          <button type="button" data-copy="mine" aria-pressed="true">For me</button>
+          <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
+        </div>
+        <p class="gh-note">Snack sits a little above the cards so they stay visible. Sheet still uses the card’s chosen icon.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">2 · Card marks</h2>
+        <p class="gh-note">Story City</p>
         <div class="gh-pick" role="group" aria-label="Story City certified icon">
           <button type="button" data-cert-icon="badge" aria-pressed="true">Badge check</button>
           <button type="button" data-cert-icon="award" aria-pressed="false">Award</button>
@@ -225,15 +135,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-cert-icon="certificate" aria-pressed="false">Certificate</button>
           <button type="button" data-cert-icon="shield" aria-pressed="false">Shield</button>
         </div>
-        <p class="gh-note">Ceremonial badge icons from Lucide / Material. Gem is gone.</p>
-        <h2 class="gh-title">Convenient mark</h2>
+        <p class="gh-note">Convenient for you</p>
         <div class="gh-pick" role="group" aria-label="Convenient icon">
           <button type="button" data-near-icon="distance" aria-pressed="true">Two pins</button>
           <button type="button" data-near-icon="route" aria-pressed="false">Route</button>
           <button type="button" data-near-icon="near" aria-pressed="false">Close ends</button>
           <button type="button" data-near-icon="nearme" aria-pressed="false">Near me</button>
         </div>
-        <h2 class="gh-title">Landmarks mark</h2>
+        <p class="gh-note">Best landmarks</p>
         <div class="gh-pick" role="group" aria-label="Landmarks icon">
           <button type="button" data-landmark-icon="landmark" aria-pressed="true">Landmark</button>
           <button type="button" data-landmark-icon="pins" aria-pressed="false">Many pins</button>
@@ -247,15 +156,90 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-landmark-words="stops" aria-pressed="false">Best stops</button>
           <button type="button" data-landmark-words="short" aria-pressed="false">Landmarks</button>
         </div>
-        <p class="gh-note">Default landmark icon is the Lucide landmark building — clearer than a check.</p>
       </section>
       <section class="gh-block">
-        <h2 class="gh-title">Card words</h2>
-        <div class="gh-pick" role="group" aria-label="Card words">
-          <button type="button" data-copy="mine" aria-pressed="true">For me</button>
-          <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
+        <h2 class="gh-title">3 · Onboarding tips</h2>
+        <div class="gh-toggle"><span>Tap start, end, or shaded area</span><button type="button" class="gh-switch" id="dbgTips" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
+        <p class="gh-note">Tips help pick a route: start pin, end pin, shaded walking area. Tap those map marks. Start gets a spotlight.</p>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">4 · Map marks</h2>
+        <div class="gh-pick" role="group" aria-label="Stops">
+          <button type="button" data-stops="dots" aria-pressed="true">Little dots</button>
+          <button type="button" data-stops="pins" aria-pressed="false">Map pins</button>
+          <button type="button" data-stops="ends" aria-pressed="false">Start and end</button>
+          <button type="button" data-stops="off" aria-pressed="false">Off</button>
         </div>
-        <p class="gh-note">Writing team is brackets only. Nothing in there is final copy.</p>
+        <div class="gh-pick is-3" role="group" aria-label="Start location">
+          <button type="button" data-you="drawn" aria-pressed="true">You as drawn</button>
+          <button type="button" data-you="atStart" aria-pressed="false">You at start</button>
+          <button type="button" data-you="off" aria-pressed="false">You off</button>
+        </div>
+        <div class="gh-toggle"><span>Multiple endings</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">5 · Line &amp; area</h2>
+        <div class="gh-pick is-3" role="group" aria-label="Line">
+          <button type="button" data-line="off" aria-pressed="true">Line off</button>
+          <button type="button" data-line="solid" aria-pressed="false">Street</button>
+          <button type="button" data-line="dots" aria-pressed="false">Dotted</button>
+        </div>
+        <div class="gh-pick is-3" role="group" aria-label="Line color">
+          <button type="button" data-line-color="orange" aria-pressed="true">Orange</button>
+          <button type="button" data-line-color="blue" aria-pressed="false">Blue</button>
+          <button type="button" data-line-color="green" aria-pressed="false">Green</button>
+        </div>
+        <div class="gh-pick is-3" role="group" aria-label="Area">
+          <button type="button" data-area="loose" aria-pressed="true">Loose sketch</button>
+          <button type="button" data-area="tight" aria-pressed="false">Along the path</button>
+          <button type="button" data-area="off" aria-pressed="false">Area off</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Outline">
+          <button type="button" data-outline="sketch" aria-pressed="true">Sketch</button>
+          <button type="button" data-outline="solid" aria-pressed="false">Solid</button>
+          <button type="button" data-outline="dotted" aria-pressed="false">Dotted</button>
+          <button type="button" data-outline="fog" aria-pressed="false">Fog on the edge</button>
+          <button type="button" data-outline="off" aria-pressed="false">Outline off</button>
+        </div>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">6 · Fill &amp; fog</h2>
+        <div class="gh-pick" role="group" aria-label="Fill">
+          <button type="button" data-fill="edge" aria-pressed="true">Edge hatch</button>
+          <button type="button" data-fill="hatch" aria-pressed="false">Full hatch</button>
+          <button type="button" data-fill="wash" aria-pressed="false">Light wash</button>
+          <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
+          <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
+          <button type="button" data-fill="off" aria-pressed="false">Fill off</button>
+        </div>
+        <div class="gh-pick is-3" role="group" aria-label="Fog look">
+          <button type="button" data-look="swirl" aria-pressed="true">Soft swirl</button>
+          <button type="button" data-look="paper" aria-pressed="false">Topo paper</button>
+          <button type="button" data-look="night" aria-pressed="false">Night mist</button>
+          <button type="button" data-look="darkClouds" aria-pressed="false">Dark clouds</button>
+          <button type="button" data-look="stars" aria-pressed="false">Starry void</button>
+          <button type="button" data-look="tide" aria-pressed="false">Teal tide</button>
+        </div>
+        <label class="accent-pick is-rail" title="How strong the fill is">
+          <span>Fill opacity</span>
+          <input type="range" id="fillOpacity" min="4" max="70" value="34" aria-label="Fill opacity">
+          <span class="tool-value" id="fillOpacityValue">34%</span>
+        </label>
+        <label class="accent-pick is-rail" title="How strong the outline is">
+          <span>Outline opacity</span>
+          <input type="range" id="outlineOpacity" min="10" max="100" value="78" aria-label="Outline opacity">
+          <span class="tool-value" id="outlineOpacityValue">78%</span>
+        </label>
+        <label class="accent-pick is-rail" title="How thick the outline is">
+          <span>Outline width</span>
+          <input type="range" id="outlineWidth" min="1" max="5" step="0.1" value="2.4" aria-label="Outline width">
+          <span class="tool-value" id="outlineWidthValue">2.4</span>
+        </label>
+        <label class="accent-pick is-rail" title="How strong Melissa’s fog is">
+          <span>Fog opacity</span>
+          <input type="range" id="fogOpacity" min="4" max="80" value="18" aria-label="Fog opacity">
+          <span class="tool-value" id="fogOpacityValue">18%</span>
+        </label>
       </section>
     </aside>
     <button type="button" class="rail-tab" id="railTab" aria-pressed="true">Debug</button>

@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=17",
+    "path": "find-route/?v=18",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Story City uses a ceremonial badge (no gem). Convenient and landmarks icons from Lucide/Material. One-liner sits under the title like duration.",
+    "what": "Find a route for design. Info as sheet or snack above cards with the card icon. Custom route card. Onboarding tips on start/end/area with spotlight.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
