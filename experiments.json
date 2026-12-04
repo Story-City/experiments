@@ -442,6 +442,30 @@
     "jira": null
   },
   {
+    "slug": "fog-looks-poll",
+    "path": "fog-mode/vote.html",
+    "area": "map",
+    "tabs": [
+      {
+        "label": "Vote",
+        "path": "fog-mode/vote.html"
+      },
+      {
+        "label": "Mockup",
+        "path": "fog-mode/"
+      }
+    ],
+    "title": "Fog looks poll",
+    "what": "Which fog look(s) should we use? Six looks to flip through: heart, thumbs-up or thumbs-down each, and say what would make it better. From the Fog mode experiment.",
+    "author": "melissa",
+    "authorName": "Melissa",
+    "date": "2026-11",
+    "category": "poll",
+    "archived": false,
+    "notionPageId": null,
+    "jira": null
+  },
+  {
     "slug": "ftue-choice-hints",
     "path": "ftue-choice-hints/?v=15",
     "area": "first",
