@@ -1,4 +1,4 @@
-// find-route unsquished away label v28
+// find-route balanced away link v29
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -542,11 +542,12 @@ function paintAwayOverlay() {
   const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
   const mx = (x1 + x2) / 2;
   const my = (y1 + y2) / 2;
-  const ox = (-dy / len) * 14;
-  const oy = (dx / len) * 14;
+  const ox = (-dy / len) * 18;
+  const oy = (dx / len) * 18;
+  const short = String(a.label).replace(/\s*min(?:utes)?\b/i, ' min');
   el.innerHTML = `
     <span class="away-line" style="width:${len}px;left:${x1}px;top:${y1}px;transform:rotate(${ang}deg)"></span>
-    <span class="away-label" style="left:${mx + ox}px;top:${my + oy}px">${a.label}</span>
+    <span class="away-label" style="left:${mx + ox}px;top:${my + oy}px">${short}</span>
   `;
 }
 
