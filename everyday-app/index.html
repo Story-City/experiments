@@ -10,8 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..800;1,400..800&family=Barlow:wght@400;600;700&family=Darker+Grotesque:wght@400;700&display=swap">
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="tune.css">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+document.write(`<link rel="stylesheet" href="app.css${CACHE_V}"><link rel="stylesheet" href="tune.css${CACHE_V}">`);
+{ const MODULES = ['app', 'core', 'words', 'ui', 'maps', 'fog', 'fog-looks', 'terrain', 'gems', 'gems-tab', 'problems', 'screens-story', 'screens-tabs', 'stories', 'treadmill-dock', 'tune', 'tune-data', 'you-gallery', 'compare-bridge'];
+const map = { imports: {} };
+MODULES.forEach((m) => { map.imports[new URL(`${m}.js`, location.href).href] = new URL(`${m}.js${CACHE_V}`, location.href).href; });
+document.write(`<script type="importmap">${JSON.stringify(map)}<\/script>`); }
+</script>
 </head>
 <body>
 <div class="rig" id="rig" role="toolbar" aria-label="Mockup tools"></div>
@@ -25,7 +31,6 @@
   <div class="scrim" id="scrim" hidden></div>
   <section class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></section>
 </div>
-<script type="module" src="app.js"></script>
-<script type="module" src="tune.js"></script>
+<script type="module">import('./app.js').then(() => import('./tune.js'));</script>
 </body>
 </html>
