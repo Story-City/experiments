@@ -1,4 +1,4 @@
-// find-route away link debug toggle v26
+// find-route quiet away link v27
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -168,7 +168,7 @@ const dbg = {
   look: 'swirl',
   outline: 'sketch',
   you: 'drawn',
-  awayLink: false,
+  awayLink: true,
   tips: true,
   tipChrome: 'snack',
   fork: false,
@@ -493,8 +493,13 @@ function show(route, fit = true) {
   if (showAwayLink) {
     const midX = (youPt[0] + startPt[0]) / 2;
     const midY = (youPt[1] + startPt[1]) / 2;
+    const dx = startPt[0] - youPt[0];
+    const dy = startPt[1] - youPt[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const ox = (-dy / len) * 1.4;
+    const oy = (dx / len) * 1.4;
     parts.push(`<line class="to-start" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
-    parts.push(`<text class="to-start-label" x="${midX}" y="${midY}" dy="-1.1">${route.away}</text>`);
+    parts.push(`<text class="to-start-label" x="${midX + ox}" y="${midY + oy}">${route.away}</text>`);
   }
   $('route').innerHTML = (defs ? defs.outerHTML : '') + parts.join('');
   drawn = { main, fork, pins: markers.map((m) => [m.x, m.y]), markers, ring, area: dbg.area };
