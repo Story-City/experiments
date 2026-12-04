@@ -28,7 +28,8 @@
     "notionPageId": null,
     "jira": null,
     "draft": true,
-    "reviewer": "Melissa"
+    "reviewer": "Melissa",
+    "copy": "starting-a-story/words.js"
   },
   {
     "slug": "stash",
@@ -43,7 +44,8 @@
     "notionPageId": null,
     "jira": null,
     "draft": true,
-    "reviewer": "Melissa"
+    "reviewer": "Melissa",
+    "copy": "stash/words.js"
   },
   {
     "slug": "everyday-app",
@@ -57,7 +59,8 @@
     "notionPageId": null,
     "jira": null,
     "draft": true,
-    "reviewer": "Melissa"
+    "reviewer": "Melissa",
+    "copy": "everyday-app/words.js"
   },
   {
     "slug": "balanced-stories",
@@ -177,7 +180,8 @@
     "date": "2026-11",
     "archived": false,
     "notionPageId": null,
-    "jira": null
+    "jira": null,
+    "copy": "first-story-flow/copy.js"
   },
   {
     "slug": "story-progress",
@@ -192,7 +196,8 @@
     "notionPageId": null,
     "jira": null,
     "draft": true,
-    "reviewer": "Melissa"
+    "reviewer": "Melissa",
+    "copy": "story-progress/words.js"
   },
   {
     "slug": "approved-ui",
@@ -301,7 +306,8 @@
     "date": "2026-11",
     "archived": false,
     "notionPageId": null,
-    "jira": null
+    "jira": null,
+    "copy": "lock-screen/copy.js"
   },
   {
     "slug": "story-tools",
@@ -327,7 +333,8 @@
     "date": "2026-11",
     "archived": false,
     "notionPageId": null,
-    "jira": null
+    "jira": null,
+    "copy": "walk-postcard/copy.js"
   },
   {
     "slug": "play-together-summons",
@@ -340,7 +347,8 @@
     "date": "2026-11",
     "archived": false,
     "notionPageId": null,
-    "jira": null
+    "jira": null,
+    "copy": "play-together-summons/copy.js"
   },
   {
     "slug": "armchair-preview",
@@ -353,7 +361,8 @@
     "date": "2026-11",
     "archived": false,
     "notionPageId": null,
-    "jira": null
+    "jira": null,
+    "copy": "armchair-preview/copy.js"
   },
   {
     "slug": "story-chooser",
@@ -402,7 +411,8 @@
     "date": "2026-10",
     "archived": false,
     "notionPageId": null,
-    "jira": null
+    "jira": null,
+    "copy": "fog-mode/copy.js"
   },
   {
     "slug": "website-concept",

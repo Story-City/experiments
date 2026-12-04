@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import { mountCopy } from './copy-pane.js';
 import { stageOf, normalizeSpec, specMarkdown, notionUrl, applyStatusChanges, STATUS_SLUG, STATES, stateKey, notionIdFrom } from './handoff.js';
 
 const $ = id => document.getElementById(id);
@@ -175,19 +176,38 @@ if (inHandoff) {
   $('compose-title').textContent = 'Question for design';
   $('text').previousSibling.textContent = 'Question ';
 }
+// Copy tab (every experiment): the writing team suggests wording, design accepts or rejects.
+const copyPane = mountCopy({
+  box: $('pane-copy'), entry, slug, root, store, frame, el,
+  isLive: () => location.pathname.includes('/experiments/'),
+  askName: () => {
+    let name = lsGet('hubName');
+    if (!name) {
+      name = (prompt('Your name (saved with your suggestion):') || '').trim().slice(0, 60);
+      if (name) lsSet('hubName', name);
+    }
+    return name;
+  },
+});
+$('panel-title').hidden = true;
+$('panel-tabs').hidden = false;
+for (const b of panelTabs) b.addEventListener('click', () => showPane(b.dataset.pane));
+$('panel-tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const shown = panelTabs.filter(b => !b.hidden);
+  const i = shown.findIndex(b => b.getAttribute('aria-selected') === 'true');
+  showPane(shown[(i + (e.key === 'ArrowRight' ? 1 : shown.length - 1)) % shown.length].dataset.pane, true);
+});
+if (!inHandoff) {
+  $('tab-spec').hidden = true;
+  $('tab-questions').firstChild.textContent = 'Comments ';
+  showPane(params.get('panel') === 'copy' ? 'copy' : 'questions');
+}
 if (inHandoff) {
-  $('panel-title').hidden = true;
-  $('panel-tabs').hidden = false;
-  $('panel').setAttribute('aria-label', 'Spec and questions for design');
+  $('panel').setAttribute('aria-label', 'Spec, questions for design and copy');
   $('fab').setAttribute('aria-label', 'Open spec and questions');
-  for (const b of panelTabs) b.addEventListener('click', () => showPane(b.dataset.pane));
-  $('panel-tabs').addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const i = panelTabs.findIndex(b => b.getAttribute('aria-selected') === 'true');
-    showPane(panelTabs[(i + 1) % panelTabs.length].dataset.pane, true);
-  });
   renderSpec();
-  showPane(params.get('c') || params.get('panel') === 'questions' || !spec ? 'questions' : 'spec');
+  showPane(params.get('panel') === 'copy' ? 'copy' : params.get('c') || params.get('panel') === 'questions' || !spec ? 'questions' : 'spec');
 }
 
 function renderSpec() {
@@ -201,7 +221,7 @@ function renderSpec() {
   const copy = el('button', 'spec-copy', 'Copy spec');
   copy.type = 'button';
   copy.addEventListener('click', async () => {
-    const md = specMarkdown(entry, spec, root);
+    const md = [specMarkdown(entry, spec, root), copyPane?.copyMarkdown()].filter(Boolean).join('\n\n');
     try {
       await navigator.clipboard.writeText(md);
       copy.textContent = 'Copied';
