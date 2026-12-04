@@ -1,4 +1,4 @@
-// find-route pill badge wording v11
+// find-route hatch cards info v12
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -13,36 +13,36 @@ const TIP_COPY = {
 const COPY = {
   mine: {
     admin: {
-      title: 'Story City rated',
-      desc: 'Admin placed this walk. Story City rated it.',
-      info: 'Keeps a route a person at Story City already set down. The badge is that rating.',
+      title: 'Well placed',
+      desc: 'A well-placed location from Story City.',
+      info: 'This walk sits on a well-placed location Story City already chose and certified.',
     },
     close: {
-      title: 'Convenient',
-      desc: 'Start and end stay close.',
-      info: 'Picks a walk where the start and the end stay close. The duration is what this card is for.',
+      title: 'Convenient for you',
+      desc: 'A convenient location for you.',
+      info: 'This walk keeps the start and end close, so the whole thing stays convenient for you.',
     },
     match: {
       title: 'Best whole walk',
-      desc: 'Best match for the whole walk, not just the start.',
-      info: 'Weighs the whole route, not only how near the first stop is.',
+      desc: 'Best match for the whole walk.',
+      info: 'This walk weighs the whole route, not only how near the first stop is.',
     },
   },
   writing: {
     admin: {
       title: '[name what this card is for]',
-      desc: '[say an admin placed this walk]',
-      info: '[say this card keeps a route a person already placed] [say the badge is that rating]',
+      desc: '[say this is a well-placed Story City location]',
+      info: '[explain this is a well-placed location Story City chose]',
     },
     close: {
       title: '[name what this card is for]',
-      desc: '[say this walk keeps start and end close]',
-      info: '[say this card prioritizes a short convenient walk]',
+      desc: '[say this is convenient for you]',
+      info: '[explain start and end stay close so it stays convenient for you]',
     },
     match: {
       title: '[name what this card is for]',
-      desc: '[say this route matches the whole walk]',
-      info: '[say this card prioritizes the whole route over the nearest start]',
+      desc: '[say this matches the whole walk]',
+      info: '[explain this prioritizes the whole route]',
     },
   },
 };
@@ -66,11 +66,11 @@ const ROUTES = [
     seed: 29,
     rated: false,
     away: '4 min',
-    time: '31 min',
+    time: '22 min',
     hot: 'time',
-    you: [46, 68],
-    stops: [[50, 62], [54, 56], [58, 50]],
-    fork: [66, 44],
+    you: [48, 64],
+    stops: [[52, 58], [54, 55], [55, 52]],
+    fork: [60, 48],
   },
   {
     id: 'match',
@@ -105,6 +105,9 @@ const dbg = {
   cert: 'pill',
   cardMark: 'row',
   cardWash: 'soft',
+  cardOrder: 'markFirst',
+  cardDesc: 'on',
+  cardPad: 'roomy',
   travel: 'on',
   fillOpacity: 34,
   outlineOpacity: 78,
@@ -199,20 +202,19 @@ function edgeTicks(ring, seed) {
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const len = Math.hypot(dx, dy) || 1;
-    const steps = Math.max(2, Math.floor(len / 1.15));
+    const steps = Math.max(2, Math.floor(len / 1.35));
     const nx = -dy / len;
     const ny = dx / len;
     for (let s = 0; s < steps; s += 1) {
-      if (rand() < 0.18) continue;
-      const t = (s + rand() * 0.7) / steps;
-      const x = a[0] + dx * t + (rand() - 0.5) * 0.9;
-      const y = a[1] + dy * t + (rand() - 0.5) * 0.9;
-      const inward = 0.6 + rand() * 2.8;
-      const slant = (rand() - 0.5) * 1.4;
-      const x2 = x + nx * inward + (-ny) * slant;
-      const y2 = y + ny * inward + nx * slant;
-      const w = 0.7 + rand() * 1.6;
-      const op = 0.35 + rand() * 0.55;
+      if (rand() < 0.12) continue;
+      const t = (s + 0.35 + rand() * 0.3) / steps;
+      const x = a[0] + dx * t + (rand() - 0.5) * 0.25;
+      const y = a[1] + dy * t + (rand() - 0.5) * 0.25;
+      const inward = 1.1 + rand() * 1.6;
+      const x2 = x + nx * inward;
+      const y2 = y + ny * inward;
+      const w = 0.85 + rand() * 0.9;
+      const op = 0.28 + rand() * 0.62;
       ticks.push({ x1: x, y1: y, x2, y2, w, op });
     }
   }
@@ -304,13 +306,13 @@ function markFor(route) {
       kind: useGem ? 'gem' : 'none',
       cert: dbg.cert === 'pill' || dbg.cert === 'both',
       certLabel: writing ? '[say certified]' : 'Certified',
-      label: writing ? '[say Story City curated this]' : 'Story City',
+      label: writing ? '[say Story City]' : 'Story City',
     };
   }
   if (route.key === 'close') {
-    return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say this walk is convenient]' : 'Convenient' };
+    return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say convenient for you]' : 'Convenient for you' };
   }
-  return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say this matches the whole walk]' : 'Best match' };
+  return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say best match]' : 'Best match' };
 }
 
 function show(route, fit = true) {
@@ -399,6 +401,7 @@ function card(route) {
   const place = dbg.cardMark === 'chip' ? ' is-chip' : dbg.cardMark === 'corner' ? ' is-corner' : '';
   const wash = dbg.cardWash === 'soft' ? ' is-wash-soft' : dbg.cardWash === 'strong' ? ' is-wash-strong' : '';
   const corner = dbg.cardMark === 'corner' ? ' is-mark-corner' : '';
+  const pad = dbg.cardPad === 'tight' ? ' is-pad-tight' : ' is-pad-roomy';
   const iconCls = mark.kind === 'clock' ? ' is-clock' : '';
   const gem = mark.kind === 'gem' ? `<span class="mark-icon">${mark.icon}</span>` : '';
   const cert = mark.cert ? `<span class="cert-pill">${mark.certLabel}</span>` : '';
@@ -409,16 +412,20 @@ function card(route) {
   const travel = dbg.travel === 'on'
     ? `<p class="travel"><span class="${awayCls}">${LOC}${route.away} to start</span><span class="${timeCls}">${CLOCK}${route.time}</span></p>`
     : '';
-  return `<article class="card${wash}${corner}" style="--mark:${mark.color}" data-id="${route.id}">
+  const desc = dbg.cardDesc === 'on' ? `<h2 class="desc">${words.desc}</h2>` : '';
+  const markBlock = dbg.cardMark === 'corner' ? '' : markRow;
+  const timesFirst = dbg.cardOrder === 'timesFirst';
+  return `<article class="card${wash}${corner}${pad}" style="--mark:${mark.color}" data-id="${route.id}">
     ${dbg.cardMark === 'corner' ? markRow : ''}
     <div class="card-top">
       <div class="copy">
-        ${dbg.cardMark === 'corner' ? '' : markRow}
-        <h2 class="desc">${words.desc}</h2>
+        ${timesFirst ? travel : ''}
+        ${markBlock}
+        ${desc}
       </div>
       <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
     </div>
-    ${travel}
+    ${timesFirst ? '' : travel}
     <button type="button" class="use" data-act="use">Use This Route</button>
   </article>`;
 }
@@ -628,14 +635,14 @@ function pick(attrName, key) {
         n.setAttribute('aria-pressed', String(n === b));
       }
       const id = active.id;
-      if (key === 'copy' || key === 'cert' || key === 'cardMark' || key === 'cardWash' || key === 'travel') {
+      const cardKeys = key === 'copy' || key === 'cert' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'travel';
+      if (cardKeys) {
         paint();
         paintCardNav();
+        return;
       }
       const refit = key === 'stops' || key === 'area' || key === 'fork' || key === 'you';
-      const mapKeys = key === 'stops' || key === 'line' || key === 'lineColor' || key === 'area' || key === 'fill' || key === 'look' || key === 'outline' || key === 'you' || key === 'fork';
-      active = null;
-      if (mapKeys) show(ROUTES.find((r) => r.id === id), refit);
+      show(ROUTES.find((r) => r.id === id), refit);
     });
   }
 }
@@ -651,6 +658,9 @@ pick('data-you', 'you');
 pick('data-cert', 'cert');
 pick('data-card-mark', 'cardMark');
 pick('data-card-wash', 'cardWash');
+pick('data-card-order', 'cardOrder');
+pick('data-card-desc', 'cardDesc');
+pick('data-card-pad', 'cardPad');
 pick('data-travel', 'travel');
 pick('data-copy', 'copy');
 
@@ -721,6 +731,7 @@ let cardDrag = null;
 let cardDragged = false;
 $('cards').addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
+  if (e.target.closest('button')) return;
   cardDrag = { id: e.pointerId, x: e.clientX, left: $('cards').scrollLeft, moved: false };
   $('cards').setPointerCapture(e.pointerId);
 });
@@ -751,21 +762,21 @@ $('cardPrev').addEventListener('click', () => scrollToIndex(centeredIndex() - 1)
 $('cardNext').addEventListener('click', () => scrollToIndex(centeredIndex() + 1));
 
 $('cards').addEventListener('click', (e) => {
-  if (cardDragged) { cardDragged = false; return; }
-  const cardEl = e.target.closest('.card');
   const btn = e.target.closest('button');
-  if (!btn && cardEl) {
-    scrollToIndex(cardNodes().indexOf(cardEl));
-    return;
-  }
-  if (!btn) return;
-  if (btn.dataset.act === 'info') {
+  const cardEl = e.target.closest('.card');
+  if (btn?.dataset.act === 'info' && cardEl) {
+    cardDragged = false;
     const route = ROUTES.find((r) => r.id === cardEl.dataset.id);
     if (route) openInfo(route);
+    return;
   }
-  if (btn.dataset.act === 'use') {
+  if (btn?.dataset.act === 'use') {
+    cardDragged = false;
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
+    return;
   }
+  if (cardDragged) { cardDragged = false; return; }
+  if (!btn && cardEl) scrollToIndex(cardNodes().indexOf(cardEl));
 });
 
 $('sheet').addEventListener('click', (e) => {

@@ -209,7 +209,19 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-travel="on" aria-pressed="true">Show times</button>
           <button type="button" data-travel="off" aria-pressed="false">Hide times</button>
         </div>
-        <p class="gh-note">Pill badge is the certified mark on the Story City curated route.</p>
+        <div class="gh-pick" role="group" aria-label="Card order">
+          <button type="button" data-card-order="markFirst" aria-pressed="true">Mark then times</button>
+          <button type="button" data-card-order="timesFirst" aria-pressed="false">Times first</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Secondary line">
+          <button type="button" data-card-desc="on" aria-pressed="true">One-liner on</button>
+          <button type="button" data-card-desc="off" aria-pressed="false">One-liner off</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Card padding">
+          <button type="button" data-card-pad="roomy" aria-pressed="true">Roomy pad</button>
+          <button type="button" data-card-pad="tight" aria-pressed="false">Tight pad</button>
+        </div>
+        <p class="gh-note">Pill badge marks the Story City walk. Times first puts distance up top. One-liner off hides the secondary line.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Card words</h2>

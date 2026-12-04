@@ -278,13 +278,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   width: 86%;
   scroll-snap-align: center;
   display: grid;
-  gap: 6px;
-  padding: 8px 10px 10px;
+  gap: 8px;
+  padding: 12px 12px 12px;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: var(--surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
+.card.is-pad-tight { gap: 5px; padding: 8px 10px 10px; }
+.card.is-pad-roomy { gap: 8px; padding: 12px 12px 12px; }
 .card.is-wash-soft {
   background:
     radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--mark, #fff) 18%, transparent) 0%, transparent 55%),
@@ -358,10 +360,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .mark {
   margin: 0;
+  min-width: 0;
   font-size: 19px;
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: linear-gradient(105deg, color-mix(in srgb, var(--mark, #fff) 42%, #fff) 0%, var(--mark, #fff) 48%, color-mix(in srgb, var(--mark, #fff) 65%, #ffe08a) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -384,8 +390,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: rgba(255, 255, 255, 0.86);
   font-size: 15px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .info {
   flex: none;
