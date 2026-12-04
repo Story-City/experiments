@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=14",
+    "path": "find-route/?v=15",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Duration uses a light text-shine highlight. Onboarding tips work when tapping start, end, or the area.",
+    "what": "Find a route for design. Third card is best landmarks for convenience. Duration uses a light text-shine highlight.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

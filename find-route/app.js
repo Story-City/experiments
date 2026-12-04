@@ -1,4 +1,4 @@
-// find-route tips shine v14
+// find-route landmarks convenience v15
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -23,9 +23,9 @@ const COPY = {
       info: 'This walk keeps the start and end close, so the whole thing stays convenient for you.',
     },
     match: {
-      title: 'Best whole walk',
-      desc: 'Best fit across the whole walk.',
-      info: 'This walk weighs the whole route, not only how near the first stop is.',
+      title: 'Best landmarks',
+      desc: 'Best landmarks for convenience.',
+      info: 'This walk picks the best landmarks for convenience, not only how near the start is.',
     },
   },
   writing: {
@@ -41,8 +41,8 @@ const COPY = {
     },
     match: {
       title: '[name what this card is for]',
-      desc: '[say this matches the whole walk]',
-      info: '[explain this prioritizes the whole route]',
+      desc: '[say best landmarks for convenience]',
+      info: '[explain this picks the best landmarks for convenience]',
     },
   },
 };
@@ -314,7 +314,7 @@ function markFor(route) {
   if (route.key === 'close') {
     return { color: '#8af0c8', icon: NEAR, kind: 'near', cert: false, label: writing ? '[say convenient for you]' : 'Convenient for you' };
   }
-  return { color: '#d4c2ff', icon: MATCH, kind: 'match', cert: false, label: writing ? '[say best match]' : 'Best match' };
+  return { color: '#d4c2ff', icon: MATCH, kind: 'match', cert: false, label: writing ? '[say best landmarks]' : 'Best landmarks' };
 }
 
 function show(route, fit = true) {
