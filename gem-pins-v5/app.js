@@ -11,6 +11,17 @@ const NAV_EDGE_PX = 44;
 const NAV_GEM_ABOVE_CARD_PX = 56;
 const CAM_MS = 820;
 const TOAST_MS = 2400;
+/* Arrival debug stays hidden. Option one is the only beat, and it plays on Navigate. */
+const ARRIVAL_DEBUG = 'option1';
+const RING_RADIUS_X = 0.14;
+const HAZE_IN_MS = 120;
+const SHINE_MS = 1400;
+const HOLD_AFTER_SHINE_MS = 280;
+const COPY_CELEBRATE_MS = 2000;
+const HAZE_OUT_MS = 240;
+const CARD_IN_MS = 560;
+const CARD_OUT_MS = 360;
+const TEXT_SWIPE_MS = 900;
 const FLASH_MS = 220;
 const MAP_FILL_KEY = 'gem-pins-v5-map-fill';
 const MAP_FILL_MESSAGE = 'gem-pins-v5-map-fill';
@@ -77,6 +88,12 @@ let savedView = null;
 let camAnim = 0;
 let toastTimer = 0;
 let editingId = null;
+let entryMode = false;
+let entryPhotoBefore = null;
+let arrivalToken = 0;
+let arrivalOn = false;
+let arrivalPhase = null;
+let youPos = null;
 let draftPhoto = null;
 let draftShared = false;
 let photoTurn = 0;
@@ -170,7 +187,10 @@ function shown(g) {
 }
 
 const gemById = (id) => gems.find((g) => g.id === id);
-const minAway = (g) => Math.round(Math.hypot(g.at[0] - YOU_AT[0], (g.at[1] - YOU_AT[1]) * 1.6) * MIN_PER_MAP_WIDTH);
+const minAway = (g) => {
+  const from = youPos || YOU_AT;
+  return Math.round(Math.hypot(g.at[0] - from[0], (g.at[1] - from[1]) * 1.6) * MIN_PER_MAP_WIDTH);
+};
 
 function applyView() {
   $('world').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
@@ -195,8 +215,9 @@ function drawPins() {
     b.addEventListener('click', (e) => { e.stopPropagation(); openGem(g.id); });
     box.append(b);
   }
-  $('youDot').style.left = `${YOU_AT[0] * 100}%`;
-  $('youDot').style.top = `${YOU_AT[1] * 100}%`;
+  const at = youPos || YOU_AT;
+  $('youDot').style.left = `${at[0] * 100}%`;
+  $('youDot').style.top = `${at[1] * 100}%`;
   const empty = list.length === 0;
   $('emptyCard').hidden = !empty;
 }
@@ -246,21 +267,27 @@ function paintCard() {
   $('cardGem').innerHTML = gemImg(g.mine && !g.shared);
   $('cardPhoto').style.backgroundImage = `url(${g.photo})`;
   const mins = minAway(g);
-  $('cardAway').textContent = mins < 1 ? COPY.rightHere : COPY.minAway(mins);
+  const arriving = arrivalPhase === 'near' || arrivalPhase === 'here';
+  $('cardAway').textContent = arriving ? COPY.arriveKicker : (mins < 1 ? COPY.rightHere : COPY.minAway(mins));
   $('cardName').textContent = g.name;
-  $('cardLine').textContent = g.line || '';
-  $('cardLine').hidden = !g.line;
+  $('cardLine').textContent = arrivalPhase === 'here' ? COPY.arriveCollect : (arrivalPhase === 'near' ? COPY.arriveWalk : (g.line || ''));
+  $('cardLine').hidden = !arriving && !g.line;
   $('cardWho').textContent = g.mine ? COPY.yours(g.shared) : COPY.by(g.by);
   $('cardWho').classList.toggle('is-yours', g.mine);
   paintLike(g);
-  $('editBtn').hidden = !g.mine;
   const menuWrap = $('cardMenuWrap');
-  if (menuWrap) menuWrap.hidden = g.mine;
   setCardMenuOpen(false);
   const nav = $('navBtn');
   nav.textContent = navigating ? COPY.cancelNav : COPY.navigate;
   nav.classList.toggle('is-cancel', navigating);
-  nav.hidden = mins < 1;
+  nav.hidden = navigating ? false : mins < 1;
+  const here = arrivalPhase === 'here';
+  $('card').classList.toggle('is-here', here);
+  $('addEntry').hidden = !here;
+  $('addEntry').textContent = COPY.addEntry;
+  $('likeBtn').hidden = here || !g.shared;
+  $('editBtn').hidden = here || !g.mine;
+  if (menuWrap) menuWrap.hidden = here || g.mine;
 }
 
 // Likes only exist on shared gems; you can't like your own
@@ -322,6 +349,182 @@ function animateView(target) {
   camAnim = requestAnimationFrame(tick);
 }
 
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function bandSize() {
+  const band = $('band');
+  return { w: band.offsetWidth, h: band.offsetHeight };
+}
+
+function distPx(a, b) {
+  const { w, h } = bandSize();
+  return Math.hypot((a[0] - b[0]) * w, (a[1] - b[1]) * h);
+}
+
+function polyLength(points) {
+  let n = 0;
+  for (let i = 1; i < points.length; i += 1) n += distPx(points[i - 1], points[i]);
+  return n;
+}
+
+function pointAt(points, dist) {
+  let left = dist;
+  for (let i = 1; i < points.length; i += 1) {
+    const seg = distPx(points[i - 1], points[i]);
+    if (left <= seg || i === points.length - 1) {
+      const u = seg === 0 ? 1 : Math.min(1, left / seg);
+      return [
+        points[i - 1][0] + (points[i][0] - points[i - 1][0]) * u,
+        points[i - 1][1] + (points[i][1] - points[i - 1][1]) * u,
+      ];
+    }
+    left -= seg;
+  }
+  return points[points.length - 1];
+}
+
+function placeYou(pos) {
+  youPos = pos;
+  $('youDot').style.left = `${pos[0] * 100}%`;
+  $('youDot').style.top = `${pos[1] * 100}%`;
+}
+
+function placeRing(g) {
+  const ring = $('arriveRing');
+  ring.hidden = false;
+  ring.style.left = `${g.at[0] * 100}%`;
+  ring.style.top = `${g.at[1] * 100}%`;
+}
+
+function hideArriveBanner() {
+  const banner = $('likesBanner');
+  const card = $('likesJamCard');
+  const shine = $('likesShine');
+  const copy = $('likesCopy');
+  banner.hidden = true;
+  banner.setAttribute('aria-hidden', 'true');
+  banner.classList.remove('is-on', 'is-out');
+  shine.classList.remove('is-on');
+  copy.classList.remove('is-on', 'is-swipe');
+  card.classList.remove('is-in', 'is-out', 'is-impact');
+}
+
+function clearArrival() {
+  arrivalToken += 1;
+  arrivalOn = false;
+  arrivalPhase = null;
+  youPos = null;
+  $('arriveRing').hidden = true;
+  $('card').classList.remove('is-here');
+  $('addEntry').hidden = true;
+  hideArriveBanner();
+}
+
+function animateYou(from, to, ms, token) {
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+    const tick = (now) => {
+      if (token !== arrivalToken) { resolve(false); return; }
+      const u = Math.min(1, (now - t0) / ms);
+      const e = 1 - (1 - u) ** 3;
+      placeYou([
+        from[0] + (to[0] - from[0]) * e,
+        from[1] + (to[1] - from[1]) * e,
+      ]);
+      if (u < 1) requestAnimationFrame(tick);
+      else resolve(true);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+function distAlongUntilRing(points, gem) {
+  const total = polyLength(points);
+  const radius = bandSize().w * RING_RADIUS_X;
+  if (distPx(points[0], gem.at) <= radius) return 0;
+  let lo = 0;
+  let hi = total;
+  for (let i = 0; i < 16; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (distPx(pointAt(points, mid), gem.at) > radius) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+async function playArriveBanner(gem, token) {
+  const banner = $('likesBanner');
+  const card = $('likesJamCard');
+  const shine = $('likesShine');
+  const copy = $('likesCopy');
+  $('likesPhoto').src = gem.photo;
+  $('likesPhoto').alt = gem.name;
+  $('likesText').textContent = gem.name;
+  $('likesCountLine').innerHTML = `<span class="like-heart" aria-hidden="true">♥</span><span>${gem.likes}</span>`;
+  $('likesUser').textContent = gem.mine ? COPY.yours(gem.shared) : COPY.by(gem.by);
+  $('likesPlace').textContent = gem.line || '';
+  $('likesRich').textContent = COPY.arriveKicker;
+  $('likesSubtitle').textContent = COPY.arriveWalk;
+  banner.hidden = false;
+  banner.setAttribute('aria-hidden', 'false');
+  banner.classList.remove('is-out');
+  banner.classList.add('is-on');
+  copy.classList.remove('is-on', 'is-swipe');
+  shine.classList.remove('is-on');
+  card.classList.remove('is-in', 'is-out', 'is-impact');
+  await wait(HAZE_IN_MS);
+  if (token !== arrivalToken) return false;
+  shine.classList.add('is-on');
+  copy.classList.add('is-on');
+  card.classList.add('is-in');
+  await wait(CARD_IN_MS);
+  if (token !== arrivalToken) return false;
+  card.classList.add('is-impact');
+  await wait(SHINE_MS + HOLD_AFTER_SHINE_MS);
+  if (token !== arrivalToken) return false;
+  await wait(COPY_CELEBRATE_MS);
+  if (token !== arrivalToken) return false;
+  copy.classList.add('is-swipe');
+  await wait(TEXT_SWIPE_MS);
+  if (token !== arrivalToken) return false;
+  card.classList.remove('is-in', 'is-impact');
+  card.classList.add('is-out');
+  copy.classList.remove('is-on', 'is-swipe');
+  await wait(CARD_OUT_MS);
+  if (token !== arrivalToken) return false;
+  banner.classList.add('is-out');
+  await wait(HAZE_OUT_MS);
+  if (token !== arrivalToken) return false;
+  hideArriveBanner();
+  return true;
+}
+
+async function beginArrival(g) {
+  const token = ++arrivalToken;
+  arrivalOn = true;
+  arrivalPhase = null;
+  youPos = [...YOU_AT];
+  placeRing(g);
+  await wait(CAM_MS);
+  if (token !== arrivalToken) return;
+  const points = [[...YOU_AT], [YOU_AT[0], g.at[1]], [...g.at]];
+  const total = Math.max(1, polyLength(points));
+  const enter = distAlongUntilRing(points, g);
+  const edge = pointAt(points, Math.max(0, enter));
+  const walkMs = Math.max(700, (enter / total) * 2200);
+  if (!await animateYou([...YOU_AT], edge, walkMs, token)) return;
+  arrivalPhase = 'near';
+  paintCard();
+  if (!await playArriveBanner(g, token)) return;
+  if (token !== arrivalToken) return;
+  const rest = Math.max(700, ((total - enter) / total) * 1800);
+  if (!await animateYou(edge, [...g.at], rest, token)) return;
+  arrivalPhase = 'here';
+  paintCard();
+}
+
 function startNav() {
   const g = gemById(openId);
   if (!g) return;
@@ -332,11 +535,13 @@ function startNav() {
   paintCard();
   drawPins();
   requestAnimationFrame(() => animateView(navTargetView(g)));
+  if (ARRIVAL_DEBUG === 'option1') beginArrival(g);
 }
 
 function cancelNav() {
-  if (!navigating) return;
+  if (!navigating && !arrivalOn) return;
   navigating = false;
+  clearArrival();
   $('route').classList.remove('is-on');
   animateView(savedView || { z: 1, x: 0, y: 0 });
   savedView = null;
@@ -369,10 +574,63 @@ function showCameraConfirm() {
   $('cameraHint').hidden = true;
   for (const el of document.querySelectorAll('.camera .vf')) el.hidden = true;
   $('cameraShot').style.backgroundImage = `url(${draftPhoto})`;
+  if ($('cameraUse')) $('cameraUse').textContent = entryMode ? COPY.usePicture : COPY.cameraUse;
+}
+
+function paintEntryChrome() {
+  $('form').classList.toggle('is-entry', entryMode);
+  $('entryPhoto').hidden = !entryMode;
+  $('entryPhotoLab').textContent = COPY.addPicture;
+  $('entryPhotoIco').innerHTML = CREATE_ICONS.hunt;
+  $('formPhoto').classList.toggle('is-optional-empty', entryMode && !draftPhoto);
+  if (draftPhoto) $('formPhoto').style.backgroundImage = `url(${draftPhoto})`;
+}
+
+function showEntryForm() {
+  $('sheet').hidden = false;
+  $('camera').hidden = true;
+  $('form').hidden = false;
+  paintProfileOnMap();
+  paintEntryChrome();
+  paintSaveEnabled();
+}
+
+function openEntry() {
+  const g = gemById(openId);
+  if (!g) return;
+  entryMode = true;
+  editingId = g.id;
+  draftPhoto = null;
+  entryPhotoBefore = null;
+  $('formTitle').textContent = COPY.addEntry;
+  $('lineLabel').textContent = COPY.arriveCollect;
+  $('lineInput').value = '';
+  $('lineInput').placeholder = COPY.arriveCollect;
+  $('formPhotoNote').hidden = true;
+  $('formRetake').hidden = true;
+  $('pinNote').hidden = true;
+  $('deleteBtn').hidden = true;
+  paintDescTip(false);
+  showEntryForm();
+  $('lineInput').focus();
+}
+
+function openEntryCamera() {
+  entryPhotoBefore = draftPhoto;
+  cameraFacingFront = false;
+  paintCameraFacing();
+  draftPhoto = PHOTOS[photoTurn % PHOTOS.length];
+  photoTurn += 1;
+  $('cameraView').style.backgroundImage = `url(${draftPhoto})`;
+  $('camera').hidden = false;
+  $('form').hidden = true;
+  showCameraTake();
 }
 
 function openCamera() {
   if (navigating) cancelNav();
+  entryMode = false;
+  $('form').classList.remove('is-entry');
   editingId = null;
   cameraFacingFront = false;
   paintCameraFacing();
@@ -387,6 +645,12 @@ function openCamera() {
 }
 
 function openForm(gem, { keepPhoto = false } = {}) {
+  entryMode = false;
+  $('form').classList.remove('is-entry');
+  $('entryPhoto').hidden = true;
+  $('formPhoto').classList.remove('is-optional-empty');
+  $('lineLabel').textContent = createCopy('lineLabel');
+  $('lineInput').placeholder = createCopy('linePlaceholder');
   editingId = gem ? gem.id : null;
   if (gem && !keepPhoto) draftPhoto = gem.photo;
   draftShared = gem ? gem.shared : false;
@@ -427,7 +691,7 @@ function retakePhoto() {
 function paintSaveEnabled() {
   const save = $('formSave');
   if (!save) return;
-  save.disabled = !$('nameInput').value.trim();
+  save.disabled = entryMode ? !$('lineInput').value.trim() : !$('nameInput').value.trim();
 }
 
 function paintWho() {
@@ -438,6 +702,10 @@ function paintWho() {
 }
 
 function closeSheet() {
+  entryMode = false;
+  $('form').classList.remove('is-entry');
+  $('entryPhoto').hidden = true;
+  $('formPhoto').classList.remove('is-optional-empty');
   $('sheet').hidden = true;
   editingId = null;
   paintProfileOnMap();
@@ -461,8 +729,35 @@ function landGemOnMap(g) {
   setTimeout(() => openGem(g.id), CAM_MS);
 }
 
+function settleArrival() {
+  arrivalOn = false;
+  arrivalPhase = null;
+  $('arriveRing').hidden = true;
+  $('card').classList.remove('is-here');
+  $('addEntry').hidden = true;
+}
+
 function saveForm(e) {
   e.preventDefault();
+  if (entryMode) {
+    const note = $('lineInput').value.trim();
+    if (!note) {
+      $('lineInput').focus();
+      paintSaveEnabled();
+      return;
+    }
+    const g = gemById(editingId);
+    if (g) {
+      g.line = note;
+      if (draftPhoto) g.photo = draftPhoto;
+    }
+    closeSheet();
+    settleArrival();
+    paintCard();
+    drawPins();
+    toast(COPY.entryUpdated);
+    return;
+  }
   const name = $('nameInput').value.trim();
   if (!name) {
     $('nameInput').focus();
@@ -976,8 +1271,10 @@ function bindDisc() {
 }
 
 function bind() {
-  $('screen').addEventListener('click', () => { if (openId != null) closeCard(); });
+  $('screen').addEventListener('click', () => { if (openId != null && !arrivalOn) closeCard(); });
   $('navBtn').addEventListener('click', () => (navigating ? cancelNav() : startNav()));
+  $('addEntry').addEventListener('click', (e) => { e.stopPropagation(); openEntry(); });
+  $('entryPhoto').addEventListener('click', openEntryCamera);
   $('likeBtn').addEventListener('click', toggleLike);
   $('editBtn').addEventListener('click', () => openForm(gemById(openId)));
   $('cardMenu')?.addEventListener('click', (e) => {
@@ -1000,7 +1297,10 @@ function bind() {
   $('tabCreate').addEventListener('click', openCamera);
   $('cameraCancel').addEventListener('click', () => {
     if (!$('cameraConfirm').hidden) showCameraTake();
-    else closeSheet();
+    else if (entryMode) {
+      draftPhoto = entryPhotoBefore;
+      showEntryForm();
+    } else closeSheet();
   });
   $('cameraFlip')?.addEventListener('click', () => {
     cameraFacingFront = !cameraFacingFront;
@@ -1020,13 +1320,14 @@ function bind() {
     showCameraTake();
   });
   $('cameraUse')?.addEventListener('click', () => {
-    openForm(editingId != null ? gemById(editingId) : null, { keepPhoto: true });
+    if (entryMode) showEntryForm();
+    else openForm(editingId != null ? gemById(editingId) : null, { keepPhoto: true });
   });
   $('formRetake').addEventListener('click', retakePhoto);
   $('formCancel').addEventListener('click', closeSheet);
   $('form').addEventListener('submit', saveForm);
   $('nameInput').addEventListener('input', () => { paintCharCounts(); paintSaveEnabled(); });
-  $('lineInput').addEventListener('input', paintCharCounts);
+  $('lineInput').addEventListener('input', () => { paintCharCounts(); paintSaveEnabled(); });
   $('debugDisc')?.addEventListener('click', () => setDiscShown(!discShown));
   for (const b of document.querySelectorAll('[data-published-colour]')) {
     b.addEventListener('click', () => setPublishedColour(b.dataset.publishedColour));

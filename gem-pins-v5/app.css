@@ -146,6 +146,18 @@ body.is-published-white .kicker {
   100% { transform: scale(1) rotate(0); opacity: 1; }
 }
 /* You: V4's glowing blue dot, placed in the same band as the gems */
+.arrive-ring {
+  position: absolute;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: calc(2px * var(--unscale)) solid var(--route);
+  box-shadow: 0 0 0 calc(8px * var(--unscale)) rgba(47, 139, 255, 0.22);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+.arrive-ring[hidden] { display: none !important; }
 .you-dot {
   position: absolute;
   width: 14px;
@@ -222,6 +234,7 @@ body.is-published-white .kicker {
 @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .grab { display: block; margin: 0 auto; width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); }
 .gem-card {
+  position: relative;
   display: grid;
   gap: 12px;
   padding: 16px 14px 14px;
@@ -273,6 +286,43 @@ body.is-published-white .kicker {
   background: var(--btn-radial-wash), linear-gradient(90deg, var(--accent-deep), var(--accent));
 }
 .nav-btn.is-cancel { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); }
+.slide.is-here .gem-card {
+  padding: 20px 16px 18px;
+  transform: translateY(-8px);
+  transition: padding 480ms var(--ease-out), transform 480ms var(--ease-out);
+}
+.slide.is-here .gem-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.42),
+    0 0 16px 1px rgba(255, 255, 255, 0.18),
+    0 0 28px 2px color-mix(in srgb, var(--gem-line, #009eff) 35%, transparent);
+  animation: likesEdgeFlash 1400ms ease-out both;
+}
+#addEntry:not([hidden]) {
+  flex: 1.4;
+  animation: entryPulseIn 560ms var(--ease-out) both;
+}
+@keyframes entryPulseIn {
+  0% { opacity: 0; transform: scale(0.82); }
+  55% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.entry-photo { width: 100%; flex: none; gap: 8px; display: flex; align-items: center; justify-content: center; }
+.entry-photo[hidden] { display: none !important; }
+.entry-photo-ico { width: 22px; height: 22px; display: grid; place-items: center; }
+.entry-photo-ico svg { width: 22px; height: 22px; display: block; }
+.form.is-entry > .field:not(.field-line),
+.form.is-entry #deleteBtn,
+.form.is-entry #pinNote,
+.form.is-entry #formPhotoNote,
+.form.is-entry #formAddress,
+.form.is-entry #formPhoto.is-optional-empty { display: none; }
 .like-btn {
   flex: none;
   height: 40px;
@@ -1078,5 +1128,212 @@ body.is-victoria-create .seg .who-ico img {
 body:not(.is-embed) .gh-workspace > .phone { width: var(--phone-w); max-width: calc(100vw - 32px); }
 @media (max-width: 760px) {
   body { padding: 16px 16px 40px; }
+}
+
+/* Likes banner — same motion as location-gems (day-reached copy, card drop, edge flash). */
+.likes-banner {
+  --haze-deep: rgba(8, 3, 22, 0.92);
+  --haze-mid: rgba(12, 6, 32, 0.82);
+  --haze-soft: rgba(18, 10, 42, 0.55);
+  --in-ms: 120ms;
+  --out-ms: 240ms;
+  --copy-in-ms: 780ms;
+  --copy-out-ms: 280ms;
+  --shine-ms: 1400ms;
+  --brand-primary: #00c2ff;
+  --accent-soft: #b9e5ff;
+  --likes-hue: var(--brand-primary);
+  --likes-hue-soft: var(--accent-soft);
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+}
+.likes-banner[hidden] { display: none !important; }
+.likes-haze {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(90% 36% at 50% 8%, rgba(0, 158, 255, 0.16), transparent 68%),
+    radial-gradient(120% 48% at 50% 4%, rgba(8, 3, 22, 0.88), transparent 70%),
+    linear-gradient(
+      180deg,
+      var(--haze-deep) 0%,
+      var(--haze-mid) 16%,
+      var(--haze-soft) 32%,
+      rgba(0, 158, 255, 0.1) 44%,
+      rgba(11, 5, 28, 0) 60%
+    );
+}
+.likes-banner.is-on .likes-haze { animation: likesHazeIn var(--in-ms) linear forwards; }
+.likes-banner.is-out .likes-haze { animation: likesHazeOut var(--out-ms) linear forwards; }
+@keyframes likesHazeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes likesHazeOut { from { opacity: 1; } to { opacity: 0; } }
+.likes-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(64% 28% at 50% 8%, rgba(255, 255, 255, 0.28), transparent 68%);
+}
+.likes-shine.is-on { animation: likesTopShine var(--shine-ms) ease-out forwards; }
+@keyframes likesTopShine {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  55% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+.likes-jam-stack {
+  position: absolute;
+  left: 50%;
+  top: 72px;
+  z-index: 2;
+  width: calc((100% - 48px) * 0.5);
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: visible;
+}
+.likes-jam-card {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--raised) 92%, #000);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: rotate(-4deg) scale(1);
+  transform-origin: 50% 60%;
+  pointer-events: none;
+}
+.likes-jam-card.is-in { animation: likesGemDrop 560ms var(--ease-out) both; }
+.likes-jam-card.is-out { animation: likesGemOut 360ms var(--ease-in) both; }
+.likes-jam-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.42),
+    0 0 16px 1px rgba(255, 255, 255, 0.18),
+    0 0 28px 2px color-mix(in srgb, var(--gem-line, #009eff) 35%, transparent);
+}
+.likes-jam-card.is-impact::after { animation: likesEdgeFlash var(--shine-ms) ease-out both; }
+@keyframes likesGemDrop {
+  0% { opacity: 0; transform: rotate(-4deg) scale(1.04) translateY(-4%); }
+  100% { opacity: 1; transform: rotate(-2deg) scale(1) translateY(0); }
+}
+@keyframes likesGemOut {
+  0% { opacity: 1; transform: rotate(-2deg) scale(1) translate(0, 0); }
+  100% { opacity: 0; transform: rotate(0deg) scale(0.94) translate(0, -12%); }
+}
+@keyframes likesEdgeFlash {
+  0% { opacity: 0; }
+  10% { opacity: 0.72; }
+  55% { opacity: 0.32; }
+  100% { opacity: 0; }
+}
+.likes-jam-media { position: relative; overflow: hidden; }
+.likes-jam-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.likes-jam-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px;
+}
+.likes-jam-text { margin: 0; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.likes-jam-likes {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.likes-jam-likes .like-heart { color: var(--like-hot); font-size: 13px; line-height: 1; }
+.likes-jam-user {
+  margin: 0;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(0, 194, 255, 0.92);
+}
+.likes-jam-place { margin: 0; color: rgba(255, 255, 255, 0.7); font-size: 12px; font-weight: 700; }
+.likes-copy {
+  position: absolute;
+  left: 16px;
+  right: 64px;
+  top: 16px;
+  z-index: 7;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(2px);
+  transition:
+    opacity var(--copy-out-ms) ease,
+    transform var(--copy-out-ms) ease,
+    filter var(--copy-out-ms) ease;
+  pointer-events: none;
+}
+.likes-copy.is-on {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity var(--copy-in-ms) ease-out,
+    transform var(--copy-in-ms) ease-out,
+    filter var(--copy-in-ms) ease-out;
+}
+.likes-headline {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(8, 3, 22, 0.9);
+}
+.likes-rich {
+  background: linear-gradient(
+    100deg,
+    #fff 8%,
+    var(--likes-hue, var(--brand-primary)) 42%,
+    var(--likes-hue-soft, var(--accent-soft)) 68%,
+    #fff 100%
+  );
+  background-size: 180% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.likes-copy.is-on .likes-rich { animation: richSweep 2000ms ease-out both; }
+.likes-copy.is-on.is-swipe .likes-rich { animation: richSwipeOut 900ms var(--ease-out) both; }
+.likes-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--likes-hue-soft, var(--accent-soft)) 95%, white);
+  text-shadow: 0 1px 12px rgba(8, 3, 22, 0.9);
+  opacity: 0;
+}
+.likes-copy.is-on .likes-subtitle { animation: subtitleIn 900ms ease-out both; animation-delay: 180ms; }
+@keyframes richSweep {
+  from { background-position: 100% 0; filter: brightness(1.2); }
+  to { background-position: 0 0; filter: brightness(1); }
+}
+@keyframes richSwipeOut {
+  from { background-position: 0 0; filter: brightness(1); }
+  to { background-position: -14% 0; filter: brightness(1.05); }
+}
+@keyframes subtitleIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 

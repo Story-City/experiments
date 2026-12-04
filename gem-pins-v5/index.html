@@ -34,6 +34,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <path class="route-line" id="routeLine" d="" />
           </svg>
           <div class="pins" id="pins"></div>
+          <div class="arrive-ring" id="arriveRing" hidden aria-hidden="true"></div>
           <div class="you-dot" id="youDot" aria-label="You are here"></div>
           </div>
         </div>
@@ -101,6 +102,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           </div>
           <div class="gem-actions">
             <button type="button" class="nav-btn" id="navBtn"></button>
+            <button type="button" class="nav-btn" id="addEntry" hidden></button>
             <button type="button" class="like-btn" id="likeBtn" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.3 4.4 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>
               <span id="likeCount"></span>
@@ -169,6 +171,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             </p>
           </div>
           <p class="form-note" id="formPhotoNote"></p>
+          <button type="button" class="nav-btn entry-photo" id="entryPhoto" hidden>
+            <span class="entry-photo-ico" id="entryPhotoIco" aria-hidden="true"></span>
+            <span id="entryPhotoLab"></span>
+          </button>
           <label class="field">
             <div class="field-head">
               <span id="nameLabel"></span>
@@ -218,6 +224,28 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
 
       <div class="toast" id="toast" role="status" hidden></div>
+
+      <div class="likes-banner" id="likesBanner" hidden aria-hidden="true">
+        <div class="likes-haze" aria-hidden="true"></div>
+        <div class="likes-shine" id="likesShine" aria-hidden="true"></div>
+        <div class="likes-jam-stack" id="likesJamStack">
+          <article class="likes-jam-card" id="likesJamCard">
+            <div class="likes-jam-media">
+              <img class="likes-jam-photo" id="likesPhoto" alt="">
+            </div>
+            <div class="likes-jam-body">
+              <p class="likes-jam-text" id="likesText"></p>
+              <p class="likes-jam-likes" id="likesCountLine"></p>
+              <p class="likes-jam-user" id="likesUser"></p>
+              <p class="likes-jam-place" id="likesPlace"></p>
+            </div>
+          </article>
+        </div>
+        <div class="likes-copy" id="likesCopy">
+          <p class="likes-headline" id="likesHeadline"><span class="likes-rich" id="likesRich"></span></p>
+          <p class="likes-subtitle" id="likesSubtitle"></p>
+        </div>
+      </div>
 
       <!-- Approved spotlight hole + tip-sprites tip with Figma gems onboarding sprite -->
       <div class="gems-spot" id="gemsSpot" hidden>
