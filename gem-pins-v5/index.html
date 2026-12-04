@@ -141,14 +141,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
               </button>
             </span>
           </div>
-          <!-- Confirm: retake (app ConfirmScreen) then primary at bottom -->
+          <!-- Confirm: primary, then a plain Retake under it -->
           <div class="gtb-cam-confirm" id="cameraConfirm" hidden>
             <div class="gtb-cam-shot">
               <div class="gtb-cam-shot-photo" id="cameraShot"></div>
-              <button type="button" class="gtb-cam-retake" id="cameraRetake" aria-label="Retake"></button>
             </div>
             <div class="gtb-cam-actions">
               <button type="button" class="gtb-btn gtb-btn-primary" id="cameraUse">Create gem now</button>
+              <button type="button" class="cam-retake-text" id="cameraRetake">Retake</button>
             </div>
           </div>
         </div>

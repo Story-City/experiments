@@ -562,8 +562,7 @@ function fillCopy() {
   $('shutter').setAttribute('aria-label', COPY.shutter);
   $('cameraFlip')?.setAttribute('aria-label', 'Flip camera');
   if ($('cameraRetake')) {
-    $('cameraRetake').innerHTML = RETAKE_SVG;
-    $('cameraRetake').setAttribute('aria-label', COPY.retake);
+    $('cameraRetake').textContent = COPY.retake;
   }
   $('formCancel').setAttribute('aria-label', 'Back');
   $('formSave').textContent = createCopy('save');
