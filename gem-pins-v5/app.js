@@ -93,6 +93,7 @@ let entryPhotoBefore = null;
 let arrivalToken = 0;
 let arrivalOn = false;
 let arrivalPhase = null;
+let arrivedId = null;
 let youPos = null;
 let draftPhoto = null;
 let draftShared = false;
@@ -267,10 +268,18 @@ function paintCard() {
   $('cardGem').innerHTML = gemImg(g.mine && !g.shared);
   $('cardPhoto').style.backgroundImage = `url(${g.photo})`;
   const mins = minAway(g);
-  const arriving = arrivalPhase === 'near' || arrivalPhase === 'here';
+  const atThisGem = g.id === arrivedId;
+  const here = atThisGem || arrivalPhase === 'here';
+  const arriving = arrivalPhase === 'near' || here;
   $('cardAway').textContent = arriving ? COPY.arriveKicker : (mins < 1 ? COPY.rightHere : COPY.minAway(mins));
   $('cardName').textContent = g.name;
-  $('cardLine').textContent = arrivalPhase === 'here' ? COPY.arriveCollect : (arrivalPhase === 'near' ? COPY.arriveWalk : (g.line || ''));
+  $('cardLine').textContent = arrivalPhase === 'near'
+    ? COPY.arriveWalk
+    : (here && g.ownEntry)
+      ? (g.line || '')
+      : here
+        ? COPY.arriveCollect
+        : (g.line || '');
   $('cardLine').hidden = !arriving && !g.line;
   $('cardWho').textContent = g.mine ? COPY.yours(g.shared) : COPY.by(g.by);
   $('cardWho').classList.toggle('is-yours', g.mine);
@@ -280,11 +289,10 @@ function paintCard() {
   const nav = $('navBtn');
   nav.textContent = navigating ? COPY.cancelNav : COPY.navigate;
   nav.classList.toggle('is-cancel', navigating);
-  nav.hidden = !!arrivalPhase || (!navigating && mins < 1);
-  const here = arrivalPhase === 'here';
+  nav.hidden = here || !!arrivalPhase || (!navigating && mins < 1);
   $('card').classList.toggle('is-here', here);
   $('addEntry').hidden = !here;
-  $('addEntry').textContent = COPY.addEntry;
+  $('addEntry').textContent = g.ownEntry ? COPY.updateEntry : COPY.addEntry;
   $('likeBtn').hidden = here || !g.shared;
   $('editBtn').hidden = here || !g.mine;
   if (menuWrap) menuWrap.hidden = here || g.mine;
@@ -411,10 +419,17 @@ function hideArriveBanner() {
   card.classList.remove('is-in', 'is-out', 'is-impact');
 }
 
+function noteArrived(g) {
+  arrivedId = g.id;
+  navigating = false;
+  $('route').classList.remove('is-on');
+}
+
 function clearArrival() {
   arrivalToken += 1;
   arrivalOn = false;
   arrivalPhase = null;
+  arrivedId = null;
   youPos = null;
   $('arriveRing').hidden = true;
   $('card').classList.remove('is-here');
@@ -528,12 +543,14 @@ async function beginArrival(g) {
   const openHere = (pos) => {
     if (arrivalPhase === 'here' || !closeEnough(pos, g)) return;
     arrivalPhase = 'here';
+    noteArrived(g);
     paintCard();
   };
   openHere(edge);
   if (!await animateYou(edge, [...g.at], rest, token, openHere)) return;
   if (token !== arrivalToken) return;
   arrivalPhase = 'here';
+  noteArrived(g);
   paintCard();
 }
 
@@ -643,7 +660,7 @@ function openEntry() {
   entryMode = true;
   hideSpot();
   editingId = g.id;
-  draftPhoto = null;
+  draftPhoto = g.entryPhoto ? g.photo : null;
   entryPhotoBefore = null;
   draftShared = !!g.shared;
   $('form').classList.add('is-entry');
@@ -654,7 +671,7 @@ function openEntry() {
   $('formTitle').innerHTML = COPY.newGem;
   $('lineLabel').textContent = createCopy('lineLabel');
   $('lineInput').placeholder = createCopy('linePlaceholder');
-  $('lineInput').value = '';
+  $('lineInput').value = g.ownEntry ? (g.line || '') : '';
   $('lineInput').rows = victoriaCreate ? 2 : 3;
   $('nameInput').value = '';
   $('deleteBtn').hidden = true;
@@ -786,10 +803,8 @@ function landGemOnMap(g) {
 
 function settleArrival() {
   arrivalOn = false;
-  arrivalPhase = null;
+  if (openId != null) arrivedId = openId;
   $('arriveRing').hidden = true;
-  $('card').classList.remove('is-here');
-  $('addEntry').hidden = true;
 }
 
 function saveForm(e) {
@@ -804,8 +819,12 @@ function saveForm(e) {
     const g = gemById(editingId);
     if (g) {
       g.line = note;
+      g.ownEntry = true;
       g.shared = draftShared;
-      if (draftPhoto) g.photo = draftPhoto;
+      if (draftPhoto) {
+        g.photo = draftPhoto;
+        g.entryPhoto = true;
+      }
     }
     closeSheet();
     settleArrival();
@@ -853,6 +872,7 @@ function removeGem(id, message) {
 
 function reset() {
   if (navigating) cancelNav();
+  arrivedId = null;
   closeSheet();
   $('dialog').hidden = true;
   openId = null;

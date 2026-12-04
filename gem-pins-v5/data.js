@@ -78,6 +78,7 @@ export const COPY = {
   arriveWalk: '[keep walking inside the circle]',
   arriveCollect: '[say something new and collect this gem]',
   addEntry: '[add your own entry]',
+  updateEntry: '[update your entry]',
   addPicture: '[add a picture]',
   pictureOptional: '[picture optional]',
   shareNote: '[share your note]',
