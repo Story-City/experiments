@@ -603,7 +603,7 @@ function showCameraConfirm() {
   $('cameraHint').hidden = true;
   for (const el of document.querySelectorAll('.camera .vf')) el.hidden = true;
   $('cameraShot').style.backgroundImage = `url(${draftPhoto})`;
-  if ($('cameraUse')) $('cameraUse').textContent = COPY.cameraUse;
+  if ($('cameraUse')) $('cameraUse').textContent = entryMode ? COPY.addImage : COPY.cameraUse;
 }
 
 function paintEntryPhoto() {

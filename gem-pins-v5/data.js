@@ -80,6 +80,7 @@ export const COPY = {
   addEntry: '[add your own entry]',
   updateEntry: '[update your entry]',
   addPicture: '[add a picture]',
+  addImage: '[add image]',
   pictureOptional: '[picture optional]',
   shareNote: '[share your note]',
   entrySee: '[people at this gem will see your note and the images]',
