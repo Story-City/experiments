@@ -1,4 +1,4 @@
-// find-route shine away map line v20
+// find-route custom card flat text v21
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -545,7 +545,10 @@ function customCard() {
       <span class="custom-gear is-a">${I_GEAR}</span>
       <span class="custom-gear is-b">${I_GEAR}</span>
     </div>
-    <button type="button" class="use" data-act="custom">${CUSTOM_CTA}</button>
+    <button type="button" class="custom-cta" data-act="custom">
+      <span class="custom-cta-icon" aria-hidden="true">${I_GEAR}</span>
+      <span class="custom-cta-label">${CUSTOM_CTA}</span>
+    </button>
   </article>`;
 }
 

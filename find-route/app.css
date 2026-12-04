@@ -399,22 +399,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card.is-custom {
   position: relative;
   overflow: hidden;
-  align-content: end;
+  align-content: center;
   min-height: 112px;
   background:
-    radial-gradient(90% 80% at 78% 28%, rgba(185, 140, 255, 0.16) 0%, transparent 58%),
-    radial-gradient(70% 70% at 18% 70%, rgba(138, 240, 200, 0.08) 0%, transparent 55%),
+    radial-gradient(90% 80% at 86% 18%, rgba(185, 140, 255, 0.12) 0%, transparent 58%),
+    radial-gradient(70% 70% at 12% 78%, rgba(138, 240, 200, 0.06) 0%, transparent 55%),
     var(--surface);
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.35),
-    0 0 18px rgba(185, 140, 255, 0.18),
-    inset 0 0 0 1px rgba(185, 140, 255, 0.14);
+    0 0 16px rgba(185, 140, 255, 0.14),
+    inset 0 0 0 1px rgba(185, 140, 255, 0.12);
 }
 .custom-gears {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.08);
 }
 .custom-gear {
   position: absolute;
@@ -423,28 +423,56 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .custom-gear svg { width: 100%; height: 100%; display: block; }
 .custom-gear.is-a {
-  width: 78px;
-  height: 78px;
-  top: -8px;
-  right: 10px;
-  opacity: 0.55;
-  transform: rotate(-12deg);
+  width: 86px;
+  height: 86px;
+  top: -18px;
+  right: -6px;
+  opacity: 0.32;
+  transform: rotate(-14deg);
 }
 .custom-gear.is-b {
-  width: 52px;
-  height: 52px;
-  top: 42px;
-  right: 58px;
-  opacity: 0.38;
-  transform: rotate(18deg);
-  color: rgba(185, 140, 255, 0.34);
+  width: 48px;
+  height: 48px;
+  top: 58px;
+  right: 78px;
+  opacity: 0.22;
+  transform: rotate(22deg);
+  color: rgba(185, 140, 255, 0.22);
 }
-.card.is-custom .use {
+.custom-cta {
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  white-space: normal;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.custom-cta-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: rgba(255, 255, 255, 0.78);
+  display: grid;
+  place-items: center;
+}
+.custom-cta-icon svg { width: 20px; height: 20px; display: block; }
+.custom-cta-label {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 800;
   line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: normal;
+}
+.custom-cta.is-on .custom-cta-label {
+  color: #8af0c8;
 }
 .card.is-wash-soft {
   background:
