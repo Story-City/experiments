@@ -101,7 +101,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .route.is-tips .line,
 .route.is-tips .band,
 .route.is-tips .to-start,
-.route.is-tips .to-start-glow { pointer-events: none; }
+.route.is-tips .to-start-glow,
+.route.is-tips .to-start-label { pointer-events: none; }
 .route polyline {
   fill: none;
   stroke-linecap: round;
@@ -152,21 +153,41 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .band.is-dotted { stroke-dasharray: 1 8; stroke-width: 2; stroke: rgba(225, 152, 32, 0.7); }
 .to-start-glow {
   fill: none;
-  stroke: rgba(138, 240, 200, 0.45);
-  stroke-width: 3.2;
+  stroke: rgba(138, 240, 200, 0.28);
+  stroke-width: 2.8;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  filter: blur(1.2px);
+  filter: blur(1px);
 }
 .to-start {
   fill: none;
   stroke: #8af0c8;
-  stroke-width: 1.6;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-dasharray: 1.2 1.6;
   vector-effect: non-scaling-stroke;
+  stroke-opacity: 0.85;
+}
+.to-start.is-shine {
   filter: drop-shadow(0 0 4px rgba(255, 224, 138, 0.7));
   animation: toStartPulse 1.8s ease-in-out infinite;
+}
+.to-start-glow.is-shine {
+  stroke: rgba(138, 240, 200, 0.45);
+}
+.to-start-label {
+  fill: rgba(255, 255, 255, 0.88);
+  font-size: 3.2px;
+  font-weight: 800;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(23, 12, 53, 0.78);
+  stroke-width: 0.55px;
+  pointer-events: none;
+}
+.to-start-label.is-shine {
+  fill: #ffe08a;
+  filter: drop-shadow(0 0 2px rgba(138, 240, 200, 0.55));
 }
 @keyframes toStartPulse {
   0%, 100% { stroke-opacity: 0.72; }

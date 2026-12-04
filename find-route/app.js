@@ -1,4 +1,4 @@
-// find-route tip dismiss area hit v24
+// find-route away label all routes v25
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -487,10 +487,15 @@ function show(route, fit = true) {
   }
   const youPt = dbg.you === 'atStart' ? route.stops[0] : route.you;
   const startPt = route.stops[0];
-  const showAwayLink = dbg.you !== 'off' && route.id === lowestAwayId() && startPt;
+  const showAwayLink = dbg.you !== 'off' && startPt
+    && (Math.abs(youPt[0] - startPt[0]) > 0.4 || Math.abs(youPt[1] - startPt[1]) > 0.4);
   if (showAwayLink) {
-    parts.push(`<line class="to-start-glow" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
-    parts.push(`<line class="to-start" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
+    const midX = (youPt[0] + startPt[0]) / 2;
+    const midY = (youPt[1] + startPt[1]) / 2;
+    const shine = route.id === lowestAwayId() ? ' is-shine' : '';
+    parts.push(`<line class="to-start-glow${shine}" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
+    parts.push(`<line class="to-start${shine}" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
+    parts.push(`<text class="to-start-label${shine}" x="${midX}" y="${midY}" dy="-1.2">${route.away}</text>`);
   }
   $('route').innerHTML = (defs ? defs.outerHTML : '') + parts.join('');
   drawn = { main, fork, pins: markers.map((m) => [m.x, m.y]), markers, ring, area: dbg.area };

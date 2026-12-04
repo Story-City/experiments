@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=24",
+    "path": "find-route/?v=25",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Tips dismiss on outside tap; shaded area tip works in loose and tight area modes.",
+    "what": "Find a route for design. You-to-start dotted line shows minutes on every route; lowest still shines.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
@@ -142,7 +142,7 @@
   },
   {
     "slug": "gem-pins",
-    "path": "gem-pins/?v=104&edition=v5",
+    "path": "gem-pins/?v=105&edition=v5",
     "area": "gems",
     "frame": "wide",
     "title": "Gem map pins",
