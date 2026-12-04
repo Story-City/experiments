@@ -38,6 +38,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <div class="tools">
   <button type="button" id="expand">Expand all</button>
   <button type="button" id="collapse">Collapse</button>
+  <button type="button" id="addSection">+ New page</button>
   <button type="button" id="legendBtn">Key</button>
 </div>
 <aside class="legend" id="legend" hidden>
@@ -49,7 +50,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     <li><span class="chip dupe">Same as…</span> likely duplicates: open one to see the others</li>
     <li><span class="dot st-review"></span> Notion status: <span class="dot st-progress"></span> in progress, <span class="dot st-review"></span> ready for review, <span class="dot st-blocked"></span> blocked, <span class="dot st-todo"></span> to do</li>
   </ul>
-  <p>Tap a task or feature to set its flags. Double-click (or double-tap) any name to rename it on the map; clear it to go back to the Notion name. On the experiments site, flags and names save for everyone. Notion stays as it is.</p>
+  <p><strong>Move:</strong> drag anything onto a section. On a phone, press and hold first. Drop a page on another page to put it inside; drop it on the root to take it back out. Every move can be undone.</p>
+  <p><strong>Link:</strong> drop a section or a group on a section, then pick "Show a link". The <span class="link-ico">↗</span> link takes you to the main item, and × removes the link only.</p>
+  <p>Tap a task or feature to set its flags. Double-click (or double-tap) any name to rename it; clear it to go back to the Notion name. On the experiments site, moves, links, flags and names save for everyone. Notion stays as it is.</p>
 </aside>
 <aside class="panel" id="panel" hidden aria-live="polite"></aside>
 <div class="toast" id="toast" hidden></div>

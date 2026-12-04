@@ -5,11 +5,11 @@ const TASKS_DB = 'https://app.notion.com/p/e1c023b184634af59c41ac0f74be1ab1';
 const STALE_DAYS = 30;
 const DAY_MS = 86400000;
 const PHONE_MAX = 700;
-const COLS = {
-  wide: { x: [16, 196, 466, 756], w: [156, 240, 260, 470] },
-  phone: { x: [12, 150, 352, 568], w: [124, 186, 200, 330] },
+const SIZES = {
+  wide: { left: 16, gap: 28, root: 156, section: 240, sub: 260, link: 260, task: 470 },
+  phone: { left: 12, gap: 16, root: 124, section: 186, sub: 200, link: 200, task: 330 },
 };
-const cols = () => COLS[innerWidth <= PHONE_MAX ? 'phone' : 'wide'];
+const sizes = () => SIZES[innerWidth <= PHONE_MAX ? 'phone' : 'wide'];
 const ROW_H = { group: 44, groupFlagged: 62, leaf: 34 };
 const GAP = 8;
 const PAD = 24;
@@ -22,6 +22,18 @@ const DOUBLE_TAP_MS = 260;
 const MAX_TEXT = 200;
 const ROOT_NAME = 'Story City app';
 const MAP_TITLE = 'Feature map';
+const UNTITLED = 'Untitled section';
+const NEW_SECTION = { page: 'New page', feature: 'New feature' };
+const DRAG_START_PX = 6;
+const LONG_PRESS_MS = 380;
+const TOUCH_SLOP_PX = 10;
+const SPRING_OPEN_MS = 650;
+const EDGE_PX = 48;
+const SIDE_EDGE_PX = 20;
+const EDGE_SPEED = 14;
+const TOAST_MS = 2600;
+const UNDO_TOAST_MS = 7000;
+const MAX_NEST = 12;
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -35,18 +47,61 @@ const state = {
   open: new Set(),
   selected: null,
 };
+const kinds = () => (state.view === 'page' ? ['page', 'feature'] : ['feature', 'page']);
 
 const dupeCount = {};
 for (const t of TASKS) if (t.dupe) dupeCount[t.dupe] = (dupeCount[t.dupe] || 0) + 1;
 
+// ---------- sections: the built-in pages and features, plus ones made on the map ----------
+
+const BASE = { page: PAGES, feature: FEATURES };
+const isCustom = (kind, k) => !BASE[kind][k] && !!flags.get(`${kind}:${k}`).created;
+const exists = (kind, k) => !!BASE[kind][k] || isCustom(kind, k);
+
+function sections(kind) {
+  const custom = flags.keys(`${kind}:`).map((key) => key.slice(kind.length + 1)).filter((k) => isCustom(kind, k));
+  custom.sort((a, b) => flags.get(`${kind}:${a}`).created - flags.get(`${kind}:${b}`).created);
+  return [...Object.keys(BASE[kind]), ...custom];
+}
+
+function parentOf(kind, k) {
+  const p = flags.get(`${kind}:${k}`).parent;
+  if (!p || !exists(kind, p)) return '';
+  let up = p;
+  for (let i = 0; i < MAX_NEST && up; i++) {
+    if (up === k) return '';
+    const next = flags.get(`${kind}:${up}`).parent;
+    up = next && exists(kind, next) ? next : '';
+  }
+  return p;
+}
+const isInside = (kind, k, ancestor) => { for (let p = parentOf(kind, k), i = 0; p && i < MAX_NEST; p = parentOf(kind, p), i++) if (p === ancestor) return true; return false; };
+const topOf = (kind, k) => { let top = k; for (let p = parentOf(kind, k), i = 0; p && i < MAX_NEST; p = parentOf(kind, p), i++) top = p; return top; };
+
+// A link shows another section inside this one without moving or copying it.
+function linksOf(kind, k) {
+  const v = flags.get(`${kind}:${k}`).links;
+  return Array.isArray(v) ? v.filter((r) => { const [lk, lkey] = r.split(':'); return BASE[lk] && exists(lk, lkey); }) : [];
+}
+const countOf = (kind, k) => TASKS.filter((t) => t[kind] === k || isInside(kind, t[kind], k)).length;
+
+function applyMoves() {
+  for (const t of TASKS) {
+    t.page0 ??= t.page;
+    t.feature0 ??= t.feature;
+    const f = flags.get(`task:${t.n}`);
+    t.page = f.page && exists('page', f.page) ? f.page : t.page0;
+    t.feature = f.feature && exists('feature', f.feature) ? f.feature : t.feature0;
+  }
+}
+
 const renamed = (key, field, original) => flags.get(key)[field] || original;
-const pageName = (k) => renamed(`page:${k}`, 'name', PAGES[k]);
-const featName = (k) => renamed(`feature:${k}`, 'name', FEATURES[k]);
+const nameOf = (kind, k) => renamed(`${kind}:${k}`, 'name', BASE[kind][k] || UNTITLED);
+const pageName = (k) => nameOf('page', k);
+const featName = (k) => nameOf('feature', k);
 const dupeName = (d) => renamed(`dupe:${d}`, 'name', DUPES[d]);
 const taskTitle = (t) => renamed(`task:${t.n}`, 'title', t.title || '(untitled)');
-const nameOf = (kind, k) => (kind === 'page' ? pageName(k) : featName(k));
-const NAMES = { page: PAGES, feature: FEATURES };
-const groupEdit = (kind, k, after) => ({ key: `${kind}:${k}`, field: 'name', original: NAMES[kind][k], after });
+const groupEdit = (kind, k, after) => ({ key: `${kind}:${k}`, field: 'name', original: BASE[kind][k], custom: isCustom(kind, k), after });
 const taskEdit = (t, after) => ({ key: `task:${t.n}`, field: 'title', original: t.title, after });
 const dupeEdit = (d, after) => ({ key: `dupe:${d}`, field: 'name', original: DUPES[d], after });
 
@@ -75,45 +130,60 @@ function matches(t) {
   if (!pass) return false;
   const q = state.q.trim().toLowerCase();
   if (!q) return true;
-  const hay = [taskTitle(t), t.title, `nsc-${t.n}`, String(t.n), pageName(t.page), PAGES[t.page], featName(t.feature), FEATURES[t.feature], t.dupe ? `${dupeName(t.dupe)} ${DUPES[t.dupe]}` : '', t.owners.join(' ')].join(' ').toLowerCase();
+  const hay = [taskTitle(t), t.title, `nsc-${t.n}`, String(t.n), pageName(t.page), featName(t.feature), t.dupe ? `${dupeName(t.dupe)} ${DUPES[t.dupe]}` : '', t.owners.join(' ')].join(' ').toLowerCase();
   return q.split(/\s+/).every((w) => hay.includes(w));
 }
 const narrowing = () => state.filter !== 'all' || state.q.trim() !== '';
 
+// Sections nest (a page inside a page); each section then lists its own tasks grouped by the other kind.
 function tree() {
-  const [l1Key, l2Key, L1, L2] = state.view === 'page' ? ['page', 'feature', PAGES, FEATURES] : ['feature', 'page', FEATURES, PAGES];
+  applyMoves();
+  const [k1, k2] = kinds();
   const shown = TASKS.filter(matches);
-  const root = { id: 'root', depth: 0, label: renamed('map:root', 'name', ROOT_NAME), count: shown.length, children: [], edit: { key: 'map:root', field: 'name', original: ROOT_NAME } };
-  Object.keys(L1).forEach((k1, i) => {
-    const inL1 = shown.filter((t) => t[l1Key] === k1);
-    if (!inL1.length && narrowing()) return;
-    const n1 = { id: `${l1Key}:${k1}`, depth: 1, kind: l1Key, key: k1, label: nameOf(l1Key, k1), edit: groupEdit(l1Key, k1), count: inL1.length, colour: BRANCH[i % BRANCH.length], children: [] };
-    for (const k2 of Object.keys(L2)) {
-      const inL2 = inL1.filter((t) => t[l2Key] === k2);
-      if (!inL2.length) continue;
-      n1.children.push({
-        id: `${n1.id}/${k2}`, depth: 2, kind: l2Key, key: k2, label: nameOf(l2Key, k2), edit: groupEdit(l2Key, k2), count: inL2.length, colour: n1.colour,
-        page: l1Key === 'page' ? k1 : k2, feature: l1Key === 'feature' ? k1 : k2,
-        children: inL2.map((t) => ({ id: `${n1.id}/${k2}/t${t.n}`, depth: 3, task: t, edit: taskEdit(t), colour: n1.colour, children: [] })),
+  const kids = {};
+  for (const k of sections(k1)) (kids[parentOf(k1, k)] ??= []).push(k);
+  const otherKeys = sections(k2);
+  const build = (k, depth, colour) => {
+    const id = `${k1}:${k}`;
+    const nested = (kids[k] || []).map((c) => build(c, depth + 1, colour)).filter(Boolean);
+    const own = shown.filter((t) => t[k1] === k);
+    const count = own.length + nested.reduce((s, n) => s + n.count, 0);
+    if (!count && narrowing()) return null;
+    const n = { id, depth, type: 'section', kind: k1, key: k, label: nameOf(k1, k), edit: groupEdit(k1, k), count, colour, children: nested };
+    for (const ref of linksOf(k1, k)) {
+      const [lk, lkey] = ref.split(':');
+      n.children.push({ id: `${id}/link:${ref}`, depth: depth + 1, type: 'link', ref, kind: lk, key: lkey, host: { kind: k1, key: k }, label: nameOf(lk, lkey), edit: groupEdit(lk, lkey), count: countOf(lk, lkey), colour, children: [] });
+    }
+    for (const o of otherKeys) {
+      const inO = own.filter((t) => t[k2] === o);
+      if (!inO.length) continue;
+      const sid = `${id}/${o}`;
+      n.children.push({
+        id: sid, depth: depth + 1, type: 'sub', kind: k2, key: o, label: nameOf(k2, o), edit: groupEdit(k2, o), count: inO.length, colour,
+        page: k1 === 'page' ? k : o, feature: k1 === 'feature' ? k : o,
+        children: inO.map((t) => ({ id: `${sid}/t${t.n}`, depth: depth + 2, type: 'task', task: t, edit: taskEdit(t), colour, children: [] })),
       });
     }
-    root.children.push(n1);
-  });
+    return n;
+  };
+  const root = { id: 'root', depth: 0, type: 'root', label: renamed('map:root', 'name', ROOT_NAME), children: [], edit: { key: 'map:root', field: 'name', original: ROOT_NAME } };
+  root.children = (kids[''] || []).map((k, i) => build(k, 1, BRANCH[i % BRANCH.length])).filter(Boolean);
+  root.count = shown.length;
   return root;
 }
 
-const isOpen = (n) => n.depth === 0 || state.open.has(n.id) || (narrowing() && n.depth <= 2);
+const isOpen = (n) => n.type === 'root' || state.open.has(n.id) || (narrowing() && n.type !== 'task' && n.type !== 'link');
 
 function layout(root) {
   let cursor = PAD;
-  const c = cols();
-  const place = (n) => {
-    n.x = c.x[n.depth];
-    n.w = c.w[n.depth];
-    n.h = n.depth === 3 ? ROW_H.leaf : hasFeatureFlags(n) ? ROW_H.groupFlagged : ROW_H.group;
+  const s = sizes();
+  const place = (n, x) => {
+    n.x = x;
+    n.w = s[n.type];
+    n.h = n.type === 'task' ? ROW_H.leaf : hasFeatureFlags(n) ? ROW_H.groupFlagged : ROW_H.group;
     const kids = isOpen(n) ? n.children : [];
     if (kids.length) {
-      kids.forEach(place);
+      kids.forEach((c) => place(c, x + n.w + s.gap));
       n.y = (kids[0].y + kids[kids.length - 1].y + kids[kids.length - 1].h) / 2 - n.h / 2;
     } else {
       n.y = cursor;
@@ -121,7 +191,7 @@ function layout(root) {
     }
     n.visibleKids = kids;
   };
-  place(root);
+  place(root, s.left);
   return cursor + PAD;
 }
 
@@ -145,11 +215,18 @@ function featureChips(key, box) {
   if (f.owner) box.append(chip('owner', f.owner));
 }
 
+const NODE_CLASS = { root: 'd0', section: 'd1', sub: 'd2', link: 'd2 link', task: 'd3' };
+const nodeOf = new WeakMap();
+const DRAG_HINT = 'Drag to move · double-click to rename';
+
 function nodeEl(n) {
-  const b = el('button', `node d${n.depth}`);
+  const b = el('button', `node ${NODE_CLASS[n.type]}`);
   b.type = 'button';
+  b.dataset.id = n.id;
   b.style.cssText = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--c:${n.colour || 'var(--ink)'}`;
-  if (n.depth === 3) {
+  nodeOf.set(b, n);
+  if (n.type !== 'root') b.addEventListener('pointerdown', (e) => pressStart(e, b, n));
+  if (n.type === 'task') {
     const t = n.task;
     const f = taskFlags(t);
     b.classList.toggle('sel', state.selected === `task:${t.n}`);
@@ -160,8 +237,8 @@ function nodeEl(n) {
     if (isStale(t)) chips.append(chip('stale', 'Stale', `Last edited ${t.edited}`));
     if (t.dupe) chips.append(chip('dupe', `${dupeCount[t.dupe] - 1} similar`, `Likely duplicates: ${dupeName(t.dupe)}`));
     b.append(chips);
-    b.title = `NSC-${t.n} ${taskTitle(t)}\n${t.status}${t.owners.length ? ' · ' + t.owners.join(', ') : ''}\nDouble-click to rename`;
-    onTap(b, n, () => openTask(t));
+    b.title = `NSC-${t.n} ${taskTitle(t)}\n${t.status}${t.owners.length ? ' · ' + t.owners.join(', ') : ''}\n${DRAG_HINT}`;
+    onTap(b, n, () => openTask(t, n.colour));
     return b;
   }
   const row1 = el('span', 'row1');
@@ -173,29 +250,41 @@ function nodeEl(n) {
     b.classList.add('flagged');
     b.append(chips);
   }
-  if (n.depth > 0) {
-    row1.append(el('span', 'count', String(n.count)));
-    b.classList.add(isOpen(n) ? 'open' : 'shut');
-    b.setAttribute('aria-expanded', String(isOpen(n)));
-    b.title = 'Double-click to rename';
-    onTap(b, n, (e) => {
-      if (n.kind === 'feature' && e.target.closest('.chips')) { openFeature(n); return; }
-      if (state.open.has(n.id)) state.open.delete(n.id); else state.open.add(n.id);
-      state.focus = n.id;
-      render();
-    });
-    if (n.kind === 'feature') {
-      const info = el('span', 'info', '⋯');
-      info.title = 'Flags and new task';
-      info.addEventListener('click', (e) => { e.stopPropagation(); openFeature(n); });
-      row1.append(info);
-    }
-    row1.append(el('span', 'chev'));
-  } else {
+  if (n.type === 'root') {
     b.append(el('span', 'rootsub', `${n.count} open tasks`));
-    b.title = 'Double-click to rename';
+    b.title = 'Double-click to rename · drop a section here to take it out of its parent';
     onTap(b, n, () => {});
+    return b;
   }
+  if (n.type === 'link') {
+    row1.prepend(el('span', 'link-ico', '↗'));
+    row1.append(el('span', 'count', String(n.count)));
+    const x = el('span', 'unlink', '×');
+    x.title = 'Remove this link (the main item stays)';
+    x.addEventListener('click', (e) => { e.stopPropagation(); applyDrop(n, null, { unlink: true }); });
+    row1.append(x);
+    b.title = `Link to ${n.label}: tap to go to the main item · drag to move the link`;
+    onTap(b, n, () => follow(n.kind, n.key));
+    return b;
+  }
+  if (n.type === 'section' && n.depth > 1) b.classList.add('nested');
+  row1.append(el('span', 'count', String(n.count)));
+  b.classList.add(isOpen(n) ? 'open' : 'shut');
+  b.setAttribute('aria-expanded', String(isOpen(n)));
+  b.title = DRAG_HINT;
+  onTap(b, n, (e) => {
+    if (n.kind === 'feature' && e.target.closest('.chips')) { openFeature(n); return; }
+    if (state.open.has(n.id)) state.open.delete(n.id); else state.open.add(n.id);
+    state.focus = n.id;
+    render();
+  });
+  if (n.kind === 'feature') {
+    const info = el('span', 'info', '⋯');
+    info.title = 'Flags and new task';
+    info.addEventListener('click', (e) => { e.stopPropagation(); openFeature(n); });
+    row1.append(info);
+  }
+  row1.append(el('span', 'chev'));
   return b;
 }
 
@@ -247,6 +336,7 @@ function startEdit(anchor, ed) {
     const v = inp.value.trim();
     inp.remove();
     if (!save || v === current) return;
+    if (!v && ed.custom) { removeSection(ed.key); return; }
     const value = !v || v === ed.original ? '' : v;
     flags.set(ed.key, ed.field, value).then((res) => {
       toast(value ? `Renamed ${res.shared ? 'for everyone' : 'in this browser only'}. Notion is unchanged.` : 'Back to the original name.');
@@ -259,6 +349,253 @@ function startEdit(anchor, ed) {
   });
   inp.addEventListener('blur', () => finish(true));
 }
+
+// ---------- moving things: drag a task, a group of tasks or a section onto another node ----------
+
+const tasksOf = (n) => (n.type === 'task' ? [n.task] : n.children.map((c) => c.task));
+
+// Where a dropped task lands: dropping on a task or sub-group takes its page and feature;
+// dropping on a section changes only that section's kind.
+function placementFor(target) {
+  if (target.type === 'task') return { page: target.task.page, feature: target.task.feature };
+  if (target.type === 'sub') return { page: target.page, feature: target.feature };
+  if (target.type === 'section') return { [target.kind]: target.key };
+  return null;
+}
+
+function linkPlan(drag, target) {
+  if (!target || target.type !== 'section' || !['section', 'sub', 'link'].includes(drag.type)) return null;
+  const ref = `${drag.kind}:${drag.key}`;
+  if (ref === `${target.kind}:${target.key}` || linksOf(target.kind, target.key).includes(ref)) return null;
+  return { link: ref, target };
+}
+
+function dropPlan(drag, target) {
+  if (!target || target.id === drag.id) return null;
+  if (drag.type === 'link') {
+    if (target.type === 'root') return { unlink: true };
+    const lp = linkPlan(drag, target);
+    return lp && { ...lp, relink: true };
+  }
+  if (drag.type === 'section') {
+    if (target.type === 'root') return parentOf(drag.kind, drag.key) ? { nest: '' } : null;
+    if (target.type === 'task' || target.kind !== drag.kind || target.key === drag.key) return null;
+    if (isInside(drag.kind, target.key, drag.key) || parentOf(drag.kind, drag.key) === target.key) return null;
+    return { nest: target.key };
+  }
+  const to = placementFor(target);
+  if (!to) return null;
+  const moving = tasksOf(drag).filter((t) => Object.entries(to).some(([k, v]) => t[k] !== v));
+  return moving.length ? { to, moving } : null;
+}
+
+function describe(drag, target, plan) {
+  if (plan.unlink) return `Removed the link to ${drag.label}`;
+  if (plan.link) return `${plan.relink ? 'Moved the link to' : 'Linked'} ${drag.label} ${plan.relink ? 'into' : 'in'} ${target.label}`;
+  if (plan.nest === '') return `Moved ${drag.label} back to the top level`;
+  if (plan.nest) return `Put ${drag.label} inside ${target.label ?? target.task?.title}`;
+  const where = Object.entries(plan.to).map(([k, v]) => nameOf(k, v)).join(' › ');
+  return plan.moving.length === 1 ? `Moved NSC-${plan.moving[0].n} to ${where}` : `Moved ${plan.moving.length} tasks to ${where}`;
+}
+
+async function applyDrop(drag, target, plan) {
+  let changes;
+  if (plan.unlink || plan.link) {
+    changes = [];
+    if (drag.type === 'link') {
+      const { kind, key } = drag.host;
+      changes.push({ key: `${kind}:${key}`, field: 'links', value: linksOf(kind, key).filter((r) => r !== drag.ref) });
+    }
+    if (plan.link) {
+      changes.push({ key: `${target.kind}:${target.key}`, field: 'links', value: [...linksOf(target.kind, target.key), plan.link] });
+      state.open.add(target.id);
+    }
+  } else if ('nest' in plan) {
+    changes = [{ key: `${drag.kind}:${drag.key}`, field: 'parent', value: plan.nest }];
+    if (plan.nest) state.open.add(`${drag.kind}:${plan.nest}`);
+    state.focus = `${drag.kind}:${drag.key}`;
+  } else {
+    changes = [];
+    for (const t of plan.moving) {
+      for (const [k, v] of Object.entries(plan.to)) {
+        if (t[k] !== v) changes.push({ key: `task:${t.n}`, field: k, value: v === t[`${k}0`] ? '' : v });
+      }
+    }
+    const [k1] = kinds();
+    const home = plan.to[k1] ?? plan.moving[0][k1];
+    for (let p = home, i = 0; p && i < MAX_NEST; p = parentOf(k1, p), i++) state.open.add(`${k1}:${p}`);
+    if (plan.to[kinds()[1]] || drag.type === 'task') state.open.add(`${k1}:${home}/${plan.to[kinds()[1]] ?? plan.moving[0][kinds()[1]]}`);
+  }
+  const undo = changes.map((c) => ({ ...c, value: flags.get(c.key)[c.field] ?? '' }));
+  const res = await flags.setMany(changes);
+  render();
+  toast(`${describe(drag, target, plan)}${res.shared ? '' : ' (this browser only)'}.`, { label: 'Undo', run: async () => { await flags.setMany(undo); render(); toast('Undone.'); } });
+}
+
+let press = null;
+let drag = null;
+let swallowClickUntil = 0;
+
+function pressStart(e, b, n) {
+  if (e.button !== 0 || document.querySelector('.edit')) return;
+  press = { x: e.clientX, y: e.clientY, b, n, touch: e.pointerType !== 'mouse', timer: null };
+  if (press.touch) press.timer = setTimeout(() => { if (press) beginDrag(press.x, press.y); }, LONG_PRESS_MS);
+  addEventListener('pointermove', pressMove);
+  addEventListener('pointerup', pressEnd);
+  addEventListener('pointercancel', pressCancel);
+}
+
+function pressMove(e) {
+  if (drag) { dragMove(e.clientX, e.clientY); return; }
+  if (!press) return;
+  const dist = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+  if (press.touch) { if (dist > TOUCH_SLOP_PX) pressCancel(); return; }
+  if (dist > DRAG_START_PX) { beginDrag(press.x, press.y); dragMove(e.clientX, e.clientY); }
+}
+
+function beginDrag(x, y) {
+  const { b, n } = press;
+  clearTimeout(press.timer);
+  const r = b.getBoundingClientRect();
+  const ghost = b.cloneNode(true);
+  ghost.classList.add('ghost');
+  ghost.style.cssText = `${b.style.cssText};left:0;top:0;width:${r.width}px;height:${r.height}px`;
+  document.body.append(ghost);
+  b.classList.add('dragging');
+  document.body.classList.add('is-dragging');
+  drag = { n, ghost, dx: x - r.left, dy: y - r.top, x, y, over: null, overEl: null, springTimer: null, scrollTimer: setInterval(edgeScroll, 16) };
+  clearTimeout(tapTimer);
+  dragMove(x, y);
+}
+
+function dragMove(x, y) {
+  drag.x = x;
+  drag.y = y;
+  drag.ghost.style.transform = `translate(${x - drag.dx}px, ${y - drag.dy}px)`;
+  const hit = document.elementFromPoint(x, y)?.closest('.node:not(.ghost)');
+  const target = hit ? nodeOf.get(hit) : null;
+  const plan = target ? dropPlan(drag.n, target) : null;
+  const link = target && drag.n.type !== 'link' ? linkPlan(drag.n, target) : null;
+  if (hit !== drag.overEl) {
+    drag.overEl?.classList.remove('drop-ok', 'drop-no');
+    clearTimeout(drag.springTimer);
+    drag.overEl = hit;
+    if (hit && hit.dataset.id !== drag.n.id) hit.classList.add(plan || link ? 'drop-ok' : 'drop-no');
+    if (target && target.type !== 'task' && target.type !== 'root' && !isOpen(target)) {
+      drag.springTimer = setTimeout(() => { state.open.add(target.id); render(); drag && dragMove(drag.x, drag.y); }, SPRING_OPEN_MS);
+    }
+  }
+  drag.over = plan || link ? { target, plan, link } : null;
+}
+
+// A section or group dropped on a section can either move there or show there as a link.
+function dropMenu(x, y, drag, over) {
+  closeDropMenu();
+  const m = el('div', 'dropmenu');
+  m.setAttribute('role', 'menu');
+  const opt = (label, hint, run) => {
+    const b = el('button', 'dm-b'); b.type = 'button';
+    b.append(el('strong', null, label), el('span', null, hint));
+    b.addEventListener('click', () => { closeDropMenu(); run(); });
+    m.append(b);
+  };
+  const into = over.target.label;
+  if (over.plan) opt(drag.type === 'section' ? `Move inside ${into}` : `Move ${drag.type === 'sub' ? 'these tasks' : 'here'} to ${into}`, 'It leaves where it is now', () => applyDrop(drag, over.target, over.plan));
+  opt(`Show a link in ${into}`, `${drag.label} stays where it is; the link takes you there`, () => applyDrop(drag, over.target, over.link));
+  const cancel = el('button', 'dm-cancel', 'Cancel'); cancel.type = 'button';
+  cancel.addEventListener('click', closeDropMenu);
+  m.append(cancel);
+  document.body.append(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = `${Math.max(8, Math.min(x - r.width / 2, innerWidth - r.width - 8))}px`;
+  m.style.top = `${Math.max(8, Math.min(y + 12, innerHeight - r.height - 8))}px`;
+  m.querySelector('button').focus();
+}
+function closeDropMenu() { document.querySelector('.dropmenu')?.remove(); }
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.dropmenu')) closeDropMenu(); }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDropMenu(); });
+
+// Takes you to a section's main place, switching view when it belongs to the other one.
+function follow(kind, key) {
+  if (kind !== kinds()[0]) {
+    state.view = kind;
+    state.open.clear();
+    sync();
+  }
+  for (let p = parentOf(kind, key), i = 0; p && i < MAX_NEST; p = parentOf(kind, p), i++) state.open.add(`${kind}:${p}`);
+  state.open.add(`${kind}:${key}`);
+  state.focus = `${kind}:${key}`;
+  state.flash = state.focus;
+  render();
+}
+
+function edgeScroll() {
+  if (!drag) return;
+  const r = $('stage').getBoundingClientRect();
+  const dy = drag.y < r.top + EDGE_PX ? -EDGE_SPEED : drag.y > r.bottom - EDGE_PX ? EDGE_SPEED : 0;
+  const dx = drag.x < r.left + SIDE_EDGE_PX ? -EDGE_SPEED : drag.x > r.right - SIDE_EDGE_PX ? EDGE_SPEED : 0;
+  if (dx || dy) { $('stage').scrollBy(dx, dy); dragMove(drag.x, drag.y); }
+}
+
+function endListeners() {
+  removeEventListener('pointermove', pressMove);
+  removeEventListener('pointerup', pressEnd);
+  removeEventListener('pointercancel', pressCancel);
+}
+
+function finishDrag() {
+  const d = drag;
+  drag = null;
+  clearInterval(d.scrollTimer);
+  clearTimeout(d.springTimer);
+  d.ghost.remove();
+  d.overEl?.classList.remove('drop-ok', 'drop-no');
+  document.querySelectorAll('.node.dragging').forEach((x) => x.classList.remove('dragging'));
+  document.body.classList.remove('is-dragging');
+  swallowClickUntil = Date.now() + 500;
+  return d;
+}
+
+function pressEnd() {
+  endListeners();
+  if (press) clearTimeout(press.timer);
+  press = null;
+  if (!drag) return;
+  const d = finishDrag();
+  if (!d.over) return;
+  if (d.over.link) dropMenu(d.x, d.y, d.n, d.over);
+  else applyDrop(d.n, d.over.target, d.over.plan);
+}
+
+function pressCancel() {
+  endListeners();
+  if (press) clearTimeout(press.timer);
+  press = null;
+  if (drag) finishDrag();
+}
+
+document.addEventListener('click', (e) => { if (Date.now() < swallowClickUntil && e.target.closest?.('#stage')) { e.stopPropagation(); e.preventDefault(); swallowClickUntil = 0; } }, true);
+document.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', (e) => { if (drag || press?.touch) e.preventDefault(); });
+
+async function addSection() {
+  const [k1] = kinds();
+  const k = `x${Date.now().toString(36)}`;
+  const res = await flags.setMany([{ key: `${k1}:${k}`, field: 'created', value: Date.now() }, { key: `${k1}:${k}`, field: 'name', value: NEW_SECTION[k1] }]);
+  state.focus = `${k1}:${k}`;
+  render();
+  toast(`Added ${NEW_SECTION[k1].toLowerCase()}${res.shared ? '' : ' (this browser only)'}. Name it, then drag things into it.`);
+  const b = document.querySelector(`.node[data-id="${k1}:${k}"] .label`);
+  startEdit(b, groupEdit(k1, k));
+}
+
+async function removeSection(key) {
+  await flags.set(key, 'created', '');
+  render();
+  toast('Section removed. Anything inside went back where it was.');
+}
+
+// ---------- drawing ----------
 
 function linkPath(p, c) {
   const x1 = p.x + p.w, y1 = p.y + p.h / 2, x2 = c.x, y2 = c.y + c.h / 2;
@@ -276,7 +613,10 @@ function render() {
   let maxX = 0;
   let focusNode = null;
   const walk = (n) => {
-    nodes.append(nodeEl(n));
+    const b = nodeEl(n);
+    if (drag && n.id === drag.n.id) b.classList.add('dragging');
+    if (n.id === state.flash) { b.classList.add('flash'); state.flash = null; }
+    nodes.append(b);
     if (n.id === state.focus) focusNode = n;
     maxX = Math.max(maxX, n.x + n.w);
     for (const c of n.visibleKids) {
@@ -311,7 +651,8 @@ function renderTop(root) {
     box.append(b);
   }
   $('title').textContent = renamed('map:title', 'name', MAP_TITLE);
-  $('sub').textContent =`Find the feature before you file a design task. ${root.count} of ${TASKS.length} open tasks · from Notion ${new Date(pulledMs).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })}.`;
+  $('addSection').textContent = `+ ${NEW_SECTION[kinds()[0]]}`;
+  $('sub').textContent = `Find the feature before you file a design task. ${root.count} of ${TASKS.length} open tasks · from Notion ${new Date(pulledMs).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })}.`;
 }
 
 function sync() {
@@ -383,10 +724,15 @@ function taskRow(t, onClick) {
   return r;
 }
 
-function openTask(t) {
+function colourFor(t) {
+  const [k1] = kinds();
+  const tops = sections(k1).filter((k) => !parentOf(k1, k));
+  return BRANCH[Math.max(0, tops.indexOf(topOf(k1, t[k1]))) % BRANCH.length];
+}
+
+function openTask(t, colour = colourFor(t)) {
   state.selected = `task:${t.n}`;
-  const colour = BRANCH[Object.keys(state.view === 'page' ? PAGES : FEATURES).indexOf(state.view === 'page' ? t.page : t.feature) % BRANCH.length];
-  const reopen = () => openTask(t);
+  const reopen = () => openTask(t, colour);
   const p = panelShell(`NSC-${t.n}`, taskTitle(t), colour, taskEdit(t, reopen));
   const meta = el('dl', 'meta');
   const row = (k, v) => { meta.append(el('dt', null, k)); const d = el('dd'); d.append(v); meta.append(d); };
@@ -404,12 +750,12 @@ function openTask(t) {
 
   const f = taskFlags(t);
   p.append(el('h3', 'p-sec', 'Flags'));
-  p.append(segmented('Priority', PRIORITIES, f.priority, (v) => setFlag(`task:${t.n}`, 'priority', v).then(() => openTask(t))));
+  p.append(segmented('Priority', PRIORITIES, f.priority, (v) => setFlag(`task:${t.n}`, 'priority', v).then(reopen)));
   const tg = el('div', 'field');
-  tg.append(toggle('Decision needed', f.decision, (v) => setFlag(`task:${t.n}`, 'decision', v).then(() => openTask(t))));
+  tg.append(toggle('Decision needed', f.decision, (v) => setFlag(`task:${t.n}`, 'decision', v).then(reopen)));
   p.append(tg);
   p.append(noteField(f.note, (v) => setFlag(`task:${t.n}`, 'note', v)));
-  p.append(el('p', 'hint', 'Status and who’s on point come from Notion. Change those there.'));
+  p.append(el('p', 'hint', 'Status and who’s on point come from Notion. Change those there. To move this task, drag it on the map.'));
 
   if (t.dupe) {
     const sec = el('h3', 'p-sec', 'Likely duplicates · ');
@@ -428,7 +774,7 @@ function openTask(t) {
 function openFeature(n) {
   const key = n.kind === 'feature' ? n.key : null;
   if (!key) return;
-  const page = n.page && n.depth === 2 ? n.page : null;
+  const page = n.type === 'sub' ? n.page : null;
   state.selected = `feature:${key}`;
   const p = panelShell(page ? `Feature · on ${pageName(page)}` : 'Feature', featName(key), n.colour, groupEdit('feature', key, () => openFeature(n)));
   const f = featureFlags(key);
@@ -460,12 +806,17 @@ function openFeature(n) {
 }
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, action) {
   const t = $('toast');
-  t.textContent = msg;
+  t.replaceChildren(document.createTextNode(msg));
+  if (action) {
+    const b = el('button', 'toast-act', action.label); b.type = 'button';
+    b.addEventListener('click', () => { t.hidden = true; action.run(); });
+    t.append(b);
+  }
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  toastTimer = setTimeout(() => { t.hidden = true; }, action ? UNDO_TOAST_MS : TOAST_MS);
 }
 
 // ---------- wiring ----------
@@ -480,11 +831,12 @@ const q = $('q');
 q.value = state.q;
 q.addEventListener('input', () => { state.q = q.value; sync(); render(); });
 $('expand').addEventListener('click', () => {
-  const root = tree();
-  root.children.forEach((a) => { state.open.add(a.id); a.children.forEach((b) => state.open.add(b.id)); });
+  const openAll = (n) => { if (n.type === 'task') return; if (n.type !== 'root') state.open.add(n.id); n.children.forEach(openAll); };
+  openAll(tree());
   render();
 });
 $('collapse').addEventListener('click', () => { state.open.clear(); state.q = ''; q.value = ''; state.filter = 'all'; sync(); render(); });
+$('addSection').addEventListener('click', addSection);
 editable($('title'), { key: 'map:title', field: 'name', original: MAP_TITLE, after: render });
 $('legendBtn').addEventListener('click', () => { $('legend').hidden = !$('legend').hidden; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('panel').hidden) closePanel(); });
@@ -493,4 +845,4 @@ let lastPhone = innerWidth <= PHONE_MAX;
 addEventListener('resize', () => { const p = innerWidth <= PHONE_MAX; if (p !== lastPhone) { lastPhone = p; render(); } });
 
 render();
-flags.init(() => render());
+flags.init(() => { if (!drag) render(); });
