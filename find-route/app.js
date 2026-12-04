@@ -1,13 +1,13 @@
-// find-route custom card flat text v21
+// find-route map snack tip chrome v22
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
 const Z_MAX = 2.8;
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 const TIP_COPY = {
-  start: '[say this is your starting location]',
-  end: '[say this is your potential end location]',
-  area: '[say your walking route will be in the shaded area]',
+  start: '[say this is the starting point]',
+  end: '[say this is your potential end point]',
+  area: '[say this is the area we will be exploring]',
 };
 const CUSTOM_CTA = '[fine-tune and generate your own route]';
 
@@ -169,6 +169,7 @@ const dbg = {
   outline: 'sketch',
   you: 'drawn',
   tips: true,
+  tipChrome: 'snack',
   fork: false,
   copy: 'mine',
   infoMode: 'sheet',
@@ -315,8 +316,17 @@ function clearSpotlight() {
 function openMapTip(kind) {
   if (!dbg.tips) return;
   clearSpotlight();
-  $('mapTipCopy').textContent = TIP_COPY[kind] || TIP_COPY.area;
-  $('mapTip').hidden = false;
+  const copy = TIP_COPY[kind] || TIP_COPY.area;
+  const useSnack = dbg.tipChrome === 'snack';
+  $('mapTip').hidden = true;
+  $('mapSnack').hidden = true;
+  if (useSnack) {
+    $('mapSnackCopy').textContent = copy;
+    $('mapSnack').hidden = false;
+  } else {
+    $('mapTipCopy').textContent = copy;
+    $('mapTip').hidden = false;
+  }
   $('map').classList.add('is-spot');
   if (kind === 'start' || kind === 'end') {
     const pin = $('pins').querySelector(`.pin.is-${kind}`);
@@ -328,6 +338,7 @@ function openMapTip(kind) {
 
 function closeMapTip() {
   $('mapTip').hidden = true;
+  $('mapSnack').hidden = true;
   clearSpotlight();
 }
 
@@ -780,9 +791,10 @@ function pick(attrName, key) {
         n.setAttribute('aria-pressed', String(n === b));
       }
       const id = active.id;
-      const cardKeys = key === 'copy' || key === 'infoMode' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel';
+      const cardKeys = key === 'copy' || key === 'infoMode' || key === 'tipChrome' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel';
       if (cardKeys) {
         if (key === 'infoMode') closeInfo();
+        if (key === 'tipChrome') closeMapTip();
         paint();
         paintCardNav();
         return;
@@ -802,6 +814,7 @@ pick('data-look', 'look');
 pick('data-outline', 'outline');
 pick('data-you', 'you');
 pick('data-info-mode', 'infoMode');
+pick('data-tip-chrome', 'tipChrome');
 pick('data-cert-icon', 'certIcon');
 pick('data-near-icon', 'nearIcon');
 pick('data-card-mark', 'cardMark');
@@ -866,6 +879,7 @@ function onTipActivate(e) {
 $('pins').addEventListener('pointerup', onTipActivate);
 $('route').addEventListener('pointerup', onTipActivate);
 $('mapTip').addEventListener('click', closeMapTip);
+$('mapSnack').addEventListener('click', closeMapTip);
 
 $('railTab').addEventListener('click', () => {
   const open = $('rail').hidden;
@@ -965,7 +979,7 @@ const map = $('map');
 let drag = null;
 let mapDragged = false;
 map.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('[data-tip], #mapTip, .zoom, .dock, .card-nav')) return;
+  if (e.target.closest('[data-tip], #mapTip, #mapSnack, .zoom, .dock, .card-nav')) return;
   mapDragged = false;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: view.x, oy: view.y };
   map.classList.add('is-drag');

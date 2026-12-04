@@ -84,6 +84,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <img class="map-tip-layer" src="../gem-pins-v5/img/tip.png" alt="" decoding="async">
         <p class="map-tip-copy" id="mapTipCopy"></p>
       </button>
+      <button type="button" class="map-snack" id="mapSnack" hidden>
+        <span id="mapSnackCopy"></span>
+      </button>
     </main>
     <aside class="gh-rail" id="rail" aria-label="Debug">
       <section class="gh-block">
@@ -160,7 +163,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <section class="gh-block">
         <h2 class="gh-title">3 · Onboarding tips</h2>
         <div class="gh-toggle"><span>Tap start, end, or shaded area</span><button type="button" class="gh-switch" id="dbgTips" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
-        <p class="gh-note">Tips help pick a route: start pin, end pin, shaded walking area. Tap those map marks. Start gets a spotlight.</p>
+        <div class="gh-pick" role="group" aria-label="Tip chrome">
+          <button type="button" data-tip-chrome="snack" aria-pressed="true">App map snack</button>
+          <button type="button" data-tip-chrome="character" aria-pressed="false">Character tip</button>
+        </div>
+        <p class="gh-note">App map snack is the small MapSnackbar from the app. Tap start, end, or the shaded area. Copy is brackets for writing.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">4 · Map marks</h2>
