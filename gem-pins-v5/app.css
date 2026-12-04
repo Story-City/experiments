@@ -319,30 +319,35 @@ body.is-published-white .kicker {
 .entry-photo-ico svg { width: 22px; height: 22px; display: block; }
 .form.is-entry .field-title { display: none; }
 .form-photo.is-empty { background: #2b2257; }
-.form-photo.is-empty::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 72px;
-  height: 66px;
-  transform: translate(-50%, -50%);
-  background: url(img/gem.svg) center / contain no-repeat;
-  filter: drop-shadow(0 0 16px rgba(179, 107, 255, 0.9));
-  pointer-events: none;
-}
 .form.is-entry .form-retake { display: none; }
 .form.is-entry .field-who { display: none; }
-.form.is-entry .form-photo-address { display: none !important; }
-.phone.is-entry-open #card:not([hidden]) ~ .gtb,
-.phone.is-entry-open:has(#card:not([hidden])) .gtb,
-.phone.is-entry-open .gtb { visibility: visible; z-index: 32; }
-.phone.is-entry-open .form { padding-bottom: 96px; }
-.phone.is-entry-open .form-foot {
-  position: relative;
-  bottom: auto;
-  margin: 8px -18px 0;
+.form.is-entry { padding-bottom: 16px; }
+.form.is-entry .form-foot {
+  margin-bottom: 0;
 }
+/* Same hunt shutter as the bar, a little bigger, sitting where the photo is */
+.entry-hunt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 64px;
+  height: 64px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 4px solid #b36bff;
+  background: #fff content-box;
+  box-shadow: 0 0 14px #b36bff;
+  color: rgba(36, 27, 70, 0.42);
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.entry-hunt[hidden] { display: none !important; }
+.entry-hunt svg { width: 28px; height: 28px; display: block; }
+.entry-hunt:active { transform: translate(-50%, -50%) scale(0.94); }
 .entry-see-tip[hidden] { display: none !important; }
 .form.is-entry .entry-see-tip {
   position: relative;

@@ -598,6 +598,8 @@ function paintEntryPhoto() {
   else photo.style.backgroundImage = '';
   $('entryPhoto').hidden = true;
   $('formRetake').hidden = true;
+  const hunt = $('entryHunt');
+  if (hunt) hunt.hidden = !(entryMode && !draftPhoto);
   if (entryMode) {
     $('formPhotoNote').hidden = false;
     $('formPhotoNote').textContent = COPY.pictureOptional;
@@ -605,7 +607,6 @@ function paintEntryPhoto() {
 }
 
 function paintEntryChrome() {
-  $('phone').classList.add('is-entry-open');
   $('form').classList.add('is-entry');
   const tip = $('entrySeeTip');
   if (tip) {
@@ -615,14 +616,15 @@ function paintEntryChrome() {
   }
   $('formSave').textContent = COPY.shareNote;
   paintDescTip(false);
-  const addr = $('formAddress');
-  if (addr) addr.hidden = true;
+  paintFormAddress();
 }
 
 function clearEntryChrome() {
   $('phone').classList.remove('is-entry-open');
   const tip = $('entrySeeTip');
   if (tip) tip.hidden = true;
+  const hunt = $('entryHunt');
+  if (hunt) hunt.hidden = true;
 }
 
 function showEntryForm() {
@@ -666,7 +668,6 @@ function openEntry() {
 }
 
 function openEntryCamera() {
-  $('phone').classList.remove('is-entry-open');
   entryPhotoBefore = draftPhoto;
   cameraFacingFront = false;
   paintCameraFacing();
@@ -1330,6 +1331,7 @@ function bind() {
   $('navBtn').addEventListener('click', () => (navigating ? cancelNav() : startNav()));
   $('addEntry').addEventListener('click', (e) => { e.stopPropagation(); openEntry(); });
   $('entryPhoto').addEventListener('click', openEntryCamera);
+  $('entryHunt')?.addEventListener('click', openEntryCamera);
   $('likeBtn').addEventListener('click', toggleLike);
   $('editBtn').addEventListener('click', () => openForm(gemById(openId)));
   $('cardMenu')?.addEventListener('click', (e) => {
