@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=19",
+    "path": "find-route/?v=20",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Custom route card uses faint gears and a soft glow, with a normal button — not a full-card button.",
+    "what": "Find a route for design. Lowest time-to-start and duration shine; map draws a glowing you-to-start line when time-to-start is lowest.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

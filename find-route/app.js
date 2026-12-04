@@ -1,4 +1,4 @@
-// find-route custom card gears glow v19
+// find-route shine away map line v20
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -56,7 +56,6 @@ const ROUTES = [
     rated: true,
     away: '11 min',
     time: '46 min',
-    hot: null,
     you: [30, 84],
     stops: [[34, 72], [48, 58], [40, 42], [58, 24]],
     fork: [74, 32],
@@ -68,7 +67,6 @@ const ROUTES = [
     rated: false,
     away: '4 min',
     time: '22 min',
-    hot: 'time',
     you: [48, 64],
     stops: [[52, 58], [54, 55], [55, 52]],
     fork: [60, 48],
@@ -80,12 +78,36 @@ const ROUTES = [
     rated: false,
     away: '9 min',
     time: '38 min',
-    hot: null,
     you: [16, 78],
     stops: [[20, 70], [34, 60], [28, 46], [50, 36], [68, 22]],
     fork: [84, 38],
   },
 ];
+
+function mins(label) {
+  const n = Number.parseInt(String(label), 10);
+  return Number.isFinite(n) ? n : Infinity;
+}
+
+function lowestAwayId() {
+  let best = null;
+  let bestMins = Infinity;
+  for (const r of ROUTES) {
+    const m = mins(r.away);
+    if (m < bestMins) { bestMins = m; best = r.id; }
+  }
+  return best;
+}
+
+function lowestTimeId() {
+  let best = null;
+  let bestMins = Infinity;
+  for (const r of ROUTES) {
+    const m = mins(r.time);
+    if (m < bestMins) { bestMins = m; best = r.id; }
+  }
+  return best;
+}
 
 function ico(body) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -452,6 +474,13 @@ function show(route, fit = true) {
     parts.push(`<polyline class="line${tone}${dotted}" points="${attr(main)}"></polyline>`);
     if (fork) parts.push(`<polyline class="line${tone}${dotted}" points="${attr(fork)}"></polyline>`);
   }
+  const youPt = dbg.you === 'atStart' ? route.stops[0] : route.you;
+  const startPt = route.stops[0];
+  const showAwayLink = dbg.you !== 'off' && route.id === lowestAwayId() && startPt;
+  if (showAwayLink) {
+    parts.push(`<line class="to-start-glow" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
+    parts.push(`<line class="to-start" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
+  }
   $('route').innerHTML = (defs ? defs.outerHTML : '') + parts.join('');
   drawn = { main, fork, pins: markers.map((m) => [m.x, m.y]), markers, ring, area: dbg.area };
   applyLook();
@@ -465,11 +494,13 @@ function show(route, fit = true) {
     const tip = (m.role === 'start' || m.role === 'end') ? ` data-tip="${m.role}"` : '';
     return `<span class="pin ${kind}" style="left:${m.x}%;top:${m.y}%"${tip}></span>`;
   }).join('');
-  const youPt = dbg.you === 'atStart' ? route.stops[0] : route.you;
   $('you').hidden = dbg.you === 'off';
   if (dbg.you !== 'off') {
     $('you').style.left = `${youPt[0]}%`;
     $('you').style.top = `${youPt[1]}%`;
+    $('you').classList.toggle('is-shine', showAwayLink);
+  } else {
+    $('you').classList.remove('is-shine');
   }
   $('fog').hidden = !usesFog();
   if (fit) frameRoute(route);
@@ -485,8 +516,8 @@ function card(route) {
   const pad = dbg.cardPad === 'tight' ? ' is-pad-tight' : ' is-pad-roomy';
   const markIcon = mark.icon ? `<span class="mark-icon is-${mark.kind}">${mark.icon}</span>` : '';
   const markRow = `<p class="mark-row${place}">${markIcon}<span class="mark">${mark.label}</span></p>`;
-  const awayCls = route.hot === 'away' ? 'pair is-shine' : 'pair';
-  const timeCls = route.hot === 'time' ? 'pair is-shine' : 'pair';
+  const awayCls = route.id === lowestAwayId() ? 'pair is-shine' : 'pair';
+  const timeCls = route.id === lowestTimeId() ? 'pair is-shine' : 'pair';
   const travel = dbg.travel === 'on'
     ? `<p class="travel"><span class="${awayCls}">${LOC}${route.away} to start</span><span class="${timeCls}">${CLOCK}${route.time}</span></p>`
     : '';
