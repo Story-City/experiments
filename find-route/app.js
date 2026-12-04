@@ -1,4 +1,4 @@
-// find-route distinct card marks v13
+// find-route tips shine v14
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -379,6 +379,8 @@ function show(route, fit = true) {
   drawn = { main, fork, pins: markers.map((m) => [m.x, m.y]), markers, ring, area: dbg.area };
   applyLook();
   $('pins').classList.toggle('is-tips', dbg.tips);
+  $('route').classList.toggle('is-tips', dbg.tips);
+  $('map').classList.toggle('is-tips', dbg.tips);
   $('pins').innerHTML = markers.map((m) => {
     const usePin = dbg.stops === 'pins' || m.role === 'start' || m.role === 'end';
     if (!usePin) return `<span class="dot" style="left:${m.x}%;top:${m.y}%"></span>`;
@@ -410,8 +412,8 @@ function card(route) {
     ? `<span class="mark-icon is-${mark.kind}">${mark.icon}</span>`
     : gem;
   const markRow = `<p class="mark-row${place}">${markIcon}${cert}<span class="mark">${mark.label}</span></p>`;
-  const awayCls = route.hot === 'away' ? 'pair is-pill' : 'pair';
-  const timeCls = route.hot === 'time' ? 'pair is-pill' : 'pair';
+  const awayCls = route.hot === 'away' ? 'pair is-shine' : 'pair';
+  const timeCls = route.hot === 'time' ? 'pair is-shine' : 'pair';
   const travel = dbg.travel === 'on'
     ? `<p class="travel"><span class="${awayCls}">${LOC}${route.away} to start</span><span class="${timeCls}">${CLOCK}${route.time}</span></p>`
     : '';
@@ -696,20 +698,21 @@ $('dbgTips').addEventListener('click', () => {
   show(active, false);
 });
 
-$('pins').addEventListener('click', (e) => {
-  const tip = e.target.closest('[data-tip]');
-  if (!tip || !dbg.tips) return;
+function tipFromEvent(e) {
+  if (!dbg.tips) return null;
+  return e.target.closest('[data-tip]');
+}
+
+function onTipActivate(e) {
+  const tip = tipFromEvent(e);
+  if (!tip) return;
+  e.preventDefault();
   e.stopPropagation();
   openMapTip(tip.dataset.tip);
-});
+}
 
-$('route').addEventListener('click', (e) => {
-  const tip = e.target.closest('[data-tip]');
-  if (!tip || !dbg.tips) return;
-  e.stopPropagation();
-  openMapTip(tip.dataset.tip);
-});
-
+$('pins').addEventListener('pointerup', onTipActivate);
+$('route').addEventListener('pointerup', onTipActivate);
 $('mapTip').addEventListener('click', closeMapTip);
 
 $('railTab').addEventListener('click', () => {
@@ -800,19 +803,28 @@ for (const b of document.querySelectorAll('[data-zoom]')) {
 
 const map = $('map');
 let drag = null;
+let mapDragged = false;
 map.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('[data-tip], #mapTip, .zoom, .dock, .card-nav')) return;
+  mapDragged = false;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: view.x, oy: view.y };
   map.classList.add('is-drag');
   map.setPointerCapture(e.pointerId);
 });
 map.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
+  if (Math.abs(e.clientX - drag.x) > 4 || Math.abs(e.clientY - drag.y) > 4) mapDragged = true;
   view.x = drag.ox + (e.clientX - drag.x);
   view.y = drag.oy + (e.clientY - drag.y);
   applyView();
 });
-map.addEventListener('pointerup', () => { drag = null; map.classList.remove('is-drag'); });
-map.addEventListener('pointercancel', () => { drag = null; map.classList.remove('is-drag'); });
+map.addEventListener('pointerup', (e) => {
+  drag = null;
+  map.classList.remove('is-drag');
+  if (!mapDragged) onTipActivate(e);
+  mapDragged = false;
+});
+map.addEventListener('pointercancel', () => { drag = null; mapDragged = false; map.classList.remove('is-drag'); });
 map.addEventListener('wheel', (e) => {
   e.preventDefault();
   const factor = e.deltaY < 0 ? 1.08 : 0.92;

@@ -93,6 +93,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --outline-a: 0.78;
   --outline-w: 2.4;
 }
+.route.is-tips { pointer-events: auto; }
+.route.is-tips .area-line,
+.route.is-tips .area-hatch,
+.route.is-tips .area-fill,
+.route.is-tips .line,
+.route.is-tips .band { pointer-events: none; }
 .route polyline {
   fill: none;
   stroke-linecap: round;
@@ -161,10 +167,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: center / contain no-repeat;
   pointer-events: none;
 }
+.pins.is-tips { pointer-events: auto; }
 .pins.is-tips .pin.is-start,
 .pins.is-tips .pin.is-end {
   pointer-events: auto;
   cursor: pointer;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
 }
 .pin.is-start { background-image: url(img/route_marker_start.png); }
 .pin.is-mid { background-image: url(img/route_marker.png); }
@@ -414,15 +424,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .travel { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .pair { display: inline-flex; align-items: center; gap: 5px; }
 .pair svg { height: 13px; width: auto; display: block; }
-.pair.is-pill {
+.pair.is-shine {
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
+  color: transparent;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    #fff 28%,
+    #ffe08a 48%,
+    #8af0c8 58%,
+    #fff 72%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShine 2.6s linear infinite;
+}
+.pair.is-shine svg {
+  color: #fff;
+  fill: currentColor;
+  -webkit-text-fill-color: initial;
+  filter: drop-shadow(0 0 5px rgba(255, 224, 138, 0.55));
+  animation: none;
+}
+@keyframes textShine {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
 }
 .use {
   height: 44px;

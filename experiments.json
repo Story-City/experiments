@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=13",
+    "path": "find-route/?v=14",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Each card mark has its own icon and colour. Convenient uses a short-route mark; duration keeps the clock in the pill.",
+    "what": "Find a route for design. Duration uses a light text-shine highlight. Onboarding tips work when tapping start, end, or the area.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
