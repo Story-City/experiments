@@ -1,4 +1,4 @@
-// find-route softer area corners v30
+// find-route outline colour picker v31
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -168,6 +168,7 @@ const dbg = {
   fill: 'edge',
   look: 'swirl',
   outline: 'sketch',
+  outlineColor: 'white',
   you: 'drawn',
   awayLink: true,
   tips: true,
@@ -298,11 +299,20 @@ function edgeTicks(ring, seed) {
   return ticks;
 }
 
+const OUTLINE_COLORS = {
+  white: '#ffffff',
+  lavender: '#b98cff',
+  mint: '#8af0c8',
+  orange: '#e19820',
+  blue: '#2f8bff',
+};
+
 function applyLook() {
   const route = $('route');
   route.style.setProperty('--fill-a', String(dbg.fillOpacity / 100));
   route.style.setProperty('--outline-a', String(dbg.outlineOpacity / 100));
   route.style.setProperty('--outline-w', String(dbg.outlineWidth));
+  route.style.setProperty('--outline-c', OUTLINE_COLORS[dbg.outlineColor] || OUTLINE_COLORS.white);
   $('fillOpacityValue').textContent = `${dbg.fillOpacity}%`;
   $('outlineOpacityValue').textContent = `${dbg.outlineOpacity}%`;
   $('outlineWidthValue').textContent = String(dbg.outlineWidth);
@@ -878,6 +888,7 @@ pick('data-area-corners', 'areaCorners');
 pick('data-fill', 'fill');
 pick('data-look', 'look');
 pick('data-outline', 'outline');
+pick('data-outline-color', 'outlineColor');
 pick('data-you', 'you');
 pick('data-info-mode', 'infoMode');
 pick('data-tip-chrome', 'tipChrome');

@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=30",
+    "path": "find-route/?v=31",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Debug can soften sketched area corners (soft default, or softer / sharp).",
+    "what": "Find a route for design. Outline colour picker in Debug (white, lavender, mint, orange, blue).",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

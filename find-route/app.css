@@ -92,6 +92,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --fill-a: 0.34;
   --outline-a: 0.78;
   --outline-w: 2.4;
+  --outline-c: #ffffff;
 }
 .route.is-tips { pointer-events: auto; }
 .route.is-tips .area-line,
@@ -99,7 +100,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .route.is-tips .area-fill,
 .route.is-tips .area-tick,
 .route.is-tips .line,
-.route.is-tips .band,
+.route.is-tips .band { pointer-events: none; }
 .route polyline {
   fill: none;
   stroke-linecap: round;
@@ -112,14 +113,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .area-hatch.is-edge { mask: url(#edgeMask); -webkit-mask: url(#edgeMask); opacity: calc(var(--fill-a) * 1.35); }
 .area-tick {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.82);
+  stroke: var(--outline-c, #fff);
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 .area-hit { fill: transparent; stroke: none; pointer-events: auto; cursor: pointer; }
 .area-line {
   fill: none;
-  stroke: rgba(255, 255, 255, var(--outline-a));
+  stroke: var(--outline-c, #fff);
+  stroke-opacity: var(--outline-a);
   stroke-width: var(--outline-w);
 }
 .area-line.is-sketch { stroke-width: calc(var(--outline-w) * 0.92); }
