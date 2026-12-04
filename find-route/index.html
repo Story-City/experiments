@@ -204,6 +204,12 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-area="tight" aria-pressed="false">Along the path</button>
           <button type="button" data-area="off" aria-pressed="false">Area off</button>
         </div>
+        <div class="gh-pick is-3" role="group" aria-label="Area corners">
+          <button type="button" data-area-corners="sharp" aria-pressed="false">Sharp corners</button>
+          <button type="button" data-area-corners="soft" aria-pressed="true">Soft corners</button>
+          <button type="button" data-area-corners="softer" aria-pressed="false">Softer corners</button>
+        </div>
+        <p class="gh-note">Soft rounds the sketched area corners a little. Softer rounds them more.</p>
         <div class="gh-pick" role="group" aria-label="Outline">
           <button type="button" data-outline="sketch" aria-pressed="true">Sketch</button>
           <button type="button" data-outline="solid" aria-pressed="false">Solid</button>

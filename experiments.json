@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=29",
+    "path": "find-route/?v=30",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. You-to-start line and minutes share steady on-screen size; line is clearer.",
+    "what": "Find a route for design. Debug can soften sketched area corners (soft default, or softer / sharp).",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

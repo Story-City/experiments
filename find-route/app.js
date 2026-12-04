@@ -1,4 +1,4 @@
-// find-route balanced away link v29
+// find-route softer area corners v30
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -164,6 +164,7 @@ const dbg = {
   line: 'off',
   lineColor: 'orange',
   area: 'loose',
+  areaCorners: 'soft',
   fill: 'edge',
   look: 'swirl',
   outline: 'sketch',
@@ -396,6 +397,35 @@ function jitterRing(ring, seed) {
   ]);
 }
 
+function softenAreaCorners(ring, mode) {
+  if (!ring || ring.length < 3 || mode === 'sharp') return ring;
+  const cut = mode === 'softer' ? 0.42 : 0.28;
+  const steps = mode === 'softer' ? 5 : 3;
+  const out = [];
+  for (let i = 0; i < ring.length; i += 1) {
+    const prev = ring[(i - 1 + ring.length) % ring.length];
+    const curr = ring[i];
+    const next = ring[(i + 1) % ring.length];
+    const p1 = [
+      curr[0] + (prev[0] - curr[0]) * cut,
+      curr[1] + (prev[1] - curr[1]) * cut,
+    ];
+    const p2 = [
+      curr[0] + (next[0] - curr[0]) * cut,
+      curr[1] + (next[1] - curr[1]) * cut,
+    ];
+    for (let s = 0; s <= steps; s += 1) {
+      const t = s / steps;
+      const u = 1 - t;
+      out.push([
+        Math.round((u * u * p1[0] + 2 * u * t * curr[0] + t * t * p2[0]) * 10) / 10,
+        Math.round((u * u * p1[1] + 2 * u * t * curr[1] + t * t * p2[1]) * 10) / 10,
+      ]);
+    }
+  }
+  return out;
+}
+
 function markFor(route) {
   const writing = dbg.copy === 'writing';
   if (route.key === 'admin') {
@@ -446,7 +476,8 @@ function show(route, fit = true) {
   }
   const areaPts = route.stops.slice();
   if (dbg.fork) areaPts.push(route.fork);
-  const ring = dbg.area === 'loose' ? looseRing(areaPts, route.seed) : null;
+  const rawRing = dbg.area === 'loose' ? looseRing(areaPts, route.seed) : null;
+  const ring = rawRing ? softenAreaCorners(rawRing, dbg.areaCorners) : null;
   const defs = $('route').querySelector('defs');
   const parts = [];
   if (dbg.area === 'tight' && usesWash()) {
@@ -478,7 +509,7 @@ function show(route, fit = true) {
       parts.push(`<polyline class="area-line is-sketch" points="${attr(rough)} ${rough[0][0]},${rough[0][1]}"></polyline>`);
     }
   }
-  const areaTipRing = ring || (dbg.area !== 'off' ? hull(areaPts) : null);
+  const areaTipRing = ring || (dbg.area !== 'off' ? softenAreaCorners(hull(areaPts), dbg.areaCorners) : null);
   if (areaTipRing && areaTipRing.length >= 3 && dbg.tips) {
     parts.push(`<polygon class="area-hit" data-tip="area" points="${attr(areaTipRing)}"></polygon>`);
   }
@@ -833,7 +864,7 @@ function pick(attrName, key) {
         paintCardNav();
         return;
       }
-      const refit = key === 'stops' || key === 'area' || key === 'fork' || key === 'you';
+      const refit = key === 'stops' || key === 'area' || key === 'areaCorners' || key === 'fork' || key === 'you';
       show(ROUTES.find((r) => r.id === id) || active, refit);
     });
   }
@@ -843,6 +874,7 @@ pick('data-stops', 'stops');
 pick('data-line', 'line');
 pick('data-line-color', 'lineColor');
 pick('data-area', 'area');
+pick('data-area-corners', 'areaCorners');
 pick('data-fill', 'fill');
 pick('data-look', 'look');
 pick('data-outline', 'outline');
