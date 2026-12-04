@@ -1,4 +1,4 @@
-// find-route edgeHatch certBadge v9
+// find-route convenient duration v10
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -18,9 +18,9 @@ const COPY = {
       info: 'Keeps a route a person at Story City already set down. The star is that rating.',
     },
     close: {
-      title: 'Closest start',
-      desc: 'Closest start. Least time to get there.',
-      info: 'Picks the start you can reach soonest. Time to the start is what this card is for.',
+      title: 'Most convenient',
+      desc: 'Most convenient. Start and end stay close.',
+      info: 'Picks a walk where the start and the end stay close. The duration is what this card is for.',
     },
     match: {
       title: 'Best whole walk',
@@ -36,8 +36,8 @@ const COPY = {
     },
     close: {
       title: '[name what this card is for]',
-      desc: '[say this start is the closest]',
-      info: '[say this card prioritizes time to the start]',
+      desc: '[say this walk keeps start and end close]',
+      info: '[say this card prioritizes a short convenient walk]',
     },
     match: {
       title: '[name what this card is for]',
@@ -67,10 +67,10 @@ const ROUTES = [
     rated: false,
     away: '4 min',
     time: '31 min',
-    hot: 'away',
+    hot: 'time',
     you: [46, 68],
-    stops: [[50, 62], [56, 48], [62, 34]],
-    fork: [76, 26],
+    stops: [[50, 62], [54, 56], [58, 50]],
+    fork: [66, 44],
   },
   {
     id: 'match',
@@ -307,7 +307,7 @@ function markFor(route) {
     };
   }
   if (route.key === 'close') {
-    return { color: '#00c2ff', icon: LOC, kind: 'pin', cert: false, label: writing ? '[say the minutes to the start]' : `${route.away} to start` };
+    return { color: '#00c2ff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say this is the most convenient walk]' : 'Most convenient' };
   }
   return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say this matches the whole walk]' : 'Best match' };
 }
@@ -403,9 +403,10 @@ function card(route) {
     ? `<span class="mark-icon is-sparkle cert-badge">${SPARKLE}</span>`
     : `<span class="mark-icon${iconCls}">${mark.icon}</span>${mark.cert ? `<span class="cert-badge" aria-hidden="true">${SPARKLE}</span>` : ''}`;
   const markRow = `<p class="mark-row${place}">${icons}<span class="mark">${mark.label}</span></p>`;
-  const away = route.key === 'close' ? '' : `<span class="pair">${LOC}${route.away} to start</span>`;
+  const awayCls = route.hot === 'away' ? 'pair is-fast' : 'pair';
+  const timeCls = route.hot === 'time' ? 'pair is-fast' : 'pair';
   const travel = dbg.travel === 'on'
-    ? `<p class="travel">${away}<span class="pair">${CLOCK}${route.time}</span></p>`
+    ? `<p class="travel"><span class="${awayCls}">${LOC}${route.away} to start</span><span class="${timeCls}">${CLOCK}${route.time}</span></p>`
     : '';
   return `<article class="card${wash}${corner}" style="--mark:${mark.color}" data-id="${route.id}">
     ${dbg.cardMark === 'corner' ? markRow : ''}

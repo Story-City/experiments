@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=9",
+    "path": "find-route/?v=10",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Edge hatch is clear in the middle and denser at the outline. Cards have certified badge options for the Story City route.",
+    "what": "Find a route for design. Edge hatch is clear in the middle and denser at the outline. The convenient card highlights duration, with start and end kept close.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
