@@ -80,5 +80,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </aside>
 </div>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "decryptor", "versions": [{"id": "v1", "label": "V1", "note": "Chip: colour fills the screen around a small chip window.", "url": "?v=chip"}, {"id": "v2", "label": "V2", "note": "Strip: the colour to match sits in the bottom third.", "url": "?v=strip"}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=1"></script>
+<!-- /shared version switcher -->
 </body>
 </html>

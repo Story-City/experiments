@@ -16,5 +16,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <body>
 <div class="phone" id="app"><noscript>This mock-up needs JavaScript.</noscript></div>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "social-posts", "versions": [{"id": "v1", "label": "V1", "note": "Instagram and TikTok post ideas as clickable mock-ups.", "url": ""}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=1"></script>
+<!-- /shared version switcher -->
 </body>
 </html>

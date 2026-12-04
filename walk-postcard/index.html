@@ -22,5 +22,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "walk-postcard", "versions": [{"id": "v1", "label": "V1", "note": "Postcard first: the postcard builds itself, then you pick tomorrow's walk.", "url": ""}, {"id": "v2", "label": "V2", "note": "Plan first: pick tomorrow's walk, then the postcard.", "url": "?v=plan-first"}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=1"></script>
+<!-- /shared version switcher -->
 </body>
 </html>

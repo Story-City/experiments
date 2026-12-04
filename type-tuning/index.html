@@ -29,5 +29,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <dialog class="export" id="exportDialog"></dialog>
 <div class="toast" id="toast" hidden></div>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "type-tuning", "versions": [{"id": "v1", "label": "V1", "note": "Live type and colour controls on real app screens (archived; now in Everyday).", "url": ""}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=1"></script>
+<!-- /shared version switcher -->
 </body>
 </html>

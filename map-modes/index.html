@@ -47,5 +47,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </section>
 </div>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "map-modes", "versions": [{"id": "v1", "label": "V1", "note": "Steps, Pin and Hunt: three ways to unlock, switched from the chapter card.", "url": ""}, {"id": "v2", "label": "V2", "note": "Always a pin: no Pin mode; the chapter's place is always on the map.", "url": "?v=always"}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=1"></script>
+<!-- /shared version switcher -->
 </body>
 </html>

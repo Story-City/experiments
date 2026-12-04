@@ -32,5 +32,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
 </div>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "first-story-flow", "versions": [{"id": "v1", "label": "V1", "note": "Flow A · The Nov 12 flow: hook, how you walk, trial, Start here shelf.", "url": "?flow=a"}, {"id": "v2", "label": "V2", "note": "Flow B · Story first: welcome, how you walk, straight into The Summons.", "url": ""}], "defaultId": "v2"};</script>
+<script type="module" src="../shared/versions/dock.js?v=1"></script>
+<!-- /shared version switcher -->
 </body>
 </html>

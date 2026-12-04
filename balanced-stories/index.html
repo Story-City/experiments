@@ -55,5 +55,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </main>
 </div>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "balanced-stories", "versions": [{"id": "v1", "label": "V1", "note": "Full page: narrator text fills the whole page.", "url": ""}, {"id": "v2", "label": "V2", "note": "Text window: the text sits in a window over the scene.", "url": "?lay=window"}, {"id": "v3", "label": "V3", "note": "Over picture: the text sits over the picture.", "url": "?lay=over"}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=1"></script>
+<!-- /shared version switcher -->
 </body>
 </html>
