@@ -94,5 +94,9 @@
 <audio id="audio" preload="metadata"></audio>
 <script src="app.js"></script>
 <script>document.getElementById('phoneLink').addEventListener('click', e => { e.currentTarget.href = 'phone.html' + location.hash; });</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "audio-paragraph-viewer", "versions": [{"id": "v1", "label": "V1", "note": "Desktop viewer: paragraphs matched to the audio (chat bubbles or visual novel).", "url": ""}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=2"></script>
+<!-- /shared version switcher -->
 </body>
 </html>

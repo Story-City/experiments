@@ -10,7 +10,7 @@
 // url is the query and/or hash that shows that version ('' = the bare page). Old links such as
 // ?v=glow still open their version: the version whose url matches the address is the one shown.
 // Picking a version loads its url. A version made with "New version" renders its source's url
-// until Claude gives it code of its own. Hidden when the page is embedded with ?embed=1.
+// until Claude gives it code of its own. Hidden with ?embed=1 or inside another experiment's frame.
 // now: '<folder>' adds the Now row (the screen in the app today) when <folder>/now/now.json exists.
 
 import { mountVersions } from './versions.js?v=4';
@@ -33,10 +33,16 @@ function score(v, here) {
   return n;
 }
 
+// Inside the site's viewer (view.html) the switcher shows; inside another experiment's frame it doesn't.
+function framedByAnotherPage() {
+  if (window.parent === window) return false;
+  try { return !/\/view\.html$/.test(window.parent.location.pathname); } catch (e) { return false; }
+}
+
 function start() {
   if (!cfg || !cfg.slug || !Array.isArray(cfg.versions) || !cfg.versions.length) return;
   const here = new URL(location.href);
-  if (here.searchParams.get('embed') === '1') return;
+  if (here.searchParams.get('embed') === '1' || framedByAnotherPage()) return;
   const versions = cfg.versions;
   const defaultId = cfg.defaultId || versions[0].id;
   const ownedKeys = new Set();

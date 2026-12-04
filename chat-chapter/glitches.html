@@ -103,5 +103,9 @@ document.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click',
   try { await RUN[b.dataset.g](); } finally { busy = false; }
 }));
 </script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "glitch-lab", "versions": [{"id": "v1", "label": "V1", "note": "Seven hack and signal-loss effects, one button each.", "url": ""}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=2"></script>
+<!-- /shared version switcher -->
 </body>
 </html>
