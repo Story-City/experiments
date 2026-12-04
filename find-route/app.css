@@ -397,6 +397,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mark-icon.is-near svg,
 .mark-icon.is-match svg { fill: none; }
 .mark-icon.is-pin svg { width: 15px; height: 19px; }
+.mark-icon.is-pins svg,
+.mark-icon.is-flag svg,
+.mark-icon.is-sparkle svg { width: 20px; height: 20px; }
 .desc {
   margin: 0;
   color: rgba(255, 255, 255, 0.86);

@@ -221,7 +221,21 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-card-pad="roomy" aria-pressed="true">Roomy pad</button>
           <button type="button" data-card-pad="tight" aria-pressed="false">Tight pad</button>
         </div>
-        <p class="gh-note">Pill badge marks the Story City walk. Times first puts distance up top. One-liner off hides the secondary line.</p>
+        <h2 class="gh-title">Landmarks mark</h2>
+        <div class="gh-pick" role="group" aria-label="Landmarks icon">
+          <button type="button" data-landmark-icon="pins" aria-pressed="true">Three pins</button>
+          <button type="button" data-landmark-icon="pin" aria-pressed="false">One pin</button>
+          <button type="button" data-landmark-icon="sparkle" aria-pressed="false">Sparkle</button>
+          <button type="button" data-landmark-icon="flag" aria-pressed="false">Flag</button>
+          <button type="button" data-landmark-icon="check" aria-pressed="false">Check</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Landmarks words">
+          <button type="button" data-landmark-words="landmarks" aria-pressed="true">Best landmarks</button>
+          <button type="button" data-landmark-words="places" aria-pressed="false">Best places</button>
+          <button type="button" data-landmark-words="stops" aria-pressed="false">Best stops</button>
+          <button type="button" data-landmark-words="short" aria-pressed="false">Landmarks</button>
+        </div>
+        <p class="gh-note">These only change the landmarks card. Three pins is meant to read as several places, not a check.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Card words</h2>

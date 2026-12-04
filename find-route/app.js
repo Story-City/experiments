@@ -1,4 +1,4 @@
-// find-route landmarks convenience v15
+// find-route landmarks mark options v16
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -92,6 +92,21 @@ const LOC = '<svg viewBox="0 0 127.335 159.167" aria-hidden="true"><path fill="c
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 1 0 .01 19.6A9.8 9.8 0 0 0 12 2.2zm1.05 4.5v5.15l3.2 1.9-1.05 1.76-4.25-2.52V6.7h2.1z"/></svg>';
 const NEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 17c2.2-5.2 4.2-7 7-7s4.8 1.8 7 7"/><circle cx="5" cy="17" r="2.2" fill="currentColor"/><circle cx="19" cy="17" r="2.2" fill="currentColor"/></svg>';
 const MATCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8.2 12.2l2.6 2.6 5-5.2"/></svg>';
+const PINS3 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.2 3.2a3.4 3.4 0 0 0-3.4 3.4c0 2.4 3.4 5.6 3.4 5.6s3.4-3.2 3.4-5.6a3.4 3.4 0 0 0-3.4-3.4zm0 4.7a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/><path fill="currentColor" d="M16.8 2.4a3.6 3.6 0 0 0-3.6 3.6c0 2.6 3.6 6.2 3.6 6.2s3.6-3.6 3.6-6.2a3.6 3.6 0 0 0-3.6-3.6zm0 5a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8z"/><path fill="currentColor" opacity="0.72" d="M12 9.2a3.2 3.2 0 0 0-3.2 3.2c0 2.3 3.2 5.4 3.2 5.4s3.2-3.1 3.2-5.4A3.2 3.2 0 0 0 12 9.2zm0 4.4a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>';
+const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3.5h1.6v17H6z"/><path fill="currentColor" d="M7.6 4.2h9.2l-1.4 3.2 1.4 3.2H7.6z"/></svg>';
+const LANDMARK_MARKS = {
+  pins: { icon: PINS3, kind: 'pins' },
+  pin: { icon: LOC, kind: 'pin' },
+  sparkle: { icon: SPARKLE, kind: 'sparkle' },
+  flag: { icon: FLAG, kind: 'flag' },
+  check: { icon: MATCH, kind: 'match' },
+};
+const LANDMARK_WORDS = {
+  landmarks: { label: 'Best landmarks', desc: 'Best landmarks for convenience.' },
+  places: { label: 'Best places', desc: 'Best places for convenience.' },
+  stops: { label: 'Best stops', desc: 'Best stops for convenience.' },
+  short: { label: 'Landmarks', desc: 'Best for convenience.' },
+};
 const dbg = {
   stops: 'dots',
   line: 'off',
@@ -110,6 +125,8 @@ const dbg = {
   cardOrder: 'markFirst',
   cardDesc: 'on',
   cardPad: 'roomy',
+  landmarkIcon: 'pins',
+  landmarkWords: 'landmarks',
   travel: 'on',
   fillOpacity: 34,
   outlineOpacity: 78,
@@ -314,7 +331,16 @@ function markFor(route) {
   if (route.key === 'close') {
     return { color: '#8af0c8', icon: NEAR, kind: 'near', cert: false, label: writing ? '[say convenient for you]' : 'Convenient for you' };
   }
-  return { color: '#d4c2ff', icon: MATCH, kind: 'match', cert: false, label: writing ? '[say best landmarks]' : 'Best landmarks' };
+  const mark = LANDMARK_MARKS[dbg.landmarkIcon] || LANDMARK_MARKS.pins;
+  const words = LANDMARK_WORDS[dbg.landmarkWords] || LANDMARK_WORDS.landmarks;
+  return {
+    color: '#d4c2ff',
+    icon: mark.icon,
+    kind: mark.kind,
+    cert: false,
+    label: writing ? '[say best landmarks]' : words.label,
+    desc: writing ? '[say best landmarks for convenience]' : words.desc,
+  };
 }
 
 function show(route, fit = true) {
@@ -417,7 +443,8 @@ function card(route) {
   const travel = dbg.travel === 'on'
     ? `<p class="travel"><span class="${awayCls}">${LOC}${route.away} to start</span><span class="${timeCls}">${CLOCK}${route.time}</span></p>`
     : '';
-  const desc = dbg.cardDesc === 'on' ? `<h2 class="desc">${words.desc}</h2>` : '';
+  const oneLiner = route.key === 'match' && mark.desc ? mark.desc : words.desc;
+  const desc = dbg.cardDesc === 'on' ? `<h2 class="desc">${oneLiner}</h2>` : '';
   const markBlock = dbg.cardMark === 'corner' ? '' : markRow;
   const timesFirst = dbg.cardOrder === 'timesFirst';
   return `<article class="card${wash}${corner}${pad}" style="--mark:${mark.color}" data-id="${route.id}">
@@ -640,7 +667,7 @@ function pick(attrName, key) {
         n.setAttribute('aria-pressed', String(n === b));
       }
       const id = active.id;
-      const cardKeys = key === 'copy' || key === 'cert' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'travel';
+      const cardKeys = key === 'copy' || key === 'cert' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel';
       if (cardKeys) {
         paint();
         paintCardNav();
@@ -666,6 +693,8 @@ pick('data-card-wash', 'cardWash');
 pick('data-card-order', 'cardOrder');
 pick('data-card-desc', 'cardDesc');
 pick('data-card-pad', 'cardPad');
+pick('data-landmark-icon', 'landmarkIcon');
+pick('data-landmark-words', 'landmarkWords');
 pick('data-travel', 'travel');
 pick('data-copy', 'copy');
 

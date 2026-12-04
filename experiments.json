@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=15",
+    "path": "find-route/?v=16",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Third card is best landmarks for convenience. Duration uses a light text-shine highlight.",
+    "what": "Find a route for design. Landmarks card has icon and wording options in Debug. Three pins is the default mark.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
