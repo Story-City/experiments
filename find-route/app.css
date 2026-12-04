@@ -202,26 +202,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pin.is-mid { background-image: url(img/route_marker.png); }
 .pin.is-end { background-image: url(img/route_marker_end.png); }
 .pin, .you { transform: scale(var(--unscale)); }
-.map.is-spot .world::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: rgba(8, 4, 22, 0.52);
-  pointer-events: none;
-}
-.map.is-spot .pins { z-index: 6; }
-.pin.is-spot {
-  z-index: 7;
-  filter: drop-shadow(0 0 10px rgba(255, 224, 138, 0.95));
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), 0 0 0 10px rgba(185, 140, 255, 0.35);
-}
-.map.is-spot .route { z-index: 6; }
-.route.is-spot-area .area-hatch,
-.route.is-spot-area .area-fill,
-.route.is-spot-area .area-line {
-  filter: drop-shadow(0 0 8px rgba(255, 224, 138, 0.55));
-}
 .you {
   position: absolute;
   z-index: 4;
@@ -231,12 +211,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #fff 0%, #7ad4ff 42%, #0259a1 100%);
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
-}
-.you.is-shine {
-  box-shadow:
-    0 0 0 3px rgba(255, 255, 255, 0.9),
-    0 0 0 8px rgba(138, 240, 200, 0.28),
-    0 0 14px rgba(255, 224, 138, 0.55);
 }
 .you[hidden] { display: none; }
 .map-tip {

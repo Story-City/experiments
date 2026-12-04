@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=22",
+    "path": "find-route/?v=23",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Onboarding tips use the app MapSnackbar by default (or character tip). Tap start, end, or shaded area.",
+    "what": "Find a route for design. Tips use the app map snack; invented square spotlight selection removed.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

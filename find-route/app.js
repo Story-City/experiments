@@ -1,4 +1,4 @@
-// find-route map snack tip chrome v22
+// find-route drop invented spotlight v23
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -307,15 +307,8 @@ function applyLook() {
   $('fogOpacityValue').textContent = `${dbg.fogOpacity}%`;
 }
 
-function clearSpotlight() {
-  $('map').classList.remove('is-spot');
-  $('pins').querySelectorAll('.pin.is-spot').forEach((el) => el.classList.remove('is-spot'));
-  $('route').classList.remove('is-spot-area');
-}
-
 function openMapTip(kind) {
   if (!dbg.tips) return;
-  clearSpotlight();
   const copy = TIP_COPY[kind] || TIP_COPY.area;
   const useSnack = dbg.tipChrome === 'snack';
   $('mapTip').hidden = true;
@@ -327,19 +320,11 @@ function openMapTip(kind) {
     $('mapTipCopy').textContent = copy;
     $('mapTip').hidden = false;
   }
-  $('map').classList.add('is-spot');
-  if (kind === 'start' || kind === 'end') {
-    const pin = $('pins').querySelector(`.pin.is-${kind}`);
-    if (pin) pin.classList.add('is-spot');
-  } else if (kind === 'area') {
-    $('route').classList.add('is-spot-area');
-  }
 }
 
 function closeMapTip() {
   $('mapTip').hidden = true;
   $('mapSnack').hidden = true;
-  clearSpotlight();
 }
 
 function hull(points) {
@@ -509,9 +494,6 @@ function show(route, fit = true) {
   if (dbg.you !== 'off') {
     $('you').style.left = `${youPt[0]}%`;
     $('you').style.top = `${youPt[1]}%`;
-    $('you').classList.toggle('is-shine', showAwayLink);
-  } else {
-    $('you').classList.remove('is-shine');
   }
   $('fog').hidden = !usesFog();
   if (fit) frameRoute(route);
