@@ -257,7 +257,7 @@ export const WEATHER = {
 // What Fits Right Now? (new idea #1)
 export const FITS = {
   kicker: 'What fits right now?',
-  title: 'Three taps. One story.',
+  title: 'What are you up for?',
   time: 'Time',
   times: [{ id: 5, t: '5 min' }, { id: 15, t: '15 min' }, { id: 30, t: '30 min' }, { id: 45, t: '45+' }],
   energy: 'Energy',
@@ -271,7 +271,7 @@ export const FITS = {
   lowCafe: 'One short walk to a café, then you sit.',
   weather: 'Weather',
   weatherAuto: 'read automatically · tap to change',
-  company: 'Company',
+  company: 'Who’s walking?',
   companies: [{ id: 'solo', t: 'Just Me' }, { id: 'kids', t: 'With Kids' }, { id: 'friends', t: 'With Friends' }, { id: 'date', t: 'Date' }],
   go: 'Show My Pick',
   pickKicker: 'Your pick',
