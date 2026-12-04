@@ -336,17 +336,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
   filter: none;
   color: #170c35;
 }
-.cert-badge {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
+.cert-pill {
   flex: none;
-  color: var(--mark, #fff);
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mark, #fff) 55%, transparent));
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mark, #b98cff) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mark, #b98cff) 55%, transparent);
+  color: color-mix(in srgb, var(--mark, #b98cff) 78%, #fff);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
-.cert-badge svg { width: 18px; height: 18px; display: block; }
-.mark-row.is-corner .cert-badge { filter: none; color: #170c35; }
+.mark-row.is-corner .cert-pill {
+  background: rgba(23, 12, 53, 0.18);
+  border-color: rgba(23, 12, 53, 0.28);
+  color: #170c35;
+}
 .mark {
   margin: 0;
   font-size: 19px;
@@ -370,11 +379,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mark-icon img { width: 22px; height: 22px; display: block; }
 .mark-icon svg { width: 15px; height: 19px; display: block; }
 .mark-icon.is-clock svg { width: 18px; height: 18px; }
-.mark-icon.is-sparkle svg {
-  width: 18px;
-  height: 18px;
-  color: var(--mark, #fff);
-}
 .desc {
   margin: 0;
   color: rgba(255, 255, 255, 0.86);
@@ -399,7 +403,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .travel { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .pair { display: inline-flex; align-items: center; gap: 5px; }
 .pair svg { height: 13px; width: auto; display: block; }
-.pair.is-fast { color: var(--mark, #00c2ff); font-size: 16px; font-weight: 900; }
+.pair.is-pill {
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+}
 .use {
   height: 44px;
   border: 0;

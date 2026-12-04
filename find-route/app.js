@@ -1,4 +1,4 @@
-// find-route convenient duration v10
+// find-route pill badge wording v11
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -15,11 +15,11 @@ const COPY = {
     admin: {
       title: 'Story City rated',
       desc: 'Admin placed this walk. Story City rated it.',
-      info: 'Keeps a route a person at Story City already set down. The star is that rating.',
+      info: 'Keeps a route a person at Story City already set down. The badge is that rating.',
     },
     close: {
-      title: 'Most convenient',
-      desc: 'Most convenient. Start and end stay close.',
+      title: 'Convenient',
+      desc: 'Start and end stay close.',
       info: 'Picks a walk where the start and the end stay close. The duration is what this card is for.',
     },
     match: {
@@ -32,7 +32,7 @@ const COPY = {
     admin: {
       title: '[name what this card is for]',
       desc: '[say an admin placed this walk]',
-      info: '[say this card keeps a route a person already placed] [say the star is a rating]',
+      info: '[say this card keeps a route a person already placed] [say the badge is that rating]',
     },
     close: {
       title: '[name what this card is for]',
@@ -102,7 +102,7 @@ const dbg = {
   tips: false,
   fork: false,
   copy: 'mine',
-  cert: 'sparkle',
+  cert: 'pill',
   cardMark: 'row',
   cardWash: 'soft',
   travel: 'on',
@@ -300,14 +300,15 @@ function markFor(route) {
     const useGem = dbg.cert === 'gem' || dbg.cert === 'both';
     return {
       color: '#b98cff',
-      icon: useGem ? GEM : SPARKLE,
-      kind: useGem ? 'gem' : 'sparkle',
-      cert: dbg.cert === 'sparkle' || dbg.cert === 'both',
-      label: writing ? '[say Story City certified this]' : 'Story City',
+      icon: useGem ? GEM : '',
+      kind: useGem ? 'gem' : 'none',
+      cert: dbg.cert === 'pill' || dbg.cert === 'both',
+      certLabel: writing ? '[say certified]' : 'Certified',
+      label: writing ? '[say Story City curated this]' : 'Story City',
     };
   }
   if (route.key === 'close') {
-    return { color: '#00c2ff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say this is the most convenient walk]' : 'Most convenient' };
+    return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say this walk is convenient]' : 'Convenient' };
   }
   return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say this matches the whole walk]' : 'Best match' };
 }
@@ -398,13 +399,13 @@ function card(route) {
   const place = dbg.cardMark === 'chip' ? ' is-chip' : dbg.cardMark === 'corner' ? ' is-corner' : '';
   const wash = dbg.cardWash === 'soft' ? ' is-wash-soft' : dbg.cardWash === 'strong' ? ' is-wash-strong' : '';
   const corner = dbg.cardMark === 'corner' ? ' is-mark-corner' : '';
-  const iconCls = mark.kind === 'clock' ? ' is-clock' : mark.kind === 'sparkle' ? ' is-sparkle' : '';
-  const icons = mark.kind === 'sparkle'
-    ? `<span class="mark-icon is-sparkle cert-badge">${SPARKLE}</span>`
-    : `<span class="mark-icon${iconCls}">${mark.icon}</span>${mark.cert ? `<span class="cert-badge" aria-hidden="true">${SPARKLE}</span>` : ''}`;
-  const markRow = `<p class="mark-row${place}">${icons}<span class="mark">${mark.label}</span></p>`;
-  const awayCls = route.hot === 'away' ? 'pair is-fast' : 'pair';
-  const timeCls = route.hot === 'time' ? 'pair is-fast' : 'pair';
+  const iconCls = mark.kind === 'clock' ? ' is-clock' : '';
+  const gem = mark.kind === 'gem' ? `<span class="mark-icon">${mark.icon}</span>` : '';
+  const cert = mark.cert ? `<span class="cert-pill">${mark.certLabel}</span>` : '';
+  const markIcon = mark.kind === 'clock' ? `<span class="mark-icon${iconCls}">${mark.icon}</span>` : gem;
+  const markRow = `<p class="mark-row${place}">${markIcon}${cert}<span class="mark">${mark.label}</span></p>`;
+  const awayCls = route.hot === 'away' ? 'pair is-pill' : 'pair';
+  const timeCls = route.hot === 'time' ? 'pair is-pill' : 'pair';
   const travel = dbg.travel === 'on'
     ? `<p class="travel"><span class="${awayCls}">${LOC}${route.away} to start</span><span class="${timeCls}">${CLOCK}${route.time}</span></p>`
     : '';
