@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=25",
+    "path": "find-route/?v=26",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. You-to-start dotted line shows minutes on every route; lowest still shines.",
+    "what": "Find a route for design. You-to-start minutes line is plain text and off by default in Debug.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

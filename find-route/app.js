@@ -1,4 +1,4 @@
-// find-route away label all routes v25
+// find-route away link debug toggle v26
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -168,6 +168,7 @@ const dbg = {
   look: 'swirl',
   outline: 'sketch',
   you: 'drawn',
+  awayLink: false,
   tips: true,
   tipChrome: 'snack',
   fork: false,
@@ -487,15 +488,13 @@ function show(route, fit = true) {
   }
   const youPt = dbg.you === 'atStart' ? route.stops[0] : route.you;
   const startPt = route.stops[0];
-  const showAwayLink = dbg.you !== 'off' && startPt
+  const showAwayLink = dbg.awayLink && dbg.you !== 'off' && startPt
     && (Math.abs(youPt[0] - startPt[0]) > 0.4 || Math.abs(youPt[1] - startPt[1]) > 0.4);
   if (showAwayLink) {
     const midX = (youPt[0] + startPt[0]) / 2;
     const midY = (youPt[1] + startPt[1]) / 2;
-    const shine = route.id === lowestAwayId() ? ' is-shine' : '';
-    parts.push(`<line class="to-start-glow${shine}" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
-    parts.push(`<line class="to-start${shine}" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
-    parts.push(`<text class="to-start-label${shine}" x="${midX}" y="${midY}" dy="-1.2">${route.away}</text>`);
+    parts.push(`<line class="to-start" x1="${youPt[0]}" y1="${youPt[1]}" x2="${startPt[0]}" y2="${startPt[1]}"></line>`);
+    parts.push(`<text class="to-start-label" x="${midX}" y="${midY}" dy="-1.1">${route.away}</text>`);
   }
   $('route').innerHTML = (defs ? defs.outerHTML : '') + parts.join('');
   drawn = { main, fork, pins: markers.map((m) => [m.x, m.y]), markers, ring, area: dbg.area };
@@ -849,6 +848,12 @@ $('dbgFork').addEventListener('click', () => {
   dbg.fork = !dbg.fork;
   $('dbgFork').setAttribute('aria-checked', String(dbg.fork));
   show(active, true);
+});
+
+$('dbgAwayLink').addEventListener('click', () => {
+  dbg.awayLink = !dbg.awayLink;
+  $('dbgAwayLink').setAttribute('aria-checked', String(dbg.awayLink));
+  show(active, false);
 });
 
 $('dbgTips').addEventListener('click', () => {
