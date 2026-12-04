@@ -125,10 +125,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=12",
+    "path": "find-route/?v=13",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Edge hatch keeps steadier angles. Cards can show times first or hide the one-liner. Info explains well-placed vs convenient for you.",
+    "what": "Find a route for design. Each card mark has its own icon and colour. Convenient uses a short-route mark; duration keeps the clock in the pill.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

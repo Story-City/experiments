@@ -1,4 +1,4 @@
-// find-route hatch cards info v12
+// find-route distinct card marks v13
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -19,12 +19,12 @@ const COPY = {
     },
     close: {
       title: 'Convenient for you',
-      desc: 'A convenient location for you.',
+      desc: 'Start and end stay close.',
       info: 'This walk keeps the start and end close, so the whole thing stays convenient for you.',
     },
     match: {
       title: 'Best whole walk',
-      desc: 'Best match for the whole walk.',
+      desc: 'Best fit across the whole walk.',
       info: 'This walk weighs the whole route, not only how near the first stop is.',
     },
   },
@@ -90,6 +90,8 @@ const GEM = '<img src="../gem-pins-v5/img/gem.svg" alt="">';
 const SPARKLE = '<svg viewBox="0 0 88 88" aria-hidden="true"><path fill="currentColor" d="M23.203 0L50.69 23.725L87 23.203L63.272 50.69L63.793 86.997L36.306 63.272L0 63.793L23.725 36.306L23.203 0Z"/></svg>';
 const LOC = '<svg viewBox="0 0 127.335 159.167" aria-hidden="true"><path fill="currentColor" d="M63.6673 0C28.5631 0 0.000648163 28.5625 0.000648163 63.6269C-0.230144 114.918 61.248 157.448 63.6673 159.167C63.6673 159.167 127.565 114.918 127.334 63.6667C127.334 28.5625 98.7715 0 63.6673 0ZM63.6673 95.5C46.0794 95.5 31.834 81.2546 31.834 63.6667C31.834 46.0788 46.0794 31.8333 63.6673 31.8333C81.2552 31.8333 95.5006 46.0788 95.5006 63.6667C95.5006 81.2546 81.2552 95.5 63.6673 95.5Z"/></svg>';
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 1 0 .01 19.6A9.8 9.8 0 0 0 12 2.2zm1.05 4.5v5.15l3.2 1.9-1.05 1.76-4.25-2.52V6.7h2.1z"/></svg>';
+const NEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 17c2.2-5.2 4.2-7 7-7s4.8 1.8 7 7"/><circle cx="5" cy="17" r="2.2" fill="currentColor"/><circle cx="19" cy="17" r="2.2" fill="currentColor"/></svg>';
+const MATCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8.2 12.2l2.6 2.6 5-5.2"/></svg>';
 const dbg = {
   stops: 'dots',
   line: 'off',
@@ -310,9 +312,9 @@ function markFor(route) {
     };
   }
   if (route.key === 'close') {
-    return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say convenient for you]' : 'Convenient for you' };
+    return { color: '#8af0c8', icon: NEAR, kind: 'near', cert: false, label: writing ? '[say convenient for you]' : 'Convenient for you' };
   }
-  return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say best match]' : 'Best match' };
+  return { color: '#d4c2ff', icon: MATCH, kind: 'match', cert: false, label: writing ? '[say best match]' : 'Best match' };
 }
 
 function show(route, fit = true) {
@@ -402,10 +404,11 @@ function card(route) {
   const wash = dbg.cardWash === 'soft' ? ' is-wash-soft' : dbg.cardWash === 'strong' ? ' is-wash-strong' : '';
   const corner = dbg.cardMark === 'corner' ? ' is-mark-corner' : '';
   const pad = dbg.cardPad === 'tight' ? ' is-pad-tight' : ' is-pad-roomy';
-  const iconCls = mark.kind === 'clock' ? ' is-clock' : '';
   const gem = mark.kind === 'gem' ? `<span class="mark-icon">${mark.icon}</span>` : '';
   const cert = mark.cert ? `<span class="cert-pill">${mark.certLabel}</span>` : '';
-  const markIcon = mark.kind === 'clock' ? `<span class="mark-icon${iconCls}">${mark.icon}</span>` : gem;
+  const markIcon = mark.icon
+    ? `<span class="mark-icon is-${mark.kind}">${mark.icon}</span>`
+    : gem;
   const markRow = `<p class="mark-row${place}">${markIcon}${cert}<span class="mark">${mark.label}</span></p>`;
   const awayCls = route.hot === 'away' ? 'pair is-pill' : 'pair';
   const timeCls = route.hot === 'time' ? 'pair is-pill' : 'pair';

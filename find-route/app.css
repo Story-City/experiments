@@ -383,8 +383,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mark, #fff) 45%, transparent));
 }
 .mark-icon img { width: 22px; height: 22px; display: block; }
-.mark-icon svg { width: 15px; height: 19px; display: block; }
-.mark-icon.is-clock svg { width: 18px; height: 18px; }
+.mark-icon svg { width: 18px; height: 18px; display: block; color: currentColor; }
+.mark-icon.is-near svg,
+.mark-icon.is-match svg { fill: none; }
+.mark-icon.is-pin svg { width: 15px; height: 19px; }
 .desc {
   margin: 0;
   color: rgba(255, 255, 255, 0.86);
