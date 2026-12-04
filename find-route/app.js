@@ -1,4 +1,4 @@
-// find-route outline colour picker v31
+// find-route story city mark blue v32
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -441,7 +441,7 @@ function markFor(route) {
   if (route.key === 'admin') {
     const mark = CERT_MARKS[dbg.certIcon] || CERT_MARKS.badge;
     return {
-      color: '#b98cff',
+      color: '#009eff',
       icon: mark.icon,
       kind: mark.kind,
       label: writing ? '[say Story City]' : 'Story City',
