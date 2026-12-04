@@ -1,4 +1,4 @@
-// find-route landmarks mark options v16
+// find-route ceremonial badge icons v17
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -86,20 +86,48 @@ const ROUTES = [
   },
 ];
 
-const GEM = '<img src="../gem-pins-v5/img/gem.svg" alt="">';
-const SPARKLE = '<svg viewBox="0 0 88 88" aria-hidden="true"><path fill="currentColor" d="M23.203 0L50.69 23.725L87 23.203L63.272 50.69L63.793 86.997L36.306 63.272L0 63.793L23.725 36.306L23.203 0Z"/></svg>';
-const LOC = '<svg viewBox="0 0 127.335 159.167" aria-hidden="true"><path fill="currentColor" d="M63.6673 0C28.5631 0 0.000648163 28.5625 0.000648163 63.6269C-0.230144 114.918 61.248 157.448 63.6673 159.167C63.6673 159.167 127.565 114.918 127.334 63.6667C127.334 28.5625 98.7715 0 63.6673 0ZM63.6673 95.5C46.0794 95.5 31.834 81.2546 31.834 63.6667C31.834 46.0788 46.0794 31.8333 63.6673 31.8333C81.2552 31.8333 95.5006 46.0788 95.5006 63.6667C95.5006 81.2546 81.2552 95.5 63.6673 95.5Z"/></svg>';
-const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 1 0 .01 19.6A9.8 9.8 0 0 0 12 2.2zm1.05 4.5v5.15l3.2 1.9-1.05 1.76-4.25-2.52V6.7h2.1z"/></svg>';
-const NEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 17c2.2-5.2 4.2-7 7-7s4.8 1.8 7 7"/><circle cx="5" cy="17" r="2.2" fill="currentColor"/><circle cx="19" cy="17" r="2.2" fill="currentColor"/></svg>';
-const MATCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8.2 12.2l2.6 2.6 5-5.2"/></svg>';
-const PINS3 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.2 3.2a3.4 3.4 0 0 0-3.4 3.4c0 2.4 3.4 5.6 3.4 5.6s3.4-3.2 3.4-5.6a3.4 3.4 0 0 0-3.4-3.4zm0 4.7a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/><path fill="currentColor" d="M16.8 2.4a3.6 3.6 0 0 0-3.6 3.6c0 2.6 3.6 6.2 3.6 6.2s3.6-3.6 3.6-6.2a3.6 3.6 0 0 0-3.6-3.6zm0 5a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8z"/><path fill="currentColor" opacity="0.72" d="M12 9.2a3.2 3.2 0 0 0-3.2 3.2c0 2.3 3.2 5.4 3.2 5.4s3.2-3.1 3.2-5.4A3.2 3.2 0 0 0 12 9.2zm0 4.4a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>';
-const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3.5h1.6v17H6z"/><path fill="currentColor" d="M7.6 4.2h9.2l-1.4 3.2 1.4 3.2H7.6z"/></svg>';
+function ico(body) {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+}
+
+const LOC = ico('<path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7m0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5"/>');
+const CLOCK = ico('<path fill="currentColor" d="M12 2a10 10 0 1 0 .01 20.01A10 10 0 0 0 12 2m1 11h-4V7h2v4h2z"/>');
+
+/* Iconify / Lucide / MDI bodies — ceremonial + map marks */
+const I_BADGE_CHECK = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77a4 4 0 0 1 6.74 0a4 4 0 0 1 4.78 4.78a4 4 0 0 1 0 6.74a4 4 0 0 1-4.77 4.78a4 4 0 0 1-6.75 0a4 4 0 0 1-4.78-4.77a4 4 0 0 1 0-6.76"/><path d="m16 9l-5.5 5.5L8 12"/></g>');
+const I_AWARD = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m15.477 12.89l1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></g>');
+const I_SEAL = ico('<path fill="currentColor" d="M17.71 6.15c-.25-.77-.92-.94-1.26-1.38c-.31-.46-.27-1.15-.92-1.62s-1.3-.23-1.83-.38S12.81 2 12 2s-1.18.58-1.7.77s-1.17-.1-1.83.38s-.61 1.16-.92 1.62c-.34.44-1 .61-1.26 1.38S6.5 7.45 6.5 8S6 9.08 6.29 9.85s.92.94 1.26 1.38c.31.46.27 1.15.92 1.62s1.3.23 1.83.38s.89.77 1.7.77s1.18-.58 1.7-.77s1.17.1 1.83-.38s.61-1.16.92-1.62c.34-.44 1-.61 1.26-1.38S17.5 8.55 17.5 8s.5-1.08.21-1.85M12 12a4 4 0 1 1 4-4a4 4 0 0 1-4 4m2-4a2 2 0 1 1-2-2a2 2 0 0 1 2 2m-.29 7.56l-.63 3.6l-.73 4.13l-2.61-2.49l-3.3 1.45l1.33-7.5a4 4 0 0 0 1.89.42a4.2 4.2 0 0 0 1.34.68a3.3 3.3 0 0 0 1 .15a3.5 3.5 0 0 0 1.71-.44m4.21 3.22l-2.58-.92l.51-2.94a3.2 3.2 0 0 0 .85-.45l.12-.1Z"/>');
+const I_CERTIFICATE = ico('<path fill="currentColor" d="M4 3c-1.11 0-2 .89-2 2v10a2 2 0 0 0 2 2h8v5l3-3l3 3v-5h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm8 2l3 2l3-2v3.5l3 1.5l-3 1.5V15l-3-2l-3 2v-3.5L9 10l3-1.5zM4 5h5v2H4zm0 4h3v2H4zm0 4h5v2H4z"/>');
+const I_SHIELD = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12l2 2l4-4"/></g>');
+const I_DISTANCE = ico('<path fill="currentColor" d="M6.5 8.11c-.89 0-1.61-.72-1.61-1.61A1.61 1.61 0 0 1 6.5 4.89c.89 0 1.61.72 1.61 1.61A1.61 1.61 0 0 1 6.5 8.11M6.5 2C4 2 2 4 2 6.5c0 3.37 4.5 8.36 4.5 8.36S11 9.87 11 6.5C11 4 9 2 6.5 2m11 6.11a1.61 1.61 0 0 1-1.61-1.61a1.609 1.609 0 1 1 3.22 0a1.61 1.61 0 0 1-1.61 1.61m0-6.11C15 2 13 4 13 6.5c0 3.37 4.5 8.36 4.5 8.36S22 9.87 22 6.5C22 4 20 2 17.5 2m0 14c-1.27 0-2.4.8-2.82 2H9.32a3 3 0 0 0-3.82-1.83A3.003 3.003 0 0 0 3.66 20a3.017 3.017 0 0 0 3.84 1.83c.85-.3 1.5-.98 1.82-1.83h5.37c.55 1.56 2.27 2.38 3.81 1.83A3 3 0 0 0 20.35 18c-.43-1.2-1.57-2-2.85-2m0 4.5A1.5 1.5 0 0 1 16 19a1.5 1.5 0 0 1 1.5-1.5A1.5 1.5 0 0 1 19 19a1.5 1.5 0 0 1-1.5 1.5"/>');
+const I_ROUTE = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></g>');
+const I_NEAR_ME = ico('<path fill="currentColor" d="M21 3L3 10.53v.97l6.84 2.66L12.5 21h.96z"/>');
+const I_NEAR_ARC = ico('<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 17c2.2-5.2 4.2-7 7-7s4.8 1.8 7 7"/><circle cx="5" cy="17" r="2.2" fill="currentColor"/><circle cx="19" cy="17" r="2.2" fill="currentColor"/>');
+const I_LANDMARK = ico('<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 18v-7m1.119-8.795a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949zM14 18v-7m4 7v-7M3 22h18M6 18v-7"/>');
+const I_PINS = ico('<path fill="currentColor" d="M14 11.5A2.5 2.5 0 0 0 16.5 9A2.5 2.5 0 0 0 14 6.5A2.5 2.5 0 0 0 11.5 9a2.5 2.5 0 0 0 2.5 2.5M14 2c3.86 0 7 3.13 7 7c0 5.25-7 13-7 13S7 14.25 7 9a7 7 0 0 1 7-7M5 9c0 4.5 5.08 10.66 6 11.81L10 22S3 14.25 3 9c0-3.17 2.11-5.85 5-6.71C6.16 3.94 5 6.33 5 9"/>');
+const I_PIN = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g>');
+const I_PINNED = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"/><path d="M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197"/><circle cx="12" cy="8" r="2"/></g>');
+const I_FLAG = ico('<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>');
+
+const CERT_MARKS = {
+  badge: { icon: I_BADGE_CHECK, kind: 'stroke' },
+  award: { icon: I_AWARD, kind: 'stroke' },
+  seal: { icon: I_SEAL, kind: 'fill' },
+  certificate: { icon: I_CERTIFICATE, kind: 'fill' },
+  shield: { icon: I_SHIELD, kind: 'stroke' },
+};
+const NEAR_MARKS = {
+  distance: { icon: I_DISTANCE, kind: 'fill' },
+  route: { icon: I_ROUTE, kind: 'stroke' },
+  near: { icon: I_NEAR_ARC, kind: 'stroke' },
+  nearme: { icon: I_NEAR_ME, kind: 'fill' },
+};
 const LANDMARK_MARKS = {
-  pins: { icon: PINS3, kind: 'pins' },
-  pin: { icon: LOC, kind: 'pin' },
-  sparkle: { icon: SPARKLE, kind: 'sparkle' },
-  flag: { icon: FLAG, kind: 'flag' },
-  check: { icon: MATCH, kind: 'match' },
+  landmark: { icon: I_LANDMARK, kind: 'stroke' },
+  pins: { icon: I_PINS, kind: 'fill' },
+  pin: { icon: I_PIN, kind: 'stroke' },
+  pinned: { icon: I_PINNED, kind: 'stroke' },
+  flag: { icon: I_FLAG, kind: 'stroke' },
 };
 const LANDMARK_WORDS = {
   landmarks: { label: 'Best landmarks', desc: 'Best landmarks for convenience.' },
@@ -119,13 +147,14 @@ const dbg = {
   tips: false,
   fork: false,
   copy: 'mine',
-  cert: 'pill',
+  certIcon: 'badge',
+  nearIcon: 'distance',
   cardMark: 'row',
   cardWash: 'soft',
   cardOrder: 'markFirst',
   cardDesc: 'on',
   cardPad: 'roomy',
-  landmarkIcon: 'pins',
+  landmarkIcon: 'landmark',
   landmarkWords: 'landmarks',
   travel: 'on',
   fillOpacity: 34,
@@ -318,26 +347,29 @@ function jitterRing(ring, seed) {
 function markFor(route) {
   const writing = dbg.copy === 'writing';
   if (route.key === 'admin') {
-    const useGem = dbg.cert === 'gem' || dbg.cert === 'both';
+    const mark = CERT_MARKS[dbg.certIcon] || CERT_MARKS.badge;
     return {
       color: '#b98cff',
-      icon: useGem ? GEM : '',
-      kind: useGem ? 'gem' : 'none',
-      cert: dbg.cert === 'pill' || dbg.cert === 'both',
-      certLabel: writing ? '[say certified]' : 'Certified',
+      icon: mark.icon,
+      kind: mark.kind,
       label: writing ? '[say Story City]' : 'Story City',
     };
   }
   if (route.key === 'close') {
-    return { color: '#8af0c8', icon: NEAR, kind: 'near', cert: false, label: writing ? '[say convenient for you]' : 'Convenient for you' };
+    const mark = NEAR_MARKS[dbg.nearIcon] || NEAR_MARKS.distance;
+    return {
+      color: '#8af0c8',
+      icon: mark.icon,
+      kind: mark.kind,
+      label: writing ? '[say convenient for you]' : 'Convenient for you',
+    };
   }
-  const mark = LANDMARK_MARKS[dbg.landmarkIcon] || LANDMARK_MARKS.pins;
+  const mark = LANDMARK_MARKS[dbg.landmarkIcon] || LANDMARK_MARKS.landmark;
   const words = LANDMARK_WORDS[dbg.landmarkWords] || LANDMARK_WORDS.landmarks;
   return {
     color: '#d4c2ff',
     icon: mark.icon,
     kind: mark.kind,
-    cert: false,
     label: writing ? '[say best landmarks]' : words.label,
     desc: writing ? '[say best landmarks for convenience]' : words.desc,
   };
@@ -432,32 +464,27 @@ function card(route) {
   const wash = dbg.cardWash === 'soft' ? ' is-wash-soft' : dbg.cardWash === 'strong' ? ' is-wash-strong' : '';
   const corner = dbg.cardMark === 'corner' ? ' is-mark-corner' : '';
   const pad = dbg.cardPad === 'tight' ? ' is-pad-tight' : ' is-pad-roomy';
-  const gem = mark.kind === 'gem' ? `<span class="mark-icon">${mark.icon}</span>` : '';
-  const cert = mark.cert ? `<span class="cert-pill">${mark.certLabel}</span>` : '';
-  const markIcon = mark.icon
-    ? `<span class="mark-icon is-${mark.kind}">${mark.icon}</span>`
-    : gem;
-  const markRow = `<p class="mark-row${place}">${markIcon}${cert}<span class="mark">${mark.label}</span></p>`;
+  const markIcon = mark.icon ? `<span class="mark-icon is-${mark.kind}">${mark.icon}</span>` : '';
+  const markRow = `<p class="mark-row${place}">${markIcon}<span class="mark">${mark.label}</span></p>`;
   const awayCls = route.hot === 'away' ? 'pair is-shine' : 'pair';
   const timeCls = route.hot === 'time' ? 'pair is-shine' : 'pair';
   const travel = dbg.travel === 'on'
     ? `<p class="travel"><span class="${awayCls}">${LOC}${route.away} to start</span><span class="${timeCls}">${CLOCK}${route.time}</span></p>`
     : '';
   const oneLiner = route.key === 'match' && mark.desc ? mark.desc : words.desc;
-  const desc = dbg.cardDesc === 'on' ? `<h2 class="desc">${oneLiner}</h2>` : '';
+  const desc = dbg.cardDesc === 'on' ? `<p class="desc">${oneLiner}</p>` : '';
   const markBlock = dbg.cardMark === 'corner' ? '' : markRow;
   const timesFirst = dbg.cardOrder === 'timesFirst';
+  const underMark = timesFirst ? `${travel}${desc}` : `${desc}${travel}`;
   return `<article class="card${wash}${corner}${pad}" style="--mark:${mark.color}" data-id="${route.id}">
     ${dbg.cardMark === 'corner' ? markRow : ''}
     <div class="card-top">
       <div class="copy">
-        ${timesFirst ? travel : ''}
         ${markBlock}
-        ${desc}
+        ${underMark}
       </div>
       <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
     </div>
-    ${timesFirst ? '' : travel}
     <button type="button" class="use" data-act="use">Use This Route</button>
   </article>`;
 }
@@ -667,7 +694,7 @@ function pick(attrName, key) {
         n.setAttribute('aria-pressed', String(n === b));
       }
       const id = active.id;
-      const cardKeys = key === 'copy' || key === 'cert' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel';
+      const cardKeys = key === 'copy' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel';
       if (cardKeys) {
         paint();
         paintCardNav();
@@ -687,7 +714,8 @@ pick('data-fill', 'fill');
 pick('data-look', 'look');
 pick('data-outline', 'outline');
 pick('data-you', 'you');
-pick('data-cert', 'cert');
+pick('data-cert-icon', 'certIcon');
+pick('data-near-icon', 'nearIcon');
 pick('data-card-mark', 'cardMark');
 pick('data-card-wash', 'cardWash');
 pick('data-card-order', 'cardOrder');
