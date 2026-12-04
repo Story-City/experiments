@@ -1,4 +1,4 @@
-// find-route drop invented spotlight v23
+// find-route tip dismiss area hit v24
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -307,6 +307,12 @@ function applyLook() {
   $('fogOpacityValue').textContent = `${dbg.fogOpacity}%`;
 }
 
+let tipJustOpened = false;
+
+function tipIsOpen() {
+  return !$('mapTip').hidden || !$('mapSnack').hidden;
+}
+
 function openMapTip(kind) {
   if (!dbg.tips) return;
   const copy = TIP_COPY[kind] || TIP_COPY.area;
@@ -320,11 +326,19 @@ function openMapTip(kind) {
     $('mapTipCopy').textContent = copy;
     $('mapTip').hidden = false;
   }
+  tipJustOpened = true;
+  queuePromise.resolve().then(() => { tipJustOpened = false; });
 }
 
 function closeMapTip() {
   $('mapTip').hidden = true;
   $('mapSnack').hidden = true;
+}
+
+function dismissTipOutside(e) {
+  if (tipJustOpened || !tipIsOpen()) return;
+  if (e.target.closest('#mapTip, #mapSnack, [data-tip]')) return;
+  closeMapTip();
 }
 
 function hull(points) {
@@ -463,8 +477,9 @@ function show(route, fit = true) {
       parts.push(`<polyline class="area-line is-sketch" points="${attr(rough)} ${rough[0][0]},${rough[0][1]}"></polyline>`);
     }
   }
-  if (ring && dbg.tips) {
-    parts.push(`<polygon class="area-hit" data-tip="area" points="${attr(ring)}"></polygon>`);
+  const areaTipRing = ring || (dbg.area !== 'off' ? hull(areaPts) : null);
+  if (areaTipRing && areaTipRing.length >= 3 && dbg.tips) {
+    parts.push(`<polygon class="area-hit" data-tip="area" points="${attr(areaTipRing)}"></polygon>`);
   }
   if (lineOn) {
     parts.push(`<polyline class="line${tone}${dotted}" points="${attr(main)}"></polyline>`);
@@ -860,8 +875,7 @@ function onTipActivate(e) {
 
 $('pins').addEventListener('pointerup', onTipActivate);
 $('route').addEventListener('pointerup', onTipActivate);
-$('mapTip').addEventListener('click', closeMapTip);
-$('mapSnack').addEventListener('click', closeMapTip);
+$('phone').addEventListener('pointerup', dismissTipOutside);
 
 $('railTab').addEventListener('click', () => {
   const open = $('rail').hidden;
@@ -977,7 +991,11 @@ map.addEventListener('pointermove', (e) => {
 map.addEventListener('pointerup', (e) => {
   drag = null;
   map.classList.remove('is-drag');
-  if (!mapDragged) onTipActivate(e);
+  if (!mapDragged) {
+    const tip = tipFromEvent(e);
+    if (tip) openMapTip(tip.dataset.tip);
+    else if (tipIsOpen() && !tipJustOpened) closeMapTip();
+  }
   mapDragged = false;
 });
 map.addEventListener('pointercancel', () => { drag = null; mapDragged = false; map.classList.remove('is-drag'); });

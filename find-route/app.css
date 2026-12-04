@@ -97,8 +97,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .route.is-tips .area-line,
 .route.is-tips .area-hatch,
 .route.is-tips .area-fill,
+.route.is-tips .area-tick,
 .route.is-tips .line,
-.route.is-tips .band { pointer-events: none; }
+.route.is-tips .band,
+.route.is-tips .to-start,
+.route.is-tips .to-start-glow { pointer-events: none; }
 .route polyline {
   fill: none;
   stroke-linecap: round;

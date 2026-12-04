@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=23",
+    "path": "find-route/?v=24",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Tips use the app map snack; invented square spotlight selection removed.",
+    "what": "Find a route for design. Tips dismiss on outside tap; shaded area tip works in loose and tight area modes.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
