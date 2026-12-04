@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=18",
+    "path": "find-route/?v=19",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Info as sheet or snack above cards with the card icon. Custom route card. Onboarding tips on start/end/area with spotlight.",
+    "what": "Find a route for design. Custom route card uses faint gears and a soft glow, with a normal button — not a full-card button.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
@@ -142,7 +142,7 @@
   },
   {
     "slug": "gem-pins",
-    "path": "gem-pins/?v=101&edition=v5",
+    "path": "gem-pins/?v=102&edition=v5",
     "area": "gems",
     "frame": "wide",
     "title": "Gem map pins",
