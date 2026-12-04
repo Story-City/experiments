@@ -36,6 +36,12 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
                 <pattern id="hatchB" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
                   <line x1="0" y1="0" x2="0" y2="2.4" stroke="#fff" stroke-opacity="0.35" stroke-width="0.28"/>
                 </pattern>
+                <radialGradient id="edgeFade" gradientUnits="objectBoundingBox" cx="0.5" cy="0.5" r="0.72">
+                  <stop offset="0%" stop-color="#fff" stop-opacity="0"/>
+                  <stop offset="42%" stop-color="#fff" stop-opacity="0.04"/>
+                  <stop offset="68%" stop-color="#fff" stop-opacity="0.42"/>
+                  <stop offset="100%" stop-color="#fff" stop-opacity="1"/>
+                </radialGradient>
               </defs>
             </svg>
             <div class="pins" id="pins"></div>
@@ -109,20 +115,21 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <section class="gh-block">
         <h2 class="gh-title">Fill</h2>
         <div class="gh-pick" role="group" aria-label="Fill">
+          <button type="button" data-fill="edge" aria-pressed="true">Edge hatch</button>
+          <button type="button" data-fill="hatch" aria-pressed="false">Full hatch</button>
           <button type="button" data-fill="wash" aria-pressed="false">Light wash</button>
-          <button type="button" data-fill="hatch" aria-pressed="true">Pencil hatch</button>
           <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
           <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
           <button type="button" data-fill="off" aria-pressed="false">Off</button>
         </div>
-        <p class="gh-note">Pencil hatch is a light sketch over the walk, under the street names.</p>
+        <p class="gh-note">Edge hatch stays clear in the middle and gets denser and more uneven toward the outline.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Look</h2>
         <label class="accent-pick is-rail" title="How strong the fill is">
           <span>Fill opacity</span>
-          <input type="range" id="fillOpacity" min="4" max="70" value="28" aria-label="Fill opacity">
-          <span class="tool-value" id="fillOpacityValue">28%</span>
+          <input type="range" id="fillOpacity" min="4" max="70" value="34" aria-label="Fill opacity">
+          <span class="tool-value" id="fillOpacityValue">34%</span>
         </label>
         <label class="accent-pick is-rail" title="How strong the outline is">
           <span>Outline opacity</span>
@@ -180,6 +187,29 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <section class="gh-block">
         <h2 class="gh-title">Endings</h2>
         <div class="gh-toggle"><span>Multiple endings</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Cards</h2>
+        <div class="gh-pick is-3" role="group" aria-label="Certified mark">
+          <button type="button" data-cert="sparkle" aria-pressed="true">Sparkle badge</button>
+          <button type="button" data-cert="gem" aria-pressed="false">Gem</button>
+          <button type="button" data-cert="both" aria-pressed="false">Badge and gem</button>
+        </div>
+        <div class="gh-pick is-3" role="group" aria-label="Mark place">
+          <button type="button" data-card-mark="row" aria-pressed="true">Mark row</button>
+          <button type="button" data-card-mark="chip" aria-pressed="false">Chip</button>
+          <button type="button" data-card-mark="corner" aria-pressed="false">Corner</button>
+        </div>
+        <div class="gh-pick is-3" role="group" aria-label="Card wash">
+          <button type="button" data-card-wash="soft" aria-pressed="true">Soft wash</button>
+          <button type="button" data-card-wash="strong" aria-pressed="false">Strong wash</button>
+          <button type="button" data-card-wash="off" aria-pressed="false">No wash</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Travel row">
+          <button type="button" data-travel="on" aria-pressed="true">Show times</button>
+          <button type="button" data-travel="off" aria-pressed="false">Hide times</button>
+        </div>
+        <p class="gh-note">Sparkle badge is the certified mark on the Story City curated route.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title">Card words</h2>

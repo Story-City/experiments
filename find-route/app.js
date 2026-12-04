@@ -1,4 +1,4 @@
-// find-route hatch look tips v8
+// find-route edgeHatch certBadge v9
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
@@ -87,6 +87,7 @@ const ROUTES = [
 ];
 
 const GEM = '<img src="../gem-pins-v5/img/gem.svg" alt="">';
+const SPARKLE = '<svg viewBox="0 0 88 88" aria-hidden="true"><path fill="currentColor" d="M23.203 0L50.69 23.725L87 23.203L63.272 50.69L63.793 86.997L36.306 63.272L0 63.793L23.725 36.306L23.203 0Z"/></svg>';
 const LOC = '<svg viewBox="0 0 127.335 159.167" aria-hidden="true"><path fill="currentColor" d="M63.6673 0C28.5631 0 0.000648163 28.5625 0.000648163 63.6269C-0.230144 114.918 61.248 157.448 63.6673 159.167C63.6673 159.167 127.565 114.918 127.334 63.6667C127.334 28.5625 98.7715 0 63.6673 0ZM63.6673 95.5C46.0794 95.5 31.834 81.2546 31.834 63.6667C31.834 46.0788 46.0794 31.8333 63.6673 31.8333C81.2552 31.8333 95.5006 46.0788 95.5006 63.6667C95.5006 81.2546 81.2552 95.5 63.6673 95.5Z"/></svg>';
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 1 0 .01 19.6A9.8 9.8 0 0 0 12 2.2zm1.05 4.5v5.15l3.2 1.9-1.05 1.76-4.25-2.52V6.7h2.1z"/></svg>';
 const dbg = {
@@ -94,14 +95,18 @@ const dbg = {
   line: 'off',
   lineColor: 'orange',
   area: 'loose',
-  fill: 'hatch',
+  fill: 'edge',
   look: 'swirl',
   outline: 'sketch',
   you: 'drawn',
   tips: false,
   fork: false,
   copy: 'mine',
-  fillOpacity: 28,
+  cert: 'sparkle',
+  cardMark: 'row',
+  cardWash: 'soft',
+  travel: 'on',
+  fillOpacity: 34,
   outlineOpacity: 78,
   outlineWidth: 2.4,
   fogOpacity: 18,
@@ -177,7 +182,41 @@ function usesWash() {
 }
 
 function usesHatch() {
-  return dbg.fill === 'hatch' || dbg.fill === 'both';
+  return dbg.fill === 'hatch' || dbg.fill === 'both' || dbg.fill === 'edge';
+}
+
+function usesEdgeHatch() {
+  return dbg.fill === 'edge';
+}
+
+function edgeTicks(ring, seed) {
+  if (!ring || ring.length < 3) return [];
+  const rand = rng(seed + 41);
+  const ticks = [];
+  for (let i = 0; i < ring.length; i += 1) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const steps = Math.max(2, Math.floor(len / 1.15));
+    const nx = -dy / len;
+    const ny = dx / len;
+    for (let s = 0; s < steps; s += 1) {
+      if (rand() < 0.18) continue;
+      const t = (s + rand() * 0.7) / steps;
+      const x = a[0] + dx * t + (rand() - 0.5) * 0.9;
+      const y = a[1] + dy * t + (rand() - 0.5) * 0.9;
+      const inward = 0.6 + rand() * 2.8;
+      const slant = (rand() - 0.5) * 1.4;
+      const x2 = x + nx * inward + (-ny) * slant;
+      const y2 = y + ny * inward + nx * slant;
+      const w = 0.7 + rand() * 1.6;
+      const op = 0.35 + rand() * 0.55;
+      ticks.push({ x1: x, y1: y, x2, y2, w, op });
+    }
+  }
+  return ticks;
 }
 
 function applyLook() {
@@ -258,12 +297,19 @@ function jitterRing(ring, seed) {
 function markFor(route) {
   const writing = dbg.copy === 'writing';
   if (route.key === 'admin') {
-    return { color: '#b98cff', icon: GEM, kind: 'gem', label: writing ? '[say Story City certified this]' : 'Story City' };
+    const useGem = dbg.cert === 'gem' || dbg.cert === 'both';
+    return {
+      color: '#b98cff',
+      icon: useGem ? GEM : SPARKLE,
+      kind: useGem ? 'gem' : 'sparkle',
+      cert: dbg.cert === 'sparkle' || dbg.cert === 'both',
+      label: writing ? '[say Story City certified this]' : 'Story City',
+    };
   }
   if (route.key === 'close') {
-    return { color: '#00c2ff', icon: LOC, kind: 'pin', label: writing ? '[say the minutes to the start]' : `${route.away} to start` };
+    return { color: '#00c2ff', icon: LOC, kind: 'pin', cert: false, label: writing ? '[say the minutes to the start]' : `${route.away} to start` };
   }
-  return { color: '#ffffff', icon: CLOCK, kind: 'clock', label: writing ? '[say this matches the whole walk]' : 'Best match' };
+  return { color: '#ffffff', icon: CLOCK, kind: 'clock', cert: false, label: writing ? '[say this matches the whole walk]' : 'Best match' };
 }
 
 function show(route, fit = true) {
@@ -296,8 +342,17 @@ function show(route, fit = true) {
     parts.push(`<polygon class="area-fill" points="${attr(ring)}"></polygon>`);
   }
   if (ring && usesHatch()) {
-    parts.push(`<polygon class="area-hatch" points="${attr(ring)}"></polygon>`);
-    parts.push(`<polygon class="area-hatch is-cross" points="${attr(ring)}"></polygon>`);
+    const edge = usesEdgeHatch() ? ' is-edge' : '';
+    if (usesEdgeHatch()) {
+      parts.push(`<mask id="edgeMask"><polygon points="${attr(ring)}" fill="url(#edgeFade)"></polygon></mask>`);
+    }
+    parts.push(`<polygon class="area-hatch${edge}" points="${attr(ring)}"></polygon>`);
+    parts.push(`<polygon class="area-hatch is-cross${edge}" points="${attr(ring)}"></polygon>`);
+    if (usesEdgeHatch()) {
+      for (const t of edgeTicks(ring, route.seed)) {
+        parts.push(`<line class="area-tick" x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke-width="${t.w}" stroke-opacity="${t.op.toFixed(2)}"></line>`);
+      }
+    }
   }
   if (ring && dbg.outline !== 'off' && dbg.outline !== 'fog') {
     const cls = dbg.outline === 'dotted' ? ' is-dotted' : dbg.outline === 'sketch' ? ' is-sketch' : '';
@@ -340,19 +395,28 @@ function show(route, fit = true) {
 function card(route) {
   const words = COPY[dbg.copy][route.key];
   const mark = markFor(route);
+  const place = dbg.cardMark === 'chip' ? ' is-chip' : dbg.cardMark === 'corner' ? ' is-corner' : '';
+  const wash = dbg.cardWash === 'soft' ? ' is-wash-soft' : dbg.cardWash === 'strong' ? ' is-wash-strong' : '';
+  const corner = dbg.cardMark === 'corner' ? ' is-mark-corner' : '';
+  const iconCls = mark.kind === 'clock' ? ' is-clock' : mark.kind === 'sparkle' ? ' is-sparkle' : '';
+  const icons = mark.kind === 'sparkle'
+    ? `<span class="mark-icon is-sparkle cert-badge">${SPARKLE}</span>`
+    : `<span class="mark-icon${iconCls}">${mark.icon}</span>${mark.cert ? `<span class="cert-badge" aria-hidden="true">${SPARKLE}</span>` : ''}`;
+  const markRow = `<p class="mark-row${place}">${icons}<span class="mark">${mark.label}</span></p>`;
   const away = route.key === 'close' ? '' : `<span class="pair">${LOC}${route.away} to start</span>`;
-  return `<article class="card" style="--mark:${mark.color}" data-id="${route.id}">
+  const travel = dbg.travel === 'on'
+    ? `<p class="travel">${away}<span class="pair">${CLOCK}${route.time}</span></p>`
+    : '';
+  return `<article class="card${wash}${corner}" style="--mark:${mark.color}" data-id="${route.id}">
+    ${dbg.cardMark === 'corner' ? markRow : ''}
     <div class="card-top">
       <div class="copy">
-        <p class="mark-row"><span class="mark-icon${mark.kind === 'clock' ? ' is-clock' : ''}">${mark.icon}</span><span class="mark">${mark.label}</span></p>
+        ${dbg.cardMark === 'corner' ? '' : markRow}
         <h2 class="desc">${words.desc}</h2>
       </div>
       <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
     </div>
-    <p class="travel">
-      ${away}
-      <span class="pair">${CLOCK}${route.time}</span>
-    </p>
+    ${travel}
     <button type="button" class="use" data-act="use">Use This Route</button>
   </article>`;
 }
@@ -562,10 +626,14 @@ function pick(attrName, key) {
         n.setAttribute('aria-pressed', String(n === b));
       }
       const id = active.id;
-      if (key === 'copy') paint();
+      if (key === 'copy' || key === 'cert' || key === 'cardMark' || key === 'cardWash' || key === 'travel') {
+        paint();
+        paintCardNav();
+      }
       const refit = key === 'stops' || key === 'area' || key === 'fork' || key === 'you';
+      const mapKeys = key === 'stops' || key === 'line' || key === 'lineColor' || key === 'area' || key === 'fill' || key === 'look' || key === 'outline' || key === 'you' || key === 'fork';
       active = null;
-      show(ROUTES.find((r) => r.id === id), refit);
+      if (mapKeys) show(ROUTES.find((r) => r.id === id), refit);
     });
   }
 }
@@ -578,6 +646,10 @@ pick('data-fill', 'fill');
 pick('data-look', 'look');
 pick('data-outline', 'outline');
 pick('data-you', 'you');
+pick('data-cert', 'cert');
+pick('data-card-mark', 'cardMark');
+pick('data-card-wash', 'cardWash');
+pick('data-travel', 'travel');
 pick('data-copy', 'copy');
 
 function bindSlider(id, key, paintFogOnly = false) {

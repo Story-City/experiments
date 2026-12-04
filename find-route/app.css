@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   height: 100%;
   z-index: 1;
   pointer-events: none;
-  --fill-a: 0.28;
+  --fill-a: 0.34;
   --outline-a: 0.78;
   --outline-w: 2.4;
 }
@@ -102,6 +102,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .area-fill { fill: rgba(255, 255, 255, var(--fill-a)); stroke: none; }
 .area-hatch { fill: url(#hatchA); stroke: none; opacity: var(--fill-a); }
 .area-hatch.is-cross { fill: url(#hatchB); opacity: calc(var(--fill-a) * 0.85); }
+.area-hatch.is-edge { mask: url(#edgeMask); -webkit-mask: url(#edgeMask); opacity: calc(var(--fill-a) * 1.35); }
+.area-tick {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.82);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
 .area-hit { fill: transparent; stroke: none; pointer-events: auto; cursor: pointer; }
 .area-line {
   fill: none;
@@ -275,11 +282,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 8px 10px 10px;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.card.is-wash-soft {
   background:
     radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--mark, #fff) 18%, transparent) 0%, transparent 55%),
     var(--surface);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
+.card.is-wash-strong {
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--mark, #fff) 34%, transparent) 0%, transparent 58%),
+    var(--surface);
+}
+.card.is-mark-corner { padding-top: 14px; }
 .card-top { display: flex; align-items: flex-start; gap: 6px; }
 .copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .mark-row {
@@ -289,6 +305,48 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin: 0;
   color: var(--mark, #fff);
 }
+.mark-row.is-chip {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mark, #fff) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mark, #fff) 42%, transparent);
+}
+.mark-row.is-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  gap: 5px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 17px 0 14px 0;
+  background: color-mix(in srgb, var(--mark, #fff) 88%, #170c35);
+  color: #170c35;
+}
+.mark-row.is-corner .mark {
+  background: none;
+  color: #170c35;
+  -webkit-text-fill-color: #170c35;
+  font-size: 13px;
+}
+.mark-row.is-corner .mark-icon {
+  filter: none;
+  color: #170c35;
+}
+.cert-badge {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--mark, #fff);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mark, #fff) 55%, transparent));
+}
+.cert-badge svg { width: 18px; height: 18px; display: block; }
+.mark-row.is-corner .cert-badge { filter: none; color: #170c35; }
 .mark {
   margin: 0;
   font-size: 19px;
@@ -312,6 +370,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mark-icon img { width: 22px; height: 22px; display: block; }
 .mark-icon svg { width: 15px; height: 19px; display: block; }
 .mark-icon.is-clock svg { width: 18px; height: 18px; }
+.mark-icon.is-sparkle svg {
+  width: 18px;
+  height: 18px;
+  color: var(--mark, #fff);
+}
 .desc {
   margin: 0;
   color: rgba(255, 255, 255, 0.86);
