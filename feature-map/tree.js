@@ -1,5 +1,5 @@
-// Tree: the whole product as one mind map, left to right. Areas branch from the root and features from
-// their area; open tasks show as a count on their feature, never as nodes.
+// Tree: the whole product as one mind map. Areas branch from the root (to both sides on a wide screen, to the
+// right on a phone) and features from their area; open tasks show as a count on their feature, never as nodes.
 import * as core from './core.js';
 import { el, statePill, mountShell, openNode, startEdit, doubleTap, saved, enableDrag, draggable } from './ui.js';
 
@@ -17,9 +17,11 @@ const INBOX_COLOURS = ['var(--muted)', 'var(--ink)'];
 const PLANNED = ['idea', 'parked'];
 const PHONE = matchMedia('(max-width: 700px)');
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const RIGHT = 1;
+const LEFT = -1;
 const COL_GAP = 72;
-const ROW_GAP = 4;
-const AREA_GAP = 14;
+const ROW_GAP = 3;
+const AREA_GAP = 12;
 const PAD = 16;
 const ZOOM_MAX = 1;
 const ZOOM_MIN = 0.05;
@@ -152,28 +154,42 @@ function layout() {
     return span.get(id);
   };
   const areas = shown(ROOT);
-  const total = areas.reduce((sum, a) => sum + measure(a.id, AREA_GAP), 0);
-  const root = box.get(ROOT);
-  const column = Math.max(0, ...areas.map((a) => box.get(a.id).w));
-  const put = (id, x, top, width) => {
+  const spans = areas.map((a) => measure(a.id, AREA_GAP));
+  const total = spans.reduce((sum, h) => sum + h, 0);
+  let split = areas.length;
+  if (!PHONE.matches) {
+    let above = 0;
+    let off = Infinity;
+    spans.forEach((h, i) => { above += h; if (Math.abs(total - 2 * above) < off) { off = Math.abs(total - 2 * above); split = i + 1; } });
+  }
+  const root = Object.assign(box.get(ROOT), { x: 0 });
+  root.y = -root.h / 2;
+  const put = (id, side, far, top, width) => {
     const b = box.get(id);
     const kids = shown(id);
-    b.x = x;
-    b.y = top + (span.get(id) - b.h) / 2;
+    Object.assign(b, { x: side === RIGHT ? root.w + far : -far - b.w, y: top + (span.get(id) - b.h) / 2, side });
     let at = top + (span.get(id) - kids.reduce((sum, c) => sum + span.get(c.id), 0)) / 2;
-    for (const c of kids) { put(c.id, x + (width ?? b.w) + COL_GAP, at); at += span.get(c.id); }
+    for (const c of kids) { put(c.id, side, far + (width ?? b.w) + COL_GAP, at); at += span.get(c.id); }
   };
-  let top = 0;
-  for (const a of areas) { put(a.id, root.w + COL_GAP, top, column); top += span.get(a.id); }
-  root.x = 0;
-  root.y = (total - root.h) / 2;
+  for (const [list, side] of [[areas.slice(0, split), RIGHT], [areas.slice(split), LEFT]]) {
+    const column = Math.max(0, ...list.map((a) => box.get(a.id).w));
+    let top = -list.reduce((sum, a) => sum + span.get(a.id), 0) / 2;
+    for (const a of list) { put(a.id, side, COL_GAP, top, column); top += span.get(a.id); }
+    if (side === RIGHT) view.lead = root.w + COL_GAP + column;
+  }
   const all = [...box.values()];
+  const minX = Math.min(...all.map((b) => b.x));
   const minY = Math.min(...all.map((b) => b.y));
-  view.tw = Math.max(...all.map((b) => b.x + b.w));
+  view.tw = Math.max(...all.map((b) => b.x + b.w)) - minX;
   view.th = Math.max(...all.map((b) => b.y + b.h)) - minY;
-  view.lead = root.w + COL_GAP + column;
-  view.rootY = root.y - minY + root.h / 2;
-  box.forEach((b, id) => { b.y -= minY; els.get(id).style.left = `${b.x}px`; els.get(id).style.top = `${b.y}px`; });
+  view.rootY = -minY;
+  box.forEach((b, id) => {
+    b.x -= minX;
+    b.y -= minY;
+    els.get(id).classList.toggle('left', b.side === LEFT);
+    els.get(id).style.left = `${b.x}px`;
+    els.get(id).style.top = `${b.y}px`;
+  });
   links.replaceChildren();
   links.setAttribute('width', view.tw);
   links.setAttribute('height', view.th);
@@ -182,9 +198,9 @@ function layout() {
     if (!b) continue;
     const p = box.get(n.parent);
     const node = els.get(n.id);
-    const x1 = p.x + p.w, y1 = p.y + p.h / 2, y2 = b.y + b.h / 2, mid = (x1 + b.x) / 2;
+    const x1 = b.side === RIGHT ? p.x + p.w : p.x, x2 = b.side === RIGHT ? b.x : b.x + b.w, y1 = p.y + p.h / 2, y2 = b.y + b.h / 2, mid = (x1 + x2) / 2;
     const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${b.x},${y2}`);
+    path.setAttribute('d', `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`);
     path.setAttribute('class', `${n.kind}${node.classList.contains('dim') ? ' dim' : ''}`);
     path.style.stroke = node.style.getPropertyValue('--area');
     links.append(path);
