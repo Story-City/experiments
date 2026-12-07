@@ -1,5 +1,5 @@
 // Saved settings for any experiment's tuning rail: named presets (S1, S2…), the settings in the link,
-// and right-click any option to star it. One line in the page turns it on:
+// and double-click any option to star it (right-click still works). One line in the page turns it on:
 //
 //   <script type="module" src="../shared/settings-kit/kit.js?slug=<slug>"></script>
 //
@@ -41,8 +41,8 @@ const COPY = {
   cancel: 'Cancel',
   link: 'Copy link',
   reset: 'Reset',
-  starHint: 'Right-click any option to star it.',
-  starHintNoPresets: 'Right-click any option to star it. The link keeps your settings.',
+  starHint: 'Double-click any option to star it as the default. Double-click again to remove.',
+  starHintNoPresets: 'Double-click any option to star it as the default. The link keeps your settings.',
   namePlaceholder: 'Your name (for stars)',
   starred: '★ Starred',
   unstarred: 'Star removed',
@@ -302,15 +302,43 @@ const myName = () => clean(lsGet(NAME_KEY)) || 'Someone';
 
 /* ---------- stars ---------- */
 
-async function toggleStar(key, label) {
+async function toggleStar(x) {
+  const key = x.key;
+  const label = labelOf(x.c);
   const mine = stars().find((s) => s.key === key && s.uid === myUid());
   const by = myName();
   const on = mine ? !mine.on : true;
+  // Remember the current state (colour hex, switch on/off, etc.) so a star restores that default.
+  const value = x.kind === 'pick' ? undefined : readOne(x);
+  const body = { kind: 'star', key, label, by, on, ts: Date.now() };
+  if (on && value !== undefined) body.value = value;
   try {
-    if (mine) await updateDoc(mine.id, { kind: 'star', key, label, by, on, ts: Date.now() });
-    else await addDoc({ kind: 'star', key, label, by, on, ts: Date.now() }, by);
+    if (mine) await updateDoc(mine.id, body);
+    else await addDoc(body, by);
     toast(on ? COPY.starred : COPY.unstarred);
+    draw();
   } catch (e) { toast(COPY.saveFail); }
+}
+
+function starHitFromEvent(e) {
+  const hit = e.target.closest(CONTROL_SEL) || e.target.closest('label')?.querySelector(CONTROL_SEL);
+  if (!hit || hit.closest(SKIP_SEL) || hit.closest('.sk-block')) return null;
+  return controls().find((k) => k.c === hit) || null;
+}
+
+// Fresh open (no settings link): turn on my starred picks and restore starred colour/values.
+async function applyStarredDefaults() {
+  const mine = stars().filter((s) => s.on && s.uid === myUid());
+  if (!mine.length) return;
+  const target = { on: [], v: {} };
+  for (const s of mine) {
+    const x = controls().find((k) => k.key === s.key);
+    if (!x) continue;
+    if (x.kind === 'pick') target.on.push(s.key);
+    else if (s.value !== undefined) target.v[s.key] = s.value;
+  }
+  if (!target.on.length && !Object.keys(target.v).length) return;
+  await apply(withDefaults(target));
 }
 
 // starred options go first in their group (CSS order in grid/flex groups, so the page's DOM is untouched)
@@ -481,19 +509,26 @@ async function start() {
     rail.addEventListener('click', fromRail);
     rail.addEventListener('input', fromRail);
     rail.addEventListener('change', fromRail);
-    rail.addEventListener('contextmenu', (e) => {
-      const hit = e.target.closest(CONTROL_SEL) || e.target.closest('label')?.querySelector(CONTROL_SEL);
-      if (!hit || hit.closest(SKIP_SEL)) return;
-      const x = controls().find((k) => k.c === hit);
+    const onStar = (e) => {
+      const x = starHitFromEvent(e);
       if (!x) return;
       e.preventDefault();
-      toggleStar(x.key, labelOf(hit));
-    });
+      e.stopPropagation();
+      toggleStar(x);
+    };
+    rail.addEventListener('dblclick', onStar);
+    rail.addEventListener('contextmenu', onStar);
   }
   draw();
   const fromLink = readLink();
   if (fromLink) await apply(fromLink);
-  connect((list) => { docs = list; draw(); }).then((d) => { if (d) { db = d; draw(); } }).catch(() => {});
+  else await applyStarredDefaults();
+  connect((list) => { docs = list; draw(); }).then(async (d) => {
+    if (!d) return;
+    db = d;
+    draw();
+    if (!readLink()) await applyStarredDefaults();
+  }).catch(() => {});
 }
 
 start();

@@ -1,4 +1,4 @@
-// find-route V2 cards + many-locations v36
+// find-route V2 cards + many-locations v37
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
