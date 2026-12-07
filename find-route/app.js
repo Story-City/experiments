@@ -1,4 +1,4 @@
-// find-route passport flow V2 cards + many-locations v35
+// find-route V2 cards + many-locations v36
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -381,7 +381,6 @@ const dbg = {
 };
 
 const view = { x: 0, y: 0, z: 1 };
-let flowStage = 'routes';
 let active = ROUTES[0];
 let drawn = { main: [], fork: null, pins: [] };
 const fogLayer = document.createElement('canvas');
@@ -755,30 +754,6 @@ function extraStops(route) {
     ]);
   }
   return out;
-}
-
-function setFlowStage(stage) {
-  if (!IS_V2) stage = 'routes';
-  flowStage = stage;
-  const tabs = $('flowTabs');
-  if (tabs) tabs.hidden = !IS_V2;
-  for (const b of document.querySelectorAll('[data-flow]')) {
-    b.setAttribute('aria-pressed', String(b.getAttribute('data-flow') === stage));
-  }
-  const before = $('stageBefore');
-  const after = $('stageAfter');
-  const routesOn = stage === 'routes';
-  const head = $('routeHead');
-  if (head) head.hidden = IS_V2 && !routesOn;
-  $('mapArea').hidden = !routesOn;
-  if (before) before.hidden = !(IS_V2 && stage === 'before');
-  if (after) after.hidden = !(IS_V2 && stage === 'after');
-  if (routesOn) {
-    $('flowTitle').textContent = onePlace()?.heading || 'Find a route near you';
-    paint();
-    paintCardNav();
-    show(active, true);
-  }
 }
 
 function show(route, fit = true) {
@@ -1346,17 +1321,6 @@ $('dbgManyLoc').addEventListener('click', () => {
   show(active, true);
 });
 
-for (const b of document.querySelectorAll('[data-flow]')) {
-  b.addEventListener('click', () => setFlowStage(b.getAttribute('data-flow')));
-}
-
-$('stageBefore')?.addEventListener('click', (e) => {
-  if (e.target.closest('[data-act="to-routes"]')) setFlowStage('routes');
-});
-$('stageAfter')?.addEventListener('click', (e) => {
-  if (e.target.closest('[data-act="to-routes"]')) setFlowStage('routes');
-});
-
 function tipFromEvent(e) {
   if (!dbg.tips) return null;
   return e.target.closest('[data-tip]');
@@ -1445,7 +1409,6 @@ $('cards').addEventListener('click', (e) => {
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
     const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id);
     if (picked) tellParent('use', { route: { id: picked.id, name: cardEl.querySelector('.mark')?.textContent || picked.id, away: picked.away, time: walkLabel(picked.time) } });
-    setFlowStage('after');
     return;
   }
   if (cardDragged) { cardDragged = false; return; }
@@ -1534,7 +1497,6 @@ const linkV2 = $('linkV2');
 if (linkV1) linkV1.classList.toggle('is-on', !IS_V2);
 if (linkV2) linkV2.classList.toggle('is-on', IS_V2);
 
-setFlowStage('routes');
 paint();
 paintCardNav();
 show(visibleRoutes()[0], true);

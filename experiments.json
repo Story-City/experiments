@@ -142,10 +142,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=35&edition=v2",
+    "path": "find-route/?v=36&edition=v2",
     "area": "map",
     "title": "Find a route near you",
-    "what": "V2: Convenient · Best landmarks · Happy medium. Before/After = real Starting a Story + navigate-to-start. V1 still switchable.",
+    "what": "V2 cards: Convenient · Best landmarks · Happy medium. V1 switch at top. Many-locations debug. No before/after shell.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
