@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Feature map: the brief</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+document.write(`<link rel="stylesheet" href="map2.css${CACHE_V}"><link rel="stylesheet" href="brief.css${CACHE_V}">`);
+</script>
+</head>
+<body class="brief">
+<main>
+  <p class="kicker">Feature map · research and proposal · Dec 7, 2026</p>
+  <h1>One list of features, seen five ways</h1>
+  <p class="lede">How other teams map their features, what that means for ours, and a new structure that holds everything the app has today and everything planned.</p>
+  <nav class="views" id="views" aria-label="Open a view"></nav>
+
+  <section>
+    <h2>The short answer</h2>
+    <ol class="answer">
+      <li><strong>Make the feature the unit, not the task.</strong> Today the map only shows things that have an open task, so a finished feature vanishes and a planned one with no task never appears. The new list holds <span data-n="features"></span> features whether or not anyone is working on them.</li>
+      <li><strong>Give every task one home.</strong> One feature per task, always. Something that appears in a second place gets a "shows up on" mark, not a copy. That is the answer to "is gems-on-the-map a Map thing or a Gems thing": it lives in Gems and shows up on Map.</li>
+      <li><strong>Say where each feature stands in one word.</strong> Live, Building, Designed, Idea or Parked. Today <span data-n="live"></span> are live and <span data-n="planned"></span> are planned in some form.</li>
+      <li><strong>Work in an outline; keep the mind map as the picture.</strong> None of the 20 public feature maps I found uses a mind map as the working tool. They use a list or table, because lists are faster to scan, search and edit once there are more than a few dozen items.</li>
+      <li><strong>Use different views for different questions.</strong> The same list, shown as an outline, a board, a grid, a tree and a town. Edit in any of them and the others follow.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What gets in the way today</h2>
+    <ul class="plain">
+      <li><strong>Two competing trees.</strong> By page and By feature are equal, so every task needs two decisions and nobody is sure which one is "the" map.</li>
+      <li><strong>Groups that are not things.</strong> "First run" holds 48 tasks because it is a stage, not a page. "Behind the scenes" and "Across the app" are catch-alls: auto-placement, creator tools and team tooling share one bucket.</li>
+      <li><strong>Feature names describe piles of tasks.</strong> "Gems, fog and challenges" is three features. Fog and challenges have no place of their own, so their tasks hide inside Gems.</li>
+      <li><strong>No sense of what exists.</strong> You cannot tell from the map that search and streaks are live, that the Map tab is hidden in 5.0.0, or that nothing in Gems has shipped.</li>
+      <li><strong>It is wide.</strong> 170 leaves in a mind map means panning. On a phone it is mostly scrolling sideways.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What other teams do</h2>
+    <p>Twenty public examples, read on Dec 7. The eight most useful for us:</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Who</th><th>How they group</th><th>Worth copying</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://handbook.gitlab.com/handbook/product/categories/" target="_blank" rel="noopener">GitLab product categories</a></td><td>Stages of the user's journey, then categories, each with a maturity word</td><td>The map is generated from one data file. A maturity word per feature, separate from task status.</td></tr>
+        <tr><td><a href="https://github.com/microsoft/vscode/wiki/Feature-Areas" target="_blank" rel="noopener">VS Code feature areas</a></td><td>26 areas, sub-areas for only 5 of them</td><td>Two levels by default. Split a group only when it gets too big. Every issue must carry one area.</td></tr>
+        <tr><td><a href="https://firefox-source-docs.mozilla.org/bug-mgmt/policies/triage-bugzilla.html" target="_blank" rel="noopener">Firefox components</a></td><td>Product, then component; one owner each</td><td>A "General" bucket that must be emptied within a week. One named owner per component.</td></tr>
+        <tr><td><a href="https://linear.app/docs/conceptual-model" target="_blank" rel="noopener">Linear</a></td><td>Initiative, project, issue</td><td>An issue belongs to one project, with labels for anything that cuts across. It suggests likely duplicates while you type.</td></tr>
+        <tr><td><a href="https://support.productboard.com/hc/en-us/articles/360058212253" target="_blank" rel="noopener">Productboard</a></td><td>Product, component, feature, subfeature</td><td>"Build the hierarchy before adding ideas, so every idea has a place."</td></tr>
+        <tr><td><a href="https://www.atlassian.com/software/jira/product-discovery/guides/views/overview" target="_blank" rel="noopener">Jira Product Discovery</a></td><td>One list of ideas, four views</td><td>Same records as a list, a matrix, a board and a timeline. The feature shows its linked tasks and their progress.</td></tr>
+        <tr><td><a href="https://basecamp.com/shapeup/3.3-chapter-12" target="_blank" rel="noopener">Basecamp, Shape Up</a></td><td>Scopes: slices that can be finished on their own</td><td>The test for good groups: "new tasks have an obvious home". Grab-bag groups fail it.</td></tr>
+        <tr><td><a href="https://community.spotify.com/t5/Spotify-Answers/Idea-Exchange-Guidelines-How-does-my-feedback-reach-Spotify/ta-p/5171177" target="_blank" rel="noopener">Spotify Idea Exchange</a></td><td>Flat list with four statuses</td><td>"Not Right Now" as an honest parking word, so parked ideas stay findable and are not filed again.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">I found no public feature tree from a consumer walking or game app (Spotify, Duolingo, Strava, Niantic). What they publish is narrower: idea lists and known-issue lists.</p>
+    <h3>What the research on layout says</h3>
+    <ul class="plain">
+      <li><strong>Overview first, then zoom and filter, then details.</strong> The areas alone should fit one screen; everything else opens on demand (<a href="https://www.cs.umd.edu/~ben/papers/Shneiderman1996eyes.pdf" target="_blank" rel="noopener">Shneiderman</a>).</li>
+      <li><strong>A mind map cannot show an item in two places.</strong> It is a strict tree. A grid or labelled links can (<a href="https://www.nngroup.com/articles/cognitive-mind-concept/" target="_blank" rel="noopener">Nielsen Norman Group</a>).</li>
+      <li><strong>Pick one home, link the second.</strong> Taxonomy practice allows a second parent sparingly, with one marked primary (<a href="https://www.nngroup.com/articles/flat-vs-deep-hierarchy/" target="_blank" rel="noopener">NN/g</a>, Hedden). People also find things faster in one place than through tags (Bergman, 2013; from a summary, not the paper).</li>
+      <li><strong>Treemaps look good and navigate badly.</strong> Slowest and least liked in a controlled study (<a href="https://arxiv.org/abs/1908.01277" target="_blank" rel="noopener">Woodburn and others, 2019</a>). Fine as a poster, not as the tool.</li>
+      <li><strong>Test the groups, cheaply.</strong> Give five teammates ten real task titles and ask where each belongs. Where they disagree is where duplicates come from (<a href="https://www.nngroup.com/articles/tree-testing/" target="_blank" rel="noopener">tree testing</a>).</li>
+    </ul>
+    <p class="note">No study compares a mind map with an outline for a product team's feature list specifically. These findings are carried over from research on hierarchies and site structure.</p>
+  </section>
+
+  <section>
+    <h2>The proposed structure</h2>
+    <p><span data-n="areas"></span> areas in the order a player meets them. Your eight are all here under your names; five are added for what your list left out (marked "added"). Each feature has a state and its open tasks. Everything can be renamed, moved or re-stated on the map.</p>
+    <div id="structure"></div>
+    <h3>Rules that keep it tidy</h3>
+    <ul class="plain">
+      <li><strong>One home per task.</strong> A new task with no feature lands in "Needs a home" at the bottom of the Outline, to be sorted within the week.</li>
+      <li><strong>Two levels, a third only when needed.</strong> Map modes is the one place with three (Steps, Path, Hunt). Split a feature when it passes about 20 tasks.</li>
+      <li><strong>Name features the way a player would.</strong> "Hunt mode", "Story overview", "The create button". If the name is a pile of work ("visual pass", "review"), it is a task, not a feature.</li>
+      <li><strong>State is about the app, not the work.</strong> Live means a player can use it today. A live feature can still have ten open tasks.</li>
+      <li><strong>Park, don't delete.</strong> A dropped idea stays as Parked so nobody files it again.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Five views, one list</h2>
+    <div class="scroll"><table id="lensTable">
+      <thead><tr><th>View</th><th>The question it answers</th><th>Use it for</th></tr></thead>
+      <tbody>
+        <tr><td><a href="./?v=outline">Outline</a> <span class="chip state s-live">Recommended default</span></td><td>Where does this go, and is it already filed?</td><td>Everyday work: search, file, tidy, drag things around. Works on a phone.</td></tr>
+        <tr><td><a href="./?v=board">Board</a></td><td>What do we have, what is being built, what is only planned?</td><td>Planning and status. Drag a card to change where a feature stands.</td></tr>
+        <tr><td><a href="./?v=grid">Grid</a></td><td>Where in the app does each feature show up? Where is work piling up?</td><td>Things that cut across: gems on the map, steps in the FTUE.</td></tr>
+        <tr><td><a href="./?v=tree">Tree</a></td><td>What is the whole shape?</td><td>The picture to show people. The mind map look, drawn from the same list.</td></tr>
+        <tr><td><a href="./?v=city">City</a></td><td>How much of the plan is real yet?</td><td>A one-screen poster. Fog covers what is not built; clear it a stage at a time.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">The <a href="./">first version of the map</a> (V1) is unchanged. Edits made there (your renames, Story overview inside Stories) stay there; the new views start from the structure above.</p>
+  </section>
+
+  <section id="newer">
+    <h2>Newer ways to organise information</h2>
+    <div id="innovative"></div>
+  </section>
+
+  <section>
+    <h2>Calls I made that you may want to change</h2>
+    <ul class="plain" id="calls"></ul>
+  </section>
+
+  <section>
+    <h2>Decisions for you</h2>
+    <ol class="decisions" id="decisions"></ol>
+  </section>
+
+  <p class="foot2">Sources and working notes: <code>docs/feature-map-research.md</code>. Built from Notion tasks pulled <span data-n="pulled"></span>, the 5.0.0 app code, and the notes in <code>docs/</code>.</p>
+</main>
+<script type="module">import(`./brief.js${window.CACHE_V}`);</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+/* Board: a column per state, a lane per area. Colours come from map2.css tokens through --c and --c-bg. */
+#m2[data-lens="board"] .stage2 { display: flex; flex-direction: column; gap: 10px; overflow: hidden; padding-bottom: 14px; --bd-label: 136px; }
+
+.bd-sum { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; flex: none; }
+.bd-key { margin: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.bd-key b { color: var(--c); font-size: 13.5px; }
+.bd-bar { flex: 1 1 200px; display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; }
+.bd-bar i { background: var(--c); min-width: 4px; }
+.bd-tabs { flex: none; }
+.bd-tabs:empty { display: none; }
+
+.bd-scroll { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 12px; isolation: isolate; overscroll-behavior: contain; }
+.bd-scroll > .empty { margin: 0; }
+.bd-grid { display: grid; min-width: 960px; margin-bottom: -1px; }
+.bd-corner, .bd-col { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); }
+.bd-corner { left: 0; z-index: 3; background: var(--card); }
+.bd-col { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 2px 8px; padding: 8px 10px; background: var(--c-bg); border-left: 1px solid var(--line); }
+.bd-col-name { font-weight: 800; font-size: 14px; color: var(--c); }
+.bd-col .count { background: var(--card); }
+.bd-hint { flex-basis: 100%; font-size: 11.5px; line-height: 1.3; color: var(--ink); opacity: .72; text-wrap: balance; }
+
+.bd-lane { position: sticky; left: 0; z-index: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px; background: var(--card); border-bottom: 1px solid var(--line); cursor: pointer; }
+.bd-area-name { font-weight: 800; font-size: 13.5px; line-height: 1.2; text-wrap: balance; }
+.bd-area-count { font-size: 11.5px; color: var(--muted); }
+.bd-cell { padding: 6px; min-height: 48px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); }
+.bd-cell:empty { align-content: center; }
+.bd-cell:empty::after { content: ""; grid-column: 1 / -1; place-self: center; width: 5px; height: 5px; border-radius: 50%; background: var(--dots); }
+.bd-note { grid-column: 2 / -1; display: flex; align-items: center; padding: 10px; font-size: 12.5px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); }
+
+.bd-cards { display: grid; grid-template-columns: repeat(var(--across, 2), minmax(0, 1fr)); gap: 6px; align-content: start; align-items: start; }
+.bd-card { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 3px 6px; padding: 8px 8px 8px 7px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 8px; box-shadow: var(--shadow); font-size: 12.5px; line-height: 1.25; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.bd-card:hover { background: color-mix(in srgb, var(--ink) 3%, var(--card)); }
+.bd-kicker { flex-basis: 100%; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.bd-name { flex: 1 1 0; min-width: min-content; max-width: 100%; font-weight: 600; overflow-wrap: break-word; text-wrap: balance; }
+.bd-card .count { margin-left: auto; }
+.bd-chips { flex: 1 1 100%; flex-wrap: wrap; }
+
+.bd-list { display: flex; flex-direction: column; gap: 8px; }
+.bd-area { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 2px 8px 8px; }
+.bd-area.none { background: none; border-style: dashed; padding-bottom: 2px; }
+.bd-area-head { display: flex; align-items: center; gap: 8px; min-height: 38px; cursor: pointer; }
+.bd-area-head .bd-area-count { margin-left: auto; flex: none; }
+.bd-area.none .bd-area-name { font-weight: 600; color: var(--muted); }
+.bd-area .bd-note { padding: 0 0 8px; border: 0; min-height: 32px; }
+.bd-sub { display: inline-block; margin: 6px 0 5px; }
+.bd-sub:first-of-type { margin-top: 0; }
+
+@media (max-width: 700px) {
+  #m2[data-lens="board"] .stage2 { gap: 8px; padding-bottom: 10px; }
+  .bd-key { display: none; }
+  .bd-bar { height: 8px; }
+  .bd-tabs { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .bd-tabs .statebtn { flex: none; height: 34px; padding: 4px 12px; }
+  .bd-scroll { border: 0; border-radius: 0; }
+  .bd-card { min-height: 38px; }
+}

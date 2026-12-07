@@ -1,0 +1,20 @@
+// The "newer ways to organise information" section of the brief: [name, what it is, how it applies here, link, link text].
+export const INNOVATIVE = [
+  ['A "file a task" box that shows similar tasks first.', 'Type what the task is about; see the feature it belongs to and the open tasks that look like it before anything is filed. Linear does this while you type.', 'Built: the File a task button on every view. It matches on feature nicknames too, so "paywall" or "onboarding" finds the right home.', 'https://linear.app/changelog/2023-08-03-similar-issues', 'Linear'],
+  ['Fog over what is not built.', 'A fixed map of districts where clear means live and fog means planned. Fog of World does this for places you have walked.', 'Built: the City view. It is the app’s own idea turned on the product, and it shows at a glance that nothing in Gems has shipped.', 'https://fogofworld.app/', 'Fog of World'],
+  ['Growth stages with a picture, plus a plain status table.', 'Digital gardens mark notes as seedling, budding or evergreen; design systems publish a status page per component.', 'Here: an outline gem for an idea, a rough gem for designed, a cut gem for building, a polished gem for live. The Board is the plain table; the gem icons would be Victoria’s call.', 'https://maggieappleton.com/garden-history', 'Digital gardens'],
+  ['Three fixed zoom levels.', 'Areas, then features, then tasks, with the layout staying put as you zoom so you never lose your place.', 'Partly built: the Outline opens on areas only and has Show features and Expand all. A pinch-to-zoom version of the Tree would be the next step.', 'https://learn.microsoft.com/en-us/windows/apps/design/controls/semantic-zoom', 'Semantic zoom'],
+  ['A radar snapshot per release.', 'Thoughtworks plots items on rings from "adopt" to "hold"; there is a free static page that draws one from a list.', 'Here: rings for Live, Building, Designed and Idea, one wedge per area, saved each release to show what moved. Good for sharing, weak for finding.', 'https://github.com/zalando/tech-radar', 'Zalando’s open radar'],
+  ['"Also appears in" chips instead of copies.', 'Workflowy mirrors and Obsidian links show one item in many places while it lives in one.', 'Built: every feature has a "Shows up on" list, and the Grid is that list drawn as a table.', 'https://community.workflowy.com/t/mirrors/1645', 'Workflowy mirrors'],
+  ['A quest log and a codex.', 'Games split what you are doing now (quests) from what exists in the world (the codex).', 'Here: tasks are quests, features are codex cards. Worth trying if the team wants the map to feel like the app.', '', ''],
+  ['A tree test built into the tool.', 'Show someone a task title and the bare list of areas, and record where they click.', 'Not pretty, but it is the only idea here that proves a re-organisation works. Ten task titles, five teammates, ten minutes.', 'https://www.nngroup.com/articles/tree-testing/', 'Tree testing'],
+];
+
+export const GIMMICKS = [
+  ['The whole-graph view.', 'People who use Obsidian mostly say the full graph is hard to act on and switch it off; the one-step "what links here" view gets the credit.'],
+  ['3D cities and maps.', 'In a controlled comparison people preferred 3D and were no faster with it, and got slower as depth increased. Flat districts do the same job.'],
+  ['A subway map as the index.', 'I found none used as a working product map, only posters and slide templates. Lines are useful for three or four player journeys, not for 87 features.'],
+  ['A branching tech tree.', 'Duolingo replaced its tree with a single path because people could not tell what to do next.'],
+  ['An AI-clustered map of tasks.', 'Tools like this are built for thousands of items. At 170 tasks it is a one-off audit for mis-filed tasks, not a view.'],
+  ['An infinite canvas as the source of truth.', 'Spatial memory helps the person who arranged it, not the teammate who opens it later. Good for a workshop, then put the result back in the list.'],
+];

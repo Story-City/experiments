@@ -4,7 +4,7 @@
     "path": "feature-map/",
     "area": "design",
     "title": "Feature map",
-    "what": "Find the feature before you file a design task. A mind map of 174 open app tasks from Notion, switchable By page or By feature, with likely duplicates flagged (e.g. 7 tasks on choosing a step goal). Search, filter (P1, decisions, duplicates, stale, blocked), and set priority, status, owner and decision-needed on any task or feature; flags save for everyone.",
+    "what": "Find the feature before you file a design task. V1: a mind map of open app tasks, by page or by feature. V2 onward (switch inside): one organised list of 87 features in 13 areas, each marked Live, Building, Designed, Idea or Parked, with every open task under one feature. See it as an Outline, Board, Grid, Tree or City (fog over what isn't built), and use File a task to see similar tasks first. Includes a research brief on how other teams map features.",
     "author": "melissa",
     "authorName": "Melissa",
     "date": "2026-12",

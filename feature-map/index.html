@@ -8,10 +8,16 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
 <script>
 window.CACHE_V = '?v=' + Date.now();
-document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
+// ?v=outline | board | grid | tree | city shows the organised map (V2 onward); anything else is the V1 mind map.
+window.FM_LENS = ['outline', 'board', 'grid', 'tree', 'city'].find((l) => l === new URLSearchParams(location.search).get('v')) || '';
+document.write(`<link rel="stylesheet" href="${FM_LENS ? 'map2' : 'app'}.css${CACHE_V}">`);
 </script>
 </head>
 <body>
+<div id="m2" hidden></div>
+<aside class="panel2" id="panel2" hidden aria-live="polite"></aside>
+<div class="toast2" id="toast2" hidden></div>
+<div id="v1">
 <header class="top">
   <div class="title">
     <h1 id="title">Feature map</h1>
@@ -56,9 +62,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </aside>
 <aside class="panel" id="panel" hidden aria-live="polite"></aside>
 <div class="toast" id="toast" hidden></div>
-<script type="module">import(`./app.js${window.CACHE_V}`);</script>
+</div>
+<script type="module">
+if (window.FM_LENS) { document.getElementById('v1').remove(); import(`./${window.FM_LENS}.js${window.CACHE_V}`).catch(() => location.replace('?v=outline')); }
+else { document.getElementById('m2').remove(); document.getElementById('panel2').remove(); document.getElementById('toast2').remove(); import(`./app.js${window.CACHE_V}`); }
+</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "feature-map", "versions": [{"id": "v1", "label": "V1", "note": "Mind map of open app tasks, by page or by feature, with duplicates flagged.", "url": ""}]};</script>
+<script>window.SC_VERSIONS = {"slug":"feature-map","versions":[{"id":"v1","label":"V1","note":"Mind map of open app tasks, by page or by feature, with duplicates flagged.","url":""},{"id":"v2","label":"V2","note":"Outline. The organised map: 87 features in 13 areas, each with a state, and one home per task. Best for finding, filing and tidying.","url":"?v=outline"},{"id":"v3","label":"V3","note":"Board. The same list by state: what is live, building, designed, an idea or parked.","url":"?v=board"},{"id":"v4","label":"V4","note":"Grid. Features down the side, places in the app across the top.","url":"?v=grid"},{"id":"v5","label":"V5","note":"Tree. The same structure as a mind map, for showing people.","url":"?v=tree"},{"id":"v6","label":"V6","note":"City. The product as a town, with fog over what is not built yet.","url":"?v=city"}]};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 </body>
