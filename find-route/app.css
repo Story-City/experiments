@@ -797,3 +797,5 @@ html.is-embed .fls-float { display: none !important; }
 .story-pick select { min-height: 32px; max-width: 260px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: #241b46; color: #fff; font: inherit; font-size: 14px; font-weight: 700; }
 .story-stats { flex: 1 1 100%; order: 9; margin: 0; color: rgba(255,255,255,.7); font-size: 13px; font-weight: 700; }
 html.is-embed .top-bar { display: none; }
+
+.pin.is-place.is-other { opacity: .55; transform: scale(.8); }

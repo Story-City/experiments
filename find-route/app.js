@@ -135,8 +135,16 @@ const EDGE_PAD = 8;
 const START_GAP = { close: 3, admin: 9, match: 11, balanced: 7 };
 const TURN = Math.PI / 3;
 
+const PLACE_GAP = { close: 5, admin: 16 };
+
 function storyRoute(base, story) {
   const rand = rng(base.seed * 7 + story.id.length * 13);
+  if (story.onePlace) {
+    const a = -Math.PI / 2 + (rand() - 0.5) * TURN * 2;
+    const gap = PLACE_GAP[base.key] || PLACE_GAP.admin;
+    const place = [Math.round((base.you[0] + Math.cos(a) * gap) * 10) / 10, Math.round((base.you[1] + Math.sin(a) * gap) * 10) / 10];
+    return { ...base, stops: [place], fork: place, time: `${story.mins} min`, tooBig: false };
+  }
   const legs = Math.max(1, story.stops);
   let leg = Math.max(MIN_LEG, (story.km / MAP_KM) * 100 / legs);
   const angle0 = rand() * Math.PI * 2;
@@ -186,15 +194,21 @@ function useStory(id) {
     const sample = SAMPLE_ROUTES[i];
     Object.assign(r, story ? storyRoute(sample, story) : { ...sample, tooBig: false });
   });
+  document.querySelector('.head h1').textContent = story?.onePlace ? story.onePlace.heading : 'Find a route near you';
   const stats = document.getElementById('storyStats');
   if (stats) {
     stats.textContent = story
-      ? `${story.badge} · ${story.stops} ${story.stops === 1 ? 'stop' : 'stops'} · ${story.endings} ${story.endings === 1 ? 'ending' : 'endings'} · ${story.time} · about ${story.km} km${story.guess ? ' (some numbers estimated)' : ''}${ROUTES.some((r) => r.tooBig) ? ' · drawn smaller to fit the map' : ''}`
+      ? `${story.badge} · ${story.onePlace ? 'played at one place' : `${story.stops} ${story.stops === 1 ? 'stop' : 'stops'}`} · ${story.endings} ${story.endings === 1 ? 'ending' : 'endings'} · ${story.time} · ${story.onePlace ? 'no route' : `stops up to ${story.km} km apart in a straight line`}${story.guess ? ' (some numbers estimated)' : ''}${ROUTES.some((r) => r.tooBig) ? ' · drawn smaller to fit the map' : ''}`
       : 'Hand-drawn sample routes, all 30–45 min.';
   }
 }
 
+function onePlace() {
+  return STORIES.find((st) => st.id === dbg.story)?.onePlace || null;
+}
+
 function visibleRoutes() {
+  if (onePlace()) return ROUTES.filter((r) => r.key === 'close' || (r.key === 'admin' && dbg.ourPick === 'yes'));
   if (dbg.copy !== 'melissa') return ROUTES.filter((r) => r.key !== 'balanced');
   const order = MELISSA_ORDER[dbg.ourPick] || MELISSA_ORDER.yes;
   return order.map((key) => ROUTES.find((r) => r.key === key));
@@ -265,6 +279,7 @@ const I_ROUTE = ico('<g fill="none" stroke="currentColor" stroke-linecap="round"
 const I_NEAR_ME = ico('<path fill="currentColor" d="M21 3L3 10.53v.97l6.84 2.66L12.5 21h.96z"/>');
 const I_NEAR_ARC = ico('<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 17c2.2-5.2 4.2-7 7-7s4.8 1.8 7 7"/><circle cx="5" cy="17" r="2.2" fill="currentColor"/><circle cx="19" cy="17" r="2.2" fill="currentColor"/>');
 const START_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#61c247" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><circle cx="12" cy="11" r="3.6" fill="#fff"/></svg>';
+const PLACE_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><rect x="7.2" y="6.2" width="9.6" height="10.4" rx="1.6" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="12.2" r="2.8" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M8.9 8.1h1.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>';
 const END_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><g transform="translate(12.8 12) rotate(-18) scale(.44) translate(-12 -14.5)"><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M4 27V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></g></svg>';
 const END_PIN_FILLED = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><g transform="translate(12.8 12) rotate(-18) scale(.44) translate(-12 -14.5)"><path fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="1.4" d="M4 4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528z"/><path fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.6" d="M4 27V4"/></g></svg>';
 const SOLID_FLAG = '<svg viewBox="-12 1 32 22.4" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round" d="M4 4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528z"/><path fill="none" stroke="#170c35" stroke-opacity=".45" stroke-linecap="round" stroke-width="3.6" d="M4 22V4"/><path fill="none" stroke="#1e9eeb" stroke-linecap="round" stroke-width="2.4" d="M4 22V4"/></svg>';
@@ -637,6 +652,13 @@ function softenAreaCorners(ring, mode) {
 }
 
 function markFor(route) {
+  const place = onePlace();
+  if (place) {
+    const pick = route.key === 'admin';
+    const words = pick ? place.pick : place.nearest;
+    const icon = pick ? (CERT_MARKS[dbg.certIcon] || CERT_MARKS.badge) : (NEAR_MARKS[dbg.nearIcon] || NEAR_MARKS.distance);
+    return { color: pick ? '#009eff' : '#8af0c8', icon: icon.icon, kind: icon.kind, label: words.title, desc: words.desc };
+  }
   const writing = dbg.copy === 'writing';
   if (dbg.copy === 'melissa' && !route.melissaBase) {
     const words = COPY.melissa[route.key];
@@ -675,8 +697,27 @@ function markFor(route) {
   };
 }
 
+function showPlace(route, fit) {
+  const place = route.stops[0];
+  const youPt = route.you;
+  const defs = $('route').querySelector('defs');
+  $('route').innerHTML = defs ? defs.outerHTML : '';
+  const markers = [{ x: place[0], y: place[1], role: 'place' }];
+  drawn = { main: [], fork: null, pins: [place], markers, ring: null, area: 'off', away: dbg.awayLink && dbg.you !== 'off' ? { you: youPt, start: place, label: route.away } : null };
+  applyLook();
+  $('pins').classList.toggle('is-tips', false);
+  $('pins').innerHTML = visibleRoutes().map((r) => `<span class="pin is-start is-place${r === route ? '' : ' is-other'}" style="left:${r.stops[0][0]}%;top:${r.stops[0][1]}%">${PLACE_PIN}</span>`).join('');
+  $('you').hidden = dbg.you === 'off';
+  $('you').style.left = `${youPt[0]}%`;
+  $('you').style.top = `${youPt[1]}%`;
+  paintAwayOverlay();
+  $('fog').hidden = true;
+  if (fit) frameRoute(route);
+}
+
 function show(route, fit = true) {
   active = route;
+  if (onePlace()) { showPlace(route, fit); return; }
   const main = chain(route.stops, route.seed);
   const forkAt = main[Math.floor(main.length * 0.62)] || route.stops[0];
   const fork = dbg.fork ? street(forkAt, route.fork, rng(route.seed + 90)) : null;
@@ -823,7 +864,7 @@ function card(route) {
   const travel = dbg.travel === 'on'
     ? `<p class="travel${chipsOn ? ' is-chips' : ''}${chipsOn && dbg.chipCaps === 'caps' ? ' is-caps' : ''}${chipsOn && dbg.chipAlign === 'text' ? ' is-text-lined' : ''}">${chip(`<span class="${awayCls}">${chipsOn ? '' : LOC}${awayText}</span>`)}${chip(`<span class="${timeCls}">${chipsOn ? '' : CLOCK}${walkLabel(route.time)}</span>`)}</p>`
     : '';
-  const oneLiner = (route.key === 'match' || dbg.copy === 'melissa') && mark.desc ? mark.desc : words.desc;
+  const oneLiner = (route.key === 'match' || dbg.copy === 'melissa' || onePlace()) && mark.desc ? mark.desc : words.desc;
   const desc = dbg.cardDesc === 'on' ? `<p class="desc">${oneLiner}</p>` : '';
   const markBlock = dbg.cardMark === 'corner' ? '' : markRow;
   const timesFirst = dbg.cardOrder === 'timesFirst';
@@ -837,7 +878,7 @@ function card(route) {
       </div>
       <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
     </div>
-    <button type="button" class="use" data-act="use">Use This Route</button>
+    <button type="button" class="use" data-act="use">${onePlace() ? 'Go Here' : 'Use This Route'}</button>
   </article>`;
 }
 
@@ -984,7 +1025,7 @@ function frameRoute(route) {
   const own = routeBounds(route, w, h, true);
   const z = dbg.mapZoom === 'each'
     ? fitZ(own)
-    : Math.min(...(dbg.story ? SAMPLE_ROUTES : visibleRoutes()).map((r) => fitZ(routeBounds(r, w, h, false))));
+    : Math.min(...[...visibleRoutes(), ...(onePlace() ? SAMPLE_ROUTES : [])].map((r) => fitZ(routeBounds(r, w, h, false))));
   view.z = Math.min(Z_MAX, Math.max(Z_MIN, z));
   view.x = w / 2 - ((own.minX + own.maxX) / 2) * view.z;
   view.y = (top + bottom) / 2 - ((own.minY + own.maxY) / 2) * view.z;

@@ -1,5 +1,5 @@
 // The 22 real stories from Melissa's everyday-app research (reports/everyday-app/stories.json, public story API, 4 Nov 2026).
-// stops = places walked to in one playthrough; km = straight-line distance between those stops; mins = middle of the time range.
+// stops = places walked to in one playthrough; km = widest straight-line spread of those stops (the walk itself is longer); mins = middle of the time range.
 // guess: true marks numbers the research could not pull from the API (estimated from the script or description).
 export const STORIES = [
   { id: 'summons', title: 'The Summons', badge: 'Play Anywhere', stops: 2, km: 0.3, time: '5–15 min', mins: 10, endings: 3, guess: true },
@@ -11,7 +11,15 @@ export const STORIES = [
   { id: 'spy', title: 'Spy Academy', badge: 'Plays Near You', stops: 7, km: 0.85, time: '45–60 min', mins: 52, endings: 2 },
   { id: 'pirate', title: 'Pirate Captain', badge: 'Plays Near You', stops: 5, km: 1.05, time: '45–60 min', mins: 52, endings: 12 },
   { id: 'barista', title: 'Tips From Your Barista', badge: 'Plays Near You', stops: 1, km: 0.3, time: '15–20 min an episode', mins: 18, endings: 23, guess: true },
-  { id: 'laundromat', title: 'Dictators Laundromat', badge: 'Play Anywhere', stops: 1, km: 0, time: '20–30 min', mins: 25, endings: 4 },
+  {
+    id: 'laundromat', title: 'Dictators Laundromat', badge: 'Play Anywhere', stops: 1, km: 0, time: '20–30 min', mins: 25, endings: 4,
+    // Played in place at one laundromat, so there is no route: just where to go.
+    onePlace: {
+      heading: 'Find a laundromat near you',
+      nearest: { title: 'Nearest laundromat', desc: 'The closest one to you.' },
+      pick: { title: 'Our Pick', desc: 'A laundromat with character, picked by the Story City team.' },
+    },
+  },
   { id: 'omicron', title: 'The Omicron', badge: 'Play Anywhere', stops: 8, km: 3.75, time: '60–105 min', mins: 82, endings: 5, guess: true },
   { id: 'coronet', title: 'The Coronet Caper', badge: 'Local Original', stops: 7, km: 1.1, time: '45–60 min', mins: 52, endings: 4 },
   { id: 'dragons', title: 'Dragons in the Park Scavenger Hunt', badge: 'Local Original', stops: 17, km: 1.7, time: '50 min', mins: 50, endings: 1 },
