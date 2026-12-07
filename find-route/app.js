@@ -1,10 +1,11 @@
-// find-route V2 cards + many-locations v38
+// find-route V2 cards + many-locations v39
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
 const Z_MAX = 2.8;
-const MANY_LOCATIONS_COUNT = 12;
+const MANY_LOCATIONS_COUNT = 15;
+const ENDING_CAP = 5;
 const EDITION = new URLSearchParams(location.search).get('edition') === 'v2' ? 'v2' : 'v1';
 const IS_V2 = EDITION === 'v2';
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
@@ -144,6 +145,7 @@ const SAMPLE_ROUTES = ROUTES.map((r) => ({ ...r, stops: r.stops.map((p) => [...p
 // The map image is about this wide in real life, so a story's distance can be drawn to scale.
 const MAP_KM = 1.5;
 const MAX_ROUTE_SPAN = 80;
+const FIT_SPAN = 62;
 const MIN_LEG = 2;
 const EDGE_PAD = 8;
 const START_GAP = { close: 3, admin: 9, match: 11, balanced: 7 };
@@ -151,13 +153,39 @@ const TURN = Math.PI / 3;
 
 const PLACE_GAP = { close: 5, admin: 16 };
 
+function endingCountFor(story) {
+  if (!story || story.onePlace) return 1;
+  return Math.min(ENDING_CAP, Math.max(1, story.endings || ENDING_CAP));
+}
+
+function makeForks(pts, seed, count) {
+  const rand = rng(seed + 90);
+  const round = (v) => Math.round(v * 10) / 10;
+  const prev = pts[pts.length - 2] || pts[0];
+  const last = pts[pts.length - 1] || pts[0];
+  const base = Math.atan2(last[1] - prev[1], last[0] - prev[0]);
+  const len = Math.max(MIN_LEG, Math.hypot(last[0] - prev[0], last[1] - prev[1]));
+  const forks = [];
+  for (let i = 0; i < count; i += 1) {
+    const side = i % 2 === 0 ? 1 : -1;
+    const spread = 0.55 + (i * 0.35) + (rand() - 0.5) * 0.25;
+    const turn = base + side * TURN * spread;
+    const reach = len * (0.85 + rand() * 0.45);
+    forks.push([
+      round(Math.max(EDGE_PAD, Math.min(100 - EDGE_PAD, prev[0] + Math.cos(turn) * reach))),
+      round(Math.max(EDGE_PAD, Math.min(100 - EDGE_PAD, prev[1] + Math.sin(turn) * reach))),
+    ]);
+  }
+  return forks;
+}
+
 function storyRoute(base, story) {
   const rand = rng(base.seed * 7 + story.id.length * 13);
   if (story.onePlace) {
     const a = -Math.PI / 2 + (rand() - 0.5) * TURN * 2;
     const gap = PLACE_GAP[base.key] || PLACE_GAP.admin;
     const place = [Math.round((base.you[0] + Math.cos(a) * gap) * 10) / 10, Math.round((base.you[1] + Math.sin(a) * gap) * 10) / 10];
-    return { ...base, stops: [place], fork: place, time: `${story.mins} min`, tooBig: false };
+    return { ...base, stops: [place], fork: place, forks: [place], time: `${story.mins} min`, tooBig: false };
   }
   const legs = Math.max(1, story.stops);
   let leg = Math.max(MIN_LEG, (story.km / MAP_KM) * 100 / legs);
@@ -193,12 +221,40 @@ function storyRoute(base, story) {
   const round = (v) => Math.round(v * 10) / 10;
   pts = pts.map(([x, y]) => [round(x + dx), round(y + dy)]);
   const you = [round(base.you[0] + dx), round(base.you[1] + dy)];
-  const prev = pts[pts.length - 2];
-  const last = pts[pts.length - 1];
-  const turn = Math.atan2(last[1] - prev[1], last[0] - prev[0]) + (rand() < 0.5 ? 1 : -1) * TURN * 1.4;
-  const len = Math.hypot(last[0] - prev[0], last[1] - prev[1]);
-  const fork = [round(prev[0] + Math.cos(turn) * len), round(prev[1] + Math.sin(turn) * len)];
-  return { ...base, stops: pts, fork, you, time: `${story.mins} min`, tooBig };
+  const forks = makeForks(pts, base.seed, endingCountFor(story));
+  return { ...base, stops: pts, fork: forks[0], forks, you, time: `${story.mins} min`, tooBig };
+}
+
+function routePoints(r) {
+  return [...(r.stops || []), ...(r.forks || (r.fork ? [r.fork] : [])), r.you].filter(Boolean);
+}
+
+// Keep relative sizes between cards, but fill the phone map so small stories are not a tiny scribble.
+function fitRoutesToMap() {
+  const pts = ROUTES.flatMap(routePoints);
+  if (pts.length < 2) return;
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const span = Math.max(maxX - minX, maxY - minY, 1);
+  if (span >= FIT_SPAN * 0.92) return;
+  const scale = FIT_SPAN / span;
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const round = (v) => Math.round(v * 10) / 10;
+  const mapPt = ([x, y]) => [
+    round(Math.max(EDGE_PAD, Math.min(100 - EDGE_PAD, cx + (x - cx) * scale))),
+    round(Math.max(EDGE_PAD, Math.min(100 - EDGE_PAD, cy + (y - cy) * scale))),
+  ];
+  for (const r of ROUTES) {
+    r.stops = r.stops.map(mapPt);
+    r.you = mapPt(r.you);
+    r.forks = (r.forks || (r.fork ? [r.fork] : [])).map(mapPt);
+    r.fork = r.forks[0] || r.fork;
+  }
 }
 
 function useStory(id) {
@@ -206,13 +262,18 @@ function useStory(id) {
   dbg.story = story ? story.id : '';
   ROUTES.forEach((r, i) => {
     const sample = SAMPLE_ROUTES[i];
-    Object.assign(r, story ? storyRoute(sample, story) : { ...sample, tooBig: false });
+    if (story) Object.assign(r, storyRoute(sample, story));
+    else {
+      const forks = makeForks(sample.stops, sample.seed, ENDING_CAP);
+      Object.assign(r, { ...sample, forks, fork: forks[0], tooBig: false });
+    }
   });
+  if (!story?.onePlace) fitRoutesToMap();
   document.querySelector('.head h1').textContent = story?.onePlace ? story.onePlace.heading : 'Find a route near you';
   const stats = document.getElementById('storyStats');
   if (stats) {
     stats.textContent = story
-      ? `${story.badge} · ${story.onePlace ? 'played at one place' : `${story.stops} ${story.stops === 1 ? 'stop' : 'stops'}`} · ${story.endings} ${story.endings === 1 ? 'ending' : 'endings'} · ${story.time} · ${story.onePlace ? 'no route' : `stops up to ${story.km} km apart in a straight line`}${story.guess ? ' (some numbers estimated)' : ''}${ROUTES.some((r) => r.tooBig) ? ' · drawn smaller to fit the map' : ''}`
+      ? `${story.badge} · ${story.onePlace ? 'played at one place' : `${story.stops} ${story.stops === 1 ? 'stop' : 'stops'}`} · ${story.endings} ${story.endings === 1 ? 'ending' : 'endings'} · ${story.time} · ${story.onePlace ? 'no route' : `stops up to ${story.km} km apart in a straight line`}${story.guess ? ' (some numbers estimated)' : ''}`
       : 'Hand-drawn sample routes, all 30–45 min.';
   }
 }
@@ -749,13 +810,19 @@ function showPlace(route, fit) {
   if (fit) frameRoute(route);
 }
 
+function routeForks(route) {
+  return route.forks || (route.fork ? [route.fork] : []);
+}
+
 function extraStops(route) {
   if (!dbg.manyLocations) return [];
   const rand = rng(route.seed + 401);
   const out = [];
   const base = route.stops.slice();
-  if (dbg.fork) base.push(route.fork);
-  for (let i = 0; i < MANY_LOCATIONS_COUNT; i += 1) {
+  if (dbg.fork) base.push(...routeForks(route));
+  // Best landmarks (second card) gets the full 15-location preview; others stay a bit lighter.
+  const count = route.key === 'match' ? MANY_LOCATIONS_COUNT : Math.max(8, Math.round(MANY_LOCATIONS_COUNT * 0.7));
+  for (let i = 0; i < count; i += 1) {
     const a = base[Math.floor(rand() * base.length)] || route.stops[0];
     const b = base[Math.floor(rand() * base.length)] || route.stops[route.stops.length - 1];
     out.push([
@@ -771,7 +838,8 @@ function show(route, fit = true) {
   if (onePlace()) { showPlace(route, fit); return; }
   const main = chain(route.stops, route.seed);
   const forkAt = main[Math.floor(main.length * 0.62)] || route.stops[0];
-  const fork = dbg.fork ? street(forkAt, route.fork, rng(route.seed + 90)) : null;
+  const ends = dbg.fork ? routeForks(route) : [];
+  const forks = ends.map((end, i) => street(forkAt, end, rng(route.seed + 90 + i * 17)));
   const lineOn = dbg.line !== 'off';
   const tone = ` tone-${dbg.lineColor}`;
   const dotted = dbg.line === 'dots' ? ' is-dotted' : '';
@@ -782,20 +850,20 @@ function show(route, fit = true) {
       if (dbg.stops === 'ends' && role === 'mid') return;
       markers.push({ x: p[0], y: p[1], role });
     });
-    if (dbg.fork) markers.push({ x: route.fork[0], y: route.fork[1], role: 'end' });
+    for (const end of ends) markers.push({ x: end[0], y: end[1], role: 'end' });
     if (dbg.manyLocations && dbg.stops !== 'ends') {
       for (const p of extraStops(route)) markers.push({ x: p[0], y: p[1], role: 'mid' });
     }
   }
   const areaPts = route.stops.slice();
-  if (dbg.fork) areaPts.push(route.fork);
+  if (dbg.fork) areaPts.push(...ends);
   const rawRing = dbg.area === 'loose' ? looseRing(areaPts, route.seed) : null;
   const ring = rawRing ? softenAreaCorners(rawRing, dbg.areaCorners) : null;
   const defs = $('route').querySelector('defs');
   const parts = [];
   if (dbg.area === 'tight' && usesWash()) {
     parts.push(`<polyline class="band" points="${attr(main)}"></polyline>`);
-    if (fork) parts.push(`<polyline class="band" points="${attr(fork)}"></polyline>`);
+    for (const fork of forks) parts.push(`<polyline class="band" points="${attr(fork)}"></polyline>`);
   }
   if (ring && usesWash()) {
     parts.push(`<polygon class="area-fill" points="${attr(ring)}"></polygon>`);
@@ -829,7 +897,7 @@ function show(route, fit = true) {
   }
   if (lineOn) {
     parts.push(`<polyline class="line${tone}${dotted}" points="${attr(main)}"></polyline>`);
-    if (fork) parts.push(`<polyline class="line${tone}${dotted}" points="${attr(fork)}"></polyline>`);
+    for (const fork of forks) parts.push(`<polyline class="line${tone}${dotted}" points="${attr(fork)}"></polyline>`);
   }
   const youPt = dbg.you === 'atStart' ? route.stops[0] : route.you;
   const startPt = route.stops[0];
@@ -838,7 +906,8 @@ function show(route, fit = true) {
   $('route').innerHTML = (defs ? defs.outerHTML : '') + parts.join('');
   drawn = {
     main,
-    fork,
+    fork: forks[0] || null,
+    forks,
     pins: markers.map((m) => [m.x, m.y]),
     markers,
     ring,
@@ -1049,10 +1118,10 @@ function zoomAt(clientX, clientY, nextZ) {
 function routeBounds(route, w, h, useDrawn) {
   let pts;
   if (useDrawn) {
-    pts = [...(drawn.ring || []), ...(drawn.main || []), ...(drawn.fork || []), ...route.stops, route.you];
+    pts = [...(drawn.ring || []), ...(drawn.main || []), ...(drawn.forks || []).flat(), ...(drawn.fork || []), ...route.stops, route.you];
   } else {
     const areaPts = route.stops.slice();
-    if (dbg.fork) areaPts.push(route.fork);
+    if (dbg.fork) areaPts.push(...routeForks(route));
     const ring = dbg.area === 'loose' ? looseRing(areaPts, route.seed) : [];
     pts = [...ring, ...chain(route.stops, route.seed), ...areaPts, route.you];
   }
@@ -1152,7 +1221,7 @@ function paintFog(now) {
       for (let i = 0; i < pts.length; i += 1) stamp(mp, (pts[i][0] / 100) * w, (pts[i][1] / 100) * h, radius);
     };
     walk(drawn.main);
-    if (drawn.fork) walk(drawn.fork);
+    for (const fork of (drawn.forks || (drawn.fork ? [drawn.fork] : []))) walk(fork);
   } else {
     const px = drawn.ring.map(([x, y]) => [(x / 100) * w, (y / 100) * h]);
     mp.beginPath();

@@ -18,8 +18,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <body>
   <div class="top-bar" data-settings-kit>
     <div class="edition-switch" role="group" aria-label="Version">
-      <a class="edition-link" id="linkV1" href="?v=38">V1</a>
-      <a class="edition-link" id="linkV2" href="?v=38&edition=v2">V2</a>
+      <a class="edition-link" id="linkV1" href="?v=39">V1</a>
+      <a class="edition-link" id="linkV2" href="?v=39&edition=v2">V2</a>
     </div>
     <label class="story-pick">
       <span>Mock story size</span>
@@ -120,8 +120,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-our-pick="yes" aria-pressed="true">Our Pick nearby</button>
           <button type="button" data-our-pick="no" aria-pressed="false">No Our Pick</button>
         </div>
-        <div class="gh-toggle"><span>Many locations (12)</span><button type="button" class="gh-switch" id="dbgManyLoc" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
-        <p class="gh-note">Many locations drops about a dozen mid stops on the map so you can preview a busy placement.</p>
+        <div class="gh-toggle"><span>Many locations (15)</span><button type="button" class="gh-switch" id="dbgManyLoc" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+        <p class="gh-note">Many locations drops about 15 mid stops (full set on Best landmarks) so you can preview a busy placement.</p>
         <div class="gh-pick is-3" role="group" aria-label="Mark place">
           <button type="button" data-card-mark="row" aria-pressed="true">Mark row</button>
           <button type="button" data-card-mark="chip" aria-pressed="false">Chip</button>
@@ -244,7 +244,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="gh-toggle"><span>You-to-start minutes line</span><button type="button" class="gh-switch" id="dbgAwayLink" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <p class="gh-note">Line and minutes keep the same on-screen weight when you zoom. Hide anytime.</p>
         <h3 class="rail-sub">Endings</h3>
-        <div class="gh-toggle"><span>Multiple endings</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
+        <div class="gh-toggle"><span>Multiple endings (up to 5)</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
+        <p class="gh-note">Uses the story’s ending count from the lab list, capped at five potential endings on the map.</p>
         <div class="gh-pick" role="group" aria-label="End pin">
           <button type="button" data-end-pin="flag" aria-pressed="true">Flag pin</button>
           <button type="button" data-end-pin="flagFilled" aria-pressed="false">Flag pin, filled flag</button>
@@ -384,7 +385,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=38"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium (balance). Double-click to star defaults.", "url": "?v=38&edition=v2"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=39"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium. Bigger map cover, 15 locations, up to 5 endings.", "url": "?v=39&edition=v2"}]};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=7"></script>
