@@ -18,8 +18,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <body>
   <div class="top-bar" data-settings-kit>
     <div class="edition-switch" data-sk-skip role="group" aria-label="Version">
+      <button type="button" class="edition-link" id="linkFinal" data-edition="final" aria-pressed="true">Final</button>
+      <button type="button" class="edition-link" id="linkV2" data-edition="v2" aria-pressed="false">V2</button>
       <button type="button" class="edition-link" id="linkV1" data-edition="v1" aria-pressed="false">V1</button>
-      <button type="button" class="edition-link" id="linkV2" data-edition="v2" aria-pressed="true">V2</button>
     </div>
     <label class="story-pick">
       <span>Mock story size</span>
@@ -34,7 +35,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <h1>Find a route near you</h1>
-        <span class="edition-pill" id="editionPill" aria-hidden="true">V2</span>
+        <span class="edition-pill" id="editionPill" aria-hidden="true">Final</span>
       </header>
       <div class="map-area" id="mapArea">
         <div class="map" id="map">
@@ -103,7 +104,26 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </button>
     </main>
     <aside class="gh-rail" id="rail" aria-label="Debug">
-      <section class="gh-block">
+      <section class="gh-block final-only">
+        <h2 class="gh-title">Final look</h2>
+        <p class="gh-note">One locked version from the starred choices. Lab V1 / V2 still open for compare.</p>
+        <ul class="final-lock">
+          <li><strong>Cards</strong> Convenient → Best landmarks → Happy medium (balance). Our Pick nearby swaps the middle card for Story City certified.</li>
+          <li><strong>Travel</strong> Car icon + minutes to start · Walk icon + walk duration range.</li>
+          <li><strong>Fog</strong> Starry void, purple tint, fill 61%, sketch outline white 76% / width 2.4.</li>
+          <li><strong>Pins</strong> Green start · blue flag end · little dots for mid stops. No clear circles cut through the fog under pins.</li>
+          <li><strong>Tips</strong> App map snack on start / end / area tap.</li>
+        </ul>
+        <h3 class="rail-sub">Dev notes</h3>
+        <ul class="final-notes">
+          <li><strong>Bug — circles under pins.</strong> Do not punch holes through the fog around markers. That clear-circle cutout was a debug leftover, not product. Fog should sit continuously under the pins.</li>
+          <li><strong>Opacity.</strong> Fog fill ~61% so the map still reads; outline ~76% so the edge holds without washing the fog.</li>
+          <li><strong>Hover / press.</strong> Cards snap while scrolling; selected Use This Route dims slightly (~0.72). Map tips dismiss on outside tap and must not block card swipe.</li>
+          <li><strong>Travel icons.</strong> Match the app TravelTime language: car for time-to-start, walk for route duration. Plain row (not chips) in Final.</li>
+          <li><strong>Zoom.</strong> Same zoom across cards so comparing routes does not reframe the map.</li>
+        </ul>
+      </section>
+      <section class="gh-block lab-only">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Cards &amp; copy</button></h2>
         <h3 class="rail-sub">Popup &amp; card</h3>
         <div class="gh-pick" role="group" aria-label="Info popup">
@@ -172,7 +192,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-desc-align="name" aria-pressed="false">Under name</button>
         </div>
       </section>
-      <section class="gh-block">
+      <section class="gh-block lab-only">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Card symbols</button></h2>
         <h3 class="rail-sub">Story City</h3>
         <div class="gh-pick" role="group" aria-label="Story City certified icon">
@@ -205,7 +225,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-landmark-words="short" aria-pressed="false">Landmarks</button>
         </div>
       </section>
-      <section class="gh-block">
+      <section class="gh-block lab-only">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Onboarding tips</button></h2>
         <div class="gh-toggle"><span>Tap start, end, or shaded area</span><button type="button" class="gh-switch" id="dbgTips" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <div class="gh-pick" role="group" aria-label="Tip chrome">
@@ -214,7 +234,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
         <p class="gh-note">App map snack is the small MapSnackbar from the app. Tap start, end, or the shaded area. No invented selection chrome.</p>
       </section>
-      <section class="gh-block">
+      <section class="gh-block lab-only">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Map marks</button></h2>
         <h3 class="rail-sub">Colour</h3>
         <div class="gh-pick" role="group" aria-label="Outline and dots colour">
@@ -254,7 +274,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-end-pin="original" aria-pressed="false">Original end pin</button>
         </div>
       </section>
-      <section class="gh-block">
+      <section class="gh-block lab-only">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Line &amp; area</button></h2>
         <h3 class="rail-sub v1-only">Line</h3>
         <div class="gh-pick is-3 v1-only" role="group" aria-label="Line">
@@ -324,7 +344,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <span class="tool-value" id="outlineWidthValue">2.4</span>
         </label>
       </section>
-      <section class="gh-block">
+      <section class="gh-block lab-only">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Fill &amp; fog</button></h2>
         <h3 class="rail-sub">Fill</h3>
         <div class="gh-pick" role="group" aria-label="Fill">
@@ -387,12 +407,12 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
       </section>
     </aside>
-    <button type="button" class="rail-tab" id="railTab" aria-pressed="true">Debug</button>
+    <button type="button" class="rail-tab" id="railTab" aria-pressed="true">Notes</button>
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=44&edition=v1"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium. Fog without pin cutouts.", "url": "?v=44"}]};</script>
-<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=9"></script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "final", "versions": [{"id": "final", "label": "Final", "note": "Locked starred look: fog + walk/car travel icons + V2 cards. Dev notes in the rail.", "url": "?v=45"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=45&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=45&edition=v1"}]};</script>
+<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&presets=off&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 <script src="../shared/figma-light-studio/auto.js?slug=find-route&v=1"></script>

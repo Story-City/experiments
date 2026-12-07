@@ -1,4 +1,4 @@
-// find-route V2 cards + many-locations v44
+// find-route Final + walk/car travel icons v45
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -8,15 +8,23 @@ const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '44';
+const CACHE_BUST = '45';
 
 function readEdition() {
-  // Bare URL / missing edition = V2. Only edition=v1 is the old three-card Story City set.
-  return new URLSearchParams(location.search).get('edition') === 'v1' ? 'v1' : 'v2';
+  // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
+  const e = new URLSearchParams(location.search).get('edition');
+  if (e === 'v1') return 'v1';
+  if (e === 'v2') return 'v2';
+  return 'final';
+}
+
+function isFinal() {
+  return readEdition() === 'final';
 }
 
 function isV2() {
-  return readEdition() === 'v2';
+  // Final and V2 share the Convenient → Best landmarks → Happy medium card set.
+  return readEdition() !== 'v1';
 }
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 const CUSTOM_CTA = '[fine-tune and generate your own route]';
@@ -296,26 +304,24 @@ function visibleRoutes() {
 }
 
 function syncEditionChrome() {
-  const v2 = isV2();
-  document.body.classList.toggle('is-v1', !v2);
-  document.body.classList.toggle('is-v2', v2);
+  const edition = readEdition();
+  document.body.classList.toggle('is-final', edition === 'final');
+  document.body.classList.toggle('is-v1', edition === 'v1');
+  document.body.classList.toggle('is-v2', edition === 'v2');
   const pill = $('editionPill');
-  if (pill) pill.textContent = v2 ? 'V2' : 'V1';
-  const linkV1 = $('linkV1');
-  const linkV2 = $('linkV2');
-  if (linkV1) {
-    linkV1.classList.toggle('is-on', !v2);
-    linkV1.setAttribute('aria-pressed', String(!v2));
-  }
-  if (linkV2) {
-    linkV2.classList.toggle('is-on', v2);
-    linkV2.setAttribute('aria-pressed', String(v2));
+  if (pill) pill.textContent = edition === 'final' ? 'Final' : edition === 'v2' ? 'V2' : 'V1';
+  const railTab = $('railTab');
+  if (railTab) railTab.textContent = edition === 'final' ? 'Notes' : 'Debug';
+  for (const b of document.querySelectorAll('[data-edition]')) {
+    const on = b.getAttribute('data-edition') === edition;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', String(on));
   }
 }
 
 function setEdition(next) {
   const url = new URL(location.href);
-  if (next === 'v1') url.searchParams.set('edition', 'v1');
+  if (next === 'v1' || next === 'v2') url.searchParams.set('edition', next);
   else url.searchParams.delete('edition');
   url.searchParams.set('v', CACHE_BUST);
   location.assign(url.pathname + url.search + url.hash);
@@ -371,8 +377,8 @@ function ico(body) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
 }
 
-const LOC = ico('<path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7m0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5"/>');
-const CLOCK = ico('<path fill="currentColor" d="M12 2a10 10 0 1 0 .01 20.01A10 10 0 0 0 12 2m1 11h-4V7h2v4h2z"/>');
+const CAR = ico('<path fill="currentColor" d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>');
+const WALK = ico('<path fill="currentColor" d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.36-.58-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/>');
 const I_GEAR = ico('<path fill="currentColor" d="M12 15.5A3.5 3.5 0 0 1 8.5 12A3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5a3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97c0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1c0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64z"/>');
 
 /* Iconify / Lucide / MDI bodies — ceremonial + map marks */
@@ -1051,7 +1057,7 @@ function card(route) {
   const chipsOn = dbg.timeChips === 'chips';
   const chip = (html) => (chipsOn ? `<span class="time-chip">${html}</span>` : html);
   const travel = dbg.travel === 'on'
-    ? `<p class="travel${chipsOn ? ' is-chips' : ''}${chipsOn && dbg.chipCaps === 'caps' ? ' is-caps' : ''}${chipsOn && dbg.chipAlign === 'text' ? ' is-text-lined' : ''}">${chip(`<span class="${awayCls}">${chipsOn ? '' : LOC}${awayText}</span>`)}${chip(`<span class="${timeCls}">${chipsOn ? '' : CLOCK}${walkLabel(route.time)}</span>`)}</p>`
+    ? `<p class="travel${chipsOn ? ' is-chips' : ''}${chipsOn && dbg.chipCaps === 'caps' ? ' is-caps' : ''}${chipsOn && dbg.chipAlign === 'text' ? ' is-text-lined' : ''}">${chip(`<span class="${awayCls}">${chipsOn ? '' : CAR}${awayText}</span>`)}${chip(`<span class="${timeCls}">${chipsOn ? '' : WALK}${walkLabel(route.time)}</span>`)}</p>`
     : '';
   const oneLiner = (route.key === 'match' || route.key === 'balanced' || route.key === 'balance' || dbg.copy === 'melissa' || onePlace()) && mark.desc ? mark.desc : words.desc;
   const desc = dbg.cardDesc === 'on' ? `<p class="desc">${oneLiner}</p>` : '';
@@ -1660,8 +1666,9 @@ storyPick.addEventListener('change', () => {
   show(visibleRoutes()[0], true);
 });
 
-$('linkV1')?.addEventListener('click', () => setEdition('v1'));
-$('linkV2')?.addEventListener('click', () => setEdition('v2'));
+for (const b of document.querySelectorAll('[data-edition]')) {
+  b.addEventListener('click', () => setEdition(b.getAttribute('data-edition')));
+}
 syncEditionChrome();
 
 paint();

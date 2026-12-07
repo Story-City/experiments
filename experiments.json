@@ -143,10 +143,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=44",
+    "path": "find-route/?v=45",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Fog no longer punches clear holes around pins. Pin style unchanged.",
+    "what": "Final edition locks starred look: walk/car travel icons, fog without pin holes, V2 cards, builder notes in the rail. V1/V2 remain as lab.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

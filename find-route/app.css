@@ -103,6 +103,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-weight: 800;
   letter-spacing: 0.04em;
 }
+body.is-final .edition-pill {
+  background: rgba(155, 108, 255, 0.28);
+  color: #efe6ff;
+}
 body.is-v1 .edition-pill {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.2);
@@ -250,7 +254,7 @@ body.is-v1 .edition-pill {
   margin: -22px 0 0 -22px;
 }
 /* start pin is crisp SVG drawn like the pin icon; its tip, not its middle, sits on the route start */
-.pin.is-start { display: grid; place-items: end center; margin-top: -28px; transform-origin: 50% 100%; }
+.pin.is-start { background-image: none; display: grid; place-items: end center; margin-top: -28px; transform-origin: 50% 100%; }
 .pins.is-tips .pin.is-start { margin-top: -44px; }
 .pins.is-tips .pin.is-start svg { width: 35px; height: 44px; }
 /* flag end pin: same shape as the start pin, a size smaller, tip on the end point */
@@ -843,3 +847,19 @@ html.is-embed .top-bar { display: none; }
 .pin.is-place.is-other { opacity: .55; transform: scale(.8); }
 .hatch-stroke { stroke: var(--fill-c, #fff); }
 body.is-v2 .v1-only { display: none !important; }
+body.is-final .v1-only { display: none !important; }
+body.is-final .lab-only { display: none !important; }
+body:not(.is-final) .final-only { display: none !important; }
+.final-lock,
+.final-notes {
+  margin: 8px 0 0;
+  padding: 0 0 0 1.1em;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.final-lock li + li,
+.final-notes li + li { margin-top: 8px; }
+.final-lock strong,
+.final-notes strong { color: #fff; font-weight: 800; }
