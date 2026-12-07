@@ -128,7 +128,8 @@ function publishedLook() {
 }
 
 function gemImg(hollow) {
-  return `<img src="${hollow ? GEM_HOLLOW_ART : publishedLook().art}" alt="" decoding="async">`;
+  const src = hollow ? GEM_HOLLOW_ART : publishedLook().art;
+  return `<img src="${src}${window.CACHE_V || ''}" alt="" decoding="async">`;
 }
 
 function heartMark() {
@@ -141,7 +142,7 @@ function heartMark() {
 function discStopArt(stop) {
   if (stop.id === 'liked') return heartMark();
   if (stop.id === 'holo') return `<img src="${GEM_HOLLOW_ART}" alt="">`;
-  return `<img src="${publishedLook().art}" alt="">`;
+  return `<img src="${publishedLook().art}${window.CACHE_V || ''}" alt="">`;
 }
 
 function stopDisc(id) {

@@ -1,9 +1,9 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="334" height="306" viewBox="0 0 334 306" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="gems/Variant7">
-<path id="Vector" d="M97.4167 20.8633H236.583L313.125 104.318L167 285.136L20.875 104.318L97.4167 20.8633Z" fill="#e4e0f4"/>
-<path id="Vector_2" d="M97.418 20.8633H236.585L208.751 104.318H125.251L97.418 20.8633Z" fill="#c9c0e8" fill-opacity="0.28"/>
-<path id="Vector_3" d="M125.25 104.318H208.75L167 285.136L125.25 104.318Z" fill="#5a4a8a" fill-opacity="0.14"/>
-<path id="Vector_4" d="M125.25 104.318L167 285.136L208.75 104.318M20.875 104.318H313.125" stroke-width="10" stroke-linejoin="round" stroke="#a898d0" stroke-opacity="0.45"/>
-<path id="Vector_5" d="M97.4167 20.8633H236.583L313.125 104.318L167 285.136L20.875 104.318L97.4167 20.8633Z" stroke-width="7" stroke-linejoin="round" stroke="#c8bee0" stroke-opacity="0.65"/>
-</g>
+<svg width="334" height="306" viewBox="0 0 334 306" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M97.4167 20.8633H236.583L313.125 104.318L167 285.136L20.875 104.318L97.4167 20.8633Z" fill="#E4E0F4"/>
+<path d="M97.4219 20.8633H236.589L208.755 104.318H125.255L97.4219 20.8633Z" fill="white" fill-opacity="0.28"/>
+<path d="M97.4219 20.8633V23.5L124.5 99.5H29L97.4219 20.8633Z" fill="#FFD9D9" fill-opacity="0.28"/>
+<path d="M237.5 23.5L305 99.5H208L237.5 23.5Z" fill="#FFD9D9" fill-opacity="0.28"/>
+<path d="M125.25 104.316H208.75L167 285.134L125.25 104.316Z" fill="#89FFF9" fill-opacity="0.14"/>
+<path d="M125.25 104.316L167 285.134L208.75 104.316M20.875 104.316H313.125" stroke-width="10" stroke-linejoin="round" stroke="white" stroke-opacity="0.45"/>
+<path d="M97.4167 20.8633H236.583L313.125 104.318L167 285.136L20.875 104.318L97.4167 20.8633Z" stroke-width="7" stroke-linejoin="round" stroke="white" stroke-opacity="0.65"/>
 </svg>

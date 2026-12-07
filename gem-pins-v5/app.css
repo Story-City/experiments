@@ -520,11 +520,9 @@ body.is-published-white .kicker {
   justify-content: center;
   gap: 8px;
 }
-.camera #cameraRetake.gtb-btn-outline svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  fill: currentColor;
+.camera .gtb-cam-back svg {
+  fill: #fff;
+  stroke: none;
 }
 .gh-pick button[data-published-colour="whitev2"],
 .gh-pick button[data-published-colour="whitev2"][aria-pressed="true"] {
