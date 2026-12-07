@@ -22,15 +22,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <select id="storyPick" aria-label="Story to mock up"><option value="">Sample routes</option></select>
     </label>
     <p class="story-stats" id="storyStats"></p>
-    <div class="gh-pick" role="group" aria-label="Card words">
-      <button type="button" data-copy="mine" aria-pressed="true">For me</button>
-      <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
-      <button type="button" data-copy="melissa" aria-pressed="false">Melissa</button>
-    </div>
-    <div class="gh-pick" role="group" aria-label="Our Pick route">
-      <button type="button" data-our-pick="yes" aria-pressed="true">Our Pick nearby</button>
-      <button type="button" data-our-pick="no" aria-pressed="false">No Our Pick</button>
-    </div>
   </div>
   <div class="stage">
     <main class="phone" id="phone">
@@ -116,6 +107,15 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
         <p class="gh-note">Snack sits a little above the cards so they stay visible. Sheet still uses the card’s chosen icon.</p>
         <div class="gh-toggle"><span>Custom route card</span><button type="button" class="gh-switch" id="dbgCustom" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
+        <div class="gh-pick is-3" role="group" aria-label="Card words">
+          <button type="button" data-copy="mine" aria-pressed="true">For me</button>
+          <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
+          <button type="button" data-copy="melissa" aria-pressed="false">Melissa</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Our Pick route">
+          <button type="button" data-our-pick="yes" aria-pressed="true">Our Pick nearby</button>
+          <button type="button" data-our-pick="no" aria-pressed="false">No Our Pick</button>
+        </div>
         <div class="gh-pick is-3" role="group" aria-label="Mark place">
           <button type="button" data-card-mark="row" aria-pressed="true">Mark row</button>
           <button type="button" data-card-mark="chip" aria-pressed="false">Chip</button>
