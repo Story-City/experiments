@@ -43,7 +43,9 @@ const COPY = {
   reset: 'Reset',
   starHint: 'Right-click any option to star it.',
   starHintNoPresets: 'Right-click any option to star it. The link keeps your settings.',
-  askName: 'Your name (shows next to your stars and presets)',
+  namePlaceholder: 'Your name (for stars)',
+  starred: '★ Starred',
+  unstarred: 'Star removed',
   savedTeam: 'Saved for the team',
   savedLocal: 'Saved in this browser (team presets save on the experiments site)',
   saveFail: 'Could not save, try again',
@@ -65,6 +67,7 @@ const CSS = `
 .sk-block .sk-chip .sk-x:hover { opacity: 1; }
 .sk-block .sk-form { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .sk-block .sk-form input { min-width: 0; min-height: 28px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.2); color: #fff; font: inherit; font-size: 12px; }
+.sk-block .sk-name { min-height: 28px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.2); color: #fff; font: inherit; font-size: 12px; }
 .sk-block .sk-note { margin: 0; font-size: 11px; line-height: 1.3; color: rgba(255,255,255,.6); }
 .sk-block .sk-toast { margin: 0; font-size: 11px; color: #c9b3ff; min-height: 14px; }
 .sk-starred { position: relative; }
@@ -283,24 +286,18 @@ async function updateDoc(id, obj) {
   draw();
 }
 
-function myName() {
-  let n = clean(lsGet(NAME_KEY));
-  if (!n) {
-    n = clean(window.prompt(COPY.askName) || '');
-    if (n) lsSet(NAME_KEY, n);
-  }
-  return n;
-}
+const myName = () => clean(lsGet(NAME_KEY)) || 'Someone';
 
 /* ---------- stars ---------- */
 
 async function toggleStar(key, label) {
   const mine = stars().find((s) => s.key === key && s.uid === myUid());
-  const by = mine?.by || myName();
-  if (!by) return;
+  const by = myName();
+  const on = mine ? !mine.on : true;
   try {
-    if (mine) await updateDoc(mine.id, { kind: 'star', key, label, by, on: !mine.on, ts: Date.now() });
-    else await addDoc({ kind: 'star', key, label, by, on: true, ts: Date.now() }, by);
+    if (mine) await updateDoc(mine.id, { kind: 'star', key, label, by, on, ts: Date.now() });
+    else await addDoc({ kind: 'star', key, label, by, on, ts: Date.now() }, by);
+    toast(on ? COPY.starred : COPY.unstarred);
   } catch (e) { toast(COPY.saveFail); }
 }
 
@@ -345,7 +342,11 @@ function buildBlock(rail) {
   const title = sample?.querySelector('h1, h2, h3');
   block = el('section', `${sample?.className || ''} sk-block`.trim());
   const h = el(title?.tagName.toLowerCase() || 'h2', title?.className || '', COPY.title);
-  block.append(h, el('div', 'sk-row sk-presets'), el('div', 'sk-row sk-actions'), el('p', 'sk-note', PRESETS_ON ? COPY.starHint : COPY.starHintNoPresets), el('p', 'sk-toast'));
+  const who = el('input', 'sk-name');
+  who.maxLength = LABEL_MAX; who.placeholder = COPY.namePlaceholder; who.setAttribute('aria-label', COPY.you);
+  who.value = lsGet(NAME_KEY) || '';
+  who.addEventListener('change', () => lsSet(NAME_KEY, clean(who.value)));
+  block.append(h, el('div', 'sk-row sk-presets'), el('div', 'sk-row sk-actions'), el('p', 'sk-note', PRESETS_ON ? COPY.starHint : COPY.starHintNoPresets), who, el('p', 'sk-toast'));
   block.querySelector('.sk-toast').setAttribute('role', 'status');
   rail.prepend(block);
 }
