@@ -374,7 +374,9 @@ function chip(label, onClick) {
 function draw() {
   if (!block) return;
   const box = block.querySelector('.sk-presets');
-  box.replaceChildren();
+  // A redraw while someone is typing a preset name must keep that form node, or the typing and focus are lost
+  const openForm = saving ? box.querySelector('.sk-form') : null;
+  for (const n of [...box.children]) if (n !== openForm) n.remove();
   if (PRESETS_ON) {
     const now = snapshot();
     presets().forEach((p, i) => {
@@ -388,9 +390,9 @@ function draw() {
         x.addEventListener('click', (e) => { e.stopPropagation(); updateDoc(p.id, { ...strip(p), deleted: true }).catch(() => toast(COPY.saveFail)); });
         b.append(x);
       }
-      box.append(b);
+      box.insertBefore(b, openForm);
     });
-    if (saving) box.append(saveForm());
+    if (saving && !openForm) box.append(saveForm());
   }
   const act = block.querySelector('.sk-actions');
   act.replaceChildren();
@@ -463,9 +465,10 @@ async function start() {
   docs = readLocal();
   buildBlock(rails[0]);
   for (const rail of rails) {
-    rail.addEventListener('click', (e) => { if (!e.target.closest('.sk-block')) afterChange(); });
-    rail.addEventListener('input', afterChange);
-    rail.addEventListener('change', afterChange);
+    const fromRail = (e) => { if (!e.target.closest('.sk-block')) afterChange(); };
+    rail.addEventListener('click', fromRail);
+    rail.addEventListener('input', fromRail);
+    rail.addEventListener('change', fromRail);
     rail.addEventListener('contextmenu', (e) => {
       const hit = e.target.closest(CONTROL_SEL) || e.target.closest('label')?.querySelector(CONTROL_SEL);
       if (!hit || hit.closest(SKIP_SEL)) return;
