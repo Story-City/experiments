@@ -6,4 +6,17 @@
 <path d="M125.25 104.316H208.75L167 285.134L125.25 104.316Z" fill="#89FFF9" fill-opacity="0.14"/>
 <path d="M125.25 104.316L167 285.134L208.75 104.316M20.875 104.316H313.125" stroke-width="10" stroke-linejoin="round" stroke="white" stroke-opacity="0.45"/>
 <path d="M97.4167 20.8633H236.583L313.125 104.318L167 285.136L20.875 104.318L97.4167 20.8633Z" stroke-width="7" stroke-linejoin="round" stroke="white" stroke-opacity="0.65"/>
+<path d="M97.4167 20.8633H236.583L313.125 104.318L167 285.136L20.875 104.318L97.4167 20.8633Z" fill="#E4E0F4"/>
+<path d="M97.4219 20.8633H236.589L208.755 104.318H125.255L97.4219 20.8633Z" fill="url(#paint0_linear_2903_407)" fill-opacity="0.28"/>
+<path d="M97.4219 20.8633V23.5L124.5 99.5H29L97.4219 20.8633Z" fill="#FFBCBC" fill-opacity="0.28"/>
+<path d="M237.5 23.5L305 99.5H208L237.5 23.5Z" fill="#FFBCBC" fill-opacity="0.28"/>
+<path d="M125.25 104.316H208.75L167 285.134L125.25 104.316Z" fill="#8BFEF8" fill-opacity="0.14"/>
+<path d="M125.25 104.316L167 285.134L208.75 104.316M20.875 104.316H313.125" stroke-width="10" stroke-linejoin="round" stroke="white" stroke-opacity="0.45"/>
+<path d="M97.4167 20.8633H236.583L313.125 104.318L167 285.136L20.875 104.318L97.4167 20.8633Z" stroke-width="7" stroke-linejoin="round" stroke="white" stroke-opacity="0.65"/>
+<defs>
+<linearGradient id="paint0_linear_2903_407" x1="167.005" y1="20.8633" x2="167.005" y2="104.318" gradientUnits="userSpaceOnUse">
+<stop stop-color="#55B6DD"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
 </svg>

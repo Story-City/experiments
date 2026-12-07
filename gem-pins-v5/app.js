@@ -27,7 +27,7 @@ const MAP_FILL_KEY = 'gem-pins-v5-map-fill';
 const MAP_FILL_MESSAGE = 'gem-pins-v5-map-fill';
 const GEM_ART = 'img/gem.svg';
 const GEM_ART_WHITE = 'img/gem-white.svg';
-const GEM_ART_WHITE_V2 = 'img/gem-white-v2.svg';
+const GEM_ART_WHITE_V2 = 'img/gem-white-v3.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
 const OTHER_TABS = ['home', 'feed', 'library', 'you'];
 /* Public jam gem mark — same paths / fill as location-gems management tabs */
