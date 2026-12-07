@@ -289,7 +289,7 @@ function onePlace() {
 
 function visibleRoutes() {
   if (onePlace()) return (dbg.ourPick === 'yes' ? ['close', 'admin'] : ['close']).map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
-  if (isV2()) return V2_ORDER.map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
+  if (isV2()) return V2_ORDER.map((key) => (key === 'match' && dbg.ourPick === 'yes' ? 'admin' : key)).map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
   if (dbg.copy !== 'melissa') return ROUTES.filter((r) => r.key !== 'balanced');
   const order = MELISSA_ORDER[dbg.ourPick] || MELISSA_ORDER.yes;
   return order.map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
