@@ -162,8 +162,20 @@ function diff(from, to) {
 
 const isEmpty = (d) => !d.on.length && !Object.keys(d.v).length;
 
+const groupOf = (key) => key.split('=')[0];
+
+// A preset saved before a control existed has no value for it; treat that as the page's default, not as "anything".
+function withDefaults(target) {
+  if (!defaults) return target;
+  const on = [...target.on, ...defaults.on.filter((k) => !target.on.some((t) => groupOf(t) === groupOf(k)))];
+  return { on, v: { ...defaults.v, ...target.v } };
+}
+
 function sameAs(s, target) {
-  return target.on.every((k) => s.on.includes(k)) && Object.entries(target.v).every(([k, v]) => !(k in s.v) || s.v[k] === v);
+  const t = withDefaults(target);
+  return t.on.every((k) => s.on.includes(k))
+    && s.on.every((k) => t.on.includes(k) || !t.on.some((x) => groupOf(x) === groupOf(k)))
+    && Object.entries(t.v).every(([k, v]) => !(k in s.v) || s.v[k] === v);
 }
 
 let applying = false;
@@ -380,7 +392,7 @@ function draw() {
   if (PRESETS_ON) {
     const now = snapshot();
     presets().forEach((p, i) => {
-      const b = chip(null, () => apply(p.set));
+      const b = chip(null, () => apply(withDefaults(p.set)));
       b.append(el('b', null, `S${i + 1}`), p.label);
       b.setAttribute('aria-pressed', String(sameAs(now, p.set)));
       b.title = `${p.label} · ${COPY.savedBy(p.by)}`;
@@ -463,7 +475,7 @@ async function start() {
   await nextFrame();
   defaults = snapshot();
   docs = readLocal();
-  buildBlock(rails[0]);
+  buildBlock(rails.find((r) => r.matches('aside[class*="rail"]')) || rails[0]);
   for (const rail of rails) {
     const fromRail = (e) => { if (!e.target.closest('.sk-block')) afterChange(); };
     rail.addEventListener('click', fromRail);

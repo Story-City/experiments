@@ -790,3 +790,10 @@ html.is-embed .scd-tab,
 html.is-embed .scd-win,
 html.is-embed .fls-float-btn,
 html.is-embed .fls-float { display: none !important; }
+
+.top-bar { width: min(100%, 760px); margin: 0 auto 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.top-bar .gh-pick { width: auto; flex: 0 0 auto; }
+.story-pick { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+.story-pick select { min-height: 32px; max-width: 260px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: #241b46; color: #fff; font: inherit; font-size: 14px; font-weight: 700; }
+.story-stats { flex: 1 1 100%; order: 9; margin: 0; color: rgba(255,255,255,.7); font-size: 13px; font-weight: 700; }
+html.is-embed .top-bar { display: none; }

@@ -16,6 +16,22 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </script>
 </head>
 <body>
+  <div class="top-bar" data-settings-kit>
+    <label class="story-pick">
+      <span>Story</span>
+      <select id="storyPick" aria-label="Story to mock up"><option value="">Sample routes</option></select>
+    </label>
+    <p class="story-stats" id="storyStats"></p>
+    <div class="gh-pick" role="group" aria-label="Card words">
+      <button type="button" data-copy="mine" aria-pressed="true">For me</button>
+      <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
+      <button type="button" data-copy="melissa" aria-pressed="false">Melissa</button>
+    </div>
+    <div class="gh-pick" role="group" aria-label="Our Pick route">
+      <button type="button" data-our-pick="yes" aria-pressed="true">Our Pick nearby</button>
+      <button type="button" data-our-pick="no" aria-pressed="false">No Our Pick</button>
+    </div>
+  </div>
   <div class="stage">
     <main class="phone" id="phone">
       <header class="head">
@@ -148,17 +164,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-desc-align="edge" aria-pressed="true">Under icon</button>
           <button type="button" data-desc-align="name" aria-pressed="false">Under name</button>
         </div>
-        <h3 class="rail-sub">Words</h3>
-        <div class="gh-pick" role="group" aria-label="Card words">
-          <button type="button" data-copy="mine" aria-pressed="true">For me</button>
-          <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
-          <button type="button" data-copy="melissa" aria-pressed="false">Melissa</button>
-        </div>
-        <div class="gh-pick" role="group" aria-label="Our Pick route">
-          <button type="button" data-our-pick="yes" aria-pressed="true">Our Pick nearby</button>
-          <button type="button" data-our-pick="no" aria-pressed="false">No Our Pick</button>
-        </div>
-        <p class="gh-note">Melissa words: Most convenient, then Our Pick (hand-placed) or Best spots (auto-placed) when there is no Our Pick nearby, then Balanced.</p>
       </section>
       <section class="gh-block">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Card symbols</button></h2>
@@ -350,7 +355,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <script>window.SC_VERSIONS = {"slug": "find-route", "versions": [{"id": "v1", "label": "V1", "note": "Find a route near you; every look option lives in the Debug rail.", "url": ""}]};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
-<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=4"></script>
+<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=5"></script>
 <script src="../shared/figma-light-studio/auto.js?slug=find-route&v=1"></script>
 </body>
 </html>

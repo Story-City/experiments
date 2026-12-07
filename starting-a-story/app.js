@@ -200,10 +200,12 @@ function aGo(key) {
 }
 // "On a Route" shows Victoria's live Find a route screen, with the look Melissa picked (a settings-kit link).
 const ROUTE_LOOK = 'eyJvbiI6WyJ0aW1lLWNoaXBzPWNoaXBzIiwiY2hpcC1hbGlnbj10ZXh0IiwiZGVzYy1hbGlnbj1uYW1lIiwiY29weT1tZWxpc3NhIiwib3VyLXBpY2s9bm8iLCJuZWFyLWljb249cmlwcGxlIiwibGFuZG1hcmstaWNvbj1waW5zIiwibGFuZG1hcmstd29yZHM9c3RvcHMiLCJ0aXAtY2hyb21lPWNoYXJhY3RlciIsIm1hcmstdG9uZT1zdGFybGlnaHQiLCJlbmQtcGluPWZsYWdGaWxsZWQiLCJsaW5lLWNvbG9yPWJsdWUiLCJhcmVhLWNvcm5lcnM9c29mdCIsIm91dGxpbmUtaGV4PSNmYmY3ZmYiLCJmaWxsPWZvZyIsImxvb2s9c3RhcnMiXSwidiI6eyIjZGJnQ3VzdG9tIjpmYWxzZSwiI2RiZ0F3YXlMaW5rIjpmYWxzZSwiI291dGxpbmVDb2xvciI6IiNmYmY3ZmYiLCIjb3V0bGluZU9wYWNpdHkiOiI0MCIsIiNvdXRsaW5lV2lkdGgiOiIxLjYiLCIjZmlsbE9wYWNpdHkiOiI0MCIsIiNlZGdlSGF0Y2giOiIxNSIsIk1vdmXigLpTZWxlY3QgYW5kIGRyYWciOmZhbHNlLCJNb3Zl4oC6U2l6ZSBvZiB0aGUgc2VsZWN0ZWQgcGllY2UiOiIxMDAifX0';
+// The real story whose length and stops size the routes, closest to each mock story kind.
+const ROUTE_STORY = { anywhere: 'frightnight', nearyou: 'pirate', passport: 'spy', onespot: 'laundromat' };
 const ROUTE_PAGE = `../find-route/?embed=1&sk=${ROUTE_LOOK}`;
 
 function aRoutes() {
-  go('routes', `<iframe class="route-frame" src="${ROUTE_PAGE}" title="${A.routesTitle}"></iframe>`);
+  go('routes', `<iframe class="route-frame" src="${ROUTE_PAGE}&story=${ROUTE_STORY[S.kind] || ''}" title="${A.routesTitle}"></iframe>`);
 }
 window.addEventListener('message', (e) => {
   const m = e.data;

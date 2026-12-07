@@ -1,5 +1,6 @@
 // find-route outline colour wheel v33
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
+const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
 const Z_MAX = 2.8;
@@ -125,6 +126,74 @@ const ROUTES = [
   },
 ];
 
+const SAMPLE_ROUTES = ROUTES.map((r) => ({ ...r, stops: r.stops.map((p) => [...p]), fork: [...r.fork], you: [...r.you] }));
+// The map image is about this wide in real life, so a story's distance can be drawn to scale.
+const MAP_KM = 1.5;
+const MAX_ROUTE_SPAN = 80;
+const MIN_LEG = 2;
+const EDGE_PAD = 8;
+const START_GAP = { close: 3, admin: 9, match: 11, balanced: 7 };
+const TURN = Math.PI / 3;
+
+function storyRoute(base, story) {
+  const rand = rng(base.seed * 7 + story.id.length * 13);
+  const legs = Math.max(1, story.stops);
+  let leg = Math.max(MIN_LEG, (story.km / MAP_KM) * 100 / legs);
+  const angle0 = rand() * Math.PI * 2;
+  const gap = START_GAP[base.key] || 6;
+  const start = [base.you[0] + Math.cos(angle0) * gap, base.you[1] - Math.abs(Math.sin(angle0)) * gap];
+  const walk = (stepLen) => {
+    const pts = [start];
+    let heading = -Math.PI / 2 + (rand() - 0.5) * TURN;
+    for (let i = 0; i < legs; i += 1) {
+      const last = pts[pts.length - 1];
+      if (base.key === 'close' && i >= legs / 2) {
+        heading = Math.atan2(start[1] - last[1], start[0] - last[0]) + (rand() - 0.5) * TURN;
+      } else {
+        heading += (rand() - 0.5) * TURN * 2;
+      }
+      pts.push([last[0] + Math.cos(heading) * stepLen, last[1] + Math.sin(heading) * stepLen]);
+    }
+    return pts;
+  };
+  let pts = walk(leg);
+  const span = (list) => {
+    const xs = list.map((p) => p[0]);
+    const ys = list.map((p) => p[1]);
+    return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  };
+  const tooBig = span(pts) > MAX_ROUTE_SPAN;
+  if (tooBig) pts = pts.map(([x, y]) => [start[0] + (x - start[0]) * (MAX_ROUTE_SPAN / span(pts)), start[1] + (y - start[1]) * (MAX_ROUTE_SPAN / span(pts))]);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const dx = Math.max(0, EDGE_PAD - Math.min(...xs)) - Math.max(0, Math.max(...xs) - (100 - EDGE_PAD));
+  const dy = Math.max(0, EDGE_PAD - Math.min(...ys)) - Math.max(0, Math.max(...ys) - (100 - EDGE_PAD));
+  const round = (v) => Math.round(v * 10) / 10;
+  pts = pts.map(([x, y]) => [round(x + dx), round(y + dy)]);
+  const you = [round(base.you[0] + dx), round(base.you[1] + dy)];
+  const prev = pts[pts.length - 2];
+  const last = pts[pts.length - 1];
+  const turn = Math.atan2(last[1] - prev[1], last[0] - prev[0]) + (rand() < 0.5 ? 1 : -1) * TURN * 1.4;
+  const len = Math.hypot(last[0] - prev[0], last[1] - prev[1]);
+  const fork = [round(prev[0] + Math.cos(turn) * len), round(prev[1] + Math.sin(turn) * len)];
+  return { ...base, stops: pts, fork, you, time: `${story.mins} min`, tooBig };
+}
+
+function useStory(id) {
+  const story = STORIES.find((st) => st.id === id) || null;
+  dbg.story = story ? story.id : '';
+  ROUTES.forEach((r, i) => {
+    const sample = SAMPLE_ROUTES[i];
+    Object.assign(r, story ? storyRoute(sample, story) : { ...sample, tooBig: false });
+  });
+  const stats = document.getElementById('storyStats');
+  if (stats) {
+    stats.textContent = story
+      ? `${story.badge} · ${story.stops} ${story.stops === 1 ? 'stop' : 'stops'} · ${story.endings} ${story.endings === 1 ? 'ending' : 'endings'} · ${story.time} · about ${story.km} km${story.guess ? ' (some numbers estimated)' : ''}${ROUTES.some((r) => r.tooBig) ? ' · drawn smaller to fit the map' : ''}`
+      : 'Hand-drawn sample routes, all 30–45 min.';
+  }
+}
+
 function visibleRoutes() {
   if (dbg.copy !== 'melissa') return ROUTES.filter((r) => r.key !== 'balanced');
   const order = MELISSA_ORDER[dbg.ourPick] || MELISSA_ORDER.yes;
@@ -140,8 +209,14 @@ const WALK_RANGES = [
 ];
 const WALK_RANGE_LONG = '2 hr+';
 
+function storyTime() {
+  const story = STORIES.find((st) => st.id === dbg.story);
+  return story ? story.time.replace(/ an episode$/, '') : null;
+}
+
 function walkLabel(time) {
   if (dbg.walkTime !== 'range') return time;
+  if (storyTime()) return storyTime();
   const m = mins(time);
   return (WALK_RANGES.find((r) => m < r.upTo) || { label: WALK_RANGE_LONG }).label;
 }
@@ -239,6 +314,7 @@ const dbg = {
   mapZoom: 'same',
   markTone: 'white',
   chipAlign: 'edge',
+  story: '',
   fill: 'edge',
   look: 'swirl',
   outline: 'sketch',
@@ -462,6 +538,10 @@ function hull(points) {
 
 const OUTLINE_SAMPLES = { simple: 1, more: 3, most: 6 };
 
+// A short story's outline shouldn't be mostly padding, so the padding shrinks with the route.
+const RING_PAD_FULL_SPAN = 45;
+const RING_PAD_MIN_SCALE = 0.3;
+
 function looseRing(stops, seed) {
   const perEdge = OUTLINE_SAMPLES[dbg.outlineDetail] || OUTLINE_SAMPLES.more;
   const base = hull(stops);
@@ -470,6 +550,10 @@ function looseRing(stops, seed) {
   let y = 0;
   for (const p of src) { x += p[0]; y += p[1]; }
   const c = [x / src.length, y / src.length];
+  const xs = stops.map((p) => p[0]);
+  const ys = stops.map((p) => p[1]);
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const padScale = Math.min(1, Math.max(RING_PAD_MIN_SCALE, span / RING_PAD_FULL_SPAN));
   const rand = rng(seed + 3);
   const ring = [];
   for (let i = 0; i < src.length; i += 1) {
@@ -480,7 +564,7 @@ function looseRing(stops, seed) {
       const dx = s[0] - c[0];
       const dy = s[1] - c[1];
       const len = Math.hypot(dx, dy) || 1;
-      const grow = 8 + rand() * 6;
+      const grow = (8 + rand() * 6) * padScale;
       ring.push([
         Math.round((s[0] + (dx / len) * grow + (rand() - 0.5) * 3.2) * 10) / 10,
         Math.round((s[1] + (dy / len) * grow + (rand() - 0.5) * 3.2) * 10) / 10,
@@ -900,7 +984,7 @@ function frameRoute(route) {
   const own = routeBounds(route, w, h, true);
   const z = dbg.mapZoom === 'each'
     ? fitZ(own)
-    : Math.min(...visibleRoutes().map((r) => fitZ(routeBounds(r, w, h, false))));
+    : Math.min(...(dbg.story ? SAMPLE_ROUTES : visibleRoutes()).map((r) => fitZ(routeBounds(r, w, h, false))));
   view.z = Math.min(Z_MAX, Math.max(Z_MIN, z));
   view.x = w / 2 - ((own.minX + own.maxX) / 2) * view.z;
   view.y = (top + bottom) / 2 - ((own.minY + own.maxY) / 2) * view.z;
@@ -1299,6 +1383,23 @@ map.addEventListener('wheel', (e) => {
   const factor = e.deltaY < 0 ? 1.08 : 0.92;
   zoomAt(e.clientX, e.clientY, view.z * factor);
 }, { passive: false });
+
+const storyPick = document.getElementById('storyPick');
+storyPick.insertAdjacentHTML('beforeend', STORIES.map((st) => `<option value="${st.id}">${st.title}</option>`).join(''));
+const storyFromLink = new URLSearchParams(location.search).get('story') || '';
+storyPick.value = STORIES.some((st) => st.id === storyFromLink) ? storyFromLink : '';
+useStory(storyPick.value);
+storyPick.addEventListener('change', () => {
+  useStory(storyPick.value);
+  const url = new URL(location.href);
+  if (dbg.story) url.searchParams.set('story', dbg.story); else url.searchParams.delete('story');
+  history.replaceState(null, '', url);
+  closeInfo();
+  paint();
+  $('cards').scrollLeft = 0;
+  paintCardNav();
+  show(visibleRoutes()[0], true);
+});
 
 paint();
 paintCardNav();
