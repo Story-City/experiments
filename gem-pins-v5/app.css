@@ -513,18 +513,23 @@ body.is-published-white .kicker {
   height: 100%;
   background: #111 center / cover no-repeat;
 }
-.cam-retake-text {
-  min-height: 44px;
-  border: 0;
-  background: none;
-  color: #CCD2E3;
-  font-family: "Darker Grotesque", system-ui, sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  cursor: pointer;
+.camera .gtb-cam-actions { bottom: 16px; gap: 12px; }
+.camera #cameraRetake.gtb-btn-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
-.cam-retake-text:active { color: #fff; }
-.camera .gtb-cam-actions { bottom: 16px; gap: 4px; }
+.camera #cameraRetake.gtb-btn-outline svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .camera .gtb-btn { width: 100%; }
 
 .form {
