@@ -114,6 +114,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .area-tick {
   fill: none;
   stroke: var(--outline-c, #fff);
+  stroke-width: calc(var(--tick-w, 1) * var(--unscale, 1));
+  stroke-opacity: calc(var(--tick-op, 1) * var(--outline-a, 1));
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
@@ -122,10 +124,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   fill: none;
   stroke: var(--outline-c, #fff);
   stroke-opacity: var(--outline-a);
-  stroke-width: var(--outline-w);
+  stroke-width: calc(var(--outline-w) * var(--unscale, 1));
 }
-.area-line.is-sketch { stroke-width: calc(var(--outline-w) * 0.92); }
-.area-line.is-dotted { stroke-dasharray: 1.4 1.8; }
+.area-line.is-sketch { stroke-width: calc(var(--outline-w) * 0.92 * var(--unscale, 1)); }
+.area-line.is-dotted { stroke-dasharray: calc(1.4 * var(--unscale, 1)) calc(1.8 * var(--unscale, 1)); }
 .band { stroke: rgba(255, 255, 255, calc(var(--fill-a) * 1.1)); stroke-width: 28; }
 .line.tone-orange { stroke: #e19820; }
 .line.tone-blue { stroke: #2f8bff; }
@@ -136,19 +138,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   height: 8px;
   margin: -4px 0 0 -4px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--dot-c, #fff);
   box-shadow: 0 0 0 2px rgba(23, 12, 53, 0.55);
   transform: scale(var(--unscale));
   pointer-events: none;
 }
 .line {
   stroke: var(--route);
-  stroke-width: 4;
+  stroke-width: calc(4 * var(--unscale, 1));
   stroke-dasharray: 800;
   stroke-dashoffset: 800;
   animation: drive 1.6s linear forwards;
 }
-.line.is-dotted { stroke-dasharray: 1.1 1.5; animation: none; stroke-dashoffset: 0; }
+.line.is-dotted { stroke-dasharray: calc(1.1 * var(--unscale, 1)) calc(1.5 * var(--unscale, 1)); animation: none; stroke-dashoffset: 0; }
 .band.is-dotted { stroke-dasharray: 1 8; stroke-width: 2; stroke: rgba(225, 152, 32, 0.7); }
 .away-link {
   position: absolute;
@@ -205,7 +207,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
   height: 44px;
   margin: -22px 0 0 -22px;
 }
-.pin.is-start { background-image: url(img/route_marker_start.png); }
+/* start pin is crisp SVG drawn like the pin icon; its tip, not its middle, sits on the route start */
+.pin.is-start { display: grid; place-items: end center; margin-top: -28px; transform-origin: 50% 100%; }
+.pins.is-tips .pin.is-start { margin-top: -44px; }
+.pins.is-tips .pin.is-start svg { width: 35px; height: 44px; }
+/* flag end pin: same shape as the start pin, a size smaller, tip on the end point */
+.pin.is-end.is-flag { background-image: none; display: grid; place-items: end center; margin-top: -28px; transform-origin: 50% 100%; }
+.pins.is-tips .pin.is-end.is-flag { margin-top: -44px; }
+.pin.is-end.is-flag svg { width: 18px; height: 23px; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+.pins.is-tips .pin.is-end.is-flag svg { width: 27px; height: 34px; }
+.pin.is-end.is-solid-flag { background-image: none; display: grid; place-items: end center; margin-top: -28px; transform-origin: 50% 100%; }
+.pins.is-tips .pin.is-end.is-solid-flag { margin-top: -44px; }
+.pin.is-end.is-solid-flag svg { width: 26px; height: 18px; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+.pins.is-tips .pin.is-end.is-solid-flag svg { width: 39px; height: 27px; }
+.pin.is-start svg { width: 22px; height: 28px; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
 .pin.is-mid { background-image: url(img/route_marker.png); }
 .pin.is-end { background-image: url(img/route_marker_end.png); }
 .pin, .you { transform: scale(var(--unscale)); }
@@ -580,6 +595,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* one-liner starts where the name starts: icon width + row gap (chip adds its padding and border) */
+.card.is-desc-name .copy:has(.mark-row.is-chip) .desc { padding-left: 35px; }
+.card.is-desc-name .desc,
+.card.is-desc-name .travel.is-chips { padding-left: 30px; }
+.card.is-desc-name .copy:has(.mark-row.is-chip) .travel.is-chips { padding-left: 35px; }
+.card.is-desc-name.is-mark-corner .desc,
+.card.is-desc-name.is-mark-corner .travel.is-chips { padding-left: 0; }
+.card.is-desc-name .mark-row:not(.is-corner) + .desc { margin-top: -5px; }
 .info {
   flex: none;
   width: 24px;
@@ -594,6 +617,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .info svg { width: 15px; height: 15px; display: block; }
 .travel { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.travel.is-chips { gap: 6px; }
+.travel { --chip-pad-x: 10px; }
+.time-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 var(--chip-pad-x); border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
+/* Darker Grotesque's line box sits its letters about 3px below centre, so lift them inside the chip */
+/* every chip matches: the shortest time keeps its shimmer but not its bigger, heavier text */
+.time-chip > .pair,
+.time-chip > .pair.is-shine { position: relative; top: -2.5px; font-size: 13px; font-weight: 900; }
+.travel.is-chips { margin-top: 4px; }
+.travel.is-caps .time-chip > .pair,
+.travel.is-caps .time-chip > .pair.is-shine { text-transform: uppercase; letter-spacing: 0.05em; font-size: 12px; top: -1px; }
 .pair { display: inline-flex; align-items: center; gap: 5px; }
 .pair svg { height: 13px; width: auto; display: block; }
 .pair.is-shine {
@@ -732,3 +765,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 760px) {
   .stage { flex-direction: column; align-items: center; }
 }
+
+.gh-rail .gh-title { padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 0.06em; }
+.rail-fold { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.rail-fold::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.rail-fold[aria-expanded="false"]::after { transform: rotate(-45deg); }
+.rail-fold:focus-visible { outline: 2px solid #9b6cff; outline-offset: 3px; border-radius: 4px; }
+.gh-block.is-folded > :not(.gh-title) { display: none; }
+.gh-block.is-folded > .gh-title { padding-bottom: 0; border-bottom: 0; }
+.gh-rail .rail-sub { margin: 4px 0 0; color: rgba(255, 255, 255, 0.62); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.gh-rail .gh-title + .rail-sub { margin-top: 0; }
+
+.travel.is-chips.is-text-lined { margin-left: calc(-1 * (var(--chip-pad-x) + 1px)); }
+
+/* ?embed=1: only the phone screen, filling the frame, for showing inside another experiment's flow */
+html.is-embed, html.is-embed body { height: 100%; overflow: hidden; background: var(--bg); }
+html.is-embed body { padding: 0; }
+html.is-embed .stage { width: 100%; height: 100%; }
+html.is-embed .phone { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+html.is-embed .head { padding-top: 48px; }
+html.is-embed .gh-rail,
+html.is-embed .rail-tab,
+html.is-embed .scd-tab,
+html.is-embed .scd-win,
+html.is-embed .fls-float-btn,
+html.is-embed .fls-float { display: none !important; }

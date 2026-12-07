@@ -198,17 +198,25 @@ function aGo(key) {
   if (key === 'walk') return load({ mode: k.best, how: 'door' });
   return load({ mode: 'steps', how: key });
 }
+// "On a Route" shows Victoria's live Find a route screen, with the look Melissa picked (a settings-kit link).
+const ROUTE_LOOK = 'eyJvbiI6WyJ0aW1lLWNoaXBzPWNoaXBzIiwiY2hpcC1hbGlnbj10ZXh0IiwiZGVzYy1hbGlnbj1uYW1lIiwiY29weT1tZWxpc3NhIiwib3VyLXBpY2s9bm8iLCJuZWFyLWljb249cmlwcGxlIiwibGFuZG1hcmstaWNvbj1waW5zIiwibGFuZG1hcmstd29yZHM9c3RvcHMiLCJ0aXAtY2hyb21lPWNoYXJhY3RlciIsIm1hcmstdG9uZT1zdGFybGlnaHQiLCJlbmQtcGluPWZsYWdGaWxsZWQiLCJsaW5lLWNvbG9yPWJsdWUiLCJhcmVhLWNvcm5lcnM9c29mdCIsIm91dGxpbmUtaGV4PSNmYmY3ZmYiLCJmaWxsPWZvZyIsImxvb2s9c3RhcnMiXSwidiI6eyIjZGJnQ3VzdG9tIjpmYWxzZSwiI2RiZ0F3YXlMaW5rIjpmYWxzZSwiI291dGxpbmVDb2xvciI6IiNmYmY3ZmYiLCIjb3V0bGluZU9wYWNpdHkiOiI0MCIsIiNvdXRsaW5lV2lkdGgiOiIxLjYiLCIjZmlsbE9wYWNpdHkiOiI0MCIsIiNlZGdlSGF0Y2giOiIxNSIsIk1vdmXigLpTZWxlY3QgYW5kIGRyYWciOmZhbHNlLCJNb3Zl4oC6U2l6ZSBvZiB0aGUgc2VsZWN0ZWQgcGllY2UiOiIxMDAifX0';
+const ROUTE_PAGE = `../find-route/?embed=1&sk=${ROUTE_LOOK}`;
+
 function aRoutes() {
-  const sh = sheet(`<h2>${A.routesTitle}</h2><p class="sub">${A.routesSub}</p>
-    <div class="opts">${A.routes.map((r, i) => `<button class="opt mi-path" data-tap data-i="${i}">
-      <span class="oi">${I.route}</span><span class="ot"><b>${r.name}</b><small>${r.far} · ${r.len}</small></span></button>`).join('')}</div>`, storyPage);
-  sh.addEventListener('click', (e) => {
-    const o = e.target.closest('.opt');
-    if (!o) return;
-    closeSheet(true);
-    load({ mode: 'path', how: 'route', route: A.routes[+o.dataset.i].name });
-  });
+  go('routes', `<iframe class="route-frame" src="${ROUTE_PAGE}" title="${A.routesTitle}"></iframe>`);
 }
+window.addEventListener('message', (e) => {
+  const m = e.data;
+  if (e.origin !== location.origin || !m || m.source !== 'find-route' || S.screenName !== 'routes') return;
+  if (m.type === 'tap' && S.counting) { S.taps++; syncChrome(); }
+  if (m.type === 'back') {
+    const taps = S.taps;
+    storyPage();
+    S.taps = taps; syncChrome();
+    if (S.saved !== 'route') aStart();
+  }
+  if (m.type === 'use') load({ mode: 'path', how: 'route', route: `${String(m.route?.name || 'chosen').toLowerCase()} route` });
+});
 
 // ------------------------------------------------ version B: smart default + Customize
 function bDefault() {
@@ -592,7 +600,7 @@ function syncChrome() {
   const n = S.mapTaps ?? S.taps;
   $('#tbtnN').textContent = n === 1 ? END.tapsOne : fill(END.taps, { n });
   const ver = VERSIONS[S.v];
-  const where = { story: 'The story page. Tap Start Story.', loading: 'Getting chapter 1 ready.', time: 'Question 1 of 2.', where: S.kind === 'onespot' ? 'One question: where.' : 'Question 2 of 2.', map: 'The chapter 1 map.' }[S.screenName] || '';
+  const where = { story: 'The story page. Tap Start Story.', routes: 'Victoria’s Find a route screen, live from her experiment. Pick a card, then Use This Route.', loading: 'Getting chapter 1 ready.', time: 'Question 1 of 2.', where: S.kind === 'onespot' ? 'One question: where.' : 'Question 2 of 2.', map: 'The chapter 1 map.' }[S.screenName] || '';
   const tapLine = S.mapTaps != null ? `${S.mapTaps === 1 ? END.tapsOne : fill(END.taps, { n: S.mapTaps })} from the story page to this map.` : S.counting ? `${fill(TESTER.tapsNow, { n: S.taps })}.` : '';
   $('#note').innerHTML = `<p class="nk">${fill(TESTER.noteKick, { v: ver.letter, who: ver.who })}</p><h2>${ver.name}</h2><p>${ver.note}</p>
     <p class="taps">${kind().label}: ${kind().title}. ${where} ${tapLine}</p>`;

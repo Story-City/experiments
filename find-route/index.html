@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
 <script>
+if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('is-embed');
 window.CACHE_V = '?v=' + Date.now();
 document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </script>
@@ -91,11 +92,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     </main>
     <aside class="gh-rail" id="rail" aria-label="Debug">
       <section class="gh-block">
-        <h2 class="gh-title">1 · Cards</h2>
+        <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Cards &amp; copy</button></h2>
+        <h3 class="rail-sub">Popup &amp; card</h3>
         <div class="gh-pick" role="group" aria-label="Info popup">
           <button type="button" data-info-mode="sheet" aria-pressed="true">Sheet popup</button>
           <button type="button" data-info-mode="snack" aria-pressed="false">Snack above cards</button>
         </div>
+        <p class="gh-note">Snack sits a little above the cards so they stay visible. Sheet still uses the card’s chosen icon.</p>
         <div class="gh-toggle"><span>Custom route card</span><button type="button" class="gh-switch" id="dbgCustom" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <div class="gh-pick is-3" role="group" aria-label="Mark place">
           <button type="button" data-card-mark="row" aria-pressed="true">Mark row</button>
@@ -107,31 +110,59 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-card-wash="strong" aria-pressed="false">Strong wash</button>
           <button type="button" data-card-wash="off" aria-pressed="false">No wash</button>
         </div>
+        <div class="gh-pick" role="group" aria-label="Card padding">
+          <button type="button" data-card-pad="roomy" aria-pressed="true">Roomy pad</button>
+          <button type="button" data-card-pad="tight" aria-pressed="false">Tight pad</button>
+        </div>
+        <h3 class="rail-sub">Times</h3>
         <div class="gh-pick" role="group" aria-label="Travel row">
           <button type="button" data-travel="on" aria-pressed="true">Show times</button>
           <button type="button" data-travel="off" aria-pressed="false">Hide times</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Walk time">
+          <button type="button" data-walk-time="range" aria-pressed="true">Time range</button>
+          <button type="button" data-walk-time="exact" aria-pressed="false">Exact time</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Times look">
+          <button type="button" data-time-chips="plain" aria-pressed="true">Plain times</button>
+          <button type="button" data-time-chips="chips" aria-pressed="false">Time chips</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Chip letters">
+          <button type="button" data-chip-caps="normal" aria-pressed="true">Chip text normal</button>
+          <button type="button" data-chip-caps="caps" aria-pressed="false">CHIP TEXT CAPS</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Chips line up by">
+          <button type="button" data-chip-align="edge" aria-pressed="true">Chip edge lines up</button>
+          <button type="button" data-chip-align="text" aria-pressed="false">Chip text lines up</button>
+        </div>
+        <h3 class="rail-sub">One-liner</h3>
+        <div class="gh-pick" role="group" aria-label="Secondary line">
+          <button type="button" data-card-desc="on" aria-pressed="true">One-liner on</button>
+          <button type="button" data-card-desc="off" aria-pressed="false">One-liner off</button>
         </div>
         <div class="gh-pick" role="group" aria-label="Card order">
           <button type="button" data-card-order="markFirst" aria-pressed="true">One-liner then times</button>
           <button type="button" data-card-order="timesFirst" aria-pressed="false">Times then one-liner</button>
         </div>
-        <div class="gh-pick" role="group" aria-label="Secondary line">
-          <button type="button" data-card-desc="on" aria-pressed="true">One-liner on</button>
-          <button type="button" data-card-desc="off" aria-pressed="false">One-liner off</button>
+        <div class="gh-pick" role="group" aria-label="One-liner lines up with">
+          <button type="button" data-desc-align="edge" aria-pressed="true">Under icon</button>
+          <button type="button" data-desc-align="name" aria-pressed="false">Under name</button>
         </div>
-        <div class="gh-pick" role="group" aria-label="Card padding">
-          <button type="button" data-card-pad="roomy" aria-pressed="true">Roomy pad</button>
-          <button type="button" data-card-pad="tight" aria-pressed="false">Tight pad</button>
-        </div>
+        <h3 class="rail-sub">Words</h3>
         <div class="gh-pick" role="group" aria-label="Card words">
           <button type="button" data-copy="mine" aria-pressed="true">For me</button>
           <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
+          <button type="button" data-copy="melissa" aria-pressed="false">Melissa</button>
         </div>
-        <p class="gh-note">Snack sits a little above the cards so they stay visible. Sheet still uses the card’s chosen icon.</p>
+        <div class="gh-pick" role="group" aria-label="Our Pick route">
+          <button type="button" data-our-pick="yes" aria-pressed="true">Our Pick nearby</button>
+          <button type="button" data-our-pick="no" aria-pressed="false">No Our Pick</button>
+        </div>
+        <p class="gh-note">Melissa words: Most convenient, then Our Pick (hand-placed) or Best spots (auto-placed) when there is no Our Pick nearby, then Balanced.</p>
       </section>
       <section class="gh-block">
-        <h2 class="gh-title">2 · Card marks</h2>
-        <p class="gh-note">Story City</p>
+        <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Card symbols</button></h2>
+        <h3 class="rail-sub">Story City</h3>
         <div class="gh-pick" role="group" aria-label="Story City certified icon">
           <button type="button" data-cert-icon="badge" aria-pressed="true">Badge check</button>
           <button type="button" data-cert-icon="award" aria-pressed="false">Award</button>
@@ -139,14 +170,15 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-cert-icon="certificate" aria-pressed="false">Certificate</button>
           <button type="button" data-cert-icon="shield" aria-pressed="false">Shield</button>
         </div>
-        <p class="gh-note">Convenient for you</p>
+        <h3 class="rail-sub">Convenient for you</h3>
         <div class="gh-pick" role="group" aria-label="Convenient icon">
           <button type="button" data-near-icon="distance" aria-pressed="true">Two pins</button>
           <button type="button" data-near-icon="route" aria-pressed="false">Route</button>
           <button type="button" data-near-icon="near" aria-pressed="false">Close ends</button>
           <button type="button" data-near-icon="nearme" aria-pressed="false">Near me</button>
+          <button type="button" data-near-icon="ripple" aria-pressed="false">Pin ripple</button>
         </div>
-        <p class="gh-note">Best landmarks</p>
+        <h3 class="rail-sub">Best landmarks</h3>
         <div class="gh-pick" role="group" aria-label="Landmarks icon">
           <button type="button" data-landmark-icon="landmark" aria-pressed="true">Landmark</button>
           <button type="button" data-landmark-icon="pins" aria-pressed="false">Many pins</button>
@@ -162,7 +194,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
       </section>
       <section class="gh-block">
-        <h2 class="gh-title">3 · Onboarding tips</h2>
+        <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Onboarding tips</button></h2>
         <div class="gh-toggle"><span>Tap start, end, or shaded area</span><button type="button" class="gh-switch" id="dbgTips" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <div class="gh-pick" role="group" aria-label="Tip chrome">
           <button type="button" data-tip-chrome="snack" aria-pressed="true">App map snack</button>
@@ -171,13 +203,28 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="gh-note">App map snack is the small MapSnackbar from the app. Tap start, end, or the shaded area. No invented selection chrome.</p>
       </section>
       <section class="gh-block">
-        <h2 class="gh-title">4 · Map marks</h2>
+        <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Map marks</button></h2>
+        <h3 class="rail-sub">Colour</h3>
+        <div class="gh-pick" role="group" aria-label="Outline and dots colour">
+          <button type="button" data-mark-tone="white" aria-pressed="true">White</button>
+          <button type="button" data-mark-tone="starlight" aria-pressed="false">Starlight</button>
+        </div>
+        <p class="gh-note">Sets the area outline and the little dots together. Starlight is #FBF7FF from the gem palette.</p>
+        <h3 class="rail-sub">Map zoom</h3>
+        <div class="gh-pick" role="group" aria-label="Map zoom">
+          <button type="button" data-map-zoom="same" aria-pressed="true">Same zoom</button>
+          <button type="button" data-map-zoom="each" aria-pressed="false">Zoom to each</button>
+        </div>
+        <p class="gh-note">Same zoom fits the largest route, so you can compare sizes as you switch.</p>
+        <h3 class="rail-sub">Stops</h3>
         <div class="gh-pick" role="group" aria-label="Stops">
           <button type="button" data-stops="dots" aria-pressed="true">Little dots</button>
           <button type="button" data-stops="pins" aria-pressed="false">Map pins</button>
           <button type="button" data-stops="ends" aria-pressed="false">Start and end</button>
           <button type="button" data-stops="off" aria-pressed="false">Off</button>
         </div>
+        <p class="gh-note">Dots mark the legs of the story, not every stop. Each dot is a choice the player makes, so 3 dots means a simple story and 18 means a long one.</p>
+        <h3 class="rail-sub">You</h3>
         <div class="gh-pick is-3" role="group" aria-label="Start location">
           <button type="button" data-you="drawn" aria-pressed="true">You as drawn</button>
           <button type="button" data-you="atStart" aria-pressed="false">You at start</button>
@@ -185,10 +232,18 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
         <div class="gh-toggle"><span>You-to-start minutes line</span><button type="button" class="gh-switch" id="dbgAwayLink" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <p class="gh-note">Line and minutes keep the same on-screen weight when you zoom. Hide anytime.</p>
-        <div class="gh-toggle"><span>Multiple endings</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+        <h3 class="rail-sub">Endings</h3>
+        <div class="gh-toggle"><span>Multiple endings</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
+        <div class="gh-pick" role="group" aria-label="End pin">
+          <button type="button" data-end-pin="flag" aria-pressed="true">Flag pin</button>
+          <button type="button" data-end-pin="flagFilled" aria-pressed="false">Flag pin, filled flag</button>
+          <button type="button" data-end-pin="solid" aria-pressed="false">Blue flag only</button>
+          <button type="button" data-end-pin="original" aria-pressed="false">Original end pin</button>
+        </div>
       </section>
       <section class="gh-block">
-        <h2 class="gh-title">5 · Line &amp; area</h2>
+        <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Line &amp; area</button></h2>
+        <h3 class="rail-sub">Line</h3>
         <div class="gh-pick is-3" role="group" aria-label="Line">
           <button type="button" data-line="off" aria-pressed="true">Line off</button>
           <button type="button" data-line="solid" aria-pressed="false">Street</button>
@@ -199,6 +254,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-line-color="blue" aria-pressed="false">Blue</button>
           <button type="button" data-line-color="green" aria-pressed="false">Green</button>
         </div>
+        <h3 class="rail-sub">Area shape</h3>
         <div class="gh-pick is-3" role="group" aria-label="Area">
           <button type="button" data-area="loose" aria-pressed="true">Loose sketch</button>
           <button type="button" data-area="tight" aria-pressed="false">Along the path</button>
@@ -206,10 +262,16 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
         <div class="gh-pick is-3" role="group" aria-label="Area corners">
           <button type="button" data-area-corners="sharp" aria-pressed="false">Sharp corners</button>
-          <button type="button" data-area-corners="soft" aria-pressed="true">Soft corners</button>
-          <button type="button" data-area-corners="softer" aria-pressed="false">Softer corners</button>
+          <button type="button" data-area-corners="soft" aria-pressed="false">Soft corners</button>
+          <button type="button" data-area-corners="softer" aria-pressed="true">Softer corners</button>
         </div>
-        <p class="gh-note">Soft rounds the sketched area corners a little. Softer rounds them more.</p>
+        <div class="gh-pick is-3" role="group" aria-label="Outline detail">
+          <button type="button" data-outline-detail="simple" aria-pressed="false">Simple outline</button>
+          <button type="button" data-outline-detail="more" aria-pressed="true">More detail</button>
+          <button type="button" data-outline-detail="most" aria-pressed="false">Most detail</button>
+        </div>
+        <p class="gh-note">Corners round where two edges meet. Detail sets how many bends the outline has.</p>
+        <h3 class="rail-sub">Outline</h3>
         <div class="gh-pick" role="group" aria-label="Outline">
           <button type="button" data-outline="sketch" aria-pressed="true">Sketch</button>
           <button type="button" data-outline="solid" aria-pressed="false">Solid</button>
@@ -217,43 +279,27 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-outline="fog" aria-pressed="false">Fog on the edge</button>
           <button type="button" data-outline="off" aria-pressed="false">Outline off</button>
         </div>
+        <div class="gh-pick" role="group" aria-label="Sketch wobble">
+          <button type="button" data-sketch-wobble="neat" aria-pressed="false">Neat</button>
+          <button type="button" data-sketch-wobble="sketchy" aria-pressed="true">Sketchy</button>
+          <button type="button" data-sketch-wobble="rough" aria-pressed="false">Rough</button>
+          <button type="button" data-sketch-wobble="wild" aria-pressed="false">Wild</button>
+        </div>
+        <p class="gh-note">Wobble sets how far the two sketch lines drift apart and cross. Only shows with Sketch.</p>
         <label class="accent-pick is-rail" title="Outline colour wheel">
           <span>Outline colour</span>
           <input type="color" id="outlineColor" value="#ffffff" aria-label="Outline colour wheel">
           <span class="tool-value" id="outlineColorValue">#ffffff</span>
         </label>
         <div class="gh-pick" role="group" aria-label="Outline colour shortcuts">
-          <button type="button" data-outline-hex="#ffffff">White</button>
-          <button type="button" data-outline-hex="#000000">Black</button>
-          <button type="button" data-outline-hex="#1a1230">Near black</button>
-          <button type="button" data-outline-hex="#241b46">Charcoal</button>
-          <button type="button" data-outline-hex="#009eff">Blue</button>
+          <button type="button" data-outline-hex="#ffffff" aria-pressed="true">White</button>
+          <button type="button" data-outline-hex="#fbf7ff" aria-pressed="false">Starlight</button>
+          <button type="button" data-outline-hex="#000000" aria-pressed="false">Black</button>
+          <button type="button" data-outline-hex="#1a1230" aria-pressed="false">Near black</button>
+          <button type="button" data-outline-hex="#241b46" aria-pressed="false">Charcoal</button>
+          <button type="button" data-outline-hex="#009eff" aria-pressed="false">Blue</button>
         </div>
         <p class="gh-note">Colour wheel picks any outline colour, including blacks. Shortcuts jump to common ones.</p>
-      </section>
-      <section class="gh-block">
-        <h2 class="gh-title">6 · Fill &amp; fog</h2>
-        <div class="gh-pick" role="group" aria-label="Fill">
-          <button type="button" data-fill="edge" aria-pressed="true">Edge hatch</button>
-          <button type="button" data-fill="hatch" aria-pressed="false">Full hatch</button>
-          <button type="button" data-fill="wash" aria-pressed="false">Light wash</button>
-          <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
-          <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
-          <button type="button" data-fill="off" aria-pressed="false">Fill off</button>
-        </div>
-        <div class="gh-pick is-3" role="group" aria-label="Fog look">
-          <button type="button" data-look="swirl" aria-pressed="true">Soft swirl</button>
-          <button type="button" data-look="paper" aria-pressed="false">Topo paper</button>
-          <button type="button" data-look="night" aria-pressed="false">Night mist</button>
-          <button type="button" data-look="darkClouds" aria-pressed="false">Dark clouds</button>
-          <button type="button" data-look="stars" aria-pressed="false">Starry void</button>
-          <button type="button" data-look="tide" aria-pressed="false">Teal tide</button>
-        </div>
-        <label class="accent-pick is-rail" title="How strong the fill is">
-          <span>Fill opacity</span>
-          <input type="range" id="fillOpacity" min="4" max="70" value="34" aria-label="Fill opacity">
-          <span class="tool-value" id="fillOpacityValue">34%</span>
-        </label>
         <label class="accent-pick is-rail" title="How strong the outline is">
           <span>Outline opacity</span>
           <input type="range" id="outlineOpacity" min="10" max="100" value="78" aria-label="Outline opacity">
@@ -264,11 +310,37 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <input type="range" id="outlineWidth" min="1" max="5" step="0.1" value="2.4" aria-label="Outline width">
           <span class="tool-value" id="outlineWidthValue">2.4</span>
         </label>
-        <label class="accent-pick is-rail" title="How strong Melissa’s fog is">
-          <span>Fog opacity</span>
-          <input type="range" id="fogOpacity" min="4" max="80" value="18" aria-label="Fog opacity">
-          <span class="tool-value" id="fogOpacityValue">18%</span>
+      </section>
+      <section class="gh-block">
+        <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Fill &amp; fog</button></h2>
+        <h3 class="rail-sub">Fill</h3>
+        <div class="gh-pick" role="group" aria-label="Fill">
+          <button type="button" data-fill="edge" aria-pressed="true">Edge hatch</button>
+          <button type="button" data-fill="hatch" aria-pressed="false">Full hatch</button>
+          <button type="button" data-fill="wash" aria-pressed="false">Light wash</button>
+          <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
+          <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
+          <button type="button" data-fill="off" aria-pressed="false">Fill off</button>
+        </div>
+        <label class="accent-pick is-rail" title="How strong the fill or fog is">
+          <span>Fill opacity</span>
+          <input type="range" id="fillOpacity" min="4" max="80" value="34" aria-label="Fill opacity">
+          <span class="tool-value" id="fillOpacityValue">34%</span>
         </label>
+        <label class="accent-pick is-rail" title="How much hatching runs in from the edge, over any fill">
+          <span>Edge hatch</span>
+          <input type="range" id="edgeHatch" min="0" max="100" value="0" aria-label="Edge hatch">
+          <span class="tool-value" id="edgeHatchValue">Off</span>
+        </label>
+        <h3 class="rail-sub">Fog</h3>
+        <div class="gh-pick is-3" role="group" aria-label="Fog look">
+          <button type="button" data-look="swirl" aria-pressed="true">Soft swirl</button>
+          <button type="button" data-look="paper" aria-pressed="false">Topo paper</button>
+          <button type="button" data-look="night" aria-pressed="false">Night mist</button>
+          <button type="button" data-look="darkClouds" aria-pressed="false">Dark clouds</button>
+          <button type="button" data-look="stars" aria-pressed="false">Starry void</button>
+          <button type="button" data-look="tide" aria-pressed="false">Teal tide</button>
+        </div>
       </section>
     </aside>
     <button type="button" class="rail-tab" id="railTab" aria-pressed="true">Debug</button>
@@ -278,7 +350,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <script>window.SC_VERSIONS = {"slug": "find-route", "versions": [{"id": "v1", "label": "V1", "note": "Find a route near you; every look option lives in the Debug rail.", "url": ""}]};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
-<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=2"></script>
+<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=4"></script>
 <script src="../shared/figma-light-studio/auto.js?slug=find-route&v=1"></script>
 </body>
 </html>

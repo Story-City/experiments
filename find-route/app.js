@@ -48,6 +48,36 @@ const COPY = {
   },
 };
 
+COPY.melissa = {
+  close: {
+    title: 'Most convenient',
+    desc: 'Starts and ends near you.',
+    info: '[explain this walk starts and ends near you]',
+  },
+  admin: {
+    title: 'Our Pick',
+    desc: 'Hand-placed by the Story City team.',
+    info: '[explain someone at Story City placed this walk by hand]',
+  },
+  match: {
+    title: 'Best spots',
+    desc: '[say this walk has the best places]',
+    info: '[explain this walk picks the best places, even if the start is a little further]',
+  },
+  balanced: {
+    title: 'Balanced',
+    desc: '[say this walk is a bit of both]',
+    info: '[explain this walk is not quite as close and not quite the best places, a happy medium]',
+  },
+};
+for (const set of ['mine', 'writing']) {
+  COPY[set].balanced = COPY.melissa.balanced;
+}
+const MELISSA_ORDER = {
+  yes: ['close', 'admin', 'balanced'],
+  no: ['close', 'match', 'balanced'],
+};
+
 const ROUTES = [
   {
     id: 'admin',
@@ -55,10 +85,10 @@ const ROUTES = [
     seed: 11,
     rated: true,
     away: '11 min',
-    time: '46 min',
+    time: '41 min',
     you: [30, 84],
-    stops: [[34, 72], [48, 58], [40, 42], [58, 24]],
-    fork: [74, 32],
+    stops: [[34, 72], [46, 62], [40, 50], [54, 40]],
+    fork: [58, 54],
   },
   {
     id: 'close',
@@ -66,10 +96,10 @@ const ROUTES = [
     seed: 29,
     rated: false,
     away: '4 min',
-    time: '22 min',
+    time: '32 min',
     you: [48, 64],
-    stops: [[52, 58], [54, 55], [55, 52]],
-    fork: [60, 48],
+    stops: [[52, 58], [64, 46], [58, 30], [44, 38]],
+    fork: [42, 50],
   },
   {
     id: 'match',
@@ -79,10 +109,42 @@ const ROUTES = [
     away: '9 min',
     time: '38 min',
     you: [16, 78],
-    stops: [[20, 70], [34, 60], [28, 46], [50, 36], [68, 22]],
-    fork: [84, 38],
+    stops: [[20, 70], [32, 62], [26, 50], [34, 46], [40, 42]],
+    fork: [46, 56],
+  },
+  {
+    id: 'balanced',
+    key: 'balanced',
+    seed: 63,
+    rated: false,
+    away: '7 min',
+    time: '35 min',
+    you: [40, 80],
+    stops: [[44, 70], [54, 60], [48, 48], [60, 40]],
+    fork: [64, 54],
   },
 ];
+
+function visibleRoutes() {
+  if (dbg.copy !== 'melissa') return ROUTES.filter((r) => r.key !== 'balanced');
+  const order = MELISSA_ORDER[dbg.ourPick] || MELISSA_ORDER.yes;
+  return order.map((key) => ROUTES.find((r) => r.key === key));
+}
+
+const WALK_RANGES = [
+  { upTo: 30, label: '15–30 min' },
+  { upTo: 45, label: '30–45 min' },
+  { upTo: 60, label: '45–60 min' },
+  { upTo: 90, label: '1–1½ hr' },
+  { upTo: 120, label: '1½–2 hr' },
+];
+const WALK_RANGE_LONG = '2 hr+';
+
+function walkLabel(time) {
+  if (dbg.walkTime !== 'range') return time;
+  const m = mins(time);
+  return (WALK_RANGES.find((r) => m < r.upTo) || { label: WALK_RANGE_LONG }).label;
+}
 
 function mins(label) {
   const n = Number.parseInt(String(label), 10);
@@ -92,7 +154,7 @@ function mins(label) {
 function lowestAwayId() {
   let best = null;
   let bestMins = Infinity;
-  for (const r of ROUTES) {
+  for (const r of visibleRoutes()) {
     const m = mins(r.away);
     if (m < bestMins) { bestMins = m; best = r.id; }
   }
@@ -102,7 +164,7 @@ function lowestAwayId() {
 function lowestTimeId() {
   let best = null;
   let bestMins = Infinity;
-  for (const r of ROUTES) {
+  for (const r of visibleRoutes()) {
     const m = mins(r.time);
     if (m < bestMins) { bestMins = m; best = r.id; }
   }
@@ -127,6 +189,12 @@ const I_DISTANCE = ico('<path fill="currentColor" d="M6.5 8.11c-.89 0-1.61-.72-1
 const I_ROUTE = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></g>');
 const I_NEAR_ME = ico('<path fill="currentColor" d="M21 3L3 10.53v.97l6.84 2.66L12.5 21h.96z"/>');
 const I_NEAR_ARC = ico('<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 17c2.2-5.2 4.2-7 7-7s4.8 1.8 7 7"/><circle cx="5" cy="17" r="2.2" fill="currentColor"/><circle cx="19" cy="17" r="2.2" fill="currentColor"/>');
+const START_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#61c247" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><circle cx="12" cy="11" r="3.6" fill="#fff"/></svg>';
+const END_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><g transform="translate(12.8 12) rotate(-18) scale(.44) translate(-12 -14.5)"><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M4 27V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></g></svg>';
+const END_PIN_FILLED = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><g transform="translate(12.8 12) rotate(-18) scale(.44) translate(-12 -14.5)"><path fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="1.4" d="M4 4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528z"/><path fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.6" d="M4 27V4"/></g></svg>';
+const SOLID_FLAG = '<svg viewBox="-12 1 32 22.4" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round" d="M4 4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528z"/><path fill="none" stroke="#170c35" stroke-opacity=".45" stroke-linecap="round" stroke-width="3.6" d="M4 22V4"/><path fill="none" stroke="#1e9eeb" stroke-linecap="round" stroke-width="2.4" d="M4 22V4"/></svg>';
+const I_PIN_RIPPLE = ico('<path fill="currentColor" fill-rule="evenodd" d="M12 2.5a5.8 5.8 0 0 0-5.8 5.8c0 3.8 5.8 10 5.8 10s5.8-6.2 5.8-10A5.8 5.8 0 0 0 12 2.5m0 3.7a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 0 0 0-4.2"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M7.6 15.4c-2 .7-3.3 1.8-3.3 3c0 2 3.5 3.4 7.7 3.4s7.7-1.4 7.7-3.4c0-1.2-1.3-2.3-3.3-3"/>');
+const I_SCALE = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m16 16l3-8l3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16l3-8l3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2c2 1 5 2 7 2h2"/></g>');
 const I_LANDMARK = ico('<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 18v-7m1.119-8.795a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949zM14 18v-7m4 7v-7M3 22h18M6 18v-7"/>');
 const I_PINS = ico('<path fill="currentColor" d="M14 11.5A2.5 2.5 0 0 0 16.5 9A2.5 2.5 0 0 0 14 6.5A2.5 2.5 0 0 0 11.5 9a2.5 2.5 0 0 0 2.5 2.5M14 2c3.86 0 7 3.13 7 7c0 5.25-7 13-7 13S7 14.25 7 9a7 7 0 0 1 7-7M5 9c0 4.5 5.08 10.66 6 11.81L10 22S3 14.25 3 9c0-3.17 2.11-5.85 5-6.71C6.16 3.94 5 6.33 5 9"/>');
 const I_PIN = ico('<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g>');
@@ -145,6 +213,7 @@ const NEAR_MARKS = {
   route: { icon: I_ROUTE, kind: 'stroke' },
   near: { icon: I_NEAR_ARC, kind: 'stroke' },
   nearme: { icon: I_NEAR_ME, kind: 'fill' },
+  ripple: { icon: I_PIN_RIPPLE, kind: 'fill' },
 };
 const LANDMARK_MARKS = {
   landmark: { icon: I_LANDMARK, kind: 'stroke' },
@@ -164,7 +233,12 @@ const dbg = {
   line: 'off',
   lineColor: 'orange',
   area: 'loose',
-  areaCorners: 'soft',
+  areaCorners: 'softer',
+  outlineDetail: 'more',
+  sketchWobble: 'sketchy',
+  mapZoom: 'same',
+  markTone: 'white',
+  chipAlign: 'edge',
   fill: 'edge',
   look: 'swirl',
   outline: 'sketch',
@@ -173,8 +247,10 @@ const dbg = {
   awayLink: true,
   tips: true,
   tipChrome: 'snack',
-  fork: false,
+  fork: true,
+  endPin: 'flag',
   copy: 'mine',
+  ourPick: 'yes',
   infoMode: 'sheet',
   customCard: true,
   certIcon: 'badge',
@@ -183,14 +259,18 @@ const dbg = {
   cardWash: 'soft',
   cardOrder: 'markFirst',
   cardDesc: 'on',
+  descAlign: 'edge',
   cardPad: 'roomy',
   landmarkIcon: 'landmark',
   landmarkWords: 'landmarks',
   travel: 'on',
+  walkTime: 'range',
+  timeChips: 'plain',
+  chipCaps: 'normal',
   fillOpacity: 34,
+  edgeHatch: 0,
   outlineOpacity: 78,
   outlineWidth: 2.4,
-  fogOpacity: 18,
 };
 
 const view = { x: 0, y: 0, z: 1 };
@@ -270,34 +350,42 @@ function usesEdgeHatch() {
   return dbg.fill === 'edge';
 }
 
-function edgeTicks(ring, seed) {
-  if (!ring || ring.length < 3) return [];
+const EDGE_HATCH_TODAY = 50;
+const EDGE_HATCH_MIN_DENSITY = 0.15;
+const EDGE_TICK_GAP = 1.35;
+
+// amount is the Edge hatch slider: 50 matches the original edge hatch, 100 doubles the ticks and their reach.
+function edgeTicks(ring, seed, amount = EDGE_HATCH_TODAY) {
+  if (!ring || ring.length < 3 || amount <= 0) return [];
+  const density = Math.max(EDGE_HATCH_MIN_DENSITY, amount / EDGE_HATCH_TODAY);
+  const reach = 0.5 + 0.5 * density;
+  const gap = EDGE_TICK_GAP / Math.max(1, density);
   const rand = rng(seed + 41);
-  const ticks = [];
-  for (let i = 0; i < ring.length; i += 1) {
-    const a = ring[i];
+  const segs = ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length];
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const len = Math.hypot(dx, dy) || 1;
-    const steps = Math.max(2, Math.floor(len / 1.35));
-    const nx = -dy / len;
-    const ny = dx / len;
-    for (let s = 0; s < steps; s += 1) {
-      if (rand() < 0.12) continue;
-      const t = (s + 0.35 + rand() * 0.3) / steps;
-      const x = a[0] + dx * t + (rand() - 0.5) * 0.25;
-      const y = a[1] + dy * t + (rand() - 0.5) * 0.25;
-      const inward = 1.1 + rand() * 1.6;
-      const x2 = x + nx * inward;
-      const y2 = y + ny * inward;
-      const w = 0.85 + rand() * 0.9;
-      const op = 0.28 + rand() * 0.62;
-      ticks.push({ x1: x, y1: y, x2, y2, w, op });
-    }
+    return { a, dx: b[0] - a[0], dy: b[1] - a[1], len: Math.hypot(b[0] - a[0], b[1] - a[1]) };
+  }).filter((g) => g.len > 0);
+  const total = segs.reduce((sum, g) => sum + g.len, 0);
+  const ticks = [];
+  // Spaced by distance along the whole outline, so the many short segments of a rounded corner don't each get a tick.
+  let seg = 0;
+  let segStart = 0;
+  for (let d = gap * rand(); d < total; d += gap * (0.7 + rand() * 0.6)) {
+    while (seg < segs.length - 1 && segStart + segs[seg].len < d) { segStart += segs[seg].len; seg += 1; }
+    if (rand() < 0.12 || rand() > density) continue;
+    const g = segs[seg];
+    const t = (d - segStart) / g.len;
+    const nx = -g.dy / g.len;
+    const ny = g.dx / g.len;
+    const x = g.a[0] + g.dx * t + (rand() - 0.5) * 0.25;
+    const y = g.a[1] + g.dy * t + (rand() - 0.5) * 0.25;
+    const inward = (1.1 + rand() * 1.6) * reach;
+    ticks.push({ x1: x, y1: y, x2: x + nx * inward, y2: y + ny * inward, w: 0.85 + rand() * 0.9, op: 0.28 + rand() * 0.62 });
   }
   return ticks;
 }
+
+const MARK_TONES = { white: '#ffffff', starlight: '#fbf7ff' };
 
 function applyLook() {
   const route = $('route');
@@ -305,10 +393,14 @@ function applyLook() {
   route.style.setProperty('--outline-a', String(dbg.outlineOpacity / 100));
   route.style.setProperty('--outline-w', String(dbg.outlineWidth));
   route.style.setProperty('--outline-c', dbg.outlineColor || '#ffffff');
+  $('map').style.setProperty('--dot-c', MARK_TONES[dbg.markTone] || MARK_TONES.white);
   $('fillOpacityValue').textContent = `${dbg.fillOpacity}%`;
+  $('edgeHatchValue').textContent = dbg.edgeHatch > 0 ? String(dbg.edgeHatch) : 'Off';
   $('outlineOpacityValue').textContent = `${dbg.outlineOpacity}%`;
   $('outlineWidthValue').textContent = String(dbg.outlineWidth);
-  $('fogOpacityValue').textContent = `${dbg.fogOpacity}%`;
+  for (const b of document.querySelectorAll('[data-outline-hex]')) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-outline-hex') === (dbg.outlineColor || '#ffffff')));
+  }
   const outlineColor = $('outlineColor');
   const outlineColorValue = $('outlineColorValue');
   if (outlineColor && outlineColor.value !== dbg.outlineColor) outlineColor.value = dbg.outlineColor;
@@ -335,7 +427,7 @@ function openMapTip(kind) {
     $('mapTip').hidden = false;
   }
   tipJustOpened = true;
-  queuePromise.resolve().then(() => { tipJustOpened = false; });
+  queueMicrotask(() => { tipJustOpened = false; });
 }
 
 function closeMapTip() {
@@ -368,7 +460,10 @@ function hull(points) {
   return lower.concat(upper);
 }
 
+const OUTLINE_SAMPLES = { simple: 1, more: 3, most: 6 };
+
 function looseRing(stops, seed) {
+  const perEdge = OUTLINE_SAMPLES[dbg.outlineDetail] || OUTLINE_SAMPLES.more;
   const base = hull(stops);
   const src = base.length >= 3 ? base : stops;
   let x = 0;
@@ -380,7 +475,7 @@ function looseRing(stops, seed) {
   for (let i = 0; i < src.length; i += 1) {
     const p = src[i];
     const n = src[(i + 1) % src.length];
-    const samples = [p, [(p[0] * 2 + n[0]) / 3, (p[1] * 2 + n[1]) / 3], [(p[0] + n[0] * 2) / 3, (p[1] + n[1] * 2) / 3]];
+    const samples = Array.from({ length: perEdge }, (_, k) => [p[0] + ((n[0] - p[0]) * k) / perEdge, p[1] + ((n[1] - p[1]) * k) / perEdge]);
     for (const s of samples) {
       const dx = s[0] - c[0];
       const dy = s[1] - c[1];
@@ -395,37 +490,62 @@ function looseRing(stops, seed) {
   return ring;
 }
 
+const SKETCH_WOBBLE = { neat: 0.7, sketchy: 1.8, rough: 3.4, wild: 5.5 };
+
+const WOBBLE_SMOOTH_PASSES = 2;
+const WOBBLE_SMOOTH_GAIN = 1.6;
+// A small route is zoomed in further, so the same wobble would look wilder; it shrinks with the outline's size.
+const WOBBLE_FULL_SIZE = 80;
+const WOBBLE_MIN_SCALE = 0.3;
+
+// Neighbouring offsets are averaged so a big wobble drifts the line instead of zigzagging it into loops.
 function jitterRing(ring, seed) {
   const rand = rng(seed + 17);
-  return ring.map(([x, y]) => [
-    Math.round((x + (rand() - 0.5) * 1.8) * 10) / 10,
-    Math.round((y + (rand() - 0.5) * 1.8) * 10) / 10,
+  const xs = ring.map((p) => p[0]);
+  const ys = ring.map((p) => p[1]);
+  const size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const sizeScale = Math.min(1, Math.max(WOBBLE_MIN_SCALE, size / WOBBLE_FULL_SIZE));
+  const wobble = (SKETCH_WOBBLE[dbg.sketchWobble] || SKETCH_WOBBLE.sketchy) * sizeScale;
+  let offs = ring.map(() => [(rand() - 0.5) * wobble, (rand() - 0.5) * wobble]);
+  const n = offs.length;
+  for (let pass = 0; pass < WOBBLE_SMOOTH_PASSES && n > 2; pass += 1) {
+    offs = offs.map((o, i) => {
+      const a = offs[(i - 1 + n) % n];
+      const b = offs[(i + 1) % n];
+      return [(a[0] + o[0] * 2 + b[0]) / 4 * WOBBLE_SMOOTH_GAIN, (a[1] + o[1] * 2 + b[1]) / 4 * WOBBLE_SMOOTH_GAIN];
+    });
+  }
+  return ring.map(([x, y], i) => [
+    Math.round((x + offs[i][0]) * 10) / 10,
+    Math.round((y + offs[i][1]) * 10) / 10,
   ]);
 }
 
+// Rounds each corner where two edges meet, with a fixed radius, and keeps the shape otherwise.
+// The curve is sampled finely so it draws as one smooth bend rather than a few new corners.
+const CORNER_RADIUS = { soft: 0.6, softer: 3 };
+const CORNER_STEPS = 12;
+const CORNER_MAX_SHARE = 0.45;
+
 function softenAreaCorners(ring, mode) {
-  if (!ring || ring.length < 3 || mode === 'sharp') return ring;
-  const cut = mode === 'softer' ? 0.42 : 0.28;
-  const steps = mode === 'softer' ? 5 : 3;
+  const radius = CORNER_RADIUS[mode];
+  if (!ring || ring.length < 3 || !radius) return ring;
   const out = [];
   for (let i = 0; i < ring.length; i += 1) {
     const prev = ring[(i - 1 + ring.length) % ring.length];
     const curr = ring[i];
     const next = ring[(i + 1) % ring.length];
-    const p1 = [
-      curr[0] + (prev[0] - curr[0]) * cut,
-      curr[1] + (prev[1] - curr[1]) * cut,
-    ];
-    const p2 = [
-      curr[0] + (next[0] - curr[0]) * cut,
-      curr[1] + (next[1] - curr[1]) * cut,
-    ];
-    for (let s = 0; s <= steps; s += 1) {
-      const t = s / steps;
+    const inLen = Math.hypot(prev[0] - curr[0], prev[1] - curr[1]) || 1;
+    const outLen = Math.hypot(next[0] - curr[0], next[1] - curr[1]) || 1;
+    const r = Math.min(radius, inLen * CORNER_MAX_SHARE, outLen * CORNER_MAX_SHARE);
+    const p1 = [curr[0] + ((prev[0] - curr[0]) / inLen) * r, curr[1] + ((prev[1] - curr[1]) / inLen) * r];
+    const p2 = [curr[0] + ((next[0] - curr[0]) / outLen) * r, curr[1] + ((next[1] - curr[1]) / outLen) * r];
+    for (let s = 0; s <= CORNER_STEPS; s += 1) {
+      const t = s / CORNER_STEPS;
       const u = 1 - t;
       out.push([
-        Math.round((u * u * p1[0] + 2 * u * t * curr[0] + t * t * p2[0]) * 10) / 10,
-        Math.round((u * u * p1[1] + 2 * u * t * curr[1] + t * t * p2[1]) * 10) / 10,
+        Math.round((u * u * p1[0] + 2 * u * t * curr[0] + t * t * p2[0]) * 100) / 100,
+        Math.round((u * u * p1[1] + 2 * u * t * curr[1] + t * t * p2[1]) * 100) / 100,
       ]);
     }
   }
@@ -434,6 +554,14 @@ function softenAreaCorners(ring, mode) {
 
 function markFor(route) {
   const writing = dbg.copy === 'writing';
+  if (dbg.copy === 'melissa' && !route.melissaBase) {
+    const words = COPY.melissa[route.key];
+    const base = route.key === 'balanced'
+      ? { color: '#d4c2ff', icon: I_SCALE, kind: 'stroke' }
+      : markFor({ ...route, melissaBase: true });
+    return { ...base, label: words.title, desc: words.desc };
+  }
+  if (route.key === 'balanced') return { color: '#d4c2ff', icon: I_SCALE, kind: 'stroke', label: '[say balanced]' };
   if (route.key === 'admin') {
     const mark = CERT_MARKS[dbg.certIcon] || CERT_MARKS.badge;
     return {
@@ -455,7 +583,7 @@ function markFor(route) {
   const mark = LANDMARK_MARKS[dbg.landmarkIcon] || LANDMARK_MARKS.landmark;
   const words = LANDMARK_WORDS[dbg.landmarkWords] || LANDMARK_WORDS.landmarks;
   return {
-    color: '#d4c2ff',
+    color: '#ffd27a',
     icon: mark.icon,
     kind: mark.kind,
     label: writing ? '[say best landmarks]' : words.label,
@@ -500,10 +628,11 @@ function show(route, fit = true) {
     }
     parts.push(`<polygon class="area-hatch${edge}" points="${attr(ring)}"></polygon>`);
     parts.push(`<polygon class="area-hatch is-cross${edge}" points="${attr(ring)}"></polygon>`);
-    if (usesEdgeHatch()) {
-      for (const t of edgeTicks(ring, route.seed)) {
-        parts.push(`<line class="area-tick" x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke-width="${t.w}" stroke-opacity="${t.op.toFixed(2)}"></line>`);
-      }
+  }
+  const tickAmount = dbg.edgeHatch > 0 ? dbg.edgeHatch : usesEdgeHatch() ? EDGE_HATCH_TODAY : 0;
+  if (ring && tickAmount > 0) {
+    for (const t of edgeTicks(ring, route.seed, tickAmount)) {
+      parts.push(`<line class="area-tick" x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" style="--tick-w:${t.w.toFixed(2)};--tick-op:${t.op.toFixed(2)}"></line>`);
     }
   }
   if (ring && dbg.outline !== 'off' && dbg.outline !== 'fog') {
@@ -511,7 +640,7 @@ function show(route, fit = true) {
     const closed = `${attr(ring)} ${ring[0][0]},${ring[0][1]}`;
     parts.push(`<polyline class="area-line${cls}" points="${closed}"></polyline>`);
     if (dbg.outline === 'sketch') {
-      const rough = jitterRing(ring, route.seed);
+      const rough = softenAreaCorners(jitterRing(rawRing, route.seed), dbg.areaCorners);
       parts.push(`<polyline class="area-line is-sketch" points="${attr(rough)} ${rough[0][0]},${rough[0][1]}"></polyline>`);
     }
   }
@@ -546,7 +675,11 @@ function show(route, fit = true) {
     if (!usePin) return `<span class="dot" style="left:${m.x}%;top:${m.y}%"></span>`;
     const kind = m.role === 'start' ? 'is-start' : m.role === 'end' ? 'is-end' : 'is-mid';
     const tip = (m.role === 'start' || m.role === 'end') ? ` data-tip="${m.role}"` : '';
-    return `<span class="pin ${kind}" style="left:${m.x}%;top:${m.y}%"${tip}></span>`;
+    const flagEnd = m.role === 'end' && (dbg.endPin === 'flag' || dbg.endPin === 'flagFilled');
+    const solidEnd = m.role === 'end' && dbg.endPin === 'solid';
+    const art = m.role === 'start' ? START_PIN : flagEnd ? (dbg.endPin === 'flagFilled' ? END_PIN_FILLED : END_PIN) : solidEnd ? SOLID_FLAG : '';
+    const endCls = flagEnd ? ' is-flag' : solidEnd ? ' is-solid-flag' : '';
+    return `<span class="pin ${kind}${endCls}" style="left:${m.x}%;top:${m.y}%"${tip}>${art}</span>`;
   }).join('');
   $('you').hidden = dbg.you === 'off';
   if (dbg.you !== 'off') {
@@ -595,19 +728,23 @@ function card(route) {
   const wash = dbg.cardWash === 'soft' ? ' is-wash-soft' : dbg.cardWash === 'strong' ? ' is-wash-strong' : '';
   const corner = dbg.cardMark === 'corner' ? ' is-mark-corner' : '';
   const pad = dbg.cardPad === 'tight' ? ' is-pad-tight' : ' is-pad-roomy';
+  const align = dbg.descAlign === 'name' ? ' is-desc-name' : '';
   const markIcon = mark.icon ? `<span class="mark-icon is-${mark.kind}">${mark.icon}</span>` : '';
   const markRow = `<p class="mark-row${place}">${markIcon}<span class="mark">${mark.label}</span></p>`;
   const awayCls = route.id === lowestAwayId() ? 'pair is-shine' : 'pair';
   const timeCls = route.id === lowestTimeId() ? 'pair is-shine' : 'pair';
+  const awayText = `${route.away} ${dbg.copy === 'melissa' ? 'away' : 'to start'}`;
+  const chipsOn = dbg.timeChips === 'chips';
+  const chip = (html) => (chipsOn ? `<span class="time-chip">${html}</span>` : html);
   const travel = dbg.travel === 'on'
-    ? `<p class="travel"><span class="${awayCls}">${LOC}${route.away} to start</span><span class="${timeCls}">${CLOCK}${route.time}</span></p>`
+    ? `<p class="travel${chipsOn ? ' is-chips' : ''}${chipsOn && dbg.chipCaps === 'caps' ? ' is-caps' : ''}${chipsOn && dbg.chipAlign === 'text' ? ' is-text-lined' : ''}">${chip(`<span class="${awayCls}">${chipsOn ? '' : LOC}${awayText}</span>`)}${chip(`<span class="${timeCls}">${chipsOn ? '' : CLOCK}${walkLabel(route.time)}</span>`)}</p>`
     : '';
-  const oneLiner = route.key === 'match' && mark.desc ? mark.desc : words.desc;
+  const oneLiner = (route.key === 'match' || dbg.copy === 'melissa') && mark.desc ? mark.desc : words.desc;
   const desc = dbg.cardDesc === 'on' ? `<p class="desc">${oneLiner}</p>` : '';
   const markBlock = dbg.cardMark === 'corner' ? '' : markRow;
   const timesFirst = dbg.cardOrder === 'timesFirst';
   const underMark = timesFirst ? `${travel}${desc}` : `${desc}${travel}`;
-  return `<article class="card${wash}${corner}${pad}" style="--mark:${mark.color}" data-id="${route.id}">
+  return `<article class="card${wash}${corner}${pad}${align}" style="--mark:${mark.color}" data-id="${route.id}">
     ${dbg.cardMark === 'corner' ? markRow : ''}
     <div class="card-top">
       <div class="copy">
@@ -634,7 +771,7 @@ function customCard() {
 }
 
 function paint() {
-  const cards = ROUTES.map(card);
+  const cards = visibleRoutes().map(card);
   if (dbg.customCard) cards.push(customCard());
   $('cards').innerHTML = cards.join('');
 }
@@ -730,6 +867,21 @@ function zoomAt(clientX, clientY, nextZ) {
   applyView();
 }
 
+function routeBounds(route, w, h, useDrawn) {
+  let pts;
+  if (useDrawn) {
+    pts = [...(drawn.ring || []), ...(drawn.main || []), ...(drawn.fork || []), ...route.stops, route.you];
+  } else {
+    const areaPts = route.stops.slice();
+    if (dbg.fork) areaPts.push(route.fork);
+    const ring = dbg.area === 'loose' ? looseRing(areaPts, route.seed) : [];
+    pts = [...ring, ...chain(route.stops, route.seed), ...areaPts, route.you];
+  }
+  const xs = pts.map((p) => (p[0] / 100) * w);
+  const ys = pts.map((p) => (p[1] / 100) * h);
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+}
+
 function frameRoute(route) {
   const map = $('map');
   const w = map.clientWidth;
@@ -740,20 +892,18 @@ function frameRoute(route) {
   const padY = 36;
   const top = padY;
   const bottom = h - dock - padY;
-  const pts = [...(drawn.ring || []), ...(drawn.main || []), ...(drawn.fork || []), ...route.stops, route.you];
-  const xs = pts.map((p) => (p[0] / 100) * w);
-  const ys = pts.map((p) => (p[1] / 100) * h);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-  const spanX = Math.max(48, maxX - minX);
-  const spanY = Math.max(48, maxY - minY);
   const availH = Math.max(80, bottom - top);
-  const z = Math.min(Z_MAX, Math.max(Z_MIN, Math.min((w - padX * 2) / spanX, availH / spanY)));
-  view.z = z;
-  view.x = w / 2 - ((minX + maxX) / 2) * z;
-  view.y = (top + bottom) / 2 - ((minY + maxY) / 2) * z;
+  const fitZ = (b) => Math.min(
+    (w - padX * 2) / Math.max(48, b.maxX - b.minX),
+    availH / Math.max(48, b.maxY - b.minY),
+  );
+  const own = routeBounds(route, w, h, true);
+  const z = dbg.mapZoom === 'each'
+    ? fitZ(own)
+    : Math.min(...visibleRoutes().map((r) => fitZ(routeBounds(r, w, h, false))));
+  view.z = Math.min(Z_MAX, Math.max(Z_MIN, z));
+  view.x = w / 2 - ((own.minX + own.maxX) / 2) * view.z;
+  view.y = (top + bottom) / 2 - ((own.minY + own.maxY) / 2) * view.z;
   applyView();
 }
 
@@ -830,7 +980,7 @@ function paintFog(now) {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pw, ph);
-  ctx.globalAlpha = dbg.fogOpacity / 100;
+  ctx.globalAlpha = dbg.fillOpacity / 100;
   ctx.drawImage(fogLayer, 0, 0, pw, ph);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'destination-in';
@@ -862,7 +1012,15 @@ function pick(attrName, key) {
         n.setAttribute('aria-pressed', String(n === b));
       }
       const id = active.id;
-      const cardKeys = key === 'copy' || key === 'infoMode' || key === 'tipChrome' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel';
+      if (key === 'copy' || key === 'ourPick') {
+        closeInfo();
+        paint();
+        $('cards').scrollLeft = 0;
+        paintCardNav();
+        show(visibleRoutes()[0], true);
+        return;
+      }
+      const cardKeys = key === 'copy' || key === 'infoMode' || key === 'tipChrome' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'descAlign' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel' || key === 'walkTime' || key === 'timeChips' || key === 'chipCaps' || key === 'chipAlign';
       if (cardKeys) {
         if (key === 'infoMode') closeInfo();
         if (key === 'tipChrome') closeMapTip();
@@ -870,7 +1028,7 @@ function pick(attrName, key) {
         paintCardNav();
         return;
       }
-      const refit = key === 'stops' || key === 'area' || key === 'areaCorners' || key === 'fork' || key === 'you';
+      const refit = key === 'mapZoom' || key === 'stops' || key === 'area' || key === 'areaCorners' || key === 'outlineDetail' || key === 'fork' || key === 'you';
       show(ROUTES.find((r) => r.id === id) || active, refit);
     });
   }
@@ -881,6 +1039,28 @@ pick('data-line', 'line');
 pick('data-line-color', 'lineColor');
 pick('data-area', 'area');
 pick('data-area-corners', 'areaCorners');
+pick('data-outline-detail', 'outlineDetail');
+pick('data-sketch-wobble', 'sketchWobble');
+pick('data-map-zoom', 'mapZoom');
+
+const FOLD_KEY = 'find-route:folded';
+function readFolded() {
+  try { return new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || '[]')); } catch { return new Set(); }
+}
+function setFold(btn, folded) {
+  btn.setAttribute('aria-expanded', String(!folded));
+  btn.closest('.gh-block').classList.toggle('is-folded', folded);
+}
+const folded = readFolded();
+for (const btn of document.querySelectorAll('.rail-fold')) {
+  setFold(btn, folded.has(btn.textContent));
+  btn.addEventListener('click', () => {
+    const nowFolded = btn.getAttribute('aria-expanded') === 'true';
+    setFold(btn, nowFolded);
+    if (nowFolded) folded.add(btn.textContent); else folded.delete(btn.textContent);
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify([...folded])); } catch { /* private mode: folds just don't persist */ }
+  });
+}
 pick('data-fill', 'fill');
 pick('data-look', 'look');
 pick('data-outline', 'outline');
@@ -893,27 +1073,32 @@ pick('data-card-mark', 'cardMark');
 pick('data-card-wash', 'cardWash');
 pick('data-card-order', 'cardOrder');
 pick('data-card-desc', 'cardDesc');
+pick('data-desc-align', 'descAlign');
 pick('data-card-pad', 'cardPad');
 pick('data-landmark-icon', 'landmarkIcon');
 pick('data-landmark-words', 'landmarkWords');
 pick('data-travel', 'travel');
+pick('data-walk-time', 'walkTime');
+pick('data-time-chips', 'timeChips');
+pick('data-chip-caps', 'chipCaps');
+pick('data-chip-align', 'chipAlign');
 pick('data-copy', 'copy');
+pick('data-our-pick', 'ourPick');
+pick('data-end-pin', 'endPin');
 
-function bindSlider(id, key, paintFogOnly = false) {
+function bindSlider(id, key) {
   const el = $(id);
   el.addEventListener('input', () => {
     dbg[key] = Number(el.value);
     applyLook();
-    if (paintFogOnly || key === 'fogOpacity') paintFog(performance.now());
-    else if (key === 'fillOpacity' || key === 'outlineOpacity' || key === 'outlineWidth') {
-      /* look vars already applied */
-    }
+    if (key === 'fillOpacity') paintFog(performance.now());
+    if (key === 'edgeHatch') show(active, false);
   });
 }
 bindSlider('fillOpacity', 'fillOpacity');
+bindSlider('edgeHatch', 'edgeHatch');
 bindSlider('outlineOpacity', 'outlineOpacity');
 bindSlider('outlineWidth', 'outlineWidth');
-bindSlider('fogOpacity', 'fogOpacity', true);
 
 function setOutlineColor(hex) {
   const next = String(hex || '#ffffff').toLowerCase();
@@ -925,6 +1110,11 @@ function setOutlineColor(hex) {
 $('outlineColor').addEventListener('input', () => {
   setOutlineColor($('outlineColor').value);
 });
+
+pick('data-mark-tone', 'markTone');
+for (const b of document.querySelectorAll('[data-mark-tone]')) {
+  b.addEventListener('click', () => setOutlineColor(MARK_TONES[b.getAttribute('data-mark-tone')]));
+}
 
 for (const b of document.querySelectorAll('[data-outline-hex]')) {
   b.addEventListener('click', () => setOutlineColor(b.getAttribute('data-outline-hex')));
@@ -1042,11 +1232,20 @@ $('cards').addEventListener('click', (e) => {
   if (btn?.dataset.act === 'use') {
     cardDragged = false;
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
+    const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id);
+    if (picked) tellParent('use', { route: { id: picked.id, name: cardEl.querySelector('.mark')?.textContent || picked.id, away: picked.away, time: walkLabel(picked.time) } });
     return;
   }
   if (cardDragged) { cardDragged = false; return; }
   if (!btn && cardEl) scrollToIndex(cardNodes().indexOf(cardEl));
 });
+
+const EMBED = new URLSearchParams(location.search).has('embed');
+function tellParent(type, extra = {}) {
+  if (EMBED && window.parent !== window) window.parent.postMessage({ source: 'find-route', type, ...extra }, '*');
+}
+document.querySelector('.head .back').addEventListener('click', () => tellParent('back'));
+document.addEventListener('click', (e) => { if (e.target.closest('#phone button, #phone .card')) tellParent('tap'); }, true);
 
 $('sheet').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="close-info"]')) closeInfo();
@@ -1103,7 +1302,7 @@ map.addEventListener('wheel', (e) => {
 
 paint();
 paintCardNav();
-show(ROUTES[0], true);
+show(visibleRoutes()[0], true);
 requestAnimationFrame(fogLoop);
 window.addEventListener('resize', () => frameRoute(active));
 const fitWatch = new ResizeObserver(() => frameRoute(active));
