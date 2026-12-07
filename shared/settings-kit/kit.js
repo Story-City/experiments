@@ -16,6 +16,7 @@ const SLUG = ARGS.get('slug') || location.pathname.split('/').filter(Boolean).sl
 const PRESETS_ON = ARGS.get('presets') !== 'off';
 const DB_SLUG = `kit:${SLUG}`;
 const LOCAL_KEY = `sk:${SLUG}`;
+const LAST_KEY = `sk:last:${SLUG}`;
 const NAME_KEY = 'sc-name';
 const PARAM = 'sk';
 const LIVE_HOST = 'story-city.github.io';
@@ -272,6 +273,9 @@ const MY_UID = 'me';
 const myUid = () => (db ? db.uid : MY_UID);
 const readLocal = () => { try { return JSON.parse(lsGet(LOCAL_KEY) || '[]'); } catch (e) { return []; } };
 const writeLocal = () => lsSet(LOCAL_KEY, JSON.stringify(docs));
+const isLocalId = (id) => String(id || '').startsWith('l');
+const readLast = () => { try { return JSON.parse(lsGet(LAST_KEY) || 'null'); } catch (e) { return null; } };
+const saveLast = () => lsSet(LAST_KEY, JSON.stringify(snapshot()));
 
 function parsed() {
   return docs.map((d) => { try { return { ...JSON.parse(d.text), id: d.id, uid: d.uid }; } catch (e) { return null; } }).filter(Boolean);
@@ -282,7 +286,14 @@ const stars = () => parsed().filter((p) => p.kind === 'star');
 async function addDoc(obj, name) {
   const text = JSON.stringify(obj);
   if (text.length > TEXT_MAX) throw new Error('too big');
-  if (db) return db.add(text, name);
+  if (db) {
+    const id = await db.add(text, name);
+    // Keep a local mirror so a reload before the next snapshot still has the star.
+    docs = [...docs.filter((d) => d.id !== id), { id, uid: myUid(), text }];
+    writeLocal();
+    draw();
+    return id;
+  }
   const id = `l${Date.now()}`;
   docs = [...docs, { id, uid: MY_UID, text }];
   writeLocal();
@@ -292,20 +303,27 @@ async function addDoc(obj, name) {
 
 async function updateDoc(id, obj) {
   const text = JSON.stringify(obj);
-  if (db) return db.update(id, text);
+  if (db && !isLocalId(id)) {
+    await db.update(id, text);
+    docs = docs.map((d) => (d.id === id ? { ...d, text } : d));
+    writeLocal();
+    draw();
+    return;
+  }
   docs = docs.map((d) => (d.id === id ? { ...d, text } : d));
   writeLocal();
   draw();
 }
 
 const myName = () => clean(lsGet(NAME_KEY)) || 'Someone';
+const isMine = (s) => s.uid === myUid() || s.uid === MY_UID || (s.by && s.by === myName() && myName() !== 'Someone');
 
 /* ---------- stars ---------- */
 
 async function toggleStar(x) {
   const key = x.key;
   const label = labelOf(x.c);
-  const mine = stars().find((s) => s.key === key && s.uid === myUid());
+  const mine = stars().find((s) => s.key === key && isMine(s));
   const by = myName();
   const on = mine ? !mine.on : true;
   // Remember the current state (colour hex, switch on/off, etc.) so a star restores that default.
@@ -316,6 +334,7 @@ async function toggleStar(x) {
     if (mine) await updateDoc(mine.id, body);
     else await addDoc(body, by);
     toast(on ? COPY.starred : COPY.unstarred);
+    saveLast();
     draw();
   } catch (e) { toast(COPY.saveFail); }
 }
@@ -328,7 +347,7 @@ function starHitFromEvent(e) {
 
 // Fresh open (no settings link): turn on my starred picks and restore starred colour/values.
 async function applyStarredDefaults() {
-  const mine = stars().filter((s) => s.on && s.uid === myUid());
+  const mine = stars().filter((s) => s.on && isMine(s));
   if (!mine.length) return;
   const target = { on: [], v: {} };
   for (const s of mine) {
@@ -339,6 +358,41 @@ async function applyStarredDefaults() {
   }
   if (!target.on.length && !Object.keys(target.v).length) return;
   await apply(withDefaults(target));
+}
+
+async function restoreSettings() {
+  const fromLink = readLink();
+  if (fromLink) {
+    await apply(fromLink);
+    return;
+  }
+  // Reload must keep the last stack you set — the address bar often drops ?sk=.
+  const last = readLast();
+  if (last && (last.on?.length || Object.keys(last.v || {}).length)) {
+    await apply(fullTarget(last));
+    return;
+  }
+  await applyStarredDefaults();
+}
+
+// Live hub used to wipe local stars on connect. Merge remote with local, then push pending rows up.
+async function adoptRemoteDocs(list) {
+  const pending = readLocal().filter((d) => isLocalId(d.id));
+  const byId = new Map();
+  for (const d of [...readLocal(), ...docs, ...list]) byId.set(d.id, d);
+  for (const d of list) byId.set(d.id, d);
+  docs = [...byId.values()];
+  writeLocal();
+  draw();
+  if (!db || !pending.length) return;
+  for (const d of pending) {
+    try {
+      const obj = JSON.parse(d.text);
+      await db.add(d.text, obj.by || myName());
+      docs = docs.filter((x) => x.id !== d.id);
+      writeLocal();
+    } catch (e) { /* keep local mirror until it lands */ }
+  }
 }
 
 // starred options go first in their group (CSS order in grid/flex groups, so the page's DOM is untouched)
@@ -482,7 +536,7 @@ async function copyLink() {
 function afterChange() {
   if (applying) return;
   clearTimeout(linkTimer);
-  linkTimer = setTimeout(() => { writeLink(); draw(); }, LINK_DEBOUNCE_MS);
+  linkTimer = setTimeout(() => { writeLink(); saveLast(); draw(); }, LINK_DEBOUNCE_MS);
 }
 
 /* ---------- start ---------- */
@@ -520,14 +574,13 @@ async function start() {
     rail.addEventListener('contextmenu', onStar);
   }
   draw();
-  const fromLink = readLink();
-  if (fromLink) await apply(fromLink);
-  else await applyStarredDefaults();
-  connect((list) => { docs = list; draw(); }).then(async (d) => {
-    if (!d) return;
-    db = d;
-    draw();
-    if (!readLink()) await applyStarredDefaults();
+  await restoreSettings();
+  connect((list) => {
+    adoptRemoteDocs(list).then(() => {
+      if (!readLink()) restoreSettings();
+    });
+  }).then((d) => {
+    if (d) db = d;
   }).catch(() => {});
 }
 
