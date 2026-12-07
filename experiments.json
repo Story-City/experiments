@@ -12,6 +12,20 @@
     "notionPageId": null,
     "jira": null,
     "frame": "wide",
+    "tabs": [
+      {
+        "label": "Mind map (V1)",
+        "path": "feature-map/"
+      },
+      {
+        "label": "Organised map",
+        "path": "feature-map/?v=outline"
+      },
+      {
+        "label": "Brief",
+        "path": "feature-map/brief.html"
+      }
+    ],
     "draft": true,
     "reviewer": "Melissa"
   },
