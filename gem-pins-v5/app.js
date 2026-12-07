@@ -40,7 +40,7 @@ const GEM_STROKE_MARK = 1.5;
 const PUBLISHED_COLOURS = {
   purple: { tint: '#9370C4', art: GEM_ART },
   white: { tint: '#e4e0f4', art: GEM_ART_WHITE },
-  whitev2: { tint: '#e4e0f4', art: GEM_ART_WHITE_V2 },
+  whitev2: { tint: '#FFBCBC', art: GEM_ART_WHITE_V2 },
 };
 const DISC_STOPS = [
   { id: 'all', label: () => COPY.discAll, note: () => COPY.discAllNote },
