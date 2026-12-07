@@ -537,7 +537,7 @@ body.is-published-hue .kicker {
 }
 .gh-pick button[data-published-colour="whitev2"],
 .gh-pick button[data-published-colour="whitev2"][aria-pressed="true"] {
-  background: linear-gradient(115deg, #ffd9d9 0%, #e4e0f4 48%, #89fff9 100%);
+  background: linear-gradient(115deg, #ffbcbc 0%, #c2becf 48%, #e3fffc 100%);
   color: #241848;
 }
 .gh-pick button[data-published-colour="whitev3"],

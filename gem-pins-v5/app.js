@@ -41,7 +41,7 @@ const GEM_STROKE_MARK = 1.5;
 const PUBLISHED_COLOURS = {
   purple: { tint: '#9370C4', art: GEM_ART },
   white: { tint: '#e4e0f4', art: GEM_ART_WHITE },
-  whitev2: { tint: '#FFD9D9', cool: '#89FFF9', art: GEM_ART_WHITE_V2, hue: true },
+  whitev2: { tint: '#FFBCBC', cool: '#E3FFFC', art: GEM_ART_WHITE_V2, hue: true },
   whitev3: { tint: '#FFBCBC', cool: '#8BFEF8', art: GEM_ART_WHITE_V3, hue: true },
 };
 const DISC_STOPS = [
