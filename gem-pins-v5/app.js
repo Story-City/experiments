@@ -1105,6 +1105,7 @@ function fillDiscWheel() {
 
 function paintPublishedColourPick() {
   document.body.classList.toggle('is-published-white', publishedColour === 'white');
+  document.body.classList.toggle('is-published-hue', publishedColour === 'whitev2');
   for (const b of document.querySelectorAll('[data-published-colour]')) {
     b.setAttribute('aria-pressed', String(b.dataset.publishedColour === publishedColour));
   }
