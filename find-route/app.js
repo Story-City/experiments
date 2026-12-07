@@ -1,4 +1,4 @@
-// find-route V2 cards + many-locations v40
+// find-route V2 cards + many-locations v41
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -6,9 +6,16 @@ const Z_MIN = 0.42;
 const Z_MAX = 2.8;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
-// Bare URL is V2 (default). Only ?edition=v1 switches back — the versions dock strips the default edition.
-const EDITION = new URLSearchParams(location.search).get('edition') === 'v1' ? 'v1' : 'v2';
-const IS_V2 = EDITION === 'v2';
+const CACHE_BUST = '41';
+
+function readEdition() {
+  // Bare URL / missing edition = V2. Only edition=v1 is the old three-card Story City set.
+  return new URLSearchParams(location.search).get('edition') === 'v1' ? 'v1' : 'v2';
+}
+
+function isV2() {
+  return readEdition() === 'v2';
+}
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 const TIP_COPY = {
   start: '[say this is the starting point]',
@@ -285,10 +292,36 @@ function onePlace() {
 
 function visibleRoutes() {
   if (onePlace()) return (dbg.ourPick === 'yes' ? ['close', 'admin'] : ['close']).map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
-  if (IS_V2) return V2_ORDER.map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
+  if (isV2()) return V2_ORDER.map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
   if (dbg.copy !== 'melissa') return ROUTES.filter((r) => r.key !== 'balanced');
   const order = MELISSA_ORDER[dbg.ourPick] || MELISSA_ORDER.yes;
   return order.map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
+}
+
+function syncEditionChrome() {
+  const v2 = isV2();
+  document.body.classList.toggle('is-v1', !v2);
+  document.body.classList.toggle('is-v2', v2);
+  const pill = $('editionPill');
+  if (pill) pill.textContent = v2 ? 'V2' : 'V1';
+  const linkV1 = $('linkV1');
+  const linkV2 = $('linkV2');
+  if (linkV1) {
+    linkV1.classList.toggle('is-on', !v2);
+    linkV1.setAttribute('aria-pressed', String(!v2));
+  }
+  if (linkV2) {
+    linkV2.classList.toggle('is-on', v2);
+    linkV2.setAttribute('aria-pressed', String(v2));
+  }
+}
+
+function setEdition(next) {
+  const url = new URL(location.href);
+  if (next === 'v1') url.searchParams.set('edition', 'v1');
+  else url.searchParams.delete('edition');
+  url.searchParams.set('v', CACHE_BUST);
+  location.assign(url.pathname + url.search + url.hash);
 }
 
 const WALK_RANGES = [
@@ -1614,10 +1647,9 @@ storyPick.addEventListener('change', () => {
   show(visibleRoutes()[0], true);
 });
 
-const linkV1 = $('linkV1');
-const linkV2 = $('linkV2');
-if (linkV1) linkV1.classList.toggle('is-on', !IS_V2);
-if (linkV2) linkV2.classList.toggle('is-on', IS_V2);
+$('linkV1')?.addEventListener('click', () => setEdition('v1'));
+$('linkV2')?.addEventListener('click', () => setEdition('v2'));
+syncEditionChrome();
 
 paint();
 paintCardNav();

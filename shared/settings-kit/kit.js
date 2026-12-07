@@ -348,10 +348,10 @@ function starHitFromEvent(e) {
   return controls().find((k) => k.c === hit) || null;
 }
 
-// Fresh open (no settings link): turn on my starred picks and restore starred colour/values.
-async function applyStarredDefaults() {
+// Starred picks/values become the default display — including colours you double-clicked.
+function starredTarget() {
   const mine = stars().filter((s) => s.on && isMine(s));
-  if (!mine.length) return;
+  if (!mine.length) return null;
   const target = { on: [], v: {} };
   for (const s of mine) {
     const x = controls().find((k) => k.key === s.key);
@@ -359,23 +359,34 @@ async function applyStarredDefaults() {
     if (x.kind === 'pick') target.on.push(s.key);
     else if (s.value !== undefined) target.v[s.key] = s.value;
   }
-  if (!target.on.length && !Object.keys(target.v).length) return;
+  if (!target.on.length && !Object.keys(target.v).length) return null;
+  return target;
+}
+
+// Stars win over the last session / link for the same control group or value key.
+function mergeStarred(base, starred) {
+  const on = base.on.filter((k) => !starred.on.some((s) => groupOf(s) === groupOf(k)));
+  return { on: [...on, ...starred.on], v: { ...base.v, ...starred.v } };
+}
+
+async function applyStarredDefaults() {
+  const target = starredTarget();
+  if (!target) return;
   await apply(withDefaults(target));
 }
 
 async function restoreSettings() {
   const fromLink = readLink();
-  if (fromLink) {
-    await apply(fromLink);
-    return;
-  }
-  // Reload must keep the last stack you set — the address bar often drops ?sk=.
   const last = readLast();
-  if (last && (last.on?.length || Object.keys(last.v || {}).length)) {
-    await apply(fullTarget(last));
-    return;
-  }
-  await applyStarredDefaults();
+  const hasLast = last && (last.on?.length || Object.keys(last.v || {}).length);
+  // Link or last session first, then starred favorites always override those keys so ★ is the default display.
+  let base = fromLink ? { on: [...(fromLink.on || [])], v: { ...(fromLink.v || {}) } }
+    : hasLast ? fullTarget(last)
+      : null;
+  const starred = starredTarget();
+  if (base && starred) base = mergeStarred(base, starred);
+  else if (starred) base = withDefaults(starred);
+  if (base) await apply(base);
 }
 
 // Live hub used to wipe local stars on connect. Merge remote with local, then push pending rows up.

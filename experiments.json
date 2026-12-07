@@ -142,10 +142,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=40",
+    "path": "find-route/?v=41",
     "area": "map",
     "title": "Find a route near you",
-    "what": "V2 default: Convenient · Best landmarks · Happy medium (balance). Colour double-click star fixed.",
+    "what": "V2 button forces Convenient · Best landmarks · Happy medium. Starred debug options apply as defaults on load.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

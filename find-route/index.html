@@ -17,9 +17,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </head>
 <body>
   <div class="top-bar" data-settings-kit>
-    <div class="edition-switch" role="group" aria-label="Version">
-      <a class="edition-link" id="linkV1" href="?v=40&edition=v1">V1</a>
-      <a class="edition-link" id="linkV2" href="?v=40">V2</a>
+    <div class="edition-switch" data-sk-skip role="group" aria-label="Version">
+      <button type="button" class="edition-link" id="linkV1" data-edition="v1" aria-pressed="false">V1</button>
+      <button type="button" class="edition-link" id="linkV2" data-edition="v2" aria-pressed="true">V2</button>
     </div>
     <label class="story-pick">
       <span>Mock story size</span>
@@ -34,7 +34,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <h1>Find a route near you</h1>
-        <span class="head-spacer" aria-hidden="true"></span>
+        <span class="edition-pill" id="editionPill" aria-hidden="true">V2</span>
       </header>
       <div class="map-area" id="mapArea">
         <div class="map" id="map">
@@ -385,8 +385,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=40&edition=v1"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium (balance scale). Default edition.", "url": "?v=40"}]};</script>
-<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=8"></script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=41&edition=v1"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium (balance scale). Default edition.", "url": "?v=41"}]};</script>
+<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 <script src="../shared/figma-light-studio/auto.js?slug=find-route&v=1"></script>

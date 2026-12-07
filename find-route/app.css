@@ -82,10 +82,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 14px;
   font-weight: 800;
 }
-.edition-link.is-on {
+.edition-link.is-on,
+.edition-link[aria-pressed="true"] {
   background: rgba(0, 158, 255, 0.28);
   border-color: rgba(0, 158, 255, 0.65);
   color: #fff;
+}
+.edition-pill {
+  flex: none;
+  min-width: 40px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 158, 255, 0.22);
+  border: 1px solid rgba(0, 158, 255, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+body.is-v1 .edition-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--muted);
 }
 .map-area { position: relative; flex: 1; min-height: 0; }
 .map {
