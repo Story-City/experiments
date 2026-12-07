@@ -842,3 +842,4 @@ html.is-embed .top-bar { display: none; }
 
 .pin.is-place.is-other { opacity: .55; transform: scale(.8); }
 .hatch-stroke { stroke: var(--fill-c, #fff); }
+body.is-v2 .v1-only { display: none !important; }

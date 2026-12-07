@@ -887,7 +887,7 @@ function show(route, fit = true) {
   const forkAt = main[Math.floor(main.length * 0.62)] || route.stops[0];
   const ends = dbg.fork ? routeForks(route) : [];
   const forks = ends.map((end, i) => street(forkAt, end, rng(route.seed + 90 + i * 17)));
-  const lineOn = dbg.line !== 'off';
+  const lineOn = !isV2() && dbg.line !== 'off';
   const tone = ` tone-${dbg.lineColor}`;
   const dotted = dbg.line === 'dots' ? ' is-dotted' : '';
   const markers = [];
