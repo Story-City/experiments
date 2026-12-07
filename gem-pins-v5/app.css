@@ -121,9 +121,14 @@ body.is-published-white .kicker {
 }
 body.is-published-hue {
   --gem-line: #FFBCBC;
+  --gem-hue-cool: #8BFEF8;
 }
 body.is-published-hue .kicker {
-  background: linear-gradient(105deg, #FFBCBC 0%, #E4E0F4 52%, #8BFEF8 100%);
+  background: linear-gradient(105deg, var(--gem-line) 0%, #E4E0F4 52%, var(--gem-hue-cool) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 .pin::before { content: ""; position: absolute; inset: -10px; }
 .pin img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
@@ -533,6 +538,11 @@ body.is-published-hue .kicker {
 .gh-pick button[data-published-colour="whitev2"],
 .gh-pick button[data-published-colour="whitev2"][aria-pressed="true"] {
   background: linear-gradient(115deg, #ffd9d9 0%, #e4e0f4 48%, #89fff9 100%);
+  color: #241848;
+}
+.gh-pick button[data-published-colour="whitev3"],
+.gh-pick button[data-published-colour="whitev3"][aria-pressed="true"] {
+  background: linear-gradient(115deg, #ffbcbc 0%, #e4e0f4 48%, #8bfef8 100%);
   color: #241848;
 }
 .camera .gtb-btn { width: 100%; }

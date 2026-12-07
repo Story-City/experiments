@@ -27,7 +27,8 @@ const MAP_FILL_KEY = 'gem-pins-v5-map-fill';
 const MAP_FILL_MESSAGE = 'gem-pins-v5-map-fill';
 const GEM_ART = 'img/gem.svg';
 const GEM_ART_WHITE = 'img/gem-white.svg';
-const GEM_ART_WHITE_V2 = 'img/gem-white-v3.svg';
+const GEM_ART_WHITE_V2 = 'img/gem-white-v2.svg';
+const GEM_ART_WHITE_V3 = 'img/gem-white-v3.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
 const OTHER_TABS = ['home', 'feed', 'library', 'you'];
 /* Public jam gem mark — same paths / fill as location-gems management tabs */
@@ -40,7 +41,8 @@ const GEM_STROKE_MARK = 1.5;
 const PUBLISHED_COLOURS = {
   purple: { tint: '#9370C4', art: GEM_ART },
   white: { tint: '#e4e0f4', art: GEM_ART_WHITE },
-  whitev2: { tint: '#FFBCBC', art: GEM_ART_WHITE_V2 },
+  whitev2: { tint: '#FFD9D9', cool: '#89FFF9', art: GEM_ART_WHITE_V2, hue: true },
+  whitev3: { tint: '#FFBCBC', cool: '#8BFEF8', art: GEM_ART_WHITE_V3, hue: true },
 };
 const DISC_STOPS = [
   { id: 'all', label: () => COPY.discAll, note: () => COPY.discAllNote },
@@ -115,7 +117,7 @@ const writePref = (key, value) => {
 };
 let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
 let discShown = true;
-let publishedColour = 'whitev2';
+let publishedColour = 'whitev3';
 let stopId = 'all';
 let discAngle = 0;
 let discAnim = 0;
@@ -1104,8 +1106,16 @@ function fillDiscWheel() {
 }
 
 function paintPublishedColourPick() {
+  const look = publishedLook();
   document.body.classList.toggle('is-published-white', publishedColour === 'white');
-  document.body.classList.toggle('is-published-hue', publishedColour === 'whitev2');
+  document.body.classList.toggle('is-published-hue', !!look.hue);
+  if (look.hue) {
+    document.body.style.setProperty('--gem-line', look.tint);
+    document.body.style.setProperty('--gem-hue-cool', look.cool);
+  } else {
+    document.body.style.removeProperty('--gem-line');
+    document.body.style.removeProperty('--gem-hue-cool');
+  }
   for (const b of document.querySelectorAll('[data-published-colour]')) {
     b.setAttribute('aria-pressed', String(b.dataset.publishedColour === publishedColour));
   }
