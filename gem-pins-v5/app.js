@@ -38,7 +38,7 @@ const GEM_FACETS = 'M9 7.5L12 20.5L15 7.5M1.5 7.5H22.5';
 const GEM_STROKE_MARK = 1.5;
 const PUBLISHED_COLOURS = {
   purple: { tint: '#9370C4', art: GEM_ART },
-  white: { tint: '#ffffff', art: GEM_ART_WHITE },
+  white: { tint: '#e4e0f4', art: GEM_ART_WHITE },
 };
 const DISC_STOPS = [
   { id: 'all', label: () => COPY.discAll, note: () => COPY.discAllNote },

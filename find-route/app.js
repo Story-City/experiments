@@ -1,9 +1,12 @@
-// find-route outline colour wheel v33
+// find-route passport flow V2 cards + many-locations v34
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 0.42;
 const Z_MAX = 2.8;
+const MANY_LOCATIONS_COUNT = 12;
+const EDITION = new URLSearchParams(location.search).get('edition') === 'v2' ? 'v2' : 'v1';
+const IS_V2 = EDITION === 'v2';
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 const TIP_COPY = {
   start: '[say this is the starting point]',
@@ -29,6 +32,11 @@ const COPY = {
       desc: 'Best landmarks for convenience.',
       info: 'This walk picks the best landmarks for convenience, not only how near the start is.',
     },
+    balance: {
+      title: 'Happy medium',
+      desc: 'A balance of near and nice.',
+      info: 'This walk balances how near the start is with how good the landmarks are.',
+    },
   },
   writing: {
     admin: {
@@ -45,6 +53,11 @@ const COPY = {
       title: '[name what this card is for]',
       desc: '[say best landmarks for convenience]',
       info: '[explain this picks the best landmarks for convenience]',
+    },
+    balance: {
+      title: '[name what this card is for]',
+      desc: '[say a balance of near and nice]',
+      info: '[explain this balances near-start with good landmarks]',
     },
   },
 };
@@ -72,12 +85,13 @@ COPY.melissa = {
   },
 };
 for (const set of ['mine', 'writing']) {
-  COPY[set].balanced = COPY.melissa.balanced;
+  COPY[set].balanced = COPY[set].balance;
 }
 const MELISSA_ORDER = {
   yes: ['close', 'admin', 'balanced'],
   no: ['close', 'match', 'balanced'],
 };
+const V2_ORDER = ['close', 'match', 'balanced'];
 
 const ROUTES = [
   {
@@ -208,10 +222,11 @@ function onePlace() {
 }
 
 function visibleRoutes() {
-  if (onePlace()) return (dbg.ourPick === 'yes' ? ['close', 'admin'] : ['close']).map((key) => ROUTES.find((r) => r.key === key));
+  if (onePlace()) return (dbg.ourPick === 'yes' ? ['close', 'admin'] : ['close']).map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
+  if (IS_V2) return V2_ORDER.map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
   if (dbg.copy !== 'melissa') return ROUTES.filter((r) => r.key !== 'balanced');
   const order = MELISSA_ORDER[dbg.ourPick] || MELISSA_ORDER.yes;
-  return order.map((key) => ROUTES.find((r) => r.key === key));
+  return order.map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
 }
 
 const WALK_RANGES = [
@@ -358,6 +373,7 @@ const dbg = {
   walkTime: 'range',
   timeChips: 'plain',
   chipCaps: 'normal',
+  manyLocations: false,
   fillOpacity: 34,
   edgeHatch: 0,
   outlineOpacity: 78,
@@ -365,6 +381,7 @@ const dbg = {
 };
 
 const view = { x: 0, y: 0, z: 1 };
+let flowStage = 'routes';
 let active = ROUTES[0];
 let drawn = { main: [], fork: null, pins: [] };
 const fogLayer = document.createElement('canvas');
@@ -667,7 +684,6 @@ function markFor(route) {
       : markFor({ ...route, melissaBase: true });
     return { ...base, label: words.title, desc: words.desc };
   }
-  if (route.key === 'balanced') return { color: '#d4c2ff', icon: I_SCALE, kind: 'stroke', label: '[say balanced]' };
   if (route.key === 'admin') {
     const mark = CERT_MARKS[dbg.certIcon] || CERT_MARKS.badge;
     return {
@@ -684,6 +700,15 @@ function markFor(route) {
       icon: mark.icon,
       kind: mark.kind,
       label: writing ? '[say convenient for you]' : 'Convenient for you',
+    };
+  }
+  if (route.key === 'balanced' || route.key === 'balance') {
+    return {
+      color: '#f5c44a',
+      icon: I_SCALE,
+      kind: 'stroke',
+      label: writing ? '[say happy medium]' : 'Happy medium',
+      desc: writing ? '[say a balance of near and nice]' : 'A balance of near and nice.',
     };
   }
   const mark = LANDMARK_MARKS[dbg.landmarkIcon] || LANDMARK_MARKS.landmark;
@@ -715,6 +740,46 @@ function showPlace(route, fit) {
   if (fit) frameRoute(route);
 }
 
+function extraStops(route) {
+  if (!dbg.manyLocations) return [];
+  const rand = rng(route.seed + 401);
+  const out = [];
+  const base = route.stops.slice();
+  if (dbg.fork) base.push(route.fork);
+  for (let i = 0; i < MANY_LOCATIONS_COUNT; i += 1) {
+    const a = base[Math.floor(rand() * base.length)] || route.stops[0];
+    const b = base[Math.floor(rand() * base.length)] || route.stops[route.stops.length - 1];
+    out.push([
+      Math.max(8, Math.min(92, a[0] + (b[0] - a[0]) * rand() + (rand() - 0.5) * 10)),
+      Math.max(8, Math.min(92, a[1] + (b[1] - a[1]) * rand() + (rand() - 0.5) * 10)),
+    ]);
+  }
+  return out;
+}
+
+function setFlowStage(stage) {
+  flowStage = stage;
+  for (const b of document.querySelectorAll('[data-flow]')) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-flow') === stage));
+  }
+  const before = $('stageBefore');
+  const after = $('stageAfter');
+  const routesOn = stage === 'routes';
+  $('mapArea').hidden = !routesOn;
+  if (before) before.hidden = stage !== 'before';
+  if (after) after.hidden = stage !== 'after';
+  $('flowTitle').textContent = stage === 'before'
+    ? 'Start this Passport story'
+    : stage === 'after'
+      ? 'Get to the start'
+      : 'Find a route near you';
+  if (routesOn) {
+    paint();
+    paintCardNav();
+    show(active, true);
+  }
+}
+
 function show(route, fit = true) {
   active = route;
   if (onePlace()) { showPlace(route, fit); return; }
@@ -732,6 +797,9 @@ function show(route, fit = true) {
       markers.push({ x: p[0], y: p[1], role });
     });
     if (dbg.fork) markers.push({ x: route.fork[0], y: route.fork[1], role: 'end' });
+    if (dbg.manyLocations && dbg.stops !== 'ends') {
+      for (const p of extraStops(route)) markers.push({ x: p[0], y: p[1], role: 'mid' });
+    }
   }
   const areaPts = route.stops.slice();
   if (dbg.fork) areaPts.push(route.fork);
@@ -864,7 +932,7 @@ function card(route) {
   const travel = dbg.travel === 'on'
     ? `<p class="travel${chipsOn ? ' is-chips' : ''}${chipsOn && dbg.chipCaps === 'caps' ? ' is-caps' : ''}${chipsOn && dbg.chipAlign === 'text' ? ' is-text-lined' : ''}">${chip(`<span class="${awayCls}">${chipsOn ? '' : LOC}${awayText}</span>`)}${chip(`<span class="${timeCls}">${chipsOn ? '' : CLOCK}${walkLabel(route.time)}</span>`)}</p>`
     : '';
-  const oneLiner = (route.key === 'match' || dbg.copy === 'melissa' || onePlace()) && mark.desc ? mark.desc : words.desc;
+  const oneLiner = (route.key === 'match' || route.key === 'balanced' || route.key === 'balance' || dbg.copy === 'melissa' || onePlace()) && mark.desc ? mark.desc : words.desc;
   const desc = dbg.cardDesc === 'on' ? `<p class="desc">${oneLiner}</p>` : '';
   const markBlock = dbg.cardMark === 'corner' ? '' : markRow;
   const timesFirst = dbg.cardOrder === 'timesFirst';
@@ -1271,6 +1339,23 @@ $('dbgCustom').addEventListener('click', () => {
   paintCardNav();
 });
 
+$('dbgManyLoc').addEventListener('click', () => {
+  dbg.manyLocations = !dbg.manyLocations;
+  $('dbgManyLoc').setAttribute('aria-checked', String(dbg.manyLocations));
+  show(active, true);
+});
+
+for (const b of document.querySelectorAll('[data-flow]')) {
+  b.addEventListener('click', () => setFlowStage(b.getAttribute('data-flow')));
+}
+
+$('stageBefore')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="to-routes"]')) setFlowStage('routes');
+});
+$('stageAfter')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="to-routes"]')) setFlowStage('routes');
+});
+
 function tipFromEvent(e) {
   if (!dbg.tips) return null;
   return e.target.closest('[data-tip]');
@@ -1359,6 +1444,7 @@ $('cards').addEventListener('click', (e) => {
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
     const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id);
     if (picked) tellParent('use', { route: { id: picked.id, name: cardEl.querySelector('.mark')?.textContent || picked.id, away: picked.away, time: walkLabel(picked.time) } });
+    setFlowStage('after');
     return;
   }
   if (cardDragged) { cardDragged = false; return; }
@@ -1442,6 +1528,7 @@ storyPick.addEventListener('change', () => {
   show(visibleRoutes()[0], true);
 });
 
+setFlowStage('routes');
 paint();
 paintCardNav();
 show(visibleRoutes()[0], true);

@@ -29,10 +29,35 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" class="back" aria-label="Back">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
-        <h1>Find a route near you</h1>
+        <h1 id="flowTitle">Find a route near you</h1>
         <span class="head-spacer" aria-hidden="true"></span>
       </header>
-      <div class="map-area">
+      <nav class="flow-tabs" role="tablist" aria-label="Passport placement flow">
+        <button type="button" data-flow="before" aria-pressed="false">Before</button>
+        <button type="button" data-flow="routes" aria-pressed="true">Find route</button>
+        <button type="button" data-flow="after" aria-pressed="false">After</button>
+      </nav>
+      <section class="flow-stage" id="stageBefore" hidden>
+        <p class="flow-kicker">Passport · from the app today</p>
+        <p class="flow-banner">You’re about to visit Adelaide without leaving your city. Your local streets will stand in for Adelaide as you play.</p>
+        <div class="flow-way">
+          <strong>Out the Door</strong>
+          <span>A virtual walk on your streets</span>
+        </div>
+        <button type="button" class="use" data-act="to-routes">Find a route near you</button>
+        <p class="flow-note">This is the step before route cards. Same words as Passport start in the app.</p>
+      </section>
+      <section class="flow-stage" id="stageAfter" hidden>
+        <p class="flow-kicker">After you pick a route</p>
+        <p class="flow-banner">Get to the start so you can begin. Same job as today’s navigate-to-start step.</p>
+        <div class="flow-way">
+          <strong>[minutes] to start</strong>
+          <span>[open maps / I’m at the start]</span>
+        </div>
+        <button type="button" class="use" data-act="to-routes">Back to routes</button>
+        <p class="flow-note">Shell only for now — space for the full proof later.</p>
+      </section>
+      <div class="map-area" id="mapArea">
         <div class="map" id="map">
           <div class="world" id="world">
             <canvas class="fog" id="fog" aria-hidden="true"></canvas>
@@ -116,6 +141,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-our-pick="yes" aria-pressed="true">Our Pick nearby</button>
           <button type="button" data-our-pick="no" aria-pressed="false">No Our Pick</button>
         </div>
+        <div class="gh-toggle"><span>Many locations (12)</span><button type="button" class="gh-switch" id="dbgManyLoc" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+        <p class="gh-note">Many locations drops about a dozen mid stops on the map so you can preview a busy placement.</p>
         <div class="gh-pick is-3" role="group" aria-label="Mark place">
           <button type="button" data-card-mark="row" aria-pressed="true">Mark row</button>
           <button type="button" data-card-mark="chip" aria-pressed="false">Chip</button>
@@ -352,7 +379,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "versions": [{"id": "v1", "label": "V1", "note": "Find a route near you; every look option lives in the Debug rail.", "url": ""}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": ""}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium (balance). Passport Before / Find route / After tabs.", "url": "?edition=v2"}]};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=5"></script>
