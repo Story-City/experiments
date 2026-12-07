@@ -128,7 +128,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.area-fill { fill: rgba(255, 255, 255, var(--fill-a)); stroke: none; }
+.area-fill { fill: var(--fill-c, #fff); fill-opacity: var(--fill-a); stroke: none; }
 .area-hatch { fill: url(#hatchA); stroke: none; opacity: var(--fill-a); }
 .area-hatch.is-cross { fill: url(#hatchB); opacity: calc(var(--fill-a) * 0.85); }
 .area-hatch.is-edge { mask: url(#edgeMask); -webkit-mask: url(#edgeMask); opacity: calc(var(--fill-a) * 1.35); }
@@ -149,7 +149,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .area-line.is-sketch { stroke-width: calc(var(--outline-w) * 0.92 * var(--unscale, 1)); }
 .area-line.is-dotted { stroke-dasharray: calc(1.4 * var(--unscale, 1)) calc(1.8 * var(--unscale, 1)); }
-.band { stroke: rgba(255, 255, 255, calc(var(--fill-a) * 1.1)); stroke-width: 28; }
+.band { stroke: var(--fill-c, #fff); stroke-opacity: calc(var(--fill-a) * 1.1); stroke-width: 28; }
 .line.tone-orange { stroke: #e19820; }
 .line.tone-blue { stroke: #2f8bff; }
 .line.tone-green { stroke: #3ddc97; }
@@ -820,3 +820,4 @@ html.is-embed .fls-float { display: none !important; }
 html.is-embed .top-bar { display: none; }
 
 .pin.is-place.is-other { opacity: .55; transform: scale(.8); }
+.hatch-stroke { stroke: var(--fill-c, #fff); }

@@ -43,10 +43,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <pattern id="hatchA" width="1.8" height="1.8" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
-                  <line x1="0" y1="0" x2="0" y2="1.8" stroke="#fff" stroke-opacity="0.7" stroke-width="0.35"/>
+                  <line class="hatch-stroke" x1="0" y1="0" x2="0" y2="1.8" stroke-opacity="0.7" stroke-width="0.35"/>
                 </pattern>
                 <pattern id="hatchB" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
-                  <line x1="0" y1="0" x2="0" y2="2.4" stroke="#fff" stroke-opacity="0.35" stroke-width="0.28"/>
+                  <line class="hatch-stroke" x1="0" y1="0" x2="0" y2="2.4" stroke-opacity="0.35" stroke-width="0.28"/>
                 </pattern>
                 <radialGradient id="edgeFade" gradientUnits="objectBoundingBox" cx="0.5" cy="0.5" r="0.72">
                   <stop offset="0%" stop-color="#fff" stop-opacity="0"/>
@@ -328,14 +328,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="gh-pick" role="group" aria-label="Fill">
           <button type="button" data-fill="edge" aria-pressed="true">Edge hatch</button>
           <button type="button" data-fill="hatch" aria-pressed="false">Full hatch</button>
-          <button type="button" data-fill="wash" aria-pressed="false">Light wash</button>
+          <button type="button" data-fill="wash" aria-pressed="false">Solid fill</button>
           <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
           <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
           <button type="button" data-fill="off" aria-pressed="false">Fill off</button>
         </div>
         <label class="accent-pick is-rail" title="How strong the fill or fog is">
           <span>Fill opacity</span>
-          <input type="range" id="fillOpacity" min="4" max="80" value="34" aria-label="Fill opacity">
+          <input type="range" id="fillOpacity" min="4" max="100" value="34" aria-label="Fill opacity">
           <span class="tool-value" id="fillOpacityValue">34%</span>
         </label>
         <label class="accent-pick is-rail" title="How much hatching runs in from the edge, over any fill">
@@ -343,6 +343,19 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <input type="range" id="edgeHatch" min="0" max="100" value="0" aria-label="Edge hatch">
           <span class="tool-value" id="edgeHatchValue">Off</span>
         </label>
+        <label class="accent-pick is-rail" title="Fill colour wheel: colours the solid fill and the hatching">
+          <span>Fill colour</span>
+          <input type="color" id="fillColor" value="#ffffff" aria-label="Fill colour wheel">
+          <span class="tool-value" id="fillColorValue">#ffffff</span>
+        </label>
+        <div class="gh-pick" role="group" aria-label="Fill colour shortcuts">
+          <button type="button" data-fill-hex="#ffffff" aria-pressed="true">White</button>
+          <button type="button" data-fill-hex="#fbf7ff" aria-pressed="false">Starlight</button>
+          <button type="button" data-fill-hex="#009eff" aria-pressed="false">Blue</button>
+          <button type="button" data-fill-hex="#9b6cff" aria-pressed="false">Purple</button>
+          <button type="button" data-fill-hex="#ffd27a" aria-pressed="false">Yellow</button>
+          <button type="button" data-fill-hex="#8af0c8" aria-pressed="false">Mint</button>
+        </div>
         <h3 class="rail-sub">Fog</h3>
         <div class="gh-pick is-3" role="group" aria-label="Fog look">
           <button type="button" data-look="swirl" aria-pressed="true">Soft swirl</button>
@@ -351,6 +364,19 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-look="darkClouds" aria-pressed="false">Dark clouds</button>
           <button type="button" data-look="stars" aria-pressed="false">Starry void</button>
           <button type="button" data-look="tide" aria-pressed="false">Teal tide</button>
+        </div>
+        <label class="accent-pick is-rail" title="Fog tint wheel: recolours the fog and keeps its texture">
+          <span>Fog tint</span>
+          <input type="color" id="fogTint" value="#9b6cff" aria-label="Fog tint wheel">
+          <span class="tool-value" id="fogTintValue">No tint</span>
+        </label>
+        <div class="gh-pick" role="group" aria-label="Fog tint shortcuts">
+          <button type="button" data-fog-tint="none" aria-pressed="true">No tint</button>
+          <button type="button" data-fog-tint="#fbf7ff" aria-pressed="false">Starlight</button>
+          <button type="button" data-fog-tint="#009eff" aria-pressed="false">Blue</button>
+          <button type="button" data-fog-tint="#9b6cff" aria-pressed="false">Purple</button>
+          <button type="button" data-fog-tint="#ffd27a" aria-pressed="false">Yellow</button>
+          <button type="button" data-fog-tint="#8af0c8" aria-pressed="false">Mint</button>
         </div>
       </section>
     </aside>

@@ -349,6 +349,8 @@ const dbg = {
   look: 'swirl',
   outline: 'sketch',
   outlineColor: '#ffffff',
+  fillColor: '#ffffff',
+  fogTint: 'none',
   you: 'drawn',
   awayLink: true,
   tips: true,
@@ -385,6 +387,7 @@ let active = ROUTES[0];
 let drawn = { main: [], fork: null, pins: [] };
 const fogLayer = document.createElement('canvas');
 const fogMask = document.createElement('canvas');
+const fogTinted = document.createElement('canvas');
 const t0 = performance.now();
 
 function $(id) { return document.getElementById(id); }
@@ -500,6 +503,13 @@ function applyLook() {
   route.style.setProperty('--outline-a', String(dbg.outlineOpacity / 100));
   route.style.setProperty('--outline-w', String(dbg.outlineWidth));
   route.style.setProperty('--outline-c', dbg.outlineColor || '#ffffff');
+  route.style.setProperty('--fill-c', dbg.fillColor || '#ffffff');
+  for (const b of document.querySelectorAll('[data-fill-hex]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-fill-hex') === dbg.fillColor));
+  for (const b of document.querySelectorAll('[data-fog-tint]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-fog-tint') === dbg.fogTint));
+  if ($('fillColor').value !== dbg.fillColor) $('fillColor').value = dbg.fillColor;
+  $('fillColorValue').textContent = dbg.fillColor;
+  if (dbg.fogTint !== 'none' && $('fogTint').value !== dbg.fogTint) $('fogTint').value = dbg.fogTint;
+  $('fogTintValue').textContent = dbg.fogTint === 'none' ? 'No tint' : dbg.fogTint;
   $('map').style.setProperty('--dot-c', MARK_TONES[dbg.markTone] || MARK_TONES.white);
   $('fillOpacityValue').textContent = `${dbg.fillOpacity}%`;
   $('edgeHatchValue').textContent = dbg.edgeHatch > 0 ? String(dbg.edgeHatch) : 'Off';
@@ -1113,6 +1123,20 @@ function paintFog(now) {
   lp.setTransform(1, 0, 0, 1, 0, 0);
   lp.clearRect(0, 0, 390, 640);
   look.paint(lp, (now - t0) / 1000, [390 * 0.5, 640 * 0.55]);
+  let fogSource = fogLayer;
+  if (dbg.fogTint !== 'none') {
+    fogTinted.width = 390;
+    fogTinted.height = 640;
+    const tp = fogTinted.getContext('2d');
+    tp.drawImage(fogLayer, 0, 0);
+    tp.globalCompositeOperation = 'multiply';
+    tp.fillStyle = dbg.fogTint;
+    tp.fillRect(0, 0, 390, 640);
+    tp.globalCompositeOperation = 'destination-in';
+    tp.drawImage(fogLayer, 0, 0);
+    tp.globalCompositeOperation = 'source-over';
+    fogSource = fogTinted;
+  }
 
   if (fogMask.width !== pw) {
     fogMask.width = pw;
@@ -1150,7 +1174,7 @@ function paintFog(now) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pw, ph);
   ctx.globalAlpha = dbg.fillOpacity / 100;
-  ctx.drawImage(fogLayer, 0, 0, pw, ph);
+  ctx.drawImage(fogSource, 0, 0, pw, ph);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'destination-in';
   ctx.drawImage(fogMask, 0, 0);
@@ -1275,6 +1299,21 @@ function setOutlineColor(hex) {
   applyLook();
   show(active, false);
 }
+
+function setFillColor(hex) {
+  dbg.fillColor = String(hex || '#ffffff').toLowerCase();
+  applyLook();
+}
+$('fillColor').addEventListener('input', () => setFillColor($('fillColor').value));
+for (const b of document.querySelectorAll('[data-fill-hex]')) b.addEventListener('click', () => setFillColor(b.getAttribute('data-fill-hex')));
+
+function setFogTint(hex) {
+  dbg.fogTint = hex === 'none' ? 'none' : String(hex).toLowerCase();
+  applyLook();
+  paintFog(performance.now());
+}
+$('fogTint').addEventListener('input', () => setFogTint($('fogTint').value));
+for (const b of document.querySelectorAll('[data-fog-tint]')) b.addEventListener('click', () => setFogTint(b.getAttribute('data-fog-tint')));
 
 $('outlineColor').addEventListener('input', () => {
   setOutlineColor($('outlineColor').value);
