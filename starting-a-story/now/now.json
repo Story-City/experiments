@@ -1,0 +1,12 @@
+{
+  "title": "Starting a story, in the app today",
+  "app": "test build (feature/dev, Dec 4)",
+  "captured": "2026-12-07",
+  "note": "No 'How do you want to play?' step today. Start Adventure checks location, then opens chapter 1 straight away. A Play Anywhere story places a route near you without asking. The ways to unlock the next chapter come after chapter 1. Test server, so these are test stories.",
+  "screens": [
+    { "src": "1.jpg", "caption": "Story page: one Start Adventure button" },
+    { "src": "2.jpg", "caption": "Only if location is off: a checklist before it starts" },
+    { "src": "3.jpg", "caption": "Then chapter 1 opens at once (1 tap)" },
+    { "src": "4.jpg", "caption": "End of chapter 1: choose your path, then unlock it" }
+  ]
+}
