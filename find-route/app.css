@@ -288,6 +288,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-weight: 700;
 }
 .accent-pick > span:first-child { flex: 1; }
+.accent-pick input[type="color"] {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
 .accent-pick input[type="range"] { width: 78px; }
 .tool-value {
   min-width: 36px;

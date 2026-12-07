@@ -128,10 +128,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=32",
+    "path": "find-route/?v=33",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Story City card mark uses button blue instead of purple.",
+    "what": "Find a route for design. Outline uses a colour wheel (any colour including blacks) plus shortcuts.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
