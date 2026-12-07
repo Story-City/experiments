@@ -1,0 +1,73 @@
+/* Tree lens: a left-to-right mind map on a dotted canvas. Colours come from map2.css tokens; each area's own
+   colour arrives from tree.js as --area (with --on for text on top of it). */
+#m2[data-lens="tree"] .stage2 { position: relative; overflow: hidden; padding: 0; }
+.tr-view { position: absolute; inset: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; cursor: grab; user-select: none; -webkit-user-select: none; background: radial-gradient(var(--dots) 1.2px, transparent 1.3px) 0 0 / 22px 22px local, var(--bg); }
+.tr-view::-webkit-scrollbar { display: none; }
+.tr-view.panning { cursor: grabbing; }
+.tr-space { position: relative; }
+.tr-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tr-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.tr-links path { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .65; transition: opacity .15s ease; }
+.tr-links path.area { stroke-width: 4; opacity: .8; }
+
+.tr-node { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; width: max-content; touch-action: manipulation; -webkit-touch-callout: none; transition: opacity .15s ease; }
+.tr-node[hidden] { display: none; }
+.tr-node.dim, .tr-links path.dim { opacity: .25; }
+.tr-name { min-width: 0; text-wrap: balance; }
+.tr-node.root { background: var(--ink); color: var(--card); font-weight: 800; font-size: 44px; letter-spacing: -.01em; padding: 22px 40px; border-radius: 999px; }
+.tr-node.area { background: var(--area); color: var(--on); font-weight: 800; font-size: 34px; line-height: 1.12; letter-spacing: -.01em; max-width: 430px; padding: 12px 10px 12px 22px; border-radius: 20px; box-shadow: var(--shadow); cursor: pointer; }
+.tr-node.area.inbox { background: var(--card); border: 2px dashed var(--area); box-shadow: none; }
+.tr-node.area .count { color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 15px; padding: 2px 10px; }
+.tr-more { flex: none; width: 32px; height: 32px; border: 0; border-radius: 10px; background: none; color: inherit; font-size: 20px; font-weight: 800; line-height: 1; opacity: .7; }
+.tr-more:hover { opacity: 1; background: color-mix(in srgb, currentColor 16%, transparent); }
+.tr-fold { display: none; position: absolute; left: 100%; top: 50%; transform: translate(-40%, -50%); min-width: 30px; height: 30px; padding: 0 7px; place-items: center; border: 3px solid var(--area); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: 0; }
+.tr-node.closed .tr-fold { display: grid; }
+
+.tr-node.feature { background: var(--card); color: var(--ink); border: 1.5px solid var(--area); border-radius: 9px; font-size: 13px; font-weight: 600; line-height: 1.25; max-width: 260px; min-height: 26px; padding: 2px 8px; box-shadow: var(--shadow); cursor: pointer; }
+.tr-node.feature:hover { background: color-mix(in srgb, var(--area) 9%, var(--card)); }
+.tr-node.feature.planned { border-style: dashed; background: color-mix(in srgb, var(--card) 50%, transparent); box-shadow: none; color: var(--muted); font-weight: 500; }
+.tr-node.feature .count.none { display: none; }
+.tr-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.tr-state { display: none; }
+.tr-near .tr-state { display: inline-block; }
+.tr-near .feature:has(.tr-state) .tr-dot { display: none; }
+.tr-node.drop-in { outline-width: 3px; outline-offset: 2px; }
+.tr-node.area.drop-in { background: var(--area) !important; }
+
+.tr-tools { position: absolute; left: 12px; top: 12px; z-index: 2; display: flex; align-items: center; gap: 6px; }
+.tr-tools .tool { height: 32px; min-width: 32px; box-shadow: var(--shadow); font-weight: 600; }
+.tr-tools .tool:disabled { opacity: .45; cursor: default; }
+.tr-zoom { min-width: 40px; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tr-legend { position: absolute; left: 12px; bottom: 12px; z-index: 2; padding: 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); font-size: 12.5px; }
+.tr-legend summary { line-height: 32px; font-weight: 700; cursor: pointer; }
+.tr-legend ul { list-style: none; margin: 0; padding: 0 0 10px; display: grid; gap: 5px; justify-items: start; }
+.tr-key { display: flex; align-items: center; gap: 6px; padding: 1px 8px; border: 1.5px solid var(--muted); border-radius: 8px; background: var(--card); font-weight: 600; }
+.tr-key.planned { border-style: dashed; color: var(--muted); font-weight: 500; }
+.tr-key-count { display: flex; align-items: center; gap: 6px; color: var(--muted); padding-top: 2px; }
+
+@media (max-width: 700px) {
+  .tr-node.root { font-size: 19px; padding: 10px 16px; }
+  .tr-node.area { font-size: 17px; max-width: 200px; padding: 5px 4px 5px 12px; border-radius: 14px; gap: 5px; }
+  .tr-node.area .count { font-size: 11.5px; padding: 1px 7px; }
+  .tr-node.feature { min-height: 32px; }
+  .tr-fold { min-width: 24px; height: 24px; font-size: 12px; border-width: 2px; }
+  .tr-links path.area { stroke-width: 3; }
+  .tr-tools, .tr-legend { left: 8px; }
+  .tr-tools { top: 8px; }
+  .tr-legend { bottom: 8px; }
+}
+
+/* Print: the whole picture on one landscape page. --tw and --th are the map's size, set by tree.js. */
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  html, body, #m2 { height: auto; }
+  body { background: none; }
+  #m2 * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .controls, .filters, .foot, .panel2, .toast2, .tr-tools, .filescrim { display: none !important; }
+  .top { display: block; padding: 0 0 8px; border: 0; background: none; }
+  #m2[data-lens="tree"] .stage2 { --page-w: 960; --page-h: 610; flex: none; width: calc(var(--page-w) * 1px); height: calc(var(--page-h) * 1px); overflow: clip; }
+  .tr-view { overflow: clip; background: none; }
+  .tr-space { position: static; width: auto !important; height: auto !important; }
+  .tr-canvas { left: 50%; top: 50%; width: calc(var(--tw) * 1px); height: calc(var(--th) * 1px); transform-origin: center; transform: translate(-50%, -50%) scale(min(var(--page-w) / var(--tw), var(--page-h) / var(--th), 1)) !important; }
+  .tr-legend { left: 0; bottom: 0; box-shadow: none; }
+}
