@@ -1,4 +1,4 @@
-// find-route V2 cards + many-locations v39
+// find-route V2 cards + many-locations v40
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -6,7 +6,8 @@ const Z_MIN = 0.42;
 const Z_MAX = 2.8;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
-const EDITION = new URLSearchParams(location.search).get('edition') === 'v2' ? 'v2' : 'v1';
+// Bare URL is V2 (default). Only ?edition=v1 switches back — the versions dock strips the default edition.
+const EDITION = new URLSearchParams(location.search).get('edition') === 'v1' ? 'v1' : 'v2';
 const IS_V2 = EDITION === 'v2';
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 const TIP_COPY = {
@@ -30,13 +31,13 @@ const COPY = {
     },
     match: {
       title: 'Best landmarks',
-      desc: 'Best landmarks for convenience.',
-      info: 'This walk picks the best landmarks for convenience, not only how near the start is.',
+      desc: 'Verified by Story City, more often than not.',
+      info: 'This walk picks the best landmarks, the kind Story City verifies more often than not — not only how near the start is.',
     },
     balance: {
       title: 'Happy medium',
-      desc: 'A balance of near and nice.',
-      info: 'This walk balances how near the start is with how good the landmarks are.',
+      desc: 'A happy medium between the locations and convenience.',
+      info: 'This walk is a happy medium between the best locations and how convenient the start is.',
     },
   },
   writing: {
@@ -52,13 +53,13 @@ const COPY = {
     },
     match: {
       title: '[name what this card is for]',
-      desc: '[say best landmarks for convenience]',
-      info: '[explain this picks the best landmarks for convenience]',
+      desc: '[say verified by Story City, more often than not]',
+      info: '[explain best landmarks Story City verifies more often than not]',
     },
     balance: {
       title: '[name what this card is for]',
-      desc: '[say a balance of near and nice]',
-      info: '[explain this balances near-start with good landmarks]',
+      desc: '[say a happy medium between the locations and convenience]',
+      info: '[explain happy medium between best locations and convenience]',
     },
   },
 };
@@ -770,15 +771,28 @@ function markFor(route) {
       icon: mark.icon,
       kind: mark.kind,
       label: writing ? '[say convenient for you]' : 'Convenient for you',
+      desc: writing ? '[say start and end stay close]' : COPY[dbg.copy]?.close?.desc || COPY.mine.close.desc,
     };
   }
   if (route.key === 'balanced' || route.key === 'balance') {
+    const words = COPY[dbg.copy]?.balanced || COPY.mine.balanced;
     return {
       color: '#f5c44a',
       icon: I_SCALE,
       kind: 'stroke',
       label: writing ? '[say happy medium]' : 'Happy medium',
-      desc: writing ? '[say a balance of near and nice]' : 'A balance of near and nice.',
+      desc: words.desc,
+    };
+  }
+  if (route.key === 'match') {
+    const mark = LANDMARK_MARKS[dbg.landmarkIcon] || LANDMARK_MARKS.landmark;
+    const words = COPY[dbg.copy]?.match || COPY.mine.match;
+    return {
+      color: '#ffd27a',
+      icon: mark.icon,
+      kind: mark.kind,
+      label: writing ? '[say best landmarks]' : 'Best landmarks',
+      desc: words.desc,
     };
   }
   const mark = LANDMARK_MARKS[dbg.landmarkIcon] || LANDMARK_MARKS.landmark;

@@ -142,10 +142,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=39&edition=v2",
+    "path": "find-route/?v=40",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Bigger route cover on the map; 15 locations on Best landmarks; up to 5 endings from lab story counts.",
+    "what": "V2 default: Convenient · Best landmarks · Happy medium (balance). Colour double-click star fixed.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

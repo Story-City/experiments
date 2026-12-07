@@ -340,7 +340,10 @@ async function toggleStar(x) {
 }
 
 function starHitFromEvent(e) {
-  const hit = e.target.closest(CONTROL_SEL) || e.target.closest('label')?.querySelector(CONTROL_SEL);
+  const wrap = e.target.closest('label, .accent-pick') || e.target.closest('.tool-value')?.parentElement;
+  const hit = e.target.closest(CONTROL_SEL)
+    || wrap?.querySelector('input[type="color"]')
+    || wrap?.querySelector(CONTROL_SEL);
   if (!hit || hit.closest(SKIP_SEL) || hit.closest('.sk-block')) return null;
   return controls().find((k) => k.c === hit) || null;
 }
@@ -563,13 +566,21 @@ async function start() {
     rail.addEventListener('click', fromRail);
     rail.addEventListener('input', fromRail);
     rail.addEventListener('change', fromRail);
+    let starLock = 0;
     const onStar = (e) => {
       const x = starHitFromEvent(e);
       if (!x) return;
+      const now = Date.now();
+      if (now - starLock < 400) return;
+      starLock = now;
       e.preventDefault();
       e.stopPropagation();
+      // Colour inputs open a picker on click; blur so a double-click can star the chosen hex.
+      if (x.c.matches?.('input[type="color"]')) x.c.blur();
       toggleStar(x);
     };
+    // click.detail === 2 is more reliable than dblclick on colour wheels.
+    rail.addEventListener('click', (e) => { if (e.detail === 2) onStar(e); });
     rail.addEventListener('dblclick', onStar);
     rail.addEventListener('contextmenu', onStar);
   }
