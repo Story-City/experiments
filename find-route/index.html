@@ -110,8 +110,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <ul class="final-lock">
           <li><strong>Cards</strong> Convenient → Best landmarks → Happy medium (balance). Our Pick nearby swaps the middle card for Story City certified.</li>
           <li><strong>Travel</strong> Car icon + minutes to start · Walk icon + walk duration range.</li>
-          <li><strong>Fog</strong> Starry void, purple tint, fill 61%, sketch outline white 76% / width 2.4.</li>
-          <li><strong>Pins</strong> Green start · blue flag end · little dots for mid stops. No clear circles cut through the fog under pins.</li>
+          <li><strong>Fog</strong> Starry void, no tint, fill 61%, sketch outline white 76% / width 2.4.</li>
+          <li><strong>Pins</strong> Green start · blue filled-flag end · little dots for mid stops. No clear circles cut through the fog under pins.</li>
           <li><strong>Tips</strong> App map snack on start / end / area tap.</li>
         </ul>
         <h3 class="rail-sub">Dev notes</h3>
@@ -120,6 +120,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <li><strong>Opacity.</strong> Fog fill ~61% so the map still reads; outline ~76% so the edge holds without washing the fog.</li>
           <li><strong>Hover / press.</strong> Cards snap while scrolling; selected Use This Route dims slightly (~0.72). Map tips dismiss on outside tap and must not block card swipe.</li>
           <li><strong>Travel icons.</strong> Match the app TravelTime language: car for time-to-start, walk for route duration. Plain row (not chips) in Final.</li>
+          <li><strong>End pins.</strong> Use the filled flag inside the blue pin (not the hollow outline flag).</li>
+          <li><strong>Fog tint.</strong> None — Starry void stays un-tinted.</li>
           <li><strong>Zoom.</strong> Same zoom across cards so comparing routes does not reframe the map.</li>
         </ul>
       </section>
@@ -268,8 +270,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="gh-toggle"><span>Multiple endings (up to 5)</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <p class="gh-note">Uses the story’s ending count from the lab list, capped at five potential endings on the map.</p>
         <div class="gh-pick" role="group" aria-label="End pin">
-          <button type="button" data-end-pin="flag" aria-pressed="true">Flag pin</button>
-          <button type="button" data-end-pin="flagFilled" aria-pressed="false">Flag pin, filled flag</button>
+          <button type="button" data-end-pin="flag" aria-pressed="false">Flag pin</button>
+          <button type="button" data-end-pin="flagFilled" aria-pressed="true">Flag pin, filled flag</button>
           <button type="button" data-end-pin="solid" aria-pressed="false">Blue flag only</button>
           <button type="button" data-end-pin="original" aria-pressed="false">Original end pin</button>
         </div>
@@ -395,13 +397,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <label class="accent-pick is-rail" title="Fog tint wheel: recolours the fog and keeps its texture">
           <span>Fog tint</span>
           <input type="color" id="fogTint" value="#9b6cff" aria-label="Fog tint wheel">
-          <span class="tool-value" id="fogTintValue">#9b6cff</span>
+          <span class="tool-value" id="fogTintValue">No tint</span>
         </label>
         <div class="gh-pick" role="group" aria-label="Fog tint shortcuts">
-          <button type="button" data-fog-tint="none" aria-pressed="false">No tint</button>
+          <button type="button" data-fog-tint="none" aria-pressed="true">No tint</button>
           <button type="button" data-fog-tint="#fbf7ff" aria-pressed="false">Starlight</button>
           <button type="button" data-fog-tint="#009eff" aria-pressed="false">Blue</button>
-          <button type="button" data-fog-tint="#9b6cff" aria-pressed="true">Purple</button>
+          <button type="button" data-fog-tint="#9b6cff" aria-pressed="false">Purple</button>
           <button type="button" data-fog-tint="#ffd27a" aria-pressed="false">Yellow</button>
           <button type="button" data-fog-tint="#8af0c8" aria-pressed="false">Mint</button>
         </div>
@@ -411,7 +413,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "final", "versions": [{"id": "final", "label": "Final", "note": "Locked starred look: fog + walk/car travel icons + V2 cards. Dev notes in the rail.", "url": "?v=45"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=45&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=45&edition=v1"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "final", "versions": [{"id": "final", "label": "Final", "note": "Meeting lock: Fog + Starry void + no tint, filled flags, walk/car times, no pin fog holes.", "url": "?v=46"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=46&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=46&edition=v1"}]};</script>
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&presets=off&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->

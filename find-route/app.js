@@ -1,4 +1,4 @@
-// find-route Final + walk/car travel icons v45
+// find-route Final from Melissa meeting refs v46
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -8,7 +8,7 @@ const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '45';
+const CACHE_BUST = '46';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -448,13 +448,13 @@ const dbg = {
   outline: 'sketch',
   outlineColor: '#ffffff',
   fillColor: '#ffffff',
-  fogTint: '#9b6cff',
+  fogTint: 'none',
   you: 'drawn',
   awayLink: true,
   tips: true,
   tipChrome: 'snack',
   fork: true,
-  endPin: 'flag',
+  endPin: 'flagFilled',
   copy: 'mine',
   ourPick: 'yes',
   infoMode: 'sheet',
