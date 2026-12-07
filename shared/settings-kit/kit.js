@@ -301,6 +301,17 @@ async function toggleStar(key, label) {
   } catch (e) { toast(COPY.saveFail); }
 }
 
+// starred options go first in their group (CSS order in grid/flex groups, so the page's DOM is untouched)
+function starFirst(c, starred) {
+  const group = c.parentElement;
+  const display = getComputedStyle(group).display;
+  if (/flex|grid/.test(display)) { c.style.order = starred ? '-1' : ''; return; }
+  if (starred && group.firstElementChild !== c) {
+    const firstPlain = [...group.children].find((n) => !n.classList.contains('sk-starred'));
+    group.insertBefore(c, firstPlain || null);
+  }
+}
+
 function drawStars() {
   for (const old of document.querySelectorAll('.sk-star')) old.remove();
   const byKey = new Map();
@@ -309,6 +320,7 @@ function drawStars() {
     const list = byKey.get(x.key);
     const host = x.kind === 'value' || x.kind === 'check' ? (x.c.closest('label') || x.c.parentElement) : x.c;
     host.classList.toggle('sk-starred', !!list);
+    if (x.kind === 'pick' || x.kind === 'toggle') starFirst(x.c, !!list);
     if (!list) { if (host.dataset.skTitle != null) { host.title = host.dataset.skTitle; delete host.dataset.skTitle; } continue; }
     const badge = el('span', 'sk-star', list.length > 1 ? `★${list.length}` : '★');
     badge.setAttribute('aria-hidden', 'true');
