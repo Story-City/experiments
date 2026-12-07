@@ -54,6 +54,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
                   <stop offset="68%" stop-color="#fff" stop-opacity="0.42"/>
                   <stop offset="100%" stop-color="#fff" stop-opacity="1"/>
                 </radialGradient>
+                <filter id="softBlur" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><feGaussianBlur id="softBlurDev" stdDeviation="0"/></filter>
               </defs>
             </svg>
             <div class="pins" id="pins"></div>
@@ -343,6 +344,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <span>Edge hatch</span>
           <input type="range" id="edgeHatch" min="0" max="100" value="0" aria-label="Edge hatch">
           <span class="tool-value" id="edgeHatchValue">Off</span>
+        </label>
+        <label class="accent-pick is-rail" title="How defined the edge of the solid fill or fog is, from sharp to fading off to nothing (hatching keeps a crisp edge)">
+          <span>Edge softness</span>
+          <input type="range" id="edgeSoft" min="0" max="100" value="0" aria-label="Edge softness">
+          <span class="tool-value" id="edgeSoftValue">Sharp</span>
         </label>
         <label class="accent-pick is-rail" title="Fill colour wheel: colours the solid fill and the hatching">
           <span>Fill colour</span>

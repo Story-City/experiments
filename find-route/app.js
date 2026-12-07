@@ -6,6 +6,8 @@ const Z_MIN = 0.42;
 const Z_MAX = 2.8;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
+const SOFT_EDGE_SVG = 0.06;
+const SOFT_EDGE_FOG = 0.06;
 const CACHE_BUST = '43';
 
 function readEdition() {
@@ -473,6 +475,7 @@ const dbg = {
   manyLocations: false,
   fillOpacity: 61,
   edgeHatch: 0,
+  edgeSoft: 0,
   outlineOpacity: 76,
   outlineWidth: 2.4,
 };
@@ -608,6 +611,8 @@ function applyLook() {
   $('map').style.setProperty('--dot-c', MARK_TONES[dbg.markTone] || MARK_TONES.white);
   $('fillOpacityValue').textContent = `${dbg.fillOpacity}%`;
   $('edgeHatchValue').textContent = dbg.edgeHatch > 0 ? String(dbg.edgeHatch) : 'Off';
+  $('edgeSoftValue').textContent = dbg.edgeSoft > 0 ? String(dbg.edgeSoft) : 'Sharp';
+  $('softBlurDev')?.setAttribute('stdDeviation', String(dbg.edgeSoft * SOFT_EDGE_SVG));
   $('outlineOpacityValue').textContent = `${dbg.outlineOpacity}%`;
   $('outlineWidthValue').textContent = String(dbg.outlineWidth);
   for (const b of document.querySelectorAll('[data-outline-hex]')) {
@@ -908,12 +913,13 @@ function show(route, fit = true) {
   const ring = rawRing ? softenAreaCorners(rawRing, dbg.areaCorners) : null;
   const defs = $('route').querySelector('defs');
   const parts = [];
+  const soft = dbg.edgeSoft > 0 ? ' filter="url(#softBlur)"' : '';
   if (dbg.area === 'tight' && usesWash()) {
-    parts.push(`<polyline class="band" points="${attr(main)}"></polyline>`);
-    for (const fork of forks) parts.push(`<polyline class="band" points="${attr(fork)}"></polyline>`);
+    parts.push(`<polyline class="band" points="${attr(main)}"${soft}></polyline>`);
+    for (const fork of forks) parts.push(`<polyline class="band" points="${attr(fork)}"${soft}></polyline>`);
   }
   if (ring && usesWash()) {
-    parts.push(`<polygon class="area-fill" points="${attr(ring)}"></polygon>`);
+    parts.push(`<polygon class="area-fill" points="${attr(ring)}"${soft}></polygon>`);
   }
   if (ring && usesHatch()) {
     const edge = usesEdgeHatch() ? ' is-edge' : '';
@@ -1262,6 +1268,7 @@ function paintFog(now) {
   mp.setTransform(dpr, 0, 0, dpr, 0, 0);
   mp.clearRect(0, 0, w, h);
   const edgeOnly = dbg.outline === 'fog' && dbg.fill !== 'fog';
+  mp.filter = dbg.edgeSoft > 0 ? `blur(${(dbg.edgeSoft / 100) * Math.min(w, h) * SOFT_EDGE_FOG}px)` : 'none';
   if (drawn.area === 'tight' || !drawn.ring) {
     const radius = Math.min(w, h) * (edgeOnly ? 0.045 : 0.1);
     const walk = (pts) => {
@@ -1285,6 +1292,7 @@ function paintFog(now) {
       mp.fill();
     }
   }
+  mp.filter = 'none';
 
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1401,11 +1409,12 @@ function bindSlider(id, key) {
     dbg[key] = Number(el.value);
     applyLook();
     if (key === 'fillOpacity') paintFog(performance.now());
-    if (key === 'edgeHatch') show(active, false);
+    if (key === 'edgeHatch' || key === 'edgeSoft') { show(active, false); paintFog(performance.now()); }
   });
 }
 bindSlider('fillOpacity', 'fillOpacity');
 bindSlider('edgeHatch', 'edgeHatch');
+bindSlider('edgeSoft', 'edgeSoft');
 bindSlider('outlineOpacity', 'outlineOpacity');
 bindSlider('outlineWidth', 'outlineWidth');
 
