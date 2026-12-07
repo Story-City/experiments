@@ -142,10 +142,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=43",
+    "path": "find-route/?v=44",
     "area": "map",
     "title": "Find a route near you",
-    "what": "End pins use the solid filled flag (no hollow outline). Fog + Starry void defaults stay.",
+    "what": "Fog no longer punches clear holes around pins. Pin style unchanged.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
@@ -156,7 +156,7 @@
   },
   {
     "slug": "gem-pins",
-    "path": "gem-pins/?v=116&edition=v5",
+    "path": "gem-pins/?v=117&edition=v5",
     "area": "gems",
     "frame": "wide",
     "title": "Gem map pins",

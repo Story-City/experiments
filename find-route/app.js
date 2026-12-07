@@ -1,4 +1,4 @@
-// find-route V2 cards + many-locations v43
+// find-route V2 cards + many-locations v44
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -8,7 +8,7 @@ const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '43';
+const CACHE_BUST = '44';
 
 function readEdition() {
   // Bare URL / missing edition = V2. Only edition=v1 is the old three-card Story City set.
@@ -453,7 +453,7 @@ const dbg = {
   tips: true,
   tipChrome: 'snack',
   fork: true,
-  endPin: 'flagFilled',
+  endPin: 'flag',
   copy: 'mine',
   ourPick: 'yes',
   infoMode: 'sheet',
@@ -1302,15 +1302,6 @@ function paintFog(now) {
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'destination-in';
   ctx.drawImage(fogMask, 0, 0);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.globalCompositeOperation = 'destination-out';
-  for (const m of drawn.markers || []) {
-    const pin = dbg.stops === 'pins' || m.role === 'start' || m.role === 'end';
-    const r = (pin ? 18 : 9) / Math.max(view.z, Z_MIN);
-    ctx.beginPath();
-    ctx.arc((m.x / 100) * w, (m.y / 100) * h, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'source-over';
 }

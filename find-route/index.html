@@ -248,8 +248,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="gh-toggle"><span>Multiple endings (up to 5)</span><button type="button" class="gh-switch" id="dbgFork" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <p class="gh-note">Uses the story’s ending count from the lab list, capped at five potential endings on the map.</p>
         <div class="gh-pick" role="group" aria-label="End pin">
-          <button type="button" data-end-pin="flag" aria-pressed="false">Flag pin</button>
-          <button type="button" data-end-pin="flagFilled" aria-pressed="true">Flag pin, filled flag</button>
+          <button type="button" data-end-pin="flag" aria-pressed="true">Flag pin</button>
+          <button type="button" data-end-pin="flagFilled" aria-pressed="false">Flag pin, filled flag</button>
           <button type="button" data-end-pin="solid" aria-pressed="false">Blue flag only</button>
           <button type="button" data-end-pin="original" aria-pressed="false">Original end pin</button>
         </div>
@@ -391,7 +391,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=43&edition=v1"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium. Fog + starry void; filled flag end pins.", "url": "?v=43"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=44&edition=v1"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium. Fog without pin cutouts.", "url": "?v=44"}]};</script>
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
