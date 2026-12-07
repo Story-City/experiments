@@ -1,4 +1,4 @@
-// find-route V2 cards + many-locations v42
+// find-route V2 cards + many-locations v43
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -6,7 +6,7 @@ const Z_MIN = 0.42;
 const Z_MAX = 2.8;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
-const CACHE_BUST = '42';
+const CACHE_BUST = '43';
 
 function readEdition() {
   // Bare URL / missing edition = V2. Only edition=v1 is the old three-card Story City set.
@@ -451,7 +451,7 @@ const dbg = {
   tips: true,
   tipChrome: 'snack',
   fork: true,
-  endPin: 'flag',
+  endPin: 'flagFilled',
   copy: 'mine',
   ourPick: 'yes',
   infoMode: 'sheet',

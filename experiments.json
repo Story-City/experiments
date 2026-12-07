@@ -142,10 +142,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=42",
+    "path": "find-route/?v=43",
     "area": "map",
     "title": "Find a route near you",
-    "what": "V2 default look baked in: Fog fill, Starry void, purple fog tint, outline 76% / width 2.4.",
+    "what": "End pins use the solid filled flag (no hollow outline). Fog + Starry void defaults stay.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
