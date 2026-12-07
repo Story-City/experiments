@@ -142,10 +142,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=41",
+    "path": "find-route/?v=42",
     "area": "map",
     "title": "Find a route near you",
-    "what": "V2 button forces Convenient · Best landmarks · Happy medium. Starred debug options apply as defaults on load.",
+    "what": "V2 default look baked in: Fog fill, Starry void, purple fog tint, outline 76% / width 2.4.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

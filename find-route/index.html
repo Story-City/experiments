@@ -314,8 +314,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="gh-note">Colour wheel picks any outline colour, including blacks. Shortcuts jump to common ones.</p>
         <label class="accent-pick is-rail" title="How strong the outline is">
           <span>Outline opacity</span>
-          <input type="range" id="outlineOpacity" min="10" max="100" value="78" aria-label="Outline opacity">
-          <span class="tool-value" id="outlineOpacityValue">78%</span>
+          <input type="range" id="outlineOpacity" min="10" max="100" value="76" aria-label="Outline opacity">
+          <span class="tool-value" id="outlineOpacityValue">76%</span>
         </label>
         <label class="accent-pick is-rail" title="How thick the outline is">
           <span>Outline width</span>
@@ -327,17 +327,17 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Fill &amp; fog</button></h2>
         <h3 class="rail-sub">Fill</h3>
         <div class="gh-pick" role="group" aria-label="Fill">
-          <button type="button" data-fill="edge" aria-pressed="true">Edge hatch</button>
+          <button type="button" data-fill="edge" aria-pressed="false">Edge hatch</button>
           <button type="button" data-fill="hatch" aria-pressed="false">Full hatch</button>
           <button type="button" data-fill="wash" aria-pressed="false">Solid fill</button>
           <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
-          <button type="button" data-fill="fog" aria-pressed="false">Fog</button>
+          <button type="button" data-fill="fog" aria-pressed="true">Fog</button>
           <button type="button" data-fill="off" aria-pressed="false">Fill off</button>
         </div>
         <label class="accent-pick is-rail" title="How strong the fill or fog is">
           <span>Fill opacity</span>
-          <input type="range" id="fillOpacity" min="4" max="100" value="34" aria-label="Fill opacity">
-          <span class="tool-value" id="fillOpacityValue">34%</span>
+          <input type="range" id="fillOpacity" min="4" max="100" value="61" aria-label="Fill opacity">
+          <span class="tool-value" id="fillOpacityValue">61%</span>
         </label>
         <label class="accent-pick is-rail" title="How much hatching runs in from the edge, over any fill">
           <span>Edge hatch</span>
@@ -359,23 +359,23 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
         <h3 class="rail-sub">Fog</h3>
         <div class="gh-pick is-3" role="group" aria-label="Fog look">
-          <button type="button" data-look="swirl" aria-pressed="true">Soft swirl</button>
+          <button type="button" data-look="swirl" aria-pressed="false">Soft swirl</button>
           <button type="button" data-look="paper" aria-pressed="false">Topo paper</button>
           <button type="button" data-look="night" aria-pressed="false">Night mist</button>
           <button type="button" data-look="darkClouds" aria-pressed="false">Dark clouds</button>
-          <button type="button" data-look="stars" aria-pressed="false">Starry void</button>
+          <button type="button" data-look="stars" aria-pressed="true">Starry void</button>
           <button type="button" data-look="tide" aria-pressed="false">Teal tide</button>
         </div>
         <label class="accent-pick is-rail" title="Fog tint wheel: recolours the fog and keeps its texture">
           <span>Fog tint</span>
           <input type="color" id="fogTint" value="#9b6cff" aria-label="Fog tint wheel">
-          <span class="tool-value" id="fogTintValue">No tint</span>
+          <span class="tool-value" id="fogTintValue">#9b6cff</span>
         </label>
         <div class="gh-pick" role="group" aria-label="Fog tint shortcuts">
-          <button type="button" data-fog-tint="none" aria-pressed="true">No tint</button>
+          <button type="button" data-fog-tint="none" aria-pressed="false">No tint</button>
           <button type="button" data-fog-tint="#fbf7ff" aria-pressed="false">Starlight</button>
           <button type="button" data-fog-tint="#009eff" aria-pressed="false">Blue</button>
-          <button type="button" data-fog-tint="#9b6cff" aria-pressed="false">Purple</button>
+          <button type="button" data-fog-tint="#9b6cff" aria-pressed="true">Purple</button>
           <button type="button" data-fog-tint="#ffd27a" aria-pressed="false">Yellow</button>
           <button type="button" data-fog-tint="#8af0c8" aria-pressed="false">Mint</button>
         </div>
@@ -385,7 +385,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=41&edition=v1"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium (balance scale). Default edition.", "url": "?v=41"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=42&edition=v1"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium. Fog + starry void default look.", "url": "?v=42"}]};</script>
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
