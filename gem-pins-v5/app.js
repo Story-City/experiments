@@ -932,8 +932,8 @@ function fillCopy() {
   $('cameraCancel')?.setAttribute('aria-label', 'Back');
   $('shutter').setAttribute('aria-label', COPY.shutter);
   $('cameraFlip')?.setAttribute('aria-label', 'Flip camera');
-  const retakeLab = $('cameraRetakeLab');
-  if (retakeLab) retakeLab.textContent = COPY.retake;
+  $('cameraRetake').innerHTML = RETAKE_SVG;
+  $('cameraRetake').setAttribute('aria-label', COPY.retake);
   $('formCancel').setAttribute('aria-label', 'Back');
   $('formSave').textContent = createCopy('save');
   $('formPhotoNote').innerHTML = COPY.photoNote;
