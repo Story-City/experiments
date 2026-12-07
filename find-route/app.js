@@ -1,4 +1,4 @@
-// find-route passport flow V2 cards + many-locations v34
+// find-route passport flow V2 cards + many-locations v35
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -758,22 +758,23 @@ function extraStops(route) {
 }
 
 function setFlowStage(stage) {
+  if (!IS_V2) stage = 'routes';
   flowStage = stage;
+  const tabs = $('flowTabs');
+  if (tabs) tabs.hidden = !IS_V2;
   for (const b of document.querySelectorAll('[data-flow]')) {
     b.setAttribute('aria-pressed', String(b.getAttribute('data-flow') === stage));
   }
   const before = $('stageBefore');
   const after = $('stageAfter');
   const routesOn = stage === 'routes';
+  const head = $('routeHead');
+  if (head) head.hidden = IS_V2 && !routesOn;
   $('mapArea').hidden = !routesOn;
-  if (before) before.hidden = stage !== 'before';
-  if (after) after.hidden = stage !== 'after';
-  $('flowTitle').textContent = stage === 'before'
-    ? 'Start this Passport story'
-    : stage === 'after'
-      ? 'Get to the start'
-      : 'Find a route near you';
+  if (before) before.hidden = !(IS_V2 && stage === 'before');
+  if (after) after.hidden = !(IS_V2 && stage === 'after');
   if (routesOn) {
+    $('flowTitle').textContent = onePlace()?.heading || 'Find a route near you';
     paint();
     paintCardNav();
     show(active, true);
@@ -1527,6 +1528,11 @@ storyPick.addEventListener('change', () => {
   paintCardNav();
   show(visibleRoutes()[0], true);
 });
+
+const linkV1 = $('linkV1');
+const linkV2 = $('linkV2');
+if (linkV1) linkV1.classList.toggle('is-on', !IS_V2);
+if (linkV2) linkV2.classList.toggle('is-on', IS_V2);
 
 setFlowStage('routes');
 paint();

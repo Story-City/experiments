@@ -17,45 +17,35 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </head>
 <body>
   <div class="top-bar" data-settings-kit>
+    <div class="edition-switch" role="group" aria-label="Version">
+      <a class="edition-link" id="linkV1" href="?v=35">V1</a>
+      <a class="edition-link" id="linkV2" href="?v=35&edition=v2">V2</a>
+    </div>
     <label class="story-pick">
-      <span>Story</span>
-      <select id="storyPick" aria-label="Story to mock up"><option value="">Sample routes</option></select>
+      <span>Mock story size</span>
+      <select id="storyPick" aria-label="Mock story size for the map"><option value="">Sample routes</option></select>
     </label>
     <p class="story-stats" id="storyStats"></p>
   </div>
   <div class="stage">
     <main class="phone" id="phone">
-      <header class="head">
+      <header class="head" id="routeHead">
         <button type="button" class="back" aria-label="Back">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
         <h1 id="flowTitle">Find a route near you</h1>
         <span class="head-spacer" aria-hidden="true"></span>
       </header>
-      <nav class="flow-tabs" role="tablist" aria-label="Passport placement flow">
+      <nav class="flow-tabs" id="flowTabs" role="tablist" aria-label="Passport placement flow" hidden>
         <button type="button" data-flow="before" aria-pressed="false">Before</button>
         <button type="button" data-flow="routes" aria-pressed="true">Find route</button>
         <button type="button" data-flow="after" aria-pressed="false">After</button>
       </nav>
-      <section class="flow-stage" id="stageBefore" hidden>
-        <p class="flow-kicker">Passport · from the app today</p>
-        <p class="flow-banner">You’re about to visit Adelaide without leaving your city. Your local streets will stand in for Adelaide as you play.</p>
-        <div class="flow-way">
-          <strong>Out the Door</strong>
-          <span>A virtual walk on your streets</span>
-        </div>
-        <button type="button" class="use" data-act="to-routes">Find a route near you</button>
-        <p class="flow-note">This is the step before route cards. Same words as Passport start in the app.</p>
+      <section class="flow-stage is-frame" id="stageBefore" hidden>
+        <iframe class="flow-frame" title="Before Find a route — Starting a Story (Passport)" src="../starting-a-story/?kind=passport&v=a"></iframe>
       </section>
-      <section class="flow-stage" id="stageAfter" hidden>
-        <p class="flow-kicker">After you pick a route</p>
-        <p class="flow-banner">Get to the start so you can begin. Same job as today’s navigate-to-start step.</p>
-        <div class="flow-way">
-          <strong>[minutes] to start</strong>
-          <span>[open maps / I’m at the start]</span>
-        </div>
-        <button type="button" class="use" data-act="to-routes">Back to routes</button>
-        <p class="flow-note">Shell only for now — space for the full proof later.</p>
+      <section class="flow-stage is-frame" id="stageAfter" hidden>
+        <iframe class="flow-frame" title="After Find a route — navigate to the start" src="../everyday-app/?view=navigate-pin"></iframe>
       </section>
       <div class="map-area" id="mapArea">
         <div class="map" id="map">
@@ -379,7 +369,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": ""}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium (balance). Passport Before / Find route / After tabs.", "url": "?edition=v2"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "v2", "versions": [{"id": "v1", "label": "V1", "note": "Story City · Convenient · Best landmarks. Debug rail for every look.", "url": "?v=35"}, {"id": "v2", "label": "V2", "note": "Convenient · Best landmarks · Happy medium. Before/After pull real Starting a Story + navigate-to-start screens.", "url": "?v=35&edition=v2"}]};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&v=5"></script>

@@ -142,10 +142,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=33",
+    "path": "find-route/?v=35&edition=v2",
     "area": "map",
     "title": "Find a route near you",
-    "what": "Find a route for design. Outline uses a colour wheel (any colour including blacks) plus shortcuts.",
+    "what": "V2: Convenient · Best landmarks · Happy medium. Before/After = real Starting a Story + navigate-to-start. V1 still switchable.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",
