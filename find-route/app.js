@@ -19,11 +19,6 @@ function isV2() {
   return readEdition() === 'v2';
 }
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
-const TIP_COPY = {
-  start: '[say this is the starting point]',
-  end: '[say this is your potential end point]',
-  area: '[say this is the area we will be exploring]',
-};
 const CUSTOM_CTA = '[fine-tune and generate your own route]';
 
 const COPY = {
@@ -630,9 +625,27 @@ function tipIsOpen() {
   return !$('mapTip').hidden || !$('mapSnack').hidden;
 }
 
+function mapTipCopy(kind) {
+  const ends = (drawn.markers || []).filter((m) => m.role === 'end').length;
+  const away = dbg.you !== 'off' && active?.away ? ` It’s ${active.away} from you.` : '';
+  if (kind === 'start') return `Your story starts here, at the green pin.${away}`;
+  if (kind === 'end') {
+    return ends > 1
+      ? 'You could finish here. Your choices decide which flag you end up at.'
+      : 'Your story finishes here.';
+  }
+  const stops = { dots: ' Each dot is a place the story sends you.', pins: ' Each pin is a place the story sends you.' }[dbg.stops] || '';
+  const finish = ends > 1
+    ? ', and your choices decide which flag you finish at.'
+    : ends === 1 ? ' and finishes at the flag.' : '.';
+  const line = !isV2() && dbg.line !== 'off' ? ' The line shows one way to walk it.' : '';
+  const you = dbg.you !== 'off' ? ' The blue dot is you.' : '';
+  return `The highlighted area is where this story plays out.${stops} It starts at the green pin${finish}${line}${you}`;
+}
+
 function openMapTip(kind) {
   if (!dbg.tips) return;
-  const copy = TIP_COPY[kind] || TIP_COPY.area;
+  const copy = mapTipCopy(kind);
   const useSnack = dbg.tipChrome === 'snack';
   $('mapTip').hidden = true;
   $('mapSnack').hidden = true;

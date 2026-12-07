@@ -240,7 +240,7 @@ body.is-v1 .edition-pill {
   background: center / contain no-repeat;
   pointer-events: none;
 }
-.pins.is-tips { pointer-events: auto; }
+.pins.is-tips { pointer-events: none; }
 .pins.is-tips .pin.is-start,
 .pins.is-tips .pin.is-end {
   pointer-events: auto;
