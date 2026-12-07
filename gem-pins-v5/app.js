@@ -27,6 +27,7 @@ const MAP_FILL_KEY = 'gem-pins-v5-map-fill';
 const MAP_FILL_MESSAGE = 'gem-pins-v5-map-fill';
 const GEM_ART = 'img/gem.svg';
 const GEM_ART_WHITE = 'img/gem-white.svg';
+const GEM_ART_WHITE_V2 = 'img/gem-white-v2.svg';
 const GEM_HOLLOW_ART = 'img/gem-hollow.svg';
 const OTHER_TABS = ['home', 'feed', 'library', 'you'];
 /* Public jam gem mark — same paths / fill as location-gems management tabs */
@@ -39,6 +40,7 @@ const GEM_STROKE_MARK = 1.5;
 const PUBLISHED_COLOURS = {
   purple: { tint: '#9370C4', art: GEM_ART },
   white: { tint: '#e4e0f4', art: GEM_ART_WHITE },
+  whitev2: { tint: '#e4e0f4', art: GEM_ART_WHITE_V2 },
 };
 const DISC_STOPS = [
   { id: 'all', label: () => COPY.discAll, note: () => COPY.discAllNote },
@@ -113,7 +115,7 @@ const writePref = (key, value) => {
 };
 let mapFill = readPref(MAP_FILL_KEY, 'full', ['full', 'empty']);
 let discShown = true;
-let publishedColour = 'white';
+let publishedColour = 'whitev2';
 let stopId = 'all';
 let discAngle = 0;
 let discAnim = 0;
@@ -932,8 +934,8 @@ function fillCopy() {
   $('cameraCancel')?.setAttribute('aria-label', 'Back');
   $('shutter').setAttribute('aria-label', COPY.shutter);
   $('cameraFlip')?.setAttribute('aria-label', 'Flip camera');
-  $('cameraRetake').innerHTML = RETAKE_SVG;
-  $('cameraRetake').setAttribute('aria-label', COPY.retake);
+  const retakeLab = $('cameraRetakeLab');
+  if (retakeLab) retakeLab.textContent = COPY.retake;
   $('formCancel').setAttribute('aria-label', 'Back');
   $('formSave').textContent = createCopy('save');
   $('formPhotoNote').innerHTML = COPY.photoNote;

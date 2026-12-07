@@ -513,7 +513,28 @@ body.is-published-white .kicker {
   height: 100%;
   background: #111 center / cover no-repeat;
 }
-.camera .gtb-cam-actions { bottom: 16px; }
+.camera .gtb-cam-actions { bottom: 16px; gap: 12px; }
+.camera #cameraRetake.gtb-btn-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.camera #cameraRetake.gtb-btn-outline svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gh-pick button[data-published-colour="whitev2"],
+.gh-pick button[data-published-colour="whitev2"][aria-pressed="true"] {
+  background: linear-gradient(115deg, #ffd9d9 0%, #e4e0f4 48%, #89fff9 100%);
+  color: #241848;
+}
 .camera .gtb-btn { width: 100%; }
 
 .form {

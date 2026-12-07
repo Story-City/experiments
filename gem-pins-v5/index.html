@@ -146,10 +146,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <div class="gtb-cam-confirm" id="cameraConfirm" hidden>
             <div class="gtb-cam-shot">
               <div class="gtb-cam-shot-photo" id="cameraShot"></div>
-              <button type="button" class="form-retake" id="cameraRetake" aria-label="Retake"></button>
             </div>
             <div class="gtb-cam-actions">
               <button type="button" class="gtb-btn gtb-btn-primary" id="cameraUse">Use photo</button>
+              <button type="button" class="gtb-btn gtb-btn-outline" id="cameraRetake">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+                <span id="cameraRetakeLab">Retake</span>
+              </button>
             </div>
           </div>
         </div>
@@ -315,9 +318,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           </div>
           <p class="gh-note">All gems · Liked gems · Holo gems (yours). Flip off to hide. Disc haze stays as your Disc.</p>
           <p class="gh-note">Published gems colour (All stop + shared gems on the map):</p>
-          <div class="gh-pick" role="group" aria-label="Published gems colour" id="publishedColourPick">
+          <div class="gh-pick is-3" role="group" aria-label="Published gems colour" id="publishedColourPick">
             <button type="button" data-published-colour="purple" aria-pressed="false">Purple</button>
-            <button type="button" data-published-colour="white" aria-pressed="true">White</button>
+            <button type="button" data-published-colour="white" aria-pressed="false">White</button>
+            <button type="button" data-published-colour="whitev2" aria-pressed="true">White v2</button>
           </div>
           <div class="gh-toggle">
             <span>Victoria create</span>
