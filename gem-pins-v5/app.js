@@ -301,7 +301,8 @@ function paintCard() {
   $('addEntry').hidden = !here;
   $('addEntry').textContent = g.ownEntry ? COPY.updateEntry : COPY.addEntry;
   $('likeBtn').hidden = here || !g.shared;
-  $('editBtn').hidden = here || !g.mine;
+  // The pencil is only before a note. After the note, the meatball takes its place.
+  $('editBtn').hidden = here || !g.mine || !!g.ownEntry;
   if (menuWrap) menuWrap.hidden = false;
   const editGemBtn = $('editGemBtn');
   const editNoteBtn = $('editNoteBtn');

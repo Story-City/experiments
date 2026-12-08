@@ -110,7 +110,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <button type="button" class="icon-act" id="editBtn">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
             </button>
-            <!-- Own gem, before a note: Edit, then this meatball. Someone else's gem: Report only. -->
+            <!-- Own gem, before a note: Edit, then this meatball. After a note, the meatball replaces Edit. Someone else's gem: Report only. -->
             <div class="card-menu-wrap" id="cardMenuWrap">
               <button type="button" class="icon-act card-menu" id="cardMenu" aria-label="More" aria-haspopup="menu" aria-expanded="false">⋯</button>
               <div class="card-menu-pop" id="cardMenuPop" hidden role="menu">
@@ -320,7 +320,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </section>
         <section class="gh-block">
           <h2 class="gh-title">Report · meatball</h2>
-          <p class="gh-note">On someone else’s gem, the ⋯ meatball is Report. On your own gem, before a note, the row is Navigate, the heart, Edit, then the meatball. That menu is Edit gem and Edit&nbsp;note.</p>
+          <p class="gh-note">On someone else’s gem, the ⋯ meatball is Report. On your own gem, before a note, the row is Navigate, the heart, Edit, then the meatball. After the note is saved, the Edit button goes away and the meatball takes its place. That menu is Edit gem and Edit&nbsp;note.</p>
           <p class="gh-note">The flag icon stays the Report mark; it only appears inside the&nbsp;menu.</p>
         </section>
         <section class="gh-block">
