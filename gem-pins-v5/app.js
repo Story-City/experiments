@@ -294,20 +294,28 @@ function paintCard() {
   const nav = $('navBtn');
   nav.textContent = navigating ? COPY.cancelNav : COPY.navigate;
   nav.classList.toggle('is-cancel', navigating);
-  nav.hidden = here || !!arrivalPhase || (!navigating && mins < 1);
+  // Own gems keep Navigate until they are inside the circle. Someone else's gem
+  // still drops it when the card already says Right here.
+  nav.hidden = here || !!arrivalPhase || (!g.mine && !navigating && mins < 1);
   $('card').classList.toggle('is-here', here);
   $('addEntry').hidden = !here;
   $('addEntry').textContent = g.ownEntry ? COPY.updateEntry : COPY.addEntry;
   $('likeBtn').hidden = here || !g.shared;
   $('editBtn').hidden = here || !g.mine;
-  if (menuWrap) menuWrap.hidden = here || g.mine;
+  if (menuWrap) menuWrap.hidden = false;
+  const editGemBtn = $('editGemBtn');
+  const editNoteBtn = $('editNoteBtn');
+  const reportBtn = $('reportBtn');
+  if (editGemBtn) editGemBtn.hidden = !g.mine;
+  if (editNoteBtn) editNoteBtn.hidden = !g.mine;
+  if (reportBtn) reportBtn.hidden = g.mine;
 }
 
 // Likes only exist on shared gems; you can't like your own
 function paintLike(g) {
   const like = $('likeBtn');
   like.hidden = !g.shared;
-  like.disabled = g.mine;
+  like.disabled = false;
   like.setAttribute('aria-pressed', String(g.liked));
   like.setAttribute('aria-label', `${g.liked ? COPY.liked : COPY.like}, ${g.likes}`);
   $('likeCount').textContent = String(g.likes);
@@ -719,7 +727,7 @@ function openCamera() {
   showCameraTake();
 }
 
-function openForm(gem, { keepPhoto = false } = {}) {
+function openForm(gem, { keepPhoto = false, focusNote = false } = {}) {
   entryMode = false;
   clearEntryChrome();
   $('form').classList.remove('is-entry');
@@ -745,6 +753,7 @@ function openForm(gem, { keepPhoto = false } = {}) {
   $('nameInput').value = gem ? gem.name : '';
   $('lineInput').value = gem ? gem.line || '' : '';
   $('lineInput').rows = victoriaCreate ? 2 : 3;
+  if (focusNote) $('lineInput').focus();
   paintCharCounts();
   paintSaveEnabled();
   paintWho();
@@ -929,6 +938,12 @@ function fillCopy() {
   $('emptyBody').innerHTML = COPY.emptyBody;
   $('profileBtn').setAttribute('aria-label', COPY.profile);
   $('editBtn').setAttribute('aria-label', COPY.edit);
+  const editGemLab = $('editGemLab');
+  if (editGemLab) editGemLab.textContent = COPY.editGem;
+  $('editGemBtn')?.setAttribute('aria-label', COPY.editGem);
+  const editNoteLab = $('editNoteLab');
+  if (editNoteLab) editNoteLab.textContent = COPY.editNote;
+  $('editNoteBtn')?.setAttribute('aria-label', COPY.editNote);
   $('reportBtn').setAttribute('aria-label', COPY.report);
   const reportLab = $('reportLab');
   if (reportLab) reportLab.textContent = COPY.report;
@@ -1367,6 +1382,14 @@ function bind() {
   $('entryHunt')?.addEventListener('click', openEntryCamera);
   $('likeBtn').addEventListener('click', toggleLike);
   $('editBtn').addEventListener('click', () => openForm(gemById(openId)));
+  $('editGemBtn')?.addEventListener('click', () => {
+    setCardMenuOpen(false);
+    openForm(gemById(openId));
+  });
+  $('editNoteBtn')?.addEventListener('click', () => {
+    setCardMenuOpen(false);
+    openForm(gemById(openId), { focusNote: true });
+  });
   $('cardMenu')?.addEventListener('click', (e) => {
     e.stopPropagation();
     setCardMenuOpen(!!$('cardMenuPop')?.hidden);

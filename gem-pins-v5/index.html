@@ -110,10 +110,18 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <button type="button" class="icon-act" id="editBtn">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
             </button>
-            <!-- Report behind ⋯ — same meatball pattern as location-gems detail-menu -->
-            <div class="card-menu-wrap" id="cardMenuWrap" hidden>
+            <!-- Own gem, before a note: Edit, then this meatball. Someone else's gem: Report only. -->
+            <div class="card-menu-wrap" id="cardMenuWrap">
               <button type="button" class="icon-act card-menu" id="cardMenu" aria-label="More" aria-haspopup="menu" aria-expanded="false">⋯</button>
               <div class="card-menu-pop" id="cardMenuPop" hidden role="menu">
+                <button type="button" class="card-menu-item" id="editGemBtn" role="menuitem" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                  <span id="editGemLab"></span>
+                </button>
+                <button type="button" class="card-menu-item" id="editNoteBtn" role="menuitem" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+                  <span id="editNoteLab"></span>
+                </button>
                 <button type="button" class="card-menu-item" id="reportBtn" role="menuitem">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
                   <span id="reportLab"></span>
@@ -312,7 +320,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </section>
         <section class="gh-block">
           <h2 class="gh-title">Report · meatball</h2>
-          <p class="gh-note">Report is not on the primary action row. On someone else’s gem card, open the ⋯ meatball, then Report — same pattern as Location Gems’ detail menu. Your own gems keep Edit on the&nbsp;row.</p>
+          <p class="gh-note">On someone else’s gem, the ⋯ meatball is Report. On your own gem, before a note, the row is Navigate, the heart, Edit, then the meatball. That menu is Edit gem and Edit&nbsp;note.</p>
           <p class="gh-note">The flag icon stays the Report mark; it only appears inside the&nbsp;menu.</p>
         </section>
         <section class="gh-block">

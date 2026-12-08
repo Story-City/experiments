@@ -50,6 +50,7 @@ export const COPY = {
   shutter: 'Take photo',
   newGem: 'New gem',
   editGem: 'Edit gem',
+  editNote: 'Edit note',
   nameLabel: 'Title',
   namePlaceholder: 'What did you find?',
   lineLabel: 'Description (optional)',
