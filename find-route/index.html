@@ -109,18 +109,20 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="gh-note">One locked version from the starred choices. Lab V1 / V2 still open for compare.</p>
         <ul class="final-lock">
           <li><strong>Cards</strong> Convenient → Best landmarks → Happy medium (balance). Our Pick nearby swaps the middle card for Story City certified.</li>
-          <li><strong>Travel</strong> Car icon + minutes to start · Walk icon + walk duration range.</li>
-          <li><strong>Fog</strong> Starry void, no tint, fill 61%, sketch outline white 76% / width 2.4.</li>
+          <li><strong>Travel</strong> Car + walk icons on the travel row (Melissa’s preferred encapsulation).</li>
+          <li><strong>One-liner</strong> Aligned under the title (Under name).</li>
+          <li><strong>Fog</strong> Starry void, no tint, fill opacity 61%, sketch outline pure black 76% / width 1.8.</li>
           <li><strong>Pins</strong> Green start · blue filled-flag end · little dots for mid stops. No clear circles cut through the fog under pins.</li>
           <li><strong>Tips</strong> App map snack on start / end / area tap.</li>
         </ul>
         <h3 class="rail-sub">Dev notes</h3>
         <ul class="final-notes">
           <li><strong>Bug — circles under pins.</strong> Do not punch holes through the fog around markers. That clear-circle cutout was a debug leftover, not product. Fog should sit continuously under the pins.</li>
-          <li><strong>Opacity.</strong> Fog fill ~61% so the map still reads; outline ~76% so the edge holds without washing the fog.</li>
+          <li><strong>Opacity.</strong> Starry void fill at 61%. Outline at 76% pure black, thinner (~1.8) so the edge reads without a heavy chalk line.</li>
           <li><strong>Hover / press.</strong> Cards snap while scrolling; selected Use This Route dims slightly (~0.72). Map tips dismiss on outside tap and must not block card swipe.</li>
-          <li><strong>Travel icons.</strong> Match the app TravelTime language: car for time-to-start, walk for route duration. Plain row (not chips) in Final.</li>
-          <li><strong>End pins.</strong> Use the filled flag inside the blue pin (not the hollow outline flag).</li>
+          <li><strong>Travel icons.</strong> Car and walk icons stay on the travel row as Melissa preferred. Plain row (not chips) in Final.</li>
+          <li><strong>Card one-liner.</strong> Use the existing Under name alignment so the one-liner lines up with the title.</li>
+          <li><strong>End pins.</strong> Filled flag inside the blue pin.</li>
           <li><strong>Fog tint.</strong> None — Starry void stays un-tinted.</li>
           <li><strong>Zoom.</strong> Same zoom across cards so comparing routes does not reframe the map.</li>
         </ul>
@@ -190,8 +192,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-card-order="timesFirst" aria-pressed="false">Times then one-liner</button>
         </div>
         <div class="gh-pick" role="group" aria-label="One-liner lines up with">
-          <button type="button" data-desc-align="edge" aria-pressed="true">Under icon</button>
-          <button type="button" data-desc-align="name" aria-pressed="false">Under name</button>
+          <button type="button" data-desc-align="edge" aria-pressed="false">Under icon</button>
+          <button type="button" data-desc-align="name" aria-pressed="true">Under name</button>
         </div>
       </section>
       <section class="gh-block lab-only">
@@ -323,13 +325,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="gh-note">Wobble sets how far the two sketch lines drift apart and cross. Only shows with Sketch.</p>
         <label class="accent-pick is-rail" title="Outline colour wheel">
           <span>Outline colour</span>
-          <input type="color" id="outlineColor" value="#ffffff" aria-label="Outline colour wheel">
-          <span class="tool-value" id="outlineColorValue">#ffffff</span>
+          <input type="color" id="outlineColor" value="#000000" aria-label="Outline colour wheel">
+          <span class="tool-value" id="outlineColorValue">#000000</span>
         </label>
         <div class="gh-pick" role="group" aria-label="Outline colour shortcuts">
-          <button type="button" data-outline-hex="#ffffff" aria-pressed="true">White</button>
+          <button type="button" data-outline-hex="#ffffff" aria-pressed="false">White</button>
           <button type="button" data-outline-hex="#fbf7ff" aria-pressed="false">Starlight</button>
-          <button type="button" data-outline-hex="#000000" aria-pressed="false">Black</button>
+          <button type="button" data-outline-hex="#000000" aria-pressed="true">Black</button>
           <button type="button" data-outline-hex="#1a1230" aria-pressed="false">Near black</button>
           <button type="button" data-outline-hex="#241b46" aria-pressed="false">Charcoal</button>
           <button type="button" data-outline-hex="#009eff" aria-pressed="false">Blue</button>
@@ -342,8 +344,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </label>
         <label class="accent-pick is-rail" title="How thick the outline is">
           <span>Outline width</span>
-          <input type="range" id="outlineWidth" min="1" max="5" step="0.1" value="2.4" aria-label="Outline width">
-          <span class="tool-value" id="outlineWidthValue">2.4</span>
+          <input type="range" id="outlineWidth" min="1" max="5" step="0.1" value="1.8" aria-label="Outline width">
+          <span class="tool-value" id="outlineWidthValue">1.8</span>
         </label>
       </section>
       <section class="gh-block lab-only">
@@ -413,7 +415,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "final", "versions": [{"id": "final", "label": "Final", "note": "Meeting lock: Fog + Starry void + no tint, filled flags, walk/car times, no pin fog holes.", "url": "?v=46"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=46&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=46&edition=v1"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "final", "versions": [{"id": "final", "label": "Final", "note": "Black thin outline, Starry void 61%, Under name one-liner, filled flags, walk/car travel.", "url": "?v=47"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=47&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=47&edition=v1"}]};</script>
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&presets=off&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->

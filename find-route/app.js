@@ -1,4 +1,4 @@
-// find-route Final from Melissa meeting refs v46
+// find-route Final from Melissa meeting refs v47
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
@@ -8,7 +8,7 @@ const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '46';
+const CACHE_BUST = '47';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -446,7 +446,7 @@ const dbg = {
   fill: 'fog',
   look: 'stars',
   outline: 'sketch',
-  outlineColor: '#ffffff',
+  outlineColor: '#000000',
   fillColor: '#ffffff',
   fogTint: 'none',
   you: 'drawn',
@@ -465,7 +465,7 @@ const dbg = {
   cardWash: 'soft',
   cardOrder: 'markFirst',
   cardDesc: 'on',
-  descAlign: 'edge',
+  descAlign: 'name',
   cardPad: 'roomy',
   landmarkIcon: 'landmark',
   landmarkWords: 'landmarks',
@@ -478,7 +478,7 @@ const dbg = {
   edgeHatch: 0,
   edgeSoft: 0,
   outlineOpacity: 76,
-  outlineWidth: 2.4,
+  outlineWidth: 1.8,
 };
 
 const view = { x: 0, y: 0, z: 1 };
