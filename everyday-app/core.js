@@ -279,10 +279,6 @@ export const OPTIONS = [
     ['weekly', 'A weekly line, no streak: “You + Ama: 31,000 of 50,000 steps this week”', 'Walkers pair; friends research #2'],
     ['flame', 'Shared flame with up to 5 friends (Duolingo)', 'Friends research #2; conflicts with C13 no streaks'],
   ] },
-  { id: 'duskDoor', label: 'Today at dusk or dark', q: 'Loops §4', choices: [
-    ['short', 'A short safe Whimsy door (10 min, lit, doorstep or At Home)', 'Amara (after school), Chinedu (Lagos dusk)'],
-    ['story', 'One door: the story (today)', 'The Nov 4 mockup (Sky test)'],
-  ] },
   { id: 'lowEnergy', label: 'When Today shows one door', q: 'Loops §4', choices: [
     ['signals', 'After 3+ days away, or 3 low-step days, or tapping None', 'Sky (low energy pair)'],
     ['away', 'After 3+ days away only (today)', 'The Nov 4 mockup'],

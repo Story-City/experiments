@@ -277,14 +277,12 @@ function threeDoors() {
   return `<section class="three"><p class="kicker">${esc(TODAY.three.kicker)}</p><div class="three-grid">${TODAY.three.items.map((it, i) => `<button class="ch3" style="--jewel:${it.jewel}" data-go="${['mission', 'roulette', 'gemsave'][i]}"><b>${esc(it.t)}</b><span>${esc(it.s).replace(/ (\d+) min$/, ' $1&nbsp;min')}</span></button>`).join('')}</div>${src('Three daily challenges — Victoria, Nov 2')}</section>`;
 }
 
-// which doors Today shows (Team Options cadence, duskDoor, lowEnergy) — one place, so the Since card can match it
+// which doors Today shows (Team Options cadence, lowEnergy) — one place, so the Since card can match it
 const isDusk = () => weatherKind() === 'dusk' || (after() && !isDark());
 export function todayMode() {
   const low = O.lowEnergy === 'signals' && (S.energyNone || lowDays() >= 3);
   if (S.away >= 3) return 'away';
   if (low) return 'low';
-  if (isDusk() && O.duskDoor === 'story') return 'duskStory';
-  if (isDusk()) return 'dusk';
   return 'full';
 }
 const hasWalkDoor = (m = todayMode()) => ['dusk', 'full'].includes(m) && O.cadence !== 'three';
@@ -1270,9 +1268,7 @@ export const wpMins = () => Math.round(wp.n * walkDef(wp.id).per);
 // the clock, the dark and the way home, on every walk outside (pass 2: Gord, Chinedu)
 function hud(mins, to) {
   const outside = ['out', 'lit'].includes(to === 'roulette' ? (rl.home ? 'home' : 'out') : wp.ver) && !(to !== 'roulette' && walkDef(wp.id).indoor);
-  const dl = daylightLeft(), lightLeft = !isDark() && dl > 0 && dl <= 90 ? dl - mins : null;
-  const warn = lightLeft !== null && lightLeft <= 12;
-  return `<div class="hud ${warn ? 'warn' : ''}"><span>${ic('clock')} ${esc(LOOPS.timer(mins))}</span>${lightLeft !== null ? `<span>${ic('moon')} ${esc(warn ? LOOPS.headBack(Math.max(1, lightLeft)) : LOOPS.darkIn(lightLeft))}</span>` : ''}${outside ? `<button class="btn ${warn ? 'primary' : 'ghost'} small" data-sheet="takeHome" data-p='${esc(JSON.stringify({ mins, to }))}'>${ic('home')} ${esc(LOOPS.takeHome)}</button>` : ''}</div>`;
+  return `<div class="hud"><span>${ic('clock')} ${esc(LOOPS.timer(mins))}</span>${outside ? `<button class="btn ghost small" data-sheet="takeHome" data-p='${esc(JSON.stringify({ mins, to }))}'>${ic('home')} ${esc(LOOPS.takeHome)}</button>` : ''}</div>`;
 }
 function playArea(w, V) {
   const k = w.kind;
@@ -1315,7 +1311,7 @@ reg('whimsy-play', {
       ${hud(wpMins(), 'whimsy')}
       <div class="btns">${btn}<button class="btn ${done9 ? 'primary' : 'ghost'}" data-act="whimsyFinish">${esc(LOOPS.finish)}</button></div>
       ${src('Each walk plays its own way: a 3×3 card, scores out of ten, the alphabet, a sound map — pass 2 (distance, social, lowtech, walkers)')}
-      ${src('A clock, “Dark in 12 min. Head back?” and Take Me Home — lowtech retest (Gord, Chinedu)')}`;
+      ${src('A clock and Take Me Home — lowtech retest (Gord, Chinedu)')}`;
   },
 });
 // walk end: stats, goal, seal, tomorrow, the story's next chapter, a friends compare, a gem at the spot
