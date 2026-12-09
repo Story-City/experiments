@@ -1,5 +1,5 @@
-// "How are you walking today?" — eight versions of the start sheet, on real stories.
-// State rides in the address (?v= &story= &place= &off= &who=) so a link reopens the same view.
+// "How are you walking today?" — nine versions of the start sheet, on real stories.
+// State rides in the address (?v= &story= &place= &off= &who= &names=) so a link reopens the same view.
 const CV = window.CACHE_V || '';
 const { W } = await import(`./words.js${CV}`);
 const { STORIES, byId, KMH, TREAD_KMH, STEPS_KM, LEG_M, PACKS } = await import(`./stories.js${CV}`);
@@ -13,8 +13,10 @@ export const VERSIONS = [
   { n: 6, name: 'Cards', note: 'One card per way to swipe through, each showing its own length.' },
   { n: 7, name: 'Compact', note: 'A three-way switch and a − / + length. Everything fits without scrolling.' },
   { n: 8, name: 'No sheet', note: 'Start is one tap. Your way shows as a line above the button; the sheet opens only from Change.' },
+  { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. No story repeat, no Remember box: it opens on your last pick.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
+const LAST = VERSIONS.length;
 const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 const COL = { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF' };
@@ -22,12 +24,15 @@ const USUAL = { way: 'door', len: 'written' };
 
 const Q = new URLSearchParams(location.search);
 const S = {
-  v: Math.min(8, Math.max(1, Number(Q.get('v')) || 1)),
+  v: Math.min(LAST, Math.max(1, Number(Q.get('v')) || LAST)),
   story: byId[Q.get('story')] ? Q.get('story') : 'incident',
   place: Q.get('place') === 'rural' ? 'rural' : 'city',
   off: OFF_STYLES.includes(Q.get('off')) ? Q.get('off') : 'reason',
   who: Q.get('who') === 'usual' ? 'usual' : 'new',
+  names: W.lengthSets[Q.get('names')] ? Q.get('names') : 'a',
 };
+// The rail can try other names for the three lengths; every version reads them from W.lengths.
+function applyNames() { LENS.forEach((k, i) => { W.lengths[k].name = W.lengthSets[S.names][i]; }); }
 const F = {};
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -64,10 +69,13 @@ function waysOf(s) {
   ];
 }
 const onWays = (s) => waysOf(s).filter((w) => w.on).map((w) => w.id);
-const usualFits = (s) => S.who === 'usual' && onWays(s).includes(USUAL.way);
+// V9 has no Remember checkbox: it opens on whatever you started with last time.
+let lastPick = null;
+const usual = () => (S.v === 9 && lastPick) || (S.who === 'usual' ? USUAL : null);
+const usualFits = (s) => !!usual() && onWays(s).includes(usual().way);
 function bestWay(s) { const on = onWays(s); return on.includes(s.best) ? s.best : on[0] || null; }
-function defaultWay(s) { return usualFits(s) ? USUAL.way : bestWay(s); }
-function tagFor(s, id) { return usualFits(s) && id === USUAL.way ? 'usual' : !usualFits(s) && id === bestWay(s) && onWays(s).length > 1 ? 'best' : ''; }
+function defaultWay(s) { return usualFits(s) ? usual().way : bestWay(s); }
+function tagFor(s, id) { return usualFits(s) && id === usual().way ? (S.v === 9 ? 'last' : 'usual') : !usualFits(s) && id === bestWay(s) && onWays(s).length > 1 ? 'best' : ''; }
 const lensFor = (s, way) => (way === 'there' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
 
 function mk(s, lo, hi, kmh, exact) {
@@ -94,6 +102,7 @@ function subTxt(s, L) {
 
 // ------------------------------------------------------------------ shared pieces
 function head(s, hook = true) {
+  if (S.v === 9) return `<div class="grab"></div><h3 class="ask">${esc(W.kicker)}</h3>`;
   return `<div class="grab"></div><div class="head"><img class="thumb" src="covers/${s.id}.jpg" alt=""><p class="kicker">${esc(W.kicker)}</p><h3>${esc(s.title)}</h3>${hook ? `<p class="hook">${esc(W.hook.day)}</p>` : ''}</div>`;
 }
 function wayRow(s, w, meta, plain) {
@@ -213,6 +222,15 @@ const bodies = {
     const step = way === 'there' ? lenOut(s, L) : `<div class="stepper"><button data-act="less" aria-label="Shorter" ${i <= 0 ? 'disabled' : ''}>−</button>${lenOut(s, L)}<button data-act="more" aria-label="Longer" ${i >= ok.length - 1 ? 'disabled' : ''}>+</button></div>`;
     return `${head(s, false)}${seg}<div class="detail"><b>${esc(m.name)}</b><small>${esc(m.line)}</small></div><p class="lbl">${esc(W.length)}${way === 'there' ? '' : ` · ${esc(W.lengths[F.len].name)}`}</p>${step}<p class="hint">${esc(W.autoRemember)}</p>${goBtn(s, way === 'route' ? W.goRoute : '')}`;
   },
+  // V9: Melissa's mix. Tiles pick the way, its details sit below, then one summary and three lengths.
+  9(s) {
+    const way = F.way, L = lenOf(s, way), m = W.ways[way], tag = tagFor(s, way);
+    const ways = waysOf(s).filter((w) => w.on || S.off !== 'hidden');
+    const tiles = `<div class="tiles" role="radiogroup" aria-label="${esc(W.kicker)}" style="--n:${Math.max(3, ways.length)}">${ways.map((w) => (w.on ? `<button class="tile" role="radio" aria-checked="${way === w.id}" style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}">${ic(w.id)}<b>${esc(W.ways[w.id].short)}</b></button>` : `<button class="tile off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(S.off === 'tap' ? w.id : 'lock')}<b>${esc(W.ways[w.id].short)}</b></button>`)).join('')}</div>`;
+    const detail = `<div class="detail mix" style="--wc:${COL[way]}"><b>${esc(m.name)}</b>${tag ? `<span class="tag">${esc(W.tags[tag])}</span>` : ''}<small>${esc(m.line)}</small></div>`;
+    const len = way === 'there' ? `<p class="hint">${esc(W.fixedNote)}</p>` : `<div class="mixlen">${choices(s, way)}</div>${way === 'route' ? `<p class="hint">${esc(W.routeNote)}</p>` : ''}`;
+    return `${head(s)}${tiles}${detail}<div class="sum">${lenOut(s, L)}${split(L)}</div>${len}${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
+  },
   // V8: the sheet you get from "Change" is the honest presets one
   8(s) { return bodies[2](s); },
 };
@@ -230,7 +248,7 @@ function reset(keepSheet) {
   const s = story();
   const way = defaultWay(s);
   const lens = lensFor(s, way);
-  const len = usualFits(s) ? USUAL.len : lens.includes('written') || !lens.length ? 'written' : lens[0];
+  const len = usualFits(s) && lens.includes(usual().len) ? usual().len : lens.includes('written') || !lens.length ? 'written' : lens[0];
   Object.assign(F, { way, len, k: 1, time: 40, remember: false, open: false, foldOff: false, tip: null, done: false, sheet: keepSheet ?? S.v !== 8, taps: S.v === 8 ? 0 : 1 });
 }
 // A link can also open on a way, a length or an open sheet (&way= &len= &time= &open=1), for sharing one exact view.
@@ -296,7 +314,7 @@ const acts = {
   sheet() { F.sheet = true; F.animate = true; F.taps = 1; },
   change() { F.sheet = true; F.animate = true; },
   close() { F.sheet = false; if (S.v !== 8) F.taps = 0; },
-  go() { F.done = true; F.sheet = false; },
+  go() { F.done = true; F.sheet = false; if (S.v === 9 && F.way) lastPick = { way: F.way, len: F.len }; },
   again() { reset(); },
 };
 $('#phone').addEventListener('click', (e) => {
@@ -364,6 +382,8 @@ function rail() {
 }
 function setState(k, v) {
   S[k] = k === 'v' ? Number(v) : v;
+  if (k === 'names') applyNames();
+  if (k === 'who') lastPick = null;
   const u = new URL(location.href);
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
@@ -381,6 +401,7 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
+applyNames();
 reset();
 fromLink();
 F.animate = true;

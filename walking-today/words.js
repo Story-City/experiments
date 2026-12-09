@@ -10,7 +10,7 @@ export const W = {
     tread: { name: 'Treadmill or Pad', line: 'Set your belt speed. We count every step.', meta: 'Indoor · pace', short: 'Treadmill' },
     there: { name: 'Walk It There', line: 'Go to the real place and follow the stops.', meta: 'Path · the real route', short: 'There' },
   },
-  tags: { best: 'Best for this story', usual: 'Your usual' },
+  tags: { best: 'Best for this story', usual: 'Your usual', last: 'Last time' },
   // Why a way is off. `line` shows on the row; `more` opens on tap and always says what to do instead.
   off: {
     places: { line: (s) => `Needs real places: ${s.needs}.`, more: (s) => `This story’s puzzles use what’s in front of you, so it can’t run on steps alone. Follow a Route puts ${s.needs} on a map near you.` },
@@ -29,6 +29,13 @@ export const W = {
     short: { name: 'Short Cut', line: 'Shorter walks.' },
     written: { name: 'As Written', line: 'The author’s plan.' },
     long: { name: 'Long Way', line: 'Longer walks.' },
+  },
+  // Name sets to try for the three lengths (rail: Length names). Order: shorter, the author's plan, longer.
+  lengthSets: {
+    a: ['Short Cut', 'As Written', 'Long Way'],
+    b: ['Shortcut', 'As Written', 'Scenic Route'],
+    c: ['Stroll', 'Wander', 'Trek'],
+    d: ['Short', 'Medium', 'Long'],
   },
   lengthNote: 'Only the walking changes. The story stays the same.',
   routeNote: 'A target, not a promise. You’ll see the real length when you pick your route.',
