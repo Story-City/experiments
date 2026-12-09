@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>How are you walking today? · ways and stories</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚪</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..800;1,400..800&display=swap">
+<style>
+@font-face { font-family: Erode; src: url(fonts/erode-var-normal.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+:root { --ink: #0b0620; --midnight: #1a0b3d; --velvet: #2a1658; --line: #46337e; --starlight: #f6f1ff; --mist: #d9cff5; --lilac: #b9a6ee; --glow: #c9a8ff; --emerald: #19c79a; --citrine: #f2c14e; --sapphire: #5b8cff; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ink); color: var(--mist); font: 400 16.5px/1.55 Karla, system-ui, sans-serif; padding: 28px 20px 80px; }
+main { max-width: 760px; margin: 0 auto; }
+.kicker { font: 700 12px/1.3 Karla, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--lilac); }
+h1 { font: 600 34px/1.08 Erode, Georgia, serif; color: var(--starlight); margin: 8px 0 10px; text-wrap: balance; }
+h2 { font: 600 23px/1.15 Erode, Georgia, serif; color: var(--starlight); margin: 38px 0 10px; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+p + p { margin-top: 10px; }
+.lede { font-size: 18px; color: var(--starlight); }
+a { color: var(--glow); text-underline-offset: 3px; }
+strong { color: var(--starlight); font-weight: 700; }
+ol, ul { padding-left: 22px; display: grid; gap: 8px; margin-top: 10px; }
+ul + p, ol + p { margin-top: 12px; }
+.cards { display: grid; gap: 10px; margin-top: 12px; }
+.card { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 16px; background: var(--midnight); }
+.card b { display: block; color: var(--starlight); font: 600 18px/1.2 Erode, Georgia, serif; }
+.tag { display: inline-block; font: 700 11.5px/1 Karla, sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; margin-bottom: 6px; }
+.yes { background: color-mix(in srgb, var(--emerald) 22%, transparent); color: var(--emerald); }
+.part { background: color-mix(in srgb, var(--citrine) 22%, transparent); color: var(--citrine); }
+.no { background: rgba(255, 120, 120, .18); color: #ff9c9c; }
+.scroll { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 15.5px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--lilac); font: 700 12px/1.3 Karla, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+td:first-child { color: var(--starlight); font-weight: 600; white-space: nowrap; }
+.q { counter-reset: q; list-style: none; padding: 0; }
+.q li { counter-increment: q; padding-left: 34px; position: relative; }
+.q li::before { content: counter(q, upper-alpha); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--velvet); color: var(--starlight); font-weight: 700; font-size: 13.5px; }
+.small { font-size: 14.5px; color: var(--lilac); }
+.q.n li::before { content: counter(q); }
+.q.n { counter-reset: q var(--from, 0); }
+h3 { font: 700 13px/1.3 Karla, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--lilac); margin: 22px 0 6px; }
+td.y { color: var(--emerald); font-weight: 700; } td.n { color: #ff9c9c; font-weight: 700; } td.m { color: var(--citrine); font-weight: 700; }
+table.wide { min-width: 720px; }
+@media (max-width: 600px) { table { min-width: 0; font-size: 15px; } td:first-child { white-space: normal; } th, td { padding: 9px 6px; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">How are you walking today? · definitions draft · Dec 9, 2026</p>
+  <h1>Ways to walk, and kinds of story</h1>
+  <p class="lede">A first pass at one set of definitions, to mark up with Emily. Nothing here is decided. A question mark means nobody has said yet.</p>
+  <p class="small">Try each case in the <a href="./?v=9">V9 mockup</a>: pick a story, then “Near the place / Far from it” and “Things to find / Nothing to find” in the panel on the right.</p>
+
+  <h2>1. The ways: what the player picks</h2>
+  <div class="scroll"><table class="wide">
+    <tr><th>Way</th><th>What the player does</th><th>A chapter unlocks when</th><th>In the app today</th><th>Other names in use</th></tr>
+    <tr><td>Walk</td><td>Walks anywhere, from where they are.</td><td>They’ve gone a set distance (300 m, shown as 400 steps).</td><td>Yes.</td><td>Steps mode, Out the Door, “virtual walk” in the code.</td></tr>
+    <tr><td>Route</td><td>Follows stops placed near them, chosen from three routes.</td><td>They reach each stop.</td><td>Yes, for the 2 stories that are route-ready.</td><td>“Path” on the map switch, “Pin” in earlier notes. Melissa, Dec 9: call it Route everywhere.</td></tr>
+    <tr><td>Hunt</td><td>Looks for the thing the chapter names and photographs it.</td><td>They take the photo.</td><td>Yes, on the map switch.</td><td>Scavenger hunt.</td></tr>
+    <tr><td>Treadmill</td><td>Walks in place: treadmill, walking pad, pacing indoors.</td><td>The phone has counted enough steps.</td><td>No. The app measures distance, which doesn’t move indoors.</td><td>Indoors.</td></tr>
+    <tr><td>At the real place</td><td>Goes to the author’s own stops.</td><td>They reach each real stop.</td><td>Yes, 142 stories.</td><td>Walk It There, original location, local original.</td></tr>
+    <tr><td>Virtual walk</td><td>Walks anywhere while the story talks about somewhere else.</td><td>Same as Walk.</td><td>Yes, in effect: Passport stories are listed as play-anywhere.</td><td>Passport.</td></tr>
+    <tr><td>Staying put</td><td>Doesn’t walk.</td><td>They tap “Skip the Walk” on each chapter.</td><td>Only as a skip button.</td><td>Read it here.</td></tr>
+  </table></div>
+
+  <h2>2. The kinds of story</h2>
+  <p>These are Melissa’s working definitions from Dec 9, with the ways each one would allow.</p>
+  <div class="scroll"><table class="wide">
+    <tr><th>Kind</th><th>What’s in it</th><th>Walk</th><th>Route</th><th>Hunt</th><th>Treadmill</th><th>Real place</th></tr>
+    <tr><td>Anywhere, nothing to find</td><td>No places at all. You just walk.</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td>None</td></tr>
+    <tr><td>Anywhere, everyday things</td><td>A tree, a bush, something growing. On any street.</td><td class="y">Yes</td><td class="m">?</td><td class="m">?</td><td class="y">Yes</td><td>None</td></tr>
+    <tr><td>Near you</td><td>A bench, a playground, a statue, a fountain. Common, but not everywhere.</td><td class="m">Yes, unless a puzzle needs the place</td><td class="y">Yes, where they can be placed</td><td class="y">Yes</td><td class="m">Only if no puzzle needs the place</td><td>None</td></tr>
+    <tr><td>One real place</td><td>The author’s real stops. Example: The Coronet Caper.</td><td class="n">No</td><td>The real route is the route</td><td class="m">?</td><td class="n">No</td><td class="y">Yes, when you’re near it</td></tr>
+    <tr><td>Passport</td><td>Written for one real place, played from anywhere. Example: The Adelaide Time Travel Caper.</td><td class="y">Yes, as a virtual walk</td><td class="m">?</td><td class="m">?</td><td class="m">?</td><td class="m">? when you’re near it</td></tr>
+    <tr><td>No walking</td><td>Dialogue and choices. Example: Dictators Laundromat.</td><td colspan="5">Nothing to pick. The sheet is one line and Start.</td></tr>
+  </table></div>
+
+  <h2>3. Where today’s words disagree</h2>
+  <ul>
+    <li><strong>“Anywhere”.</strong> The Oct 31 Three Modes draft calls a bench-and-garden story “Anywhere”, with all three modes. Melissa’s split calls that “Near you” and keeps “Anywhere” for stories with nothing, or only everyday things, to find.</li>
+    <li><strong>The badges on Find a Route.</strong> Tales from the Incident and Squeaky say “Play Anywhere”, Spy Academy says “Plays Near You”, Coronet says “Local Original”, Adelaide says “Passport”.</li>
+    <li><strong>The map switch.</strong> The app says Walk, Path, Hunt. Notes and mockups say Steps, Pin, Hunt.</li>
+    <li><strong>What the app stores.</strong> Not kinds. Each story has three separate facts: play-anywhere or at a place (64 and 142 of the 206 published), a Passport flag (49, every one play-anywhere), and a mode tag (43 Location, 54 Both, none tagged Step, 109 with no tag).</li>
+    <li><strong>Passport and the real place.</strong> Where a real-place version of a Passport story exists, it is a separate story in the list. The Unexpected Cookout has one per park. Adelaide has none in the public list.</li>
+  </ul>
+
+  <h2>4. What the start sheet shows, next to the route cards</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>Start sheet (V9)</th><th>Find a Route cards</th></tr>
+    <tr><td>Time</td><td>A 15-minute range, such as 30–45 min.</td><td>The same 15-minute ranges.</td></tr>
+    <tr><td>Trip to the start</td><td>Only for a real place: “a 12 min drive”.</td><td>On every card: “4 min away”.</td></tr>
+    <tr><td>Steps</td><td>Walk and Treadmill only. Can be switched off in the mockup.</td><td>Not shown.</td></tr>
+    <tr><td>Distance</td><td>Not shown.</td><td>Not shown.</td></tr>
+    <tr><td>Stops</td><td>A count, for Route and the real place.</td><td>Drawn on the map.</td></tr>
+    <tr><td>Length choice</td><td>Three lengths.</td><td>None. V1 routes have one range set by production; adjusting is planned for V2.</td></tr>
+  </table></div>
+  <p class="small">That last row is a clash to settle: if V1 routes can’t be adjusted, the three lengths on this sheet only make sense for Walk and Treadmill in V1.</p>
+
+  <h2>5. Questions for Emily</h2>
+  <h3>Kinds of story</h3>
+  <ol class="q n">
+    <li>Do these kinds match how you sort stories? What do you call each one?</li>
+    <li>Is “Anywhere” only stories with nothing to find, or also ones with everyday things like a tree?</li>
+    <li>Where is the line between an everyday thing (a tree) and a near-you thing (a bench)? Who decides it for each story: the writer, us, or the place types?</li>
+    <li>Can you name two or three stories of each kind, so we can test the definitions on them?</li>
+  </ol>
+  <h3>Passport</h3>
+  <ol class="q n" style="--from:4">
+    <li>What makes a story a Passport story? Is it any story written for one real place, or a chosen collection?</li>
+    <li>When someone is near the original place, should the sheet offer the real stops? Today that is a separate story, and only some have one.</li>
+    <li>How near is near: a walk, the same city, a drive?</li>
+    <li>Far away, is it a plain virtual walk, or can it use a route near you, with your fountain standing in for theirs? Can it be a hunt?</li>
+    <li>Does the writing hold up when you’re not there (“turn left at the harbour”)? Does it need a line such as “picture yourself in Adelaide”?</li>
+    <li>Should Passport stories work on a treadmill?</li>
+  </ol>
+  <h3>The real place</h3>
+  <ol class="q n" style="--from:10">
+    <li>What do we call it on the sheet: the city (“In Edmonton”), Original Location, On Location, or Walk It There?</li>
+    <li>If you’re far from a real-place story that isn’t Passport: hide it, show it as somewhere to visit, or offer a virtual walk?</li>
+    <li>Can a real-place story be played as a hunt around its real stops?</li>
+  </ol>
+  <h3>Hunt and Route</h3>
+  <ol class="q n" style="--from:13">
+    <li>Is the rule “a story with nothing to find gets neither Hunt nor Route”?</li>
+    <li>Can every near-you story also be walked with plain steps, or do some puzzles need you standing at the place?</li>
+    <li>Pin and Path become Route everywhere: any objection?</li>
+  </ol>
+  <h3>The start sheet</h3>
+  <ol class="q n" style="--from:16">
+    <li>Should the sheet offer the map’s own modes (Walk, Route, Hunt) plus Treadmill, or From Here, Route and Treadmill with Hunt chosen later on the map?</li>
+    <li>If V1 routes have one fixed range, do the three lengths ship in V1 for Walk only, or wait?</li>
+    <li>Step counts: on this sheet, on the route cards, or later?</li>
+  </ol>
+  <h3>For the whole team, not only Emily</h3>
+  <ol class="q n" style="--from:19">
+    <li>Should Indoors (treadmill, pacing at home) and Staying Put be ways on this sheet at all?</li>
+  </ol>
+
+  <h2>Not checked</h2>
+  <p>Which stories fall into each kind. The table uses the definitions only; nobody has sorted the 206 stories by them yet. The Hunt time in the mockup (3 minutes a find) is a guess.</p>
+</main>
+</body>
+</html>

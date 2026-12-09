@@ -1,8 +1,8 @@
 // "How are you walking today?" — nine versions of the start sheet, on real stories.
-// State rides in the address (?v= &story= &place= &off= &who= &names=) so a link reopens the same view.
+// State rides in the address (?v= &story= &place= &off= &who= &names= &ways= &steps= &spots= &near=) so a link reopens the same view.
 const CV = window.CACHE_V || '';
 const { W } = await import(`./words.js${CV}`);
-const { STORIES, byId, KMH, TREAD_KMH, STEPS_KM, LEG_M, PACKS } = await import(`./stories.js${CV}`);
+const { STORIES, byId, KMH, TREAD_KMH, STEPS_KM, LEG_M, PACKS, HUNT_MIN } = await import(`./stories.js${CV}`);
 
 export const VERSIONS = [
   { n: 1, name: 'As it is now', note: 'The Whole New App sheet: every way listed, one free slider for length, a Remember checkbox.' },
@@ -13,13 +13,13 @@ export const VERSIONS = [
   { n: 6, name: 'Cards', note: 'One card per way to swipe through, each showing its own length.' },
   { n: 7, name: 'Compact', note: 'A three-way switch and a − / + length. Everything fits without scrolling.' },
   { n: 8, name: 'No sheet', note: 'Start is one tap. Your way shows as a line above the button; the sheet opens only from Change.' },
-  { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. No story repeat, no Remember box: it opens on your last pick.' },
+  { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. Time shows in the same 15-minute ranges as Find a Route. No story repeat, no Remember box: it opens on your last pick.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
 const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
-const COL = { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF' };
+const COL = { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF' };
 const USUAL = { way: 'door', len: 'written' };
 
 const Q = new URLSearchParams(location.search);
@@ -30,6 +30,10 @@ const S = {
   off: OFF_STYLES.includes(Q.get('off')) ? Q.get('off') : 'reason',
   who: Q.get('who') === 'usual' ? 'usual' : 'new',
   names: W.lengthSets[Q.get('names')] ? Q.get('names') : 'a',
+  ways: ['a', 'b', 'c'].includes(Q.get('ways')) ? Q.get('ways') : 'b',
+  steps: Q.get('steps') === 'off' ? 'off' : 'on',
+  spots: Q.get('spots') === 'no' ? 'no' : 'yes',
+  near: Q.get('near') === 'far' ? 'far' : 'near',
 };
 // The rail can try other names for the three lengths; every version reads them from W.lengths.
 function applyNames() { LENS.forEach((k, i) => { W.lengths[k].name = W.lengthSets[S.names][i]; }); }
@@ -48,6 +52,7 @@ const P = {
   route: '<circle cx="5.5" cy="6" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7.5"/>',
   tread: '<circle cx="12" cy="4.5" r="1.7"/><path d="M12 7.5l-2 4.5 3.5 2 1 4M10 12l-3 1M4 20.5h16M5.5 17.5l13 0"/>',
   there: '<path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.500 10c0 5.400 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  hunt: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.500"/>',
@@ -59,12 +64,22 @@ const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[k]
 
 // ------------------------------------------------------------------ what's possible for this story, here
 const story = () => byId[S.story];
+// V9 can also offer Hunt, the map's third mode (rail: Ways on the sheet, B and C). You find each thing yourself, so it works wherever the story isn't tied to one place.
+const withHunt = () => S.v === 9 && S.ways !== 'a';
 function waysOf(s) {
   if (s.sit) return [];
-  if (s.place) return [{ id: 'there', on: true }, { id: 'door', on: false, why: 'set' }, { id: 'tread', on: false, why: 'set' }];
+  const hunt = (on, why) => (withHunt() ? [{ id: 'hunt', on, why }] : []);
+  if (s.place) {
+    // V9: the real place is only offered when you're near it (rail: You), and a Passport story can be walked from anywhere, pretending
+    const far = S.v === 9 && S.near === 'far', virt = S.v === 9 && !!s.passport;
+    return [{ id: 'there', on: !far, why: 'far' }, { id: 'door', on: virt, why: 'set' }, ...hunt(false, 'huntPlace'), { id: 'tread', on: virt, why: 'set' }];
+  }
+  // rail: "Nothing to find" pretends this story has no places in it at all, so there is nothing to route to or hunt for
+  const bare = S.spots === 'no' && !s.needs;
   return [
     { id: 'door', on: !s.needs, why: 'places' },
-    { id: 'route', on: S.place !== 'rural', why: 'rural' },
+    { id: 'route', on: !bare && S.place !== 'rural', why: bare ? 'bare' : 'rural' },
+    ...hunt(!bare, 'bare'),
     { id: 'tread', on: !s.needs && !s.camera, why: s.needs ? 'treadPlaces' : 'camera' },
   ];
 }
@@ -76,7 +91,7 @@ const usualFits = (s) => !!usual() && onWays(s).includes(usual().way);
 function bestWay(s) { const on = onWays(s); return on.includes(s.best) ? s.best : on[0] || null; }
 function defaultWay(s) { return usualFits(s) ? usual().way : bestWay(s); }
 function tagFor(s, id) { return usualFits(s) && id === usual().way ? (S.v === 9 ? 'last' : 'usual') : !usualFits(s) && id === bestWay(s) && onWays(s).length > 1 ? 'best' : ''; }
-const lensFor = (s, way) => (way === 'there' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
+const lensFor = (s, way) => (way === 'there' || way === 'hunt' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
 
 function mk(s, lo, hi, kmh, exact) {
   const wm = (k) => k / kmh * 60;
@@ -86,6 +101,7 @@ function mk(s, lo, hi, kmh, exact) {
 export function lenOf(s, way, key = F.len, k) {
   if (s.sit || !way) return { exact: true, km: [0, 0], walkMin: 0, storyMin: s.storyMin, total: [r5(s.storyMin), r5(s.storyMin)], steps: [0, 0] };
   if (way === 'there') return mk(s, s.fixedKm, s.fixedKm, KMH, true);
+  if (way === 'hunt') { const find = s.legs * HUNT_MIN, t = r5(find + s.storyMin); return { exact: false, hunt: true, km: [0, 0], walkMin: find, storyMin: s.storyMin, total: [t, t], steps: [0, 0] }; }
   if (way === 'route') return { ...mk(s, ...PACKS[key], KMH, false), missing: !s.packs.includes(key) };
   const f = k ?? KF[key];
   const km = s.legs * LEG_M * f / 1000;
@@ -95,6 +111,7 @@ const span = (a, b, f = (x) => x) => (a === b ? f(a) : `${f(a)}–${f(b)}`);
 export const totalTxt = (L) => (L.total[0] === L.total[1] ? `About ${fmtMins(L.total[0])}` : L.total[1] < 60 ? `About ${L.total[0]}–${L.total[1]} min` : `About ${fmtMins(L.total[0])} to ${fmtMins(L.total[1])}`);
 const shortTotal = (L) => totalTxt(L).replace('About ', '');
 function subTxt(s, L) {
+  if (L.hunt) return W.mix.finds(s.legs);
   if (!L.km[1]) return 'no walking';
   const each = s.episodes ? W.each : '';
   return L.exact ? `about ${n0(L.steps[0])} steps · ${km1(L.km[0])} km${each}` : `${span(L.km[0], L.km[1], km1)} km · ${span(L.steps[0], L.steps[1], n0)} steps${each}`;
@@ -130,11 +147,32 @@ function sitBody(s) {
   return `<div class="oneway">${ic('book')}<span><b>${esc(W.sit.title)}</b><small>${esc(W.sit.line)}</small></span></div>${lenOut(s, lenOf(s, null))}${goBtn(s)}`;
 }
 const lenOut = (s, L) => `<div class="len-out" id="lenOut" aria-live="polite"><b>${esc(totalTxt(L))}</b><span>${esc(subTxt(s, L))}</span></div>`;
-function split(L) {
+function split(L, plain) {
   const all = L.walkMin + L.storyMin || 1;
   const w = Math.round(L.walkMin / all * 100);
-  return `<div class="split" aria-hidden="true"><i class="w" style="width:${w}%"></i><i class="s" style="width:${100 - w}%"></i></div><p class="splitkey"><span><i style="background:var(--emerald)"></i>${r5(L.walkMin)} min ${esc(W.split.walk)}</span><span><i style="background:var(--glow)"></i>${L.storyMin} min ${esc(W.split.story)}</span></p>`;
+  const key = plain ? [L.hunt ? W.mix.finding : W.mix.walking, W.mix.story] : [`${r5(L.walkMin)} min ${W.split.walk}`, `${L.storyMin} min ${W.split.story}`];
+  return `<div class="split" aria-hidden="true"><i class="w" style="width:${w}%"></i><i class="s" style="width:${100 - w}%"></i></div><p class="splitkey"><span><i style="background:var(--emerald)"></i>${esc(key[0])}</span><span><i style="background:var(--glow)"></i>${esc(key[1])}</span></p>`;
 }
+// V9 shows time the way Find a Route's cards do: the 15-minute range the sitting falls in.
+const rangeOf = (L) => { const m = (L.total[0] + L.total[1]) / 2; return (W.ranges.find((r) => m < r.upTo) || { label: W.rangeLong }).label; };
+function mixSub(s, way, L) {
+  const bits = [];
+  if (way === 'route' || way === 'there') bits.push(W.mix.stops(s.legs));
+  else if (way === 'hunt') bits.push(W.mix.finds(s.legs));
+  else if (S.steps === 'on') bits.push(W.mix.steps(n0(L.steps[0])));
+  if (s.episodes) bits.push(W.mix.each);
+  return bits.join(' · ');
+}
+// what V9 calls a way for this story: the real place is named by its city, and a Passport story's walk is a virtual one
+const mixWay = (s, way) => (way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
+const mixOut = (s, way, L) => `<div class="len-out" id="lenOut" aria-live="polite"><b>${esc(rangeOf(L))}</b><span>${esc(mixSub(s, way, L))}</span></div>`;
+function mixChoices(s, way) {
+  const Ls = LENS.map((k) => lenOf(s, way, k)), live = Ls.filter((L) => !L.missing);
+  // on a short story two lengths can fall in one 15-minute range; then the step count is what tells them apart
+  const same = new Set(live.map(rangeOf)).size < live.length && live.every((L) => L.exact);
+  return `<div class="choices">${LENS.map((k, i) => { const L = Ls[i]; return `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${L.missing ? 'disabled' : ''}><b>${esc(W.lengths[k].name)}</b><span>${esc(L.missing ? W.packMissing : same ? W.mix.stepsShort(n0(L.steps[0])) : rangeOf(L))}</span></button>`; }).join('')}</div>`;
+}
+
 function lenNote(way) { return way === 'there' ? W.fixedNote : way === 'route' ? W.routeNote : W.lengthNote; }
 function choices(s, way) {
   return `<div class="choices">${LENS.map((k) => { const L = lenOf(s, way, k); return `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${L.missing ? 'disabled' : ''}><b>${esc(W.lengths[k].name)}</b><span>${esc(L.missing ? W.packMissing : shortTotal(L))}</span></button>`; }).join('')}</div>`;
@@ -224,12 +262,18 @@ const bodies = {
   },
   // V9: Melissa's mix. Tiles pick the way, its details sit below, then one summary and three lengths.
   9(s) {
-    const way = F.way, L = lenOf(s, way), m = W.ways[way], tag = tagFor(s, way);
-    const ways = waysOf(s).filter((w) => w.on || S.off !== 'hidden');
-    const tiles = `<div class="tiles" role="radiogroup" aria-label="${esc(W.kicker)}" style="--n:${Math.max(3, ways.length)}">${ways.map((w) => (w.on ? `<button class="tile" role="radio" aria-checked="${way === w.id}" style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}">${ic(w.id)}<b>${esc(W.ways[w.id].short)}</b></button>` : `<button class="tile off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(S.off === 'tap' ? w.id : 'lock')}<b>${esc(W.ways[w.id].short)}</b></button>`)).join('')}</div>`;
-    const detail = `<div class="detail mix" style="--wc:${COL[way]}"><b>${esc(m.name)}</b>${tag ? `<span class="tag">${esc(W.tags[tag])}</span>` : ''}<small>${esc(m.line)}</small></div>`;
-    const len = way === 'there' ? `<p class="hint">${esc(W.fixedNote)}</p>` : `<div class="mixlen">${choices(s, way)}</div>${way === 'route' ? `<p class="hint">${esc(W.routeNote)}</p>` : ''}`;
-    return `${head(s)}${tiles}${detail}<div class="sum">${lenOut(s, L)}${split(L)}</div>${len}${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
+    const way = F.way, L = lenOf(s, way), m = mixWay(s, way), tag = tagFor(s, way);
+    const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
+    // layout C folds Hunt into the From Here tile, as a Steps | Hunt switch under it
+    const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
+    const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
+    const label = (id) => (id === 'door' ? W.mix.doorTile[S.ways] : id === 'there' && s.city ? W.mix.thereTile(s) : W.ways[id].short);
+    const picked = (id) => way === id || (inC && id === 'door' && way === 'hunt');
+    const tiles = `<div class="tiles" role="radiogroup" aria-label="${esc(W.kicker)}" style="--n:${Math.max(3, tilesOf.length)}">${tilesOf.map((w) => (w.on ? `<button class="tile" role="radio" aria-checked="${picked(w.id)}" style="--wc:${COL[picked(w.id) ? way : w.id]}" data-act="way" data-v="${w.to || w.id}">${ic(w.id)}<b>${esc(label(w.id))}</b></button>` : `<button class="tile off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(S.off === 'tap' ? w.id : 'lock')}<b>${esc(label(w.id))}</b></button>`)).join('')}</div>`;
+    const sw = inC && hunt && (way === 'door' || way === 'hunt') ? `<div class="unlock" role="group" aria-label="${esc(W.mix.unlock)}">${[door, hunt].map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${way === w.id}">${ic(w.id)}${esc(W.mix.unlockNames[w.id])}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic('lock')}${esc(W.mix.unlockNames[w.id])}</button>`)).join('')}</div>` : '';
+    const detail = `<div class="detail mix" style="--wc:${COL[way]}"><b>${esc(m.name)}</b>${tag ? `<span class="tag">${esc(W.tags[tag])}</span>` : ''}<small>${esc(m.line)}</small>${sw}</div>`;
+    const len = lensFor(s, way).length ? `<div class="mixlen">${mixChoices(s, way)}</div>` : '';
+    return `${head(s)}${tiles}${detail}<div class="sum">${mixOut(s, way, L)}${split(L, true)}</div>${len}${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
   },
   // V8: the sheet you get from "Change" is the honest presets one
   8(s) { return bodies[2](s); },
@@ -275,8 +319,8 @@ function done(s) {
   const D = W.done;
   const fit = S.v === 4 && F.way ? fits(s, F.way) : null;
   const rows = [
-    F.way ? `<li><b>${esc(D.how)}</b> · ${esc(W.ways[F.way].name)}</li>` : `<li><b>${esc(D.how)}</b> · ${esc(W.sit.title)}</li>`,
-    `<li><b>${esc(D.length)}</b> · ${esc(totalTxt(L))}${L.km[1] ? `, ${esc(subTxt(s, L))}` : ''}</li>`,
+    F.way ? `<li><b>${esc(D.how)}</b> · ${esc((S.v === 9 ? mixWay(s, F.way) : W.ways[F.way]).name)}</li>` : `<li><b>${esc(D.how)}</b> · ${esc(W.sit.title)}</li>`,
+    S.v === 9 && F.way ? `<li><b>${esc(D.length)}</b> · ${esc([rangeOf(L), mixSub(s, F.way, L)].filter(Boolean).join(', '))}</li>` : `<li><b>${esc(D.length)}</b> · ${esc(totalTxt(L))}${L.km[1] ? `, ${esc(subTxt(s, L))}` : ''}</li>`,
     L.legM ? `<li><b>${esc(D.walks)}</b> · ${s.legs} walks of about ${L.legM} m</li>` : '',
     fit && !fit.all ? `<li><b>${esc(D.next)}</b> · ${esc(fit.txt)}</li>` : '',
     F.way === 'route' ? `<li><b>${esc(D.next)}</b> · ${esc(D.nextRoute)}</li>` : '',
@@ -310,7 +354,7 @@ const acts = {
   open() { F.open = !F.open; },
   foldOff() { F.foldOff = !F.foldOff; },
   remember() { F.remember = !F.remember; },
-  tip(v) { const s = story(), w = waysOf(s).find((x) => x.id === v); F.tip = { title: `${W.ways[v].name}: ${w.why === 'rural' ? W.offTitleRural.toLowerCase() : W.offTitle.toLowerCase()}`, text: W.off[w.why].more(s) }; },
+  tip(v) { const s = story(), w = waysOf(s).find((x) => x.id === v); F.tip = { title: `${(S.v === 9 ? mixWay(s, v) : W.ways[v]).name}: ${['rural', 'far'].includes(w.why) ? W.offTitleRural.toLowerCase() : W.offTitle.toLowerCase()}`, text: W.off[w.why].more(s) }; },
   sheet() { F.sheet = true; F.animate = true; F.taps = 1; },
   change() { F.sheet = true; F.animate = true; },
   close() { F.sheet = false; if (S.v !== 8) F.taps = 0; },
@@ -357,16 +401,21 @@ function truth() {
   else if (!way) out.push(['warn', 'Dead end', 'No way fits this story here. The sheet says why and offers another story instead of a dead Start button.']);
   else if (way === 'door') out.push(['', 'Out the Door, in the app today', `Each chapter unlocks after ${LEG_M} m, measured by GPS and shown as 400 steps. One fixed distance for every story.`], ['ok', 'To make length real', 'App-only change: swap the fixed 300 m for the chosen walk. This is exact, because we count it.']);
   else if (way === 'tread') out.push(['warn', 'Treadmill, in the app today', 'It would never unlock a chapter: Steps mode measures GPS, and GPS doesn’t move indoors.'], ['', 'To build', 'Unlock on the phone’s own step count. The phone must be in a pocket or hand, not on the console.']);
+  else if (way === 'hunt') out.push(['ok', 'Hunt, in the app today', 'A map mode already: the chapter shows what to look for, and a photo of it unlocks the next one. No distance to measure.'], ['warn', 'Its time here', `A guess: ${HUNT_MIN} min to find each thing. Nobody has timed a hunt yet.`]);
   else if (way === 'route') {
     out.push(['', 'Follow a Route, in the app today', 'The engine takes a shortest and longest distance, aims for the middle, and reports back short, in range or long. Pin-at-a-time sends no length yet.']);
     out.push([packs.length < 3 ? 'warn' : 'ok', 'This story’s routes', `${packs.length} ${packs.length === 1 ? 'length' : 'lengths'}: ${packs.join(', ')}${s.packsKnown ? ' (from the engine’s own settings)' : ' (illustrative; only Squeaky’s are set in the engine today)'}. Stops are real places, so length comes in steps.`]);
     if (s.routeSeen) out.push(['', 'Seen in real use', `Routes the app has built for this story ran ${s.routeSeen}.`]);
   }
+  else if (s.passport && way === 'door') out.push(['', 'A virtual walk, in the app today', `Steps mode under another name: each chapter unlocks after ${LEG_M} m wherever you are, while the story talks about ${s.city}.`]);
   else out.push(['', 'The real route', `One length, set by the author’s stops (${km1(s.fixedKm)} km). Nothing to adjust.`]);
+  if (s.passport) out.push(['warn', 'Passport, in the app today', '49 of the 206 published stories carry the Passport flag, and every one is listed as play-anywhere. Where a version at the real place exists it is a separate story (The Unexpected Cookout has one per park), so “near it or far from it” is not one story with two ways yet.']);
+  if (S.v === 9 && s.place && way === 'there') out.push(['warn', 'Minutes to the start', 'Find a Route’s cards already show this. The story page doesn’t know your distance from a fixed-place story today; the numbers here are examples.']);
   if (way && !s.sit) {
     if (S.v === 1) out.push(way === 'route' ? ['warn', 'This version', `Offers 1, 2 and 3 km loops for every story. This story has ${packs.length}.`] : ['warn', 'This slider', '22 positions. Fine for steps, but the same sheet can’t promise that on a route.']);
     else if (S.v === 4) out.push(['ok', 'This version', 'No length control, so nothing new in the engine. Needs a time per chapter (words and audio), which the app already has code for.']);
     else if (S.v === 5) out.push(['ok', 'This slider', 'Three stops. A crossed-out stop is a length this story has no route for.']);
+    else if (S.v === 9) out.push(['ok', 'This version', 'Time is the 15-minute range it falls in, the same ranges Find a Route’s cards use. Those cards show the range and minutes to the start, never steps or distance.']);
     else out.push(['ok', 'This version', 'Three lengths. A route shows a range first and the real length once it’s built.']);
     const lens = lensFor(s, way);
     if (lens.length) out.push(['', 'Story time', `${s.storyMin} min of reading and listening can’t shrink, so the shortest sitting is ${shortTotal(lenOf(s, way, lens[0], 0.4))}.`]);

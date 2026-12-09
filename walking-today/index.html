@@ -37,7 +37,25 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" data-set="story" data-v="squeaky">Squeaky · photo hunts</button>
         <button type="button" data-set="story" data-v="spy">Spy Academy · needs places</button>
         <button type="button" data-set="story" data-v="coronet">Coronet Caper · one real place</button>
+        <button type="button" data-set="story" data-v="adelaide">Adelaide Time Travel Caper · passport</button>
         <button type="button" data-set="story" data-v="laundromat">Dictators Laundromat · no walking</button>
+      </div>
+      <p class="gh-note">Pretend the story has no places in it (some Anywhere stories don’t):</p>
+      <div class="gh-pick" role="group" aria-label="Places in the story">
+        <button type="button" data-set="spots" data-v="yes">Things to find</button><button type="button" data-set="spots" data-v="no">Nothing to find</button>
+      </div>
+    </section>
+    <section class="gh-block">
+      <h2 class="gh-title">Ways on the sheet</h2>
+      <p class="gh-note">V9 only. Which choices the sheet offers. B is the map’s own switch (Walk, Route, Hunt) plus Treadmill.</p>
+      <div class="gh-pick is-1" role="group" aria-label="Ways on the sheet">
+        <button type="button" data-set="ways" data-v="a">A · From Here · Route · Treadmill</button>
+        <button type="button" data-set="ways" data-v="b">B · Walk · Route · Hunt · Treadmill</button>
+        <button type="button" data-set="ways" data-v="c">C · From Here (Steps or Hunt) · Route · Treadmill</button>
+      </div>
+      <p class="gh-note">Step count on the sheet (V9):</p>
+      <div class="gh-pick" role="group" aria-label="Step count">
+        <button type="button" data-set="steps" data-v="on">Shown</button><button type="button" data-set="steps" data-v="off">Not shown</button>
       </div>
     </section>
     <section class="gh-block">
@@ -47,7 +65,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" data-set="names" data-v="a">A · Short Cut · As Written · Long Way</button>
         <button type="button" data-set="names" data-v="b">B · Shortcut · As Written · Scenic Route</button>
         <button type="button" data-set="names" data-v="c">C · Stroll · Wander · Trek</button>
-        <button type="button" data-set="names" data-v="d">D · Short · Medium · Long</button>
       </div>
     </section>
     <section class="gh-block">
@@ -57,6 +74,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-pick" role="group" aria-label="Player">
         <button type="button" data-set="who" data-v="new">First time</button><button type="button" data-set="who" data-v="usual">Has a usual</button>
+      </div>
+      <p class="gh-note">For a story set in one real place (V9):</p>
+      <div class="gh-pick" role="group" aria-label="Distance from the real place">
+        <button type="button" data-set="near" data-v="near">Near the place</button><button type="button" data-set="near" data-v="far">Far from it</button>
       </div>
     </section>
     <section class="gh-block">
@@ -85,7 +106,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   {"id": "v6", "label": "V6", "note": "Cards: one card per way to swipe through.", "url": "?v=6"},
   {"id": "v7", "label": "V7", "note": "Compact: a three-way switch and a − / + length, no scrolling.", "url": "?v=7"},
   {"id": "v8", "label": "V8", "note": "No sheet: Start is one tap, your way shows above the button.", "url": "?v=8"},
-  {"id": "v9", "label": "V9", "note": "Melissa’s mix (Dec 9 review): way tiles, details below, one summary, three lengths.", "url": "?v=9"}
+  {"id": "v9", "label": "V9", "note": "Melissa’s mix (Dec 9 review): way tiles, details below, one time range, three lengths. Try A, B, C for which ways show.", "url": "?v=9"}
 ], "defaultId": "v9"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
