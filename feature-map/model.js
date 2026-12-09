@@ -57,7 +57,7 @@ export const NODES = [
   f('lib-end', 'lib', 'End of story and recommendations', 'live', 'end', 'The end screen: stats, rating, and what to walk next.'),
 
   area('map', 'Map', 'Walking: the home map, the chapter map and the three modes.'),
-  f('map-home', 'map', 'Home map', 'building', 'map', 'The neighbourhood map with story pins. In 5.0.0 the Map tab shows only in debug mode; the new one is on dev.'),
+  f('map-home', 'map', 'Home map', 'building', 'map', 'The neighbourhood map. In 5.0.0 the Map tab shows only in debug mode. In the next version it shows when gems are switched on, and it holds gem pins.'),
   f('map-chapter', 'map', 'Chapter map', 'live', 'chapter', 'The in-story map where you walk to unlock the next chapter.'),
   f('map-modes', 'map', 'Map modes', 'live', 'chapter overview', 'One map, three ways to unlock a chapter.', 'map-modes'),
   f('mode-steps', 'map-modes', 'Steps mode', 'live', 'chapter', 'Walk any direction; the circle shrinks.'),
@@ -95,9 +95,9 @@ export const NODES = [
   f('puz-tools', 'puz', 'Story Tools', 'designed', 'puzzle chapter', 'Gadgets a story or a whimsy walk hands you, such as Riddle Lock and Pass the Pen.', 'story-tools'),
 
   area('gems', 'Gems', 'Spots players save on the map, with a photo.'),
-  f('gem-make', 'gems', 'Location Gems', 'building', 'gems map', 'Make a gem, see gems on the map, open, edit and delete one.', 'location-gems, gem-pins'),
-  f('gem-create', 'gems', 'The create button', 'designed', 'today stories map gems', 'The centre button: one tap to the camera.', 'everyday-app'),
-  f('gem-pins', 'gems', 'Gem map pins', 'designed', 'map gems', 'How a pin shows owner, category, private or shared.', 'gem-pins'),
+  f('gem-make', 'gems', 'Location Gems', 'building', 'gems map', 'Make a gem, see gems on the map, open, edit and delete one. Built in the next version behind a switch that is off: photo, name and note, Save, then navigate, notes on arrival, likes and report.', 'location-gems, gem-pins'),
+  f('gem-create', 'gems', 'The create button', 'building', 'today stories map gems', 'The centre button: one tap to the camera. Built in the next version, shown when gems are switched on.', 'everyday-app'),
+  f('gem-pins', 'gems', 'Gem map pins', 'designed', 'map gems', 'How a pin shows owner, category, private or shared. The next version draws every gem as one white diamond, hollow when private.', 'gem-pins'),
   f('gem-hub', 'gems', 'Gem Hub', 'designed', 'gems', 'Sorting your snapshots: publish, keep hidden or delete.', 'location-gems, stash'),
   f('gem-cats', 'gems', 'Gem categories', 'designed', 'gems map', 'Nature, Art, Landmarks, Eat & Shop, Curiosities.'),
   f('gem-story', 'gems', 'Gems in a story', 'idea', 'chapter ftue', 'Nearby gems shown while you walk a story; the first gem in the FTUE.'),
@@ -109,7 +109,7 @@ export const NODES = [
 
   area('you', 'You', 'Everything that is the player’s own: steps, rewards, history, settings.'),
   f('you-tab', 'you', 'You tab', 'live', 'you', 'The profile drawer today; the You tab and Stash in the redesign.', 'stash, profile-hub'),
-  f('you-steps', 'you', 'Step goal and tracker', 'live', 'you today ftue chapter', 'The daily step goal, the step arch and where a new player picks a goal.'),
+  f('you-steps', 'you', 'Step goal and tracker', 'live', 'you today ftue chapter', 'The daily step goal and the step pill. Steps count all day. Nobody is asked to pick a goal: everyone starts at about 3,000 steps and can change it.'),
   f('you-streak', 'you', 'Streaks', 'live', 'you today', 'A day streak for hitting your goal; the Day reached overlay is being built.', 'day-reached-overlay'),
   f('you-leader', 'you', 'Leaderboard', 'live', 'you', 'Top Adventurers this month, by steps.'),
   f('you-badges', 'you', 'Badges and rewards', 'live', 'you end', 'Badges at the end of a story, the badge wall, step rewards.'),
@@ -182,7 +182,7 @@ const TASK_HOME = {
   2025: 'mode-path', 2046: 'mode-path', 1378: 'map-gps', 2001: 'ftue-tips', 2004: 'ftue-tips',
   1370: 'map-home', 1405: 'map-home', 1801: 'map-home', 1184: 'lib-overview', 2045: 'lib-route',
   // Steps
-  1324: 'read-narr', 1374: 'lib-start', 1379: 'lib-start', 1398: 'lib-start', 1406: 'you-badges', 2097: 'you-post',
+  1324: 'read-narr', 1374: 'gem-story', 1379: 'lib-start', 1398: 'lib-start', 1406: 'you-badges', 2097: 'you-post',
   2124: 'ftue-explore', 2184: 'you-streak',
   // Gems
   1066: 'gem-social', 1338: 'whim-missions', 2126: 'whim-missions', 2119: 'gem-pins', 2123: 'gem-pins', 2120: 'fog-map',
@@ -191,7 +191,7 @@ const TASK_HOME = {
   1135: 'lib-events', 1255: 'lib-end', 1967: 'lib-end', 2014: 'lib-end', 1331: 'lib-search', 2044: 'lib-queue', 2114: 'whim-walks',
   2116: 'lib-feed', 2137: 'lib-today', 1291: 'lib-overview', 1802: 'lib-overview',
   // Reader
-  1373: 'read-story', 1904: 'read-story', 1182: 'read-choices', 1344: 'read-choices', 2113: 'read-choices', 1294: 'read-narr', 1809: 'read-narr',
+  1373: 'read-story', 1904: 'read-story', 1182: 'read-choices', 1344: 'read-choices', 2113: 'read-choices', 1294: 'lib-feed', 1809: 'read-narr',
   1376: 'read-progress', 2067: 'read-flip',
   // Puzzles
   640: 'puz-loops', 2012: 'puz-code', 1372: 'puz-remix', 2071: 'puz-remix', 2072: 'puz-remix', 2073: 'puz-remix',
@@ -206,6 +206,10 @@ const TASK_HOME = {
   // Creator tools and art
   1245: 'cr-pay', 1989: 'cr-audio', 2187: 'base-tools', 472: 'read-visual', 980: 'lib-covers', 981: 'lib-covers',
   989: 'lib-covers', 1367: 'base-brand', 1910: 'base-brand',
+  // Moved Dec 9 after reading each task's description, plus tasks new since Dec 7.
+  2013: 'ftue-summons', 2015: 'ftue-summons', 2204: 'ftue-flow', 2208: 'ftue-tips', 1835: 'ftue-knight',
+  2198: 'you-tab', 2199: 'lib-choose', 2205: 'lib-covers', 2161: 'lib-covers', 2210: 'lib-route', 2211: 'lib-route',
+  2191: 'gem-create', 2202: 'read-narr', 2153: 'whim-walks', 2214: 'puz-answer',
 };
 
 export const homeOf = (task) => TASK_HOME[task.n] || BY_TAG[task.feature] || '';
