@@ -186,7 +186,7 @@ function storyDoor() {
 
 const fmtLeft = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} minutes`);
 // the version a walk plays in: indoor walks (Mall Lap) never get the street versions
-export const verFor = (id, short) => { const w = walkDef(id); let v = walkVersion(); if (short && v === 'out') v = S.loc === 'rural' ? (homeOff() ? 'out' : 'home') : 'lit'; if (w.indoor && v === 'lit') v = 'out'; return v; };
+export const verFor = (id, short) => { const w = walkDef(id); let v = walkVersion(); if (w.indoor && v === 'lit') v = 'out'; return v; };
 export const myDoodleSvg = (d) => doodle(d.n, d.wt ? 'wt' + S.day : S.name + ':' + S.day + ':' + (d.id || ''), { loop: d.id === 'roulette', cols: d.cols });
 export function whimsyDoor(o = {}) {
   const id = walkIdFor(), w = walkDef(id), ver = verFor(id, o.short), name = walkName(id);
@@ -1311,7 +1311,7 @@ reg('whimsy-play', {
       ${S.wt ? `<p class="wt-strip">${S.wt.people.map((x, i) => `<span class="pav" style="--jewel:${WT_COLS[i % WT_COLS.length]}">${esc(x[0])}</span>`).join('')} ${esc(LOOPS.wt.label(S.wt.people.length))}</p>` : ''}
       ${w.kind === 'card' ? '' : `<p class="kicker">${esc(V.rule)}</p>`}
       ${playArea(w, V)}
-      ${wp.short ? `<p class="twist">${esc('A 10-minute one. Lit streets you know.')}</p>` : ''}
+      ${wp.short ? `<p class="twist">${esc('A 10-minute one.')}</p>` : ''}
       ${hud(wpMins(), 'whimsy')}
       <div class="btns">${btn}<button class="btn ${done9 ? 'primary' : 'ghost'}" data-act="whimsyFinish">${esc(LOOPS.finish)}</button></div>
       ${src('Each walk plays its own way: a 3×3 card, scores out of ten, the alphabet, a sound map — pass 2 (distance, social, lowtech, walkers)')}
@@ -1484,7 +1484,7 @@ reg('roulette', {
       ${S.wt ? `<p class="wt-strip">${S.wt.people.map((x, i) => `<span class="pav" style="--jewel:${WT_COLS[i % WT_COLS.length]}">${esc(x[0])}</span>`).join('')} ${esc(LOOPS.wt.label(S.wt.people.length))}</p>` : ''}
       ${homeOff() ? '' : `<div class="seg" role="radiogroup">${['out', 'home'].map((k) => `<button role="radio" aria-checked="${(rl.home ? 'home' : 'out') === k}" class="${(rl.home ? 'home' : 'out') === k ? 'on' : ''}" data-act="rlWhere" data-v="${k}">${esc(k === 'out' ? WHIMSY.outside : WHIMSY.home)}</button>`).join('')}</div>`}
       ${rl.toward ? `<p class="hint">${esc(R2.toward(rl.toward))}</p>` : ''}
-      <p class="hint">${ic(rl.home ? 'home' : dark ? 'moon' : 'route')} ${esc(rl.home ? R2.homeVer : dark ? R2.twistDark : R2.twist)}</p>
+      ${!rl.home && dark ? '' : `<p class="hint">${ic(rl.home ? 'home' : 'route')} ${esc(rl.home ? R2.homeVer : R2.twist)}</p>`}
       <div class="rl-times">${R2.times.map((x) => `<button class="choice ${rl.preset === x.id ? 'sel' : ''}" data-act="rlTime" data-v="${x.id}"><b>${esc(x.t)}</b><small>${esc(rl.home ? '5 turns' : `${R2.turnsFor(x.id)} turns`)}</small></button>`).join('')}</div>
       ${S.wt ? '' : `<button class="link wt-link" data-act="wtOpen" data-v="roulette">${ic('people')} ${esc(LOOPS.wt.btn)}</button>`}
       ${src('15 / 30 / 45 / 60 / 90 min, about a turn every 6 minutes — walkers retest (Roulette was 5 turns at any length)')}

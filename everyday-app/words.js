@@ -695,14 +695,12 @@ export const START = {
   kicker: 'How are you walking today?',
   smartWhy: {
     clear: 'Clear skies. Out the door it is.',
-    darkSoon: 'Dark soon. Start it from the sofa, or walk it tomorrow.',
     cloud: 'Dry for now. Out the door it is.',
     rain: 'Raining. We picked the sofa; change it if you like rain.',
     snow: 'Snowing. Out the door, or stay in. Your call.',
     cold: 'Bitter cold out. Steps around the house still count.',
     storm: 'Storm coming. The sofa version is ready.',
     hot: 'Hot out. Evening or a shade route.',
-    dark: 'After dark. The sofa version is ready; lit streets you know if you go out.',
     remembered: 'Your usual. Change it any time in Settings.',
     pad: 'You usually walk on your pad.',
     virtual: 'This story lives somewhere else. Here’s the virtual walk.',
@@ -1070,7 +1068,6 @@ export const ROULETTE = {
   homeStretch: 'Home stretch. Back the way that loops you home.',
   turnsFor: (t) => Math.max(5, Math.round(t / 6)),
   twist: 'Prefers streets you haven’t walked.',
-  twistDark: 'After dark: sticks to lit streets you’ve walked before.',
   homeVer: 'At home: 5 turns round the house. The story picks the room.',
   homeTurns: ['Kitchen. Look for something round.', 'Hallway. Count the doors.', 'Window. What moved?', 'Back to your chair. Sit for one breath.', 'Last turn: the room you like best.'],
   toward: (st) => `Steering you past ${st}.`,
@@ -1500,7 +1497,6 @@ export const LOOPS = {
   versionWhy: {
     home: 'At Home: you play from the sofa. Change it in Settings.',
     pad: 'On the Pad: you walk on a treadmill or pad.',
-    lit: 'Lit streets you know: it’s dark out.',
     rain: 'At Home, because it’s raining.',
   },
   finish: 'Finish Walk',
@@ -1789,7 +1785,7 @@ export const LOOPS = {
     more: (n) => `${n} more can join with the code.`,
     friendsOnly: 'Only friends you let in. Never public.',
   },
-  roulette: { twistOnce: 'Prefers streets you haven’t walked.', darkOnce: 'After dark: sticks to lit streets you’ve walked before.' },
+  roulette: { twistOnce: 'Prefers streets you haven’t walked.' },
 };
 
 // ---------- Team Option homePlay = off (Melissa, Nov 5: "remove all references to at home… but take it to the team") ----------
@@ -1812,8 +1808,6 @@ export const NOHOME = {
     snow: 'Snowing. Out the door, carefully. Your call.',
     cold: 'Bitter cold out. Treadmill steps count the same.',
     storm: 'Storm coming. The story can wait, or pick the treadmill.',
-    dark: 'After dark. Keep to lit streets you know.',
-    darkSoon: 'Dark soon. A short one on lit streets you know.',
   },
   // a story with no walking at all (Dictators Laundromat): it just opens
   read: { name: 'Read It Now', line: 'No walking in this one. Dialogue and choices only.', meta: 'No steps needed' },

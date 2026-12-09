@@ -238,10 +238,6 @@ export const OPTIONS = [
     ['seasonal', 'Permanent, or “just for this season” if you pick it', 'Test walk Sep 22 (expiring gems); Whimsy board; Brett’s Halloween house'],
     ['fade', 'Shared gems fade after 30 days unless someone finds them', 'Whimsy board: Fading Gems Trail'],
   ] },
-  { id: 'darkNote', label: 'After-dark note on story pages', q: 'Golden Path Q15 (TTT)', choices: [
-    ['hide', 'Hidden for now', 'Melissa, Nov 5: removed until the team decides'],
-    ['show', 'Show it on every story page after dark', 'Overnight mockup (tester C6)'],
-  ] },
   { id: 'energyUi', label: 'Help Me Pick: energy control', q: 'Library', choices: [
     ['buttons', 'Three buttons: Low / Medium / High', 'Melissa, Nov 4'],
     ['slider', 'A slider, then Pick for Me', 'Melissa, Nov 4 (to compare)'],
@@ -699,9 +695,6 @@ export function walkVersion() {
   if (S.walkVer && !(off && S.walkVer === 'home')) return S.walkVer;
   if (S.remember === 'tread') return 'pad';
   if (!off && (S.remember === 'sofa' || S.remember === 'home')) return 'home';
-  // after dark: lit streets you know; on a farm road there are no streetlights, so the doorway version (Wes).
-  // With homePlay off the farm keeps the outside version and the after-dark sheet asks first (bring a light).
-  if (isDark()) return S.loc === 'rural' ? (off ? 'out' : 'home') : 'lit';
   return 'out';
 }
 export const atHome = () => ['tread', 'sofa', 'home'].includes(remembered()) || beforeSunrise();

@@ -177,7 +177,6 @@ reg('overview', {
         ${s.sit && !s.cafe ? `<div class="sk banner" data-n="1">${ic('library')} ${esc(O2.noneNote)}</div>` : ''}
         ${s.cafe ? `<div class="sk banner" data-n="1">${ic('route')} ${esc(O2.cafeNote)}</div>` : ''}
         ${s.town && rural ? `<div class="sk banner far" data-n="1">${ic('pin')} ${esc(CARD.badges.town)}. ${esc(O2.ruralStops)}</div>` : ''}
-        ${isDark() && !s.sit && O.darkNote === 'show' ? `<div class="sk banner dark" data-n="1">${ic('moon')} ${esc(homeOff() ? (rural ? NOHOME.flips.ruralDark.t : NOHOME.afterDark) : rural ? WEATHER.flips.ruralDark.t : O2.afterDark)}${solves('p6')}</div>` : ''}
         <section class="sk" data-n="2"><p class="kicker section">${esc(O2.modesKicker)}</p><div class="mtiles">${['walk', 'path', 'hunt'].map(modeTile).join('')}</div>${bestMode(s) ? `<p class="hint">${esc(O2.bestWhy[bestMode(s)])}</p>` : ''}${src(`Greyed modes with a friendly tooltip — Oct 7, Oct 16; Path ${O.pathReady === 'soon' ? '“coming soon” until single-pin placement is ready — Oct 13' : 'live (team option)'}`)}</section>
         <section class="sk" data-n="3"><p class="kicker section">${esc(O2.catKicker)}</p><div class="catcard"><b>${esc(catOf(s))}</b><p>${esc(CARD.catMeans[O.cats === 'three' && s.cat === 'nearyou' ? 'anywhere' : s.cat])}</p></div>${src(O.cats === 'four' ? 'Four badges — Naming Conventions' : 'Three categories — Decision Log, Oct 16')}</section>
         ${s.episodes ? `<section class="sk" data-n="4"><p class="kicker section">${esc(O2.episodes)}</p><div class="eps">${Array.from({ length: s.episodes.count }, (_, i) => `<span class="ep ${s.episodes.live.includes(i + 1) ? '' : 'soon'}">${i + 1}<small>${esc(s.episodes.live.includes(i + 1) ? O2.epLive : O2.epSoon)}</small></span>`).join('')}</div></section>` : ''}
@@ -295,12 +294,12 @@ regSheet('start', (p) => {
   let body;
   if (O.startAsk === 'smart' && !F.custom) {
     const m = wayMeta(F.way);
-    body = `<p class="why">${esc(sm.why)}</p>${who}<div class="way on big" style="--wc:${wayCol[F.way]}">${ic(wayIcon[F.way])}<span><b>${esc(m.name)}</b><small>${esc(m.line)}</small></span><em>${esc(O.length === 'none' ? m.meta : wayLength(s, F.way, F.length))}</em></div>
+    body = `${sm.why ? `<p class="why">${esc(sm.why)}</p>` : ''}${who}<div class="way on big" style="--wc:${wayCol[F.way]}">${ic(wayIcon[F.way])}<span><b>${esc(m.name)}</b><small>${esc(m.line)}</small></span><em>${esc(O.length === 'none' ? m.meta : wayLength(s, F.way, F.length))}</em></div>
       ${F.way === 'door' && ways.includes('route') ? `<button class="link" data-act="loopBack">${esc(START.loopBack)}</button>` : ''}
       ${O.length === 'trail' ? lenBlock : ''}${kids}<div class="btns">${goBtn(goLabel)}<button class="link" data-act="custom">${esc(START.customize)}</button></div>${lockLine}
       ${src('Smart default from your door + Customize — Emily, Melissa agreed, Nov 3; dark and dusk default indoors (C6)')}${idea('Weather-aware default (#10)')}`;
   } else {
-    body = `${O.startAsk === 'time' ? timeFirst : ''}<p class="why">${esc(sm.why)}</p>${who}<div class="ways" role="radiogroup">${ways.map(wayRow).join('')}${offRows}</div>
+    body = `${O.startAsk === 'time' ? timeFirst : ''}${sm.why ? `<p class="why">${esc(sm.why)}</p>` : ''}${who}<div class="ways" role="radiogroup">${ways.map(wayRow).join('')}${offRows}</div>
       ${O.startAsk === 'time' ? '' : lenBlock}${kids}${remember}
       <div class="btns">${goBtn(F.way === 'route' && !F.route ? START.findRoute : goLabel)}${O.startAsk === 'smart' ? `<button class="link" data-act="custom">${esc(START.hideCustom)}</button>` : ''}</div>${lockLine}
       ${src(O.startAsk === 'four' ? 'Every way shown with the smart pick pre-selected, no Customize — Melissa, Nov 5 (was Golden Path, Oct 30 four options)' : O.startAsk === 'time' ? '“How long do you have?” first — Melissa, Nov 3' : 'Customize — Nov 3')}`;

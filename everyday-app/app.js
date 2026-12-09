@@ -209,7 +209,6 @@ const ACT = {
     F.way = waysFor(byId[id]).includes(way) ? way : F.way;
     if (d === 'short') { F.length = 'short'; S.length = 'short'; S.scale = 0.5; }
     openSheet('start', { id });
-    if (d === 'lit') toast('Lit streets you know. Your route will stay on them.');
     if (d === 'light') toast('Bright clothes, a light, facing traffic. Enjoy it.');
   },
   remindHour: () => { if (O.remindLater === 'pick') return openSheet('remindPick'); if (inQuiet(Math.floor(S.hour) + 1)) return toast(TODAY.remindQuiet); toast(TODAY.reminded); },
@@ -224,12 +223,12 @@ const ACT = {
     const short = !!(el && el.dataset.short);
     const ver = verFor(id, short), indoor = walkDef(id).indoor;
     // indoor walks (Mall Lap) never ask about rain or the dark (pass 2: Rosa, Sky)
-    if (!indoor && ver === 'out' && (isDark() || (daylightLeft() > 0 && daylightLeft() < 30))) return openSheet('whimsyDark', { to: 'whimsy-play' });
+    if (!indoor && ver === 'out' && (daylightLeft() > 0 && daylightLeft() < 30)) return openSheet('whimsyDark', { to: 'whimsy-play' });
     if (!indoor && ver === 'out' && ['rain', 'storm', 'snow', 'cold'].includes(weatherKind())) return openSheet('whimsyRain', { id });
     closeSheet(true); whimsy.start(id, ver, short); go('whimsy-play');
   },
   rainGo: (el) => { const v = ['home', 'pad'].includes(el.dataset.v) ? el.dataset.v : 'out'; closeSheet(true); if (v !== 'out') S.walkVer = v; whimsy.start(pendingWalk, v); go('whimsy-play'); },
-  rouletteGo: (el) => { roulette.t = null; roulette.i = 0; roulette.turns = []; roulette.preset = +(el && el.dataset.min) || null; roulette.toward = (el && el.dataset.toward) || ''; if (isDark() || (daylightLeft() > 0 && daylightLeft() < 30)) return openSheet('whimsyDark', { to: 'roulette' }); roulette.home = false; go('roulette'); },
+  rouletteGo: (el) => { roulette.t = null; roulette.i = 0; roulette.turns = []; roulette.preset = +(el && el.dataset.min) || null; roulette.toward = (el && el.dataset.toward) || ''; if (daylightLeft() > 0 && daylightLeft() < 30) return openSheet('whimsyDark', { to: 'roulette' }); roulette.home = false; go('roulette'); },
   darkGo: (el) => { const v = el.dataset.v, home = v === 'home'; closeSheet(true); if (el.dataset.to === 'roulette') { roulette.home = home; go('roulette'); } else { whimsy.start(pendingWalk, home ? 'home' : v === 'out' ? 'out' : 'lit'); go('whimsy-play'); } },
   // start sheet
   way: (el) => { F.way = el.dataset.v; openSheet('start', { id: F.id }); },
