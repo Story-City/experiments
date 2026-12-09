@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚪</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..800;1,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..800;1,400..800&family=Darker+Grotesque:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
 <script>
 window.CACHE_V = '?v=' + Date.now();
@@ -43,6 +43,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <p class="gh-note">Pretend the story has no places in it (some Anywhere stories don’t):</p>
       <div class="gh-pick" role="group" aria-label="Places in the story">
         <button type="button" data-set="spots" data-v="yes">Things to find</button><button type="button" data-set="spots" data-v="no">Nothing to find</button>
+      </div>
+    </section>
+    <section class="gh-block">
+      <h2 class="gh-title">Look</h2>
+      <p class="gh-note">V9 only. A is the app as it ships today: Darker Grotesque, its night colours, the blue button and the map’s mode colours. B is the brand refresh (Erode and Karla).</p>
+      <div class="gh-pick" role="group" aria-label="Look">
+        <button type="button" data-set="look" data-v="app">A · App today</button><button type="button" data-set="look" data-v="brand">B · Brand refresh</button>
       </div>
     </section>
     <section class="gh-block">
@@ -106,7 +113,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   {"id": "v6", "label": "V6", "note": "Cards: one card per way to swipe through.", "url": "?v=6"},
   {"id": "v7", "label": "V7", "note": "Compact: a three-way switch and a − / + length, no scrolling.", "url": "?v=7"},
   {"id": "v8", "label": "V8", "note": "No sheet: Start is one tap, your way shows above the button.", "url": "?v=8"},
-  {"id": "v9", "label": "V9", "note": "Melissa’s mix (Dec 9 review): way tiles, details below, one time range, three lengths. Try A, B, C for which ways show.", "url": "?v=9"}
+  {"id": "v9", "label": "V9", "note": "Melissa’s mix (Dec 9 review): way tiles, details below, one time range, three lengths. In the app’s look; Look in the panel switches to the brand refresh. Try A, B, C for which ways show.", "url": "?v=9"}
 ], "defaultId": "v9"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->

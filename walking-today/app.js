@@ -19,7 +19,13 @@ const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
 const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
-const COL = { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF' };
+// Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
+const COLS = {
+  brand: { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF' },
+  app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF' },
+};
+const appLook = () => S.v === 9 && S.look === 'app';
+const COL = new Proxy({}, { get: (_, k) => COLS[appLook() ? 'app' : 'brand'][k] });
 const USUAL = { way: 'door', len: 'written' };
 
 const Q = new URLSearchParams(location.search);
@@ -34,6 +40,7 @@ const S = {
   steps: Q.get('steps') === 'off' ? 'off' : 'on',
   spots: Q.get('spots') === 'no' ? 'no' : 'yes',
   near: Q.get('near') === 'far' ? 'far' : 'near',
+  look: Q.get('look') === 'brand' ? 'brand' : 'app',
 };
 // The rail can try other names for the three lengths; every version reads them from W.lengths.
 function applyNames() { LENS.forEach((k, i) => { W.lengths[k].name = W.lengthSets[S.names][i]; }); }
@@ -331,6 +338,7 @@ function render() {
   const s = story();
   const keep = $('#sheet')?.scrollTop || 0;
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
+  $('#phone').classList.toggle('look-app', appLook());
   $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${F.done ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}`;
   const sh = $('#sheet');
   if (sh) { sh.style.animation = F.animate ? '' : 'none'; sh.scrollTop = keep; }
