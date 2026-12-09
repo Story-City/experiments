@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Story City · How are you walking today?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚪</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..800;1,400..800&display=swap">
+<link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
+</script>
+</head>
+<body>
+<div class="gh-workspace">
+  <div class="phonewrap"><div class="phone" id="phone"></div></div>
+  <aside class="gh-rail" id="rail" aria-label="Options">
+    <section class="gh-block" data-sk-skip>
+      <h2 class="gh-title">Version</h2>
+      <div class="gh-pick is-4" role="group" aria-label="Version">
+        <button type="button" data-set="v" data-v="1">V1</button><button type="button" data-set="v" data-v="2">V2</button><button type="button" data-set="v" data-v="3">V3</button><button type="button" data-set="v" data-v="4">V4</button>
+        <button type="button" data-set="v" data-v="5">V5</button><button type="button" data-set="v" data-v="6">V6</button><button type="button" data-set="v" data-v="7">V7</button><button type="button" data-set="v" data-v="8">V8</button>
+      </div>
+      <p class="vnote" id="vnote"></p>
+    </section>
+    <section class="gh-block">
+      <h2 class="gh-title">Story</h2>
+      <p class="gh-note">Real stories. Each one allows different ways to walk.</p>
+      <div class="gh-pick is-1" role="group" aria-label="Story">
+        <button type="button" data-set="story" data-v="incident">Tales from the Incident · every way</button>
+        <button type="button" data-set="story" data-v="squeaky">Squeaky · photo hunts</button>
+        <button type="button" data-set="story" data-v="spy">Spy Academy · needs places</button>
+        <button type="button" data-set="story" data-v="coronet">Coronet Caper · one real place</button>
+        <button type="button" data-set="story" data-v="laundromat">Dictators Laundromat · no walking</button>
+      </div>
+    </section>
+    <section class="gh-block">
+      <h2 class="gh-title">You</h2>
+      <div class="gh-pick" role="group" aria-label="Where you are">
+        <button type="button" data-set="place" data-v="city">In a city</button><button type="button" data-set="place" data-v="rural">Out of town</button>
+      </div>
+      <div class="gh-pick" role="group" aria-label="Player">
+        <button type="button" data-set="who" data-v="new">First time</button><button type="button" data-set="who" data-v="usual">Has a usual</button>
+      </div>
+    </section>
+    <section class="gh-block">
+      <h2 class="gh-title">Ways that don’t fit</h2>
+      <p class="gh-note">How the sheet shows a way this story or place rules out.</p>
+      <div class="gh-pick" role="group" aria-label="Ways that don’t fit">
+        <button type="button" data-set="off" data-v="reason">Greyed, with why</button><button type="button" data-set="off" data-v="tap">Quiet, tap for why</button>
+        <button type="button" data-set="off" data-v="folded">Folded away</button><button type="button" data-set="off" data-v="hidden">Hidden</button>
+      </div>
+    </section>
+    <section class="gh-block" data-sk-skip>
+      <h2 class="gh-title">What’s real</h2>
+      <p class="gh-note">What the app and route engine do today for what’s on the phone. Taps to start: <span class="taps" id="taps"></span></p>
+      <ul class="truth" id="truth"></ul>
+    </section>
+  </aside>
+</div>
+<script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "walking-today", "now": "walking-today", "versions": [
+  {"id": "v1", "label": "V1", "note": "As it is now: every way listed, one free slider for length.", "url": "?v=1"},
+  {"id": "v2", "label": "V2", "note": "Honest presets: three lengths with real numbers, walking and story time split.", "url": "?v=2"},
+  {"id": "v3", "label": "V3", "note": "One pick: the best way is chosen for you, other ways behind a link.", "url": "?v=3"},
+  {"id": "v4", "label": "V4", "note": "Time first: how long have you got, and how many chapters fit.", "url": "?v=4"},
+  {"id": "v5", "label": "V5", "note": "Snap slider: the trail and slider, stopping only at real lengths.", "url": "?v=5"},
+  {"id": "v6", "label": "V6", "note": "Cards: one card per way to swipe through.", "url": "?v=6"},
+  {"id": "v7", "label": "V7", "note": "Compact: a three-way switch and a − / + length, no scrolling.", "url": "?v=7"},
+  {"id": "v8", "label": "V8", "note": "No sheet: Start is one tap, your way shows above the button.", "url": "?v=8"}
+], "defaultId": "v1"};</script>
+<script type="module" src="../shared/versions/dock.js?v=2"></script>
+<!-- /shared version switcher -->
+<script type="module" src="../shared/settings-kit/kit.js?slug=walking-today&v=1"></script>
+</body>
+</html>

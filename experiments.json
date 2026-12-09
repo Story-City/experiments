@@ -1,5 +1,33 @@
 [
   {
+    "slug": "walking-today",
+    "path": "walking-today/",
+    "area": "map",
+    "title": "How are you walking today?",
+    "what": "The sheet that opens when you start a story, eight ways (switch inside): V1 as it is in The Whole New App (three ways to walk and a free length slider), V2 honest presets, V3 one pick, V4 time first, V5 snap slider, V6 cards, V7 compact, V8 no sheet. Try five real stories, in a city or out of town, and four ways to show a way that doesn’t fit the story. A “What’s real” panel says what the app does today. The Findings tab answers whether the length slider can be real.",
+    "author": "melissa",
+    "authorName": "Melissa",
+    "date": "2026-12",
+    "archived": false,
+    "notionPageId": null,
+    "jira": null,
+    "frame": "wide",
+    "copy": "walking-today/words.js",
+    "now": true,
+    "tabs": [
+      {
+        "label": "Mockup",
+        "path": "walking-today/"
+      },
+      {
+        "label": "Findings",
+        "path": "walking-today/brief.html"
+      }
+    ],
+    "draft": true,
+    "reviewer": "Melissa"
+  },
+  {
     "slug": "feature-map",
     "path": "feature-map/",
     "area": "design",

@@ -1,0 +1,11 @@
+{
+  "title": "Choosing how to walk, in the app today",
+  "app": "test build (feature/dev, Dec 4)",
+  "captured": "2026-12-09",
+  "note": "There is no sheet at Start today. Start Adventure opens chapter 1 at once. Play Anywhere stories ask 'How would you like to adventure?' at the end of chapter 1, with two choices: step count or city route. There is no treadmill choice and no length choice. Test server, so these are test stories; the red badge and error bar are debug-only.",
+  "screens": [
+    { "src": "1.jpg", "caption": "Story page: one Start Adventure button, no questions" },
+    { "src": "2.jpg", "caption": "Chapter 1 opens at once (1 tap)" },
+    { "src": "3.jpg", "caption": "End of chapter 1: step count or city route" }
+  ]
+}

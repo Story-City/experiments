@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>How are you walking today? · findings</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚪</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..800;1,400..800&display=swap">
+<style>
+@font-face { font-family: Erode; src: url(fonts/erode-var-normal.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+:root { --ink: #0b0620; --midnight: #1a0b3d; --velvet: #2a1658; --line: #46337e; --starlight: #f6f1ff; --mist: #d9cff5; --lilac: #b9a6ee; --glow: #c9a8ff; --emerald: #19c79a; --citrine: #f2c14e; --sapphire: #5b8cff; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ink); color: var(--mist); font: 400 16.5px/1.55 Karla, system-ui, sans-serif; padding: 28px 20px 80px; }
+main { max-width: 760px; margin: 0 auto; }
+.kicker { font: 700 12px/1.3 Karla, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--lilac); }
+h1 { font: 600 34px/1.08 Erode, Georgia, serif; color: var(--starlight); margin: 8px 0 10px; text-wrap: balance; }
+h2 { font: 600 23px/1.15 Erode, Georgia, serif; color: var(--starlight); margin: 38px 0 10px; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+p + p { margin-top: 10px; }
+.lede { font-size: 18px; color: var(--starlight); }
+a { color: var(--glow); text-underline-offset: 3px; }
+strong { color: var(--starlight); font-weight: 700; }
+ol, ul { padding-left: 22px; display: grid; gap: 8px; margin-top: 10px; }
+ul + p, ol + p { margin-top: 12px; }
+.cards { display: grid; gap: 10px; margin-top: 12px; }
+.card { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 16px; background: var(--midnight); }
+.card b { display: block; color: var(--starlight); font: 600 18px/1.2 Erode, Georgia, serif; }
+.tag { display: inline-block; font: 700 11.5px/1 Karla, sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; margin-bottom: 6px; }
+.yes { background: color-mix(in srgb, var(--emerald) 22%, transparent); color: var(--emerald); }
+.part { background: color-mix(in srgb, var(--citrine) 22%, transparent); color: var(--citrine); }
+.no { background: rgba(255, 120, 120, .18); color: #ff9c9c; }
+.scroll { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 15.5px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--lilac); font: 700 12px/1.3 Karla, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+td:first-child { color: var(--starlight); font-weight: 600; white-space: nowrap; }
+.q { counter-reset: q; list-style: none; padding: 0; }
+.q li { counter-increment: q; padding-left: 34px; position: relative; }
+.q li::before { content: counter(q, upper-alpha); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--velvet); color: var(--starlight); font-weight: 700; font-size: 13.5px; }
+.small { font-size: 14.5px; color: var(--lilac); }
+@media (max-width: 600px) { table { min-width: 0; font-size: 15px; } td:first-child { white-space: normal; } th, td { padding: 9px 6px; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">How are you walking today? · findings · Dec 9, 2026</p>
+  <h1>Can the length slider be real?</h1>
+  <p class="lede">Partly. It works for steps, needs to become three choices for routes, and the treadmill can’t do it yet. Here is what I checked and what the eight versions do about it.</p>
+
+  <h2>The short answer, by way of walking</h2>
+  <div class="cards">
+    <div class="card"><span class="tag yes">Yes</span><b>Out the Door (steps)</b>Today every walk between chapters is a fixed 300 m, shown as 400 steps. Making that longer or shorter is a small change inside the app, and the number is exact because the app measures it.</div>
+    <div class="card"><span class="tag part">As three choices</span><b>Follow a Route</b>Stops are real places, so a route can’t be any length you like. The route engine already takes a shortest and longest distance and aims for the middle, but it can land short or long. Three lengths shown as a range are honest. A free slider is not.</div>
+    <div class="card"><span class="tag no">Not yet</span><b>Treadmill or Pad</b>Chapters unlock by GPS distance. Indoors the phone doesn’t move, so a chapter would never unlock. This needs new work (unlock on step count) before length matters.</div>
+  </div>
+
+  <h2>“Only the walking changes. The story stays the same.”</h2>
+  <p>True, and worth keeping. But the story part can’t shrink, and it is often most of the sitting. Tales from the Incident, Episode 1 is about 26 minutes of story with 5 walks. The shortest honest total is about 35 minutes, not 25.</p>
+  <p>The numbers in the first mockup also only add up this way: 4.5 km in 1 h 15 min is too slow for walking alone, but right for walking plus story. So the new versions show both parts on one bar.</p>
+
+  <h2>What the real stories say</h2>
+  <p>I read all 206 published stories from the public story list.</p>
+  <ul>
+    <li><strong>Most stories are short.</strong> Half have under 13 minutes of story, and 170 of 206 are under 25 minutes. A 25 min to 1 h 25 min scale only suits the long ones, so the scale should come from each story.</li>
+    <li><strong>Not every chapter is a walk.</strong> Tales Episode 1 has 10 chapters and 5 walks. Length should be set per walk.</li>
+    <li><strong>142 stories happen at one real place.</strong> They have one route, typically about 0.6 km. No length choice applies, so the sheet shows the real length.</li>
+    <li><strong>Routes already vary a lot.</strong> Routes the app has built for Tales ran from 1.2 to 3.3 km for the same episodes.</li>
+    <li><strong>Some stories rule a way out.</strong> Have You Seen Squeaky? has photo hunts in 10 of 11 chapters, so no treadmill. Spy Academy has 10 puzzles tied to places.</li>
+    <li><strong>Only 2 stories are ready for placed routes today</strong> (Tales from the Incident and Alice Through The Tear).</li>
+  </ul>
+  <p class="small">Story minutes are estimated from word counts, because audio lengths aren’t published. Route lengths for Tales, Spy Academy and Coronet Caper in the mockup are examples. Squeaky’s come from the route engine’s own settings.</p>
+
+  <h2>Ways that don’t fit a story</h2>
+  <p>There is no “steps off for this story” switch in the app today. The closest thing is a tag on each story (steps, location or both) that only sorts lists. 43 stories are tagged location-only.</p>
+  <p>What the design research says:</p>
+  <ul>
+    <li>Show a way that doesn’t fit <strong>greyed, with a one-line reason</strong>, and say what to use instead. Testing favours this about three to one over hiding.</li>
+    <li>Hide only what isn’t built yet.</li>
+    <li>Never pre-pick a way that doesn’t fit, and don’t rely on grey alone (add a lock and words).</li>
+    <li>If only one way fits, don’t ask.</li>
+  </ul>
+  <p>The mockup lets you compare four treatments on every version: greyed with why, quiet until tapped, folded away, hidden.</p>
+
+  <h2>The eight versions</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>Idea</th><th>Taps</th></tr>
+    <tr><td><a href="./?v=1">V1 As it is now</a></td><td>The Whole New App sheet: three ways, a free slider, a Remember checkbox.</td><td>2</td></tr>
+    <tr><td><a href="./?v=2">V2 Honest presets</a></td><td>Same layout. Three lengths with real numbers, one bar for walking and story time, a range for routes.</td><td>2</td></tr>
+    <tr><td><a href="./?v=3">V3 One pick</a></td><td>The best way is already chosen. Other ways sit behind one link.</td><td>2</td></tr>
+    <tr><td><a href="./?v=4">V4 Time first</a></td><td>“How long have you got?” The walk stays as written and your time decides how many chapters fit.</td><td>2</td></tr>
+    <tr><td><a href="./?v=5">V5 Snap slider</a></td><td>Keeps the trail and slider, but it only stops at real lengths. Missing ones are crossed out.</td><td>2</td></tr>
+    <tr><td><a href="./?v=6">V6 Cards</a></td><td>One card per way to swipe through.</td><td>2</td></tr>
+    <tr><td><a href="./?v=7">V7 Compact</a></td><td>A three-way switch and − / + for length. The shortest sheet.</td><td>2</td></tr>
+    <tr><td><a href="./?v=8">V8 No sheet</a></td><td>Start is one tap. Your way shows above the button, with Change.</td><td>1</td></tr>
+  </table></div>
+  <p style="margin-top:12px"><strong>My pick:</strong> V2 as the sheet, with V8 for anyone who already has a usual way. V2 keeps your layout and makes every number true. V8 removes the question for the people who have already answered it.</p>
+
+  <h2>What would need building</h2>
+  <div class="scroll"><table>
+    <tr><th>For</th><th>Change</th><th>Size</th></tr>
+    <tr><td>Length in steps</td><td>Swap the fixed 300 m for the chosen walk.</td><td>Small, app only</td></tr>
+    <tr><td>Length on a route</td><td>Send the chosen range, show the real length, warn when it lands short.</td><td>Small. The engine already takes it</td></tr>
+    <tr><td>Three route lengths</td><td>A middle length for stories that only have short and long.</td><td>Engine settings, per story</td></tr>
+    <tr><td>Treadmill</td><td>Unlock on the phone’s step count, not GPS.</td><td>New work</td></tr>
+    <tr><td>Greying a way out</td><td>One story setting for which ways are allowed, and why.</td><td>Server and app</td></tr>
+    <tr><td>Walking + story time</td><td>Use the per-chapter time estimate that exists but isn’t called.</td><td>Small</td></tr>
+    <tr><td>One set of numbers</td><td>The app uses two walking speeds and two steps-per-km figures. Pick one.</td><td>Small</td></tr>
+  </table></div>
+
+  <h2>Questions for you</h2>
+  <ol class="q">
+    <li>Which version, or which mix, should go forward?</li>
+    <li>Ways that don’t fit: greyed with why, quiet until tapped, folded away or hidden?</li>
+    <li>Is “walking + story” time the right headline, or steps first?</li>
+    <li>Should the scale differ per story (my recommendation), or stay one scale for all?</li>
+    <li>For the team: who decides, per story, which ways are allowed? The author, Story City, or worked out from the chapters?</li>
+    <li>For the team: is a middle route length worth adding for each play-anywhere story?</li>
+  </ol>
+
+  <h2>Not checked</h2>
+  <p>Real audio lengths, how often built routes hit their target distance, and whether each puzzle needs a clue that is only on site.</p>
+</main>
+</body>
+</html>

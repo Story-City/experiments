@@ -1,0 +1,388 @@
+// "How are you walking today?" — eight versions of the start sheet, on real stories.
+// State rides in the address (?v= &story= &place= &off= &who=) so a link reopens the same view.
+const CV = window.CACHE_V || '';
+const { W } = await import(`./words.js${CV}`);
+const { STORIES, byId, KMH, TREAD_KMH, STEPS_KM, LEG_M, PACKS } = await import(`./stories.js${CV}`);
+
+export const VERSIONS = [
+  { n: 1, name: 'As it is now', note: 'The Whole New App sheet: every way listed, one free slider for length, a Remember checkbox.' },
+  { n: 2, name: 'Honest presets', note: 'Same layout. Length is three choices with real numbers, split into walking and story time.' },
+  { n: 3, name: 'One pick', note: 'The best way is already chosen, with the reason. Other ways sit behind one link.' },
+  { n: 4, name: 'Time first', note: 'Asks how long you have. The walk never changes; your time decides how many chapters fit.' },
+  { n: 5, name: 'Snap slider', note: 'Keeps the trail and slider, but it only stops where a real length exists.' },
+  { n: 6, name: 'Cards', note: 'One card per way to swipe through, each showing its own length.' },
+  { n: 7, name: 'Compact', note: 'A three-way switch and a − / + length. Everything fits without scrolling.' },
+  { n: 8, name: 'No sheet', note: 'Start is one tap. Your way shows as a line above the button; the sheet opens only from Change.' },
+];
+const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
+const LENS = ['short', 'written', 'long'];
+const KF = { short: 0.5, written: 1, long: 2 };
+const COL = { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF' };
+const USUAL = { way: 'door', len: 'written' };
+
+const Q = new URLSearchParams(location.search);
+const S = {
+  v: Math.min(8, Math.max(1, Number(Q.get('v')) || 1)),
+  story: byId[Q.get('story')] ? Q.get('story') : 'incident',
+  place: Q.get('place') === 'rural' ? 'rural' : 'city',
+  off: OFF_STYLES.includes(Q.get('off')) ? Q.get('off') : 'reason',
+  who: Q.get('who') === 'usual' ? 'usual' : 'new',
+};
+const F = {};
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const n0 = (n) => Math.round(n).toLocaleString('en-CA');
+const km1 = (k) => (Math.round(k * 10) / 10).toFixed(1).replace(/\.0$/, '');
+const r5 = (m) => Math.max(5, Math.round(m / 5) * 5);
+const r100 = (n) => Math.round(n / 100) * 100;
+const fmtMins = (m) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`);
+
+const P = {
+  door: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16"/><circle cx="14.5" cy="12.5" r=".6" fill="currentColor"/>',
+  route: '<circle cx="5.5" cy="6" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M7.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7.5"/>',
+  tread: '<circle cx="12" cy="4.5" r="1.7"/><path d="M12 7.5l-2 4.5 3.5 2 1 4M10 12l-3 1M4 20.5h16M5.5 17.5l13 0"/>',
+  there: '<path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.500 10c0 5.400 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.500"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  book: '<path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 21H20"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+};
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+
+// ------------------------------------------------------------------ what's possible for this story, here
+const story = () => byId[S.story];
+function waysOf(s) {
+  if (s.sit) return [];
+  if (s.place) return [{ id: 'there', on: true }, { id: 'door', on: false, why: 'set' }, { id: 'tread', on: false, why: 'set' }];
+  return [
+    { id: 'door', on: !s.needs, why: 'places' },
+    { id: 'route', on: S.place !== 'rural', why: 'rural' },
+    { id: 'tread', on: !s.needs && !s.camera, why: s.needs ? 'treadPlaces' : 'camera' },
+  ];
+}
+const onWays = (s) => waysOf(s).filter((w) => w.on).map((w) => w.id);
+const usualFits = (s) => S.who === 'usual' && onWays(s).includes(USUAL.way);
+function bestWay(s) { const on = onWays(s); return on.includes(s.best) ? s.best : on[0] || null; }
+function defaultWay(s) { return usualFits(s) ? USUAL.way : bestWay(s); }
+function tagFor(s, id) { return usualFits(s) && id === USUAL.way ? 'usual' : !usualFits(s) && id === bestWay(s) && onWays(s).length > 1 ? 'best' : ''; }
+const lensFor = (s, way) => (way === 'there' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
+
+function mk(s, lo, hi, kmh, exact) {
+  const wm = (k) => k / kmh * 60;
+  return { exact, km: [lo, hi], walkMin: (wm(lo) + wm(hi)) / 2, storyMin: s.storyMin, total: [r5(wm(lo) + s.storyMin), r5(wm(hi) + s.storyMin)], steps: [r100(lo * STEPS_KM), r100(hi * STEPS_KM)] };
+}
+// The honest length of one sitting. Steps and treadmill are exact (we count them); a route is a range the engine aims for.
+export function lenOf(s, way, key = F.len, k) {
+  if (s.sit || !way) return { exact: true, km: [0, 0], walkMin: 0, storyMin: s.storyMin, total: [r5(s.storyMin), r5(s.storyMin)], steps: [0, 0] };
+  if (way === 'there') return mk(s, s.fixedKm, s.fixedKm, KMH, true);
+  if (way === 'route') return { ...mk(s, ...PACKS[key], KMH, false), missing: !s.packs.includes(key) };
+  const f = k ?? KF[key];
+  const km = s.legs * LEG_M * f / 1000;
+  return { ...mk(s, km, km, way === 'tread' ? TREAD_KMH : KMH, true), legM: Math.round(LEG_M * f / 10) * 10 };
+}
+const span = (a, b, f = (x) => x) => (a === b ? f(a) : `${f(a)}–${f(b)}`);
+export const totalTxt = (L) => (L.total[0] === L.total[1] ? `About ${fmtMins(L.total[0])}` : L.total[1] < 60 ? `About ${L.total[0]}–${L.total[1]} min` : `About ${fmtMins(L.total[0])} to ${fmtMins(L.total[1])}`);
+const shortTotal = (L) => totalTxt(L).replace('About ', '');
+function subTxt(s, L) {
+  if (!L.km[1]) return 'no walking';
+  const each = s.episodes ? W.each : '';
+  return L.exact ? `about ${n0(L.steps[0])} steps · ${km1(L.km[0])} km${each}` : `${span(L.km[0], L.km[1], km1)} km · ${span(L.steps[0], L.steps[1], n0)} steps${each}`;
+}
+
+// ------------------------------------------------------------------ shared pieces
+function head(s, hook = true) {
+  return `<div class="grab"></div><div class="head"><img class="thumb" src="covers/${s.id}.jpg" alt=""><p class="kicker">${esc(W.kicker)}</p><h3>${esc(s.title)}</h3>${hook ? `<p class="hook">${esc(W.hook.day)}</p>` : ''}</div>`;
+}
+function wayRow(s, w, meta, plain) {
+  const m = W.ways[w.id];
+  const tag = tagFor(s, w.id);
+  return `<button class="way ${F.way === w.id ? 'on' : ''}" role="radio" aria-checked="${F.way === w.id}" style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}">${ic(w.id)}<b>${esc(m.name)}</b><small>${esc(m.line)}</small><em class="${plain ? 'plain' : ''}">${esc(meta || m.meta)}</em>${tag ? `<span class="tag">${esc(W.tags[tag])}</span>` : ''}</button>`;
+}
+function offRow(s, w, style = S.off) {
+  const m = W.ways[w.id];
+  if (style === 'tap') return `<button class="way off quiet" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(w.id)}<b>${esc(m.name)}</b><small>${esc(m.line)}</small><span class="info">${ic('info')}</span></button>`;
+  return `<button class="way off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(w.id)}<b>${esc(m.name)}</b><span class="why">${ic('lock')}<span>${esc(W.off[w.why].line(s))}</span></span></button>`;
+}
+// The list of ways, with the ones that don't fit shown the way the rail asks: with a reason, quiet until tapped, folded away, or hidden.
+function waysList(s, rowOf = (w) => wayRow(s, w), ways = waysOf(s)) {
+  const on = ways.filter((w) => w.on), off = ways.filter((w) => !w.on);
+  let tail = '';
+  if (off.length && S.off === 'folded') tail = `<button class="fold" data-act="foldOff" aria-expanded="${!!F.foldOff}">${ic('chev')}${esc(W.folded(off.length))}</button>${F.foldOff ? off.map((w) => offRow(s, w, 'reason')).join('') : ''}`;
+  else if (S.off !== 'hidden') tail = off.map((w) => offRow(s, w)).join('');
+  return `<div class="ways" role="radiogroup" aria-label="${esc(W.kicker)}">${on.map(rowOf).join('')}${tail}</div>`;
+}
+function nothing(s) {
+  return `<div class="oneway">${ic('lock')}<span><b>${esc(W.nothing.title)}</b><small>${esc(W.nothing.line(s))}</small></span></div>${waysList(s)}<button class="btn ghost" data-act="again">${esc(W.nothing.go)}</button>`;
+}
+function sitBody(s) {
+  return `<div class="oneway">${ic('book')}<span><b>${esc(W.sit.title)}</b><small>${esc(W.sit.line)}</small></span></div>${lenOut(s, lenOf(s, null))}${goBtn(s)}`;
+}
+const lenOut = (s, L) => `<div class="len-out" id="lenOut" aria-live="polite"><b>${esc(totalTxt(L))}</b><span>${esc(subTxt(s, L))}</span></div>`;
+function split(L) {
+  const all = L.walkMin + L.storyMin || 1;
+  const w = Math.round(L.walkMin / all * 100);
+  return `<div class="split" aria-hidden="true"><i class="w" style="width:${w}%"></i><i class="s" style="width:${100 - w}%"></i></div><p class="splitkey"><span><i style="background:var(--emerald)"></i>${r5(L.walkMin)} min ${esc(W.split.walk)}</span><span><i style="background:var(--glow)"></i>${L.storyMin} min ${esc(W.split.story)}</span></p>`;
+}
+function lenNote(way) { return way === 'there' ? W.fixedNote : way === 'route' ? W.routeNote : W.lengthNote; }
+function choices(s, way) {
+  return `<div class="choices">${LENS.map((k) => { const L = lenOf(s, way, k); return `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${L.missing ? 'disabled' : ''}><b>${esc(W.lengths[k].name)}</b><span>${esc(L.missing ? W.packMissing : shortTotal(L))}</span></button>`; }).join('')}</div>`;
+}
+function chips(s, way) {
+  return `<div class="chips">${LENS.map((k) => { const L = lenOf(s, way, k); return `<button class="chip" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${L.missing ? 'disabled' : ''}>${esc(W.lengths[k].name)}</button>`; }).join('')}</div>`;
+}
+const remember = () => `<label class="remember"><input type="checkbox" id="remember" data-act="remember" ${F.remember ? 'checked' : ''}><span><b>${esc(W.remember)}</b><small>${esc(W.rememberNote)}</small></span></label>`;
+const goBtn = (s, label) => `<button class="btn primary" id="go" data-act="go">${esc(label || W.go(s))}</button>`;
+const lockline = () => `<p class="lockline">${esc(W.lock)}</p>`;
+function trail(p, dots) {
+  const pt = (t) => [14 + t * 330, 36 - Math.sin(t * 5.2) * 14 - t * 10];
+  const all = Array.from({ length: 34 }, (_, i) => pt(i / 33));
+  const faint = all.filter(([x]) => x > 14 + p * 330 + 6).map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="#46337e"/>`).join('');
+  const lit = Array.from({ length: dots }, (_, i) => pt(dots === 1 ? 0 : i / (dots - 1) * p));
+  const dot = lit.map(([x, y], i) => (i === lit.length - 1 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="none" stroke="#00CD9D" stroke-width="1.5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#fbf7ff"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="url(#tg)"/>`)).join('');
+  return `<svg class="trail" id="trail" viewBox="0 0 358 64" aria-hidden="true"><defs><linearGradient id="tg" gradientUnits="userSpaceOnUse" x1="14" x2="344"><stop offset="0" stop-color="#F5B82E"/><stop offset="1" stop-color="#00CD9D"/></linearGradient></defs>${faint}${dot}</svg>`;
+}
+
+// ------------------------------------------------------------------ the eight versions
+const bodies = {
+  // V1: as built in The Whole New App
+  1(s) {
+    const way = F.way;
+    let len = '';
+    if (way === 'route') len = `<p class="lbl">${esc(W.routeLengths)}</p><div class="choices">${W.routes.map((r) => `<button class="choice" data-act="len" data-v="${r.id}" aria-pressed="${F.len === r.id}"><b>${esc(r.t)}</b><span>${esc(r.s)}</span></button>`).join('')}</div>`;
+    else if (way === 'there') len = `<p class="lbl">${esc(W.length)}</p>${lenOut(s, lenOf(s, way))}<p class="hint">${esc(W.fixedNote)}</p>`;
+    else if (way) { const pct = Math.round((F.k - 0.4) / 2.1 * 100); len = `<p class="lbl">${esc(W.length)}</p>${lenOut(s, lenOf(s, way, null, F.k))}${trail((F.k - 0.4) / 2.1, 24)}<input type="range" class="range" id="lenRange" min="40" max="250" step="10" value="${Math.round(F.k * 100)}" style="--p:${pct}%" aria-label="${esc(W.length)}"><div class="scale" aria-hidden="true"><span>${shortTotal(lenOf(s, way, null, 0.4))}</span><span>${shortTotal(lenOf(s, way, null, 2.5))}</span></div><p class="hint">${esc(W.lengthNote)}</p>`; }
+    return `${head(s)}${waysList(s)}${len}${remember()}${goBtn(s)}${lockline()}`;
+  },
+  // V2: honest presets
+  2(s) {
+    const way = F.way, L = lenOf(s, way);
+    const usual = usualFits(s) ? `<p class="usual">${ic('check')}${esc(W.usualLine(W.ways[USUAL.way].name, W.lengths[USUAL.len].name))}</p>` : '';
+    const len = `<p class="lbl">${esc(W.length)}</p>${lenOut(s, L)}${split(L)}${way === 'there' ? '' : `<div style="margin-top:10px">${choices(s, way)}</div>`}<p class="hint">${esc(lenNote(way))}</p>`;
+    return `${head(s)}${usual}${waysList(s)}${len}${usualFits(s) ? '' : remember()}${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
+  },
+  // V3: one pick, the rest behind a link
+  3(s) {
+    const way = F.way, L = lenOf(s, way), m = W.ways[way];
+    const others = waysOf(s).filter((w) => w.id !== way);
+    const shown = others.filter((w) => w.on || S.off !== 'hidden');
+    const big = `<div class="ways"><div class="way on big" style="--wc:${COL[way]}">${ic(way)}<b>${esc(m.name)}</b><small>${esc(m.line)}</small><em class="plain">${esc(`${totalTxt(L)} · ${subTxt(s, L)}`)}</em>${tagFor(s, way) ? `<span class="tag">${esc(W.tags[tagFor(s, way)])}</span>` : ''}</div></div>`;
+    const more = shown.length ? `<button class="fold" data-act="open" aria-expanded="${!!F.open}">${ic('chev')}${esc(F.open ? W.fewer : W.otherWays(shown.length))}</button>${F.open ? waysList(s, (w) => wayRow(s, w), others) : ''}` : '';
+    return `${head(s)}${big}${way === 'there' ? '' : `<p class="lbl">${esc(W.length)}</p>${chips(s, way)}`}${more}${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
+  },
+  // V4: time first
+  4(s) {
+    const fit = fits(s, F.way);
+    const times = `<p class="lbl">${esc(W.timeFirst)}</p><div class="chips">${W.times.map((t) => `<button class="chip" data-act="time" data-v="${t.id}" aria-pressed="${F.time === t.id}">${esc(t.t)}</button>`).join('')}</div>`;
+    return `${head(s, false)}${times}${waysList(s, (w) => wayRow(s, w, fits(s, w.id).txt, true))}<p class="hint">${esc(W.timeNote)}</p>${goBtn(s, fit.all ? '' : W.goChapters(fit.n))}${lockline()}`;
+  },
+  // V5: snap slider
+  5(s) {
+    const way = F.way, L = lenOf(s, way);
+    let len;
+    if (way === 'there') len = `${lenOut(s, L)}<p class="hint">${esc(W.fixedNote)}</p>`;
+    else {
+      const ok = lensFor(s, way), i = LENS.indexOf(F.len);
+      const notches = LENS.map((k, j) => `<span class="${k === F.len ? 'sel' : ''} ${ok.includes(k) ? '' : 'no'}" style="left:${[8, 50, 92][j]}%">${esc(W.lengths[k].name)}</span>`).join('');
+      len = `${lenOut(s, L)}${trail([0.3, 0.6, 1][i], s.legs + 1)}<input type="range" class="range" id="snapRange" min="0" max="2" step="1" value="${i}" style="--p:${i * 50}%" aria-label="${esc(W.length)}" aria-valuetext="${esc(W.lengths[F.len].name)}"><div class="notches" aria-hidden="true">${notches}</div><p class="hint">${esc(lenNote(way))}</p>`;
+    }
+    return `${head(s)}${waysList(s)}<p class="lbl">${esc(W.length)}</p>${len}${remember()}${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
+  },
+  // V6: cards
+  6(s) {
+    const ways = waysOf(s).filter((w) => w.on || S.off !== 'hidden');
+    ways.sort((a, b) => b.on - a.on);
+    const card = (w) => {
+      const m = W.ways[w.id];
+      if (!w.on) return `<button class="card off" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><b>${esc(m.name)}</b>${S.off === 'tap' ? `<small>${esc(m.line)}</small>` : `<span class="why">${ic('lock')}<span>${esc(W.off[w.why].line(s))}</span></span>`}</button>`;
+      const L = lenOf(s, w.id, lensFor(s, w.id).includes(F.len) || w.id === 'there' ? F.len : lensFor(s, w.id)[0]);
+      const tag = tagFor(s, w.id);
+      return `<button class="card ${F.way === w.id ? 'on' : ''}" role="radio" aria-checked="${F.way === w.id}" style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}"><span class="art">${ic(w.id)}</span><b>${esc(m.name)}</b><small>${esc(m.line)}</small><em>${esc(tag ? `${W.tags[tag]} · ` : '')}${esc(totalTxt(L))}</em></button>`;
+    };
+    const dots = ways.length > 1 ? `<div class="dots" aria-hidden="true">${ways.map((w) => `<i class="${w.id === F.way ? 'on' : ''}"></i>`).join('')}</div>` : '';
+    return `${head(s)}<div class="deck" role="radiogroup" aria-label="${esc(W.kicker)}">${ways.map(card).join('')}</div>${dots}${F.way === 'there' ? `<p class="hint">${esc(W.fixedNote)}</p>` : `<p class="lbl">${esc(W.length)}</p>${chips(s, F.way)}<p class="hint">${esc(lenNote(F.way))}</p>`}${goBtn(s, F.way === 'route' ? W.goRoute : '')}${lockline()}`;
+  },
+  // V7: compact
+  7(s) {
+    const way = F.way, L = lenOf(s, way), m = W.ways[way];
+    const ways = waysOf(s).filter((w) => w.on || S.off !== 'hidden');
+    const seg = `<div class="seg" role="group" aria-label="${esc(W.kicker)}">${ways.map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${way === w.id}">${ic(w.id)}${esc(W.ways[w.id].short)}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(S.off === 'tap' ? w.id : 'lock')}${esc(W.ways[w.id].short)}</button>`)).join('')}</div>`;
+    const ok = lensFor(s, way), i = ok.indexOf(F.len);
+    const step = way === 'there' ? lenOut(s, L) : `<div class="stepper"><button data-act="less" aria-label="Shorter" ${i <= 0 ? 'disabled' : ''}>−</button>${lenOut(s, L)}<button data-act="more" aria-label="Longer" ${i >= ok.length - 1 ? 'disabled' : ''}>+</button></div>`;
+    return `${head(s, false)}${seg}<div class="detail"><b>${esc(m.name)}</b><small>${esc(m.line)}</small></div><p class="lbl">${esc(W.length)}${way === 'there' ? '' : ` · ${esc(W.lengths[F.len].name)}`}</p>${step}<p class="hint">${esc(W.autoRemember)}</p>${goBtn(s, way === 'route' ? W.goRoute : '')}`;
+  },
+  // V8: the sheet you get from "Change" is the honest presets one
+  8(s) { return bodies[2](s); },
+};
+// V4: how much of the story fits the time, with the walk as written
+function fits(s, way) {
+  const L = lenOf(s, way, lensFor(s, way).includes('written') || way === 'there' ? 'written' : lensFor(s, way)[0]);
+  const total = (L.total[0] + L.total[1]) / 2;
+  if (!F.time || F.time >= total) return { all: true, n: s.chapters, txt: W.fitsAll(s.unit, F.time ? Math.round(F.time - total) : 0) };
+  const n = Math.floor(F.time / (total / s.chapters));
+  return n < 1 ? { n: 1, txt: W.fitsNone } : { n, txt: n === 1 ? W.fitsOne(s.chapters) : W.fitsSome(n, s.chapters) };
+}
+
+// ------------------------------------------------------------------ the phone
+function reset(keepSheet) {
+  const s = story();
+  const way = defaultWay(s);
+  const lens = lensFor(s, way);
+  const len = usualFits(s) ? USUAL.len : lens.includes('written') || !lens.length ? 'written' : lens[0];
+  Object.assign(F, { way, len, k: 1, time: 40, remember: false, open: false, foldOff: false, tip: null, done: false, sheet: keepSheet ?? S.v !== 8, taps: S.v === 8 ? 0 : 1 });
+}
+// A link can also open on a way, a length or an open sheet (&way= &len= &time= &open=1), for sharing one exact view.
+function fromLink() {
+  const s = story();
+  if (onWays(s).includes(Q.get('way'))) acts.way(Q.get('way'));
+  if (lensFor(s, F.way).includes(Q.get('len'))) F.len = Q.get('len');
+  if (Q.has('time')) F.time = Number(Q.get('time')) || 0;
+  if (Q.get('open') === '1') { F.open = true; F.foldOff = true; if (S.v === 8) F.sheet = true; }
+}
+function page(s) {
+  const L = lenOf(s, F.way);
+  const none = S.v === 8 && !F.way && !s.sit;
+  if (none) return `<div class="page"><button class="back" aria-label="${esc(W.page.back)}" tabindex="-1">${ic('back')}</button><img class="cover" src="covers/${s.id}.jpg" alt=""><h1>${esc(s.title)}</h1><p class="by">${esc(W.page.by(s))}</p><div class="grow"></div><button class="pick none" id="pick" data-act="sheet">${ic('lock')}<span><b>${esc(W.nothing.title)}</b><small>${esc(W.nothing.line(s))}</small></span><u>${esc(W.nothing.why)}</u></button><button class="btn ghost" id="pageGo" data-act="again">${esc(W.nothing.go)}</button></div>`;
+  const pick = S.v === 8 && F.way ? `<button class="pick" id="pick" data-act="change">${ic(F.way)}<span><b>${esc(W.ways[F.way].name)}</b><small>${esc(`${totalTxt(L)}${F.way === 'there' ? '' : ` · ${W.lengths[F.len].name}`}`)}</small></span><u>${esc(W.change)}</u></button>` : '';
+  return `<div class="page"><button class="back" aria-label="${esc(W.page.back)}" tabindex="-1">${ic('back')}</button><img class="cover" src="covers/${s.id}.jpg" alt=""><h1>${esc(s.title)}</h1><p class="by">${esc(W.page.by(s))}</p><div class="grow"></div>${pick}<button class="btn primary" id="pageGo" data-act="${S.v === 8 && (F.way || s.sit) ? 'go' : 'sheet'}">${esc(F.way === 'route' && S.v === 8 ? W.goRoute : W.go(s))}</button>${S.v === 8 && F.way ? lockline() : ''}</div>`;
+}
+function sheet(s) {
+  const body = s.sit ? `${head(s, false)}${sitBody(s)}` : !F.way ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
+  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
+}
+function done(s) {
+  const L = S.v === 1 && (F.way === 'door' || F.way === 'tread') ? lenOf(s, F.way, null, F.k) : lenOf(s, F.way);
+  const D = W.done;
+  const fit = S.v === 4 && F.way ? fits(s, F.way) : null;
+  const rows = [
+    F.way ? `<li><b>${esc(D.how)}</b> · ${esc(W.ways[F.way].name)}</li>` : `<li><b>${esc(D.how)}</b> · ${esc(W.sit.title)}</li>`,
+    `<li><b>${esc(D.length)}</b> · ${esc(totalTxt(L))}${L.km[1] ? `, ${esc(subTxt(s, L))}` : ''}</li>`,
+    L.legM ? `<li><b>${esc(D.walks)}</b> · ${s.legs} walks of about ${L.legM} m</li>` : '',
+    fit && !fit.all ? `<li><b>${esc(D.next)}</b> · ${esc(fit.txt)}</li>` : '',
+    F.way === 'route' ? `<li><b>${esc(D.next)}</b> · ${esc(D.nextRoute)}</li>` : '',
+  ].join('');
+  return `<div class="done" id="done"><span class="tick">${ic('check')}</span><h2>${esc(D.title(s))}</h2><ul>${rows}</ul><div class="grow"></div><p class="lockline" id="tapsLine">${esc(D.taps(F.taps))}</p>${F.way === 'route' ? `<a class="btn ghost" href="../find-route/" target="_top">${esc(D.openRoute)}</a>` : ''}<button class="btn primary" data-act="again">${esc(D.again)}</button></div>`;
+}
+function render() {
+  const s = story();
+  const keep = $('#sheet')?.scrollTop || 0;
+  const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
+  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${F.done ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}`;
+  const sh = $('#sheet');
+  if (sh) { sh.style.animation = F.animate ? '' : 'none'; sh.scrollTop = keep; }
+  const dk = $('.deck'), on = dk?.querySelector('.card.on');
+  // the cards open on the chosen way; after that the swipe position is the player's
+  if (dk) dk.scrollLeft = hadDeck || !on ? deck : on.offsetLeft - dk.offsetLeft - (dk.clientWidth - on.offsetWidth) / 2;
+  F.animate = false;
+  rail();
+}
+function step(dir) {
+  const ok = lensFor(story(), F.way);
+  const i = ok.indexOf(F.len) + dir;
+  if (ok[i]) F.len = ok[i];
+}
+const acts = {
+  way(v) { F.way = v; const ok = lensFor(story(), v); if (ok.length && !ok.includes(F.len)) F.len = ok.includes('written') ? 'written' : ok[0]; },
+  len(v) { F.len = v; },
+  time(v) { F.time = Number(v); },
+  less() { step(-1); },
+  more() { step(1); },
+  open() { F.open = !F.open; },
+  foldOff() { F.foldOff = !F.foldOff; },
+  remember() { F.remember = !F.remember; },
+  tip(v) { const s = story(), w = waysOf(s).find((x) => x.id === v); F.tip = { title: `${W.ways[v].name}: ${w.why === 'rural' ? W.offTitleRural.toLowerCase() : W.offTitle.toLowerCase()}`, text: W.off[w.why].more(s) }; },
+  sheet() { F.sheet = true; F.animate = true; F.taps = 1; },
+  change() { F.sheet = true; F.animate = true; },
+  close() { F.sheet = false; if (S.v !== 8) F.taps = 0; },
+  go() { F.done = true; F.sheet = false; },
+  again() { reset(); },
+};
+$('#phone').addEventListener('click', (e) => {
+  const had = F.tip;
+  F.tip = null;
+  const b = e.target.closest('[data-act]');
+  if (!b) { if (had) render(); return; }
+  if (b.disabled) return;
+  const act = b.dataset.act;
+  if (!['again', 'close', 'tip', 'foldOff'].includes(act) && !(act === 'tip')) F.taps++;
+  if (act === 'sheet') F.taps = 0;
+  acts[act](b.dataset.v);
+  render();
+});
+$('#phone').addEventListener('input', (e) => {
+  const s = story();
+  if (e.target.id === 'lenRange') {
+    F.k = Number(e.target.value) / 100;
+    e.target.style.setProperty('--p', `${Math.round((F.k - 0.4) / 2.1 * 100)}%`);
+    $('#lenOut').outerHTML = lenOut(s, lenOf(s, F.way, null, F.k));
+    $('#trail').outerHTML = trail((F.k - 0.4) / 2.1, 24);
+    rail();
+  }
+  if (e.target.id === 'snapRange') {
+    const ok = lensFor(s, F.way);
+    let want = LENS[Number(e.target.value)];
+    if (!ok.includes(want)) want = ok.reduce((a, b) => (Math.abs(LENS.indexOf(b) - LENS.indexOf(want)) < Math.abs(LENS.indexOf(a) - LENS.indexOf(want)) ? b : a));
+    F.len = want;
+    render();
+    $('#snapRange')?.focus();
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (F.tip || F.sheet)) { if (F.tip) F.tip = null; else acts.close(); render(); } });
+
+// ------------------------------------------------------------------ the rail
+function truth() {
+  const s = story(), way = F.way, out = [];
+  const packs = (s.packs || []).map((k) => `about ${km1((PACKS[k][0] + PACKS[k][1]) / 2)} km`);
+  if (s.sit) out.push(['ok', 'No walking', 'One way to play, so the sheet is a single line and Start. Nothing to choose, nothing to remember.']);
+  else if (!way) out.push(['warn', 'Dead end', 'No way fits this story here. The sheet says why and offers another story instead of a dead Start button.']);
+  else if (way === 'door') out.push(['', 'Out the Door, in the app today', `Each chapter unlocks after ${LEG_M} m, measured by GPS and shown as 400 steps. One fixed distance for every story.`], ['ok', 'To make length real', 'App-only change: swap the fixed 300 m for the chosen walk. This is exact, because we count it.']);
+  else if (way === 'tread') out.push(['warn', 'Treadmill, in the app today', 'It would never unlock a chapter: Steps mode measures GPS, and GPS doesn’t move indoors.'], ['', 'To build', 'Unlock on the phone’s own step count. The phone must be in a pocket or hand, not on the console.']);
+  else if (way === 'route') {
+    out.push(['', 'Follow a Route, in the app today', 'The engine takes a shortest and longest distance, aims for the middle, and reports back short, in range or long. Pin-at-a-time sends no length yet.']);
+    out.push([packs.length < 3 ? 'warn' : 'ok', 'This story’s routes', `${packs.length} ${packs.length === 1 ? 'length' : 'lengths'}: ${packs.join(', ')}${s.packsKnown ? ' (from the engine’s own settings)' : ' (illustrative; only Squeaky’s are set in the engine today)'}. Stops are real places, so length comes in steps.`]);
+    if (s.routeSeen) out.push(['', 'Seen in real use', `Routes the app has built for this story ran ${s.routeSeen}.`]);
+  }
+  else out.push(['', 'The real route', `One length, set by the author’s stops (${km1(s.fixedKm)} km). Nothing to adjust.`]);
+  if (way && !s.sit) {
+    if (S.v === 1) out.push(way === 'route' ? ['warn', 'This version', `Offers 1, 2 and 3 km loops for every story. This story has ${packs.length}.`] : ['warn', 'This slider', '22 positions. Fine for steps, but the same sheet can’t promise that on a route.']);
+    else if (S.v === 4) out.push(['ok', 'This version', 'No length control, so nothing new in the engine. Needs a time per chapter (words and audio), which the app already has code for.']);
+    else if (S.v === 5) out.push(['ok', 'This slider', 'Three stops. A crossed-out stop is a length this story has no route for.']);
+    else out.push(['ok', 'This version', 'Three lengths. A route shows a range first and the real length once it’s built.']);
+    const lens = lensFor(s, way);
+    if (lens.length) out.push(['', 'Story time', `${s.storyMin} min of reading and listening can’t shrink, so the shortest sitting is ${shortTotal(lenOf(s, way, lens[0], 0.4))}.`]);
+  }
+  return out.map(([c, t, x]) => `<li class="${c}"><b>${esc(t)}</b>${esc(x)}</li>`).join('');
+}
+function rail() {
+  document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(String(S[b.dataset.set]) === b.dataset.v)));
+  const V = VERSIONS[S.v - 1];
+  $('#vnote').innerHTML = `<b>V${V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
+  $('#truth').innerHTML = truth();
+  $('#taps').textContent = F.done ? W.done.taps(F.taps) : `${F.taps} so far`;
+}
+function setState(k, v) {
+  S[k] = k === 'v' ? Number(v) : v;
+  const u = new URL(location.href);
+  u.searchParams.set(k, v);
+  if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
+  history.replaceState(null, '', u.href);
+  reset();
+  F.animate = true;
+  render();
+}
+$('#rail').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (b) setState(b.dataset.set, b.dataset.v); });
+
+function fit() {
+  const wide = innerWidth > 760;
+  const s = Math.min(1, wide ? (innerHeight - 32) / 844 : (innerWidth - 32) / 390);
+  document.documentElement.style.setProperty('--s', Math.max(0.5, s).toFixed(3));
+}
+addEventListener('resize', fit);
+fit();
+reset();
+fromLink();
+F.animate = true;
+render();
+window.__walking = { S, F, story, waysOf, lenOf, totalTxt, VERSIONS };
