@@ -83,6 +83,7 @@ export function createPlayer(host, ctx) {
         const label = fr && k.fr ? k.fr : k.label;
         const locked = k.needs && !unlock && puzzleOpen;
         if (!k.to) return `<button class="pbtn broken" disabled>${icon('alert', 15)} ${esc(label || '(no label)')}<small>Goes nowhere yet</small></button>`;
+        if (k.unlock && ctx.U) return `<button class="pbtn" data-ci="${i}"><span class="pbtn__u">${ctx.U.glyph(k.unlock.type, 14)}</span>${esc(label || '(no label)')}</button>`;
         return `<button class="pbtn" data-ci="${i}" ${locked ? 'disabled' : ''}>${k.needs ? icon('lock', 14) + ' ' : ''}${esc(label || '(no label)')}</button>`;
       }).join('')}</div>`;
     }
@@ -107,7 +108,11 @@ export function createPlayer(host, ctx) {
     if (b.id === 'plBack' || b.dataset.back != null) { if (trail.length > 1) trail.pop(); return render(); }
     if (b.dataset.ti != null) { trail = trail.slice(0, +b.dataset.ti + 1); return render(); }
     if (b.dataset.arrive != null) { arrived.add(cur().id); return render(); }
-    if (b.dataset.ci != null) { const k = cur().choices[+b.dataset.ci]; if (k && k.to) { trail.push(k.to); render(); } return; }
+    if (b.dataset.ci != null) {
+      const k = cur().choices[+b.dataset.ci]; if (!k || !k.to) return;
+      if (k.unlock && ctx.U) { showUnlock(k); return; }
+      trail.push(k.to); render(); return;
+    }
     const pz = b.closest('.ppuz');
     if (pz && b.dataset.skip != null) { solved.add(pz.dataset.pk); return render(); }
     if (pz && b.dataset.solve != null) {
@@ -115,6 +120,15 @@ export function createPlayer(host, ctx) {
       if (!a || v === a) { solved.add(pz.dataset.pk); render(); } else { pz.classList.remove('shake'); void pz.offsetWidth; pz.classList.add('shake'); }
     }
   });
+  // A choice with an unlock: the player does it on the phone first, then moves on.
+  function showUnlock(k) {
+    const U = ctx.U; const st = {};
+    const draw = () => {
+      screen.innerHTML = `<div class="pu">${U.unlockScreenHTML(k.unlock, st)}</div>`;
+      U.bindUnlockScreen(screen.querySelector('.pu'), k.unlock, st, draw, () => { trail.push(k.to); render(); });
+    };
+    draw();
+  }
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.ppuz input')) e.target.closest('.ppuz').querySelector('[data-solve]').click(); });
   el.querySelector('#plUnlock').addEventListener('change', render);
 

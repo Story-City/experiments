@@ -12,7 +12,7 @@ export function createMapView(root, ctx) {
 
   root.innerHTML = `
     <div class="mapwrap" id="mw">
-      <div class="world" id="world"><svg class="edges" id="edges"></svg><div id="nodes"></div><svg class="ghost" id="ghost" width="1" height="1"></svg></div>
+      <div class="world" id="world"><svg class="edges" id="edges"></svg><div id="nodes"></div><div class="mseams" id="seams"></div><svg class="ghost" id="ghost" width="1" height="1"></svg></div>
       <div class="toolbar" id="tb"></div>
       <div class="stops" id="stops"></div>
       <div class="zoom">
@@ -26,7 +26,7 @@ export function createMapView(root, ctx) {
     </div>`;
   const $ = (s) => root.querySelector(s);
   const mw = $('#mw'); const world = $('#world'); const edgesEl = $('#edges'); const nodesEl = $('#nodes');
-  const panel = $('#panel'); const tb = $('#tb'); const ghost = $('#ghost');
+  const panel = $('#panel'); const tb = $('#tb'); const ghost = $('#ghost'); const seamsEl = $('#seams');
 
   let model = null; let pos = new Map(); let back = new Set(); let rows = [];
   let view = { x: 40, y: 120, s: 1 };
@@ -182,6 +182,49 @@ export function createMapView(root, ctx) {
       });
     }
     edgesEl.innerHTML = out.join('') + labels.join('');
+    renderSeams();
+  }
+
+  // Unlocks on the lines: an icon where one is set, and (Map + version) a + on every other line.
+  function renderSeams() {
+    const U = ctx.U;
+    if (!U || today()) { seamsEl.innerHTML = ''; return; }
+    const out = [];
+    edgesEl.querySelectorAll('path.edge').forEach((p) => {
+      const c = model.byId.get(p.dataset.from); const k = c && c.choices[+p.dataset.ci];
+      if (!k || (!k.unlock && !ctx.mapPlus)) return;
+      const pt = p.getPointAtLength(p.getTotalLength() * (p.classList.contains('back') ? 0.5 : 0.55));
+      const u = k.unlock; const cat = u && U.catOf(u.type);
+      const tip = u ? U.summary(u) : `Add an unlock: ${c.title} → ${model.byId.get(k.to)?.title || ''}`;
+      out.push(`<button class="mseam ${u ? 'full' : 'is-empty'}" data-mseam="${c.id}:${p.dataset.ci}" style="left:${pt.x}px;top:${pt.y}px;${cat ? `--uc:${cat.c};--ub:${cat.bg}` : ''}" title="${esc(tip)}" aria-label="${esc(tip)}">${u ? U.glyph(u.type, 14) + (U.missing(u).length ? '<i class="need"></i>' : '') : icon('plus', 12)}</button>`);
+    });
+    seamsEl.innerHTML = out.join('');
+  }
+
+  function openMapSeam(btn) {
+    const U = ctx.U; const [cid, ci] = btn.dataset.mseam.split(':');
+    const c = model.byId.get(cid); const k = c && c.choices[+ci]; if (!k) return;
+    const to = model.byId.get(k.to);
+    const pick = (type) => {
+      change(type ? `${U.byType.get(type).name} added: ${c.title} → ${to ? to.title : ''}.` : 'Unlock removed.', () => {
+        k.unlock = type ? (k.unlock && k.unlock.type === type ? k.unlock : U.defaults(type, to)) : null; k.needs = U.serverType(k.unlock);
+      });
+      if (type) setTimeout(() => { const b = seamsEl.querySelector(`[data-mseam="${cid}:${ci}"]`); if (b) { b.classList.add('snap'); openMapSeam(b); } }, 40);
+    };
+    if (!k.unlock) { U.openPicker({ anchor: btn, current: null, from: c, to, onPick: pick }); return; }
+    let snap = null;
+    U.openEditor({
+      anchor: btn, unlock: k.unlock, from: c, to,
+      onChange(patch) {
+        if (!snap) { snap = snapshot(); undo.push({ label: 'Unlock edited.', s: snap }); redo = []; renderToolbar(); }
+        Object.assign(k.unlock, patch); k.needs = U.serverType(k.unlock);
+        const live = model.byId.get(cid)?.choices[+ci];
+        if (live && live !== k) { live.unlock = k.unlock; live.needs = k.needs; }
+        renderSeams(); if (sel === cid) reopen();
+      },
+      onChangeType(anchor) { U.closeEditor(); U.openPicker({ anchor: btn, current: k.unlock, from: c, to, onPick: pick }); },
+      onRemove() { pick(null); },
+    });
   }
 
   function renderToolbar() {
@@ -389,7 +432,7 @@ export function createMapView(root, ctx) {
             <div class="crow__go">${icon('arrow', 14)}<select data-ci="${i}" aria-label="Where this choice goes">${targetOptions(k, c.id)}</select>
               ${k.to ? `<button class="iconbtn sm" data-go="${k.to}" aria-label="Go to that chapter" title="Go there">${icon('open', 14)}</button>` : ''}
               <button class="iconbtn sm" data-del="${i}" aria-label="Delete choice" title="Delete choice">${icon('trash', 14)}</button></div>
-            ${k.needs ? `<span class="needs">${icon('lock', 11)} Locked until ${esc(k.needs === 'MATCH_NUMBER' ? 'the number matches' : k.needs.toLowerCase().replace(/_/g, ' '))}</span>` : ''}
+            ${k.unlock && ctx.U ? `<span class="needs">${ctx.U.glyph(k.unlock.type, 12)} ${esc(ctx.U.summary(k.unlock))}</span>` : k.needs ? `<span class="needs">${icon('lock', 11)} Locked until ${esc(k.needs === 'MATCH_NUMBER' ? 'the number matches' : k.needs.toLowerCase().replace(/_/g, ' '))}</span>` : ''}
           </div>`).join('') || `<span class="muted small">${c.end ? 'This is an ending.' : 'No choices yet.'}</span>`}
           <button class="btn btn--ghost sm" id="pAddChoice">${icon('plus', 14)} Add choice</button>
         </div>
@@ -514,6 +557,7 @@ export function createMapView(root, ctx) {
   // ---------- toolbar ----------
   root.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !root.contains(b) || panel.contains(b)) return;
+    if (b.dataset.mseam) { openMapSeam(b); return; }
     if (b.id === 'tidy') {
       const before = snapshot();
       relayout(); try { localStorage.removeItem(posKey()); } catch (er) { /* storage unavailable */ }
@@ -568,7 +612,7 @@ export function createMapView(root, ctx) {
   // ---------- pointer: pan, drag nodes, connect, pinch ----------
   const pts = new Map(); let drag = null; let pinch = null; let link = null;
   mw.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.toolbar, .zoom, .mini, .panel, .stops')) return;
+    if (e.target.closest('.toolbar, .zoom, .mini, .panel, .stops, .mseam')) return;
     mw.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2) {
