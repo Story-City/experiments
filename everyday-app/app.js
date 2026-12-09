@@ -223,12 +223,11 @@ const ACT = {
     const short = !!(el && el.dataset.short);
     const ver = verFor(id, short), indoor = walkDef(id).indoor;
     // indoor walks (Mall Lap) never ask about rain or the dark (pass 2: Rosa, Sky)
-    if (!indoor && ver === 'out' && (daylightLeft() > 0 && daylightLeft() < 30)) return openSheet('whimsyDark', { to: 'whimsy-play' });
     if (!indoor && ver === 'out' && ['rain', 'storm', 'snow', 'cold'].includes(weatherKind())) return openSheet('whimsyRain', { id });
     closeSheet(true); whimsy.start(id, ver, short); go('whimsy-play');
   },
   rainGo: (el) => { const v = ['home', 'pad'].includes(el.dataset.v) ? el.dataset.v : 'out'; closeSheet(true); if (v !== 'out') S.walkVer = v; whimsy.start(pendingWalk, v); go('whimsy-play'); },
-  rouletteGo: (el) => { roulette.t = null; roulette.i = 0; roulette.turns = []; roulette.preset = +(el && el.dataset.min) || null; roulette.toward = (el && el.dataset.toward) || ''; if (daylightLeft() > 0 && daylightLeft() < 30) return openSheet('whimsyDark', { to: 'roulette' }); roulette.home = false; go('roulette'); },
+  rouletteGo: (el) => { roulette.t = null; roulette.i = 0; roulette.turns = []; roulette.preset = +(el && el.dataset.min) || null; roulette.toward = (el && el.dataset.toward) || ''; roulette.home = false; go('roulette'); },
   darkGo: (el) => { const v = el.dataset.v, home = v === 'home'; closeSheet(true); if (el.dataset.to === 'roulette') { roulette.home = home; go('roulette'); } else { whimsy.start(pendingWalk, home ? 'home' : v === 'out' ? 'out' : 'lit'); go('whimsy-play'); } },
   // start sheet
   way: (el) => { F.way = el.dataset.v; openSheet('start', { id: F.id }); },

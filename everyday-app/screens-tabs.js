@@ -51,7 +51,7 @@ const after = () => isDark() || (daylightLeft() > 0 && daylightLeft() < 30);
 function flipCard() {
   let k = weatherKind();
   if (!k || S.flipDismissed) return '';
-  if (k === 'dark') return '';   // the "It's dark out" card is gone from Today (Melissa, Nov 4)
+  if (k === 'dark' || k === 'dusk') return '';
   if (k === 'dark' && beforeSunrise()) k = 'predawn';
   if (k === 'dark' && isRural()) k = 'ruralDark';
   const off = homeOff();
