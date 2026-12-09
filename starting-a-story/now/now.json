@@ -1,12 +1,16 @@
 {
   "title": "Starting a story, in the app today",
   "app": "test build (feature/dev, Dec 4)",
-  "captured": "2026-12-07",
-  "note": "No 'How do you want to play?' step today. Start Adventure checks location, then opens chapter 1 straight away. A Play Anywhere story places a route near you without asking. The ways to unlock the next chapter come after chapter 1. Test server, so these are test stories.",
+  "captured": "2026-12-09",
+  "note": "Start Adventure checks location, then opens chapter 1 straight away. Event stories go on to 'Choose your path'. Play Anywhere stories ask 'How would you like to adventure?' at the end of chapter 1, then show the built autoplacement route picker (screens 5–8). Test server, so these are test stories; the red badge and error bar are debug-only.",
   "screens": [
     { "src": "1.jpg", "caption": "Story page: one Start Adventure button" },
     { "src": "2.jpg", "caption": "Only if location is off: a checklist before it starts" },
     { "src": "3.jpg", "caption": "Then chapter 1 opens at once (1 tap)" },
-    { "src": "4.jpg", "caption": "End of chapter 1: choose your path, then unlock it" }
+    { "src": "4.jpg", "caption": "Event story, end of chapter 1: choose your path" },
+    { "src": "5.jpg", "caption": "Play Anywhere, end of chapter 1: step count or city route" },
+    { "src": "6.jpg", "caption": "City route: 'Find a route near you', one route card" },
+    { "src": "7.jpg", "caption": "Swipe: 'Be the first to place an adventure in your city'" },
+    { "src": "8.jpg", "caption": "That button opens manual placement: Place Route Locations" }
   ]
 }
