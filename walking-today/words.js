@@ -7,7 +7,7 @@ export const W = {
   ways: {
     door: { name: 'Out the Door', line: 'Start where you’re standing. Ends wherever you stop.', meta: 'Steps mode', short: 'Outside' },
     route: { name: 'Follow a Route', line: 'Real stops near you, placed on a map.', meta: 'Path · a pin at a time', short: 'Route' },
-    tread: { name: 'Treadmill or Pad', line: 'Set your belt speed. We count every step.', meta: 'Indoor · pace', short: 'Treadmill' },
+    tread: { name: 'Treadmill or Pad', line: 'Set your belt speed. We time each chapter to your pace.', meta: 'Indoor · pace', short: 'Treadmill' },
     hunt: { name: 'Scavenger Hunt', line: 'Find things around you. A photo unlocks each chapter.', meta: 'Hunt mode', short: 'Hunt' },
     there: { name: 'Walk It There', line: 'Go to the real place and follow the stops.', meta: 'Path · the real route', short: 'There' },
   },

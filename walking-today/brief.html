@@ -49,13 +49,13 @@ td:first-child { color: var(--starlight); font-weight: 600; white-space: nowrap;
 <main>
   <p class="kicker">How are you walking today? · findings · Dec 9, 2026</p>
   <h1>Can the length slider be real?</h1>
-  <p class="lede">Partly. It works for steps, needs to become three choices for routes, and the treadmill can’t do it yet. Here is what I checked and what the nine versions do about it.</p>
+  <p class="lede">Partly. It works for steps, needs to become three choices for routes, and the treadmill is timed by belt speed. Here is what I checked and what the nine versions do about it.</p>
 
   <h2>The short answer, by way of walking</h2>
   <div class="cards">
     <div class="card"><span class="tag yes">Yes</span><b>Out the Door (steps)</b>Today every walk between chapters is a fixed 300 m, shown as 400 steps. Making that longer or shorter is a small change inside the app, and the number is exact because the app measures it.</div>
     <div class="card"><span class="tag part">As three choices</span><b>Follow a Route</b>Stops are real places, so a route can’t be any length you like. The route engine already takes a shortest and longest distance and aims for the middle, but it can land short or long. Three lengths shown as a range are honest. A free slider is not.</div>
-    <div class="card"><span class="tag no">Not yet</span><b>Treadmill or Pad</b>Chapters unlock by GPS distance. Indoors the phone doesn’t move, so a chapter would never unlock. This needs new work (unlock on step count) before length matters.</div>
+    <div class="card"><span class="tag part">Built, not released</span><b>Treadmill or Pad</b>Corrected Dec 9. Treadmill mode is designed and built, waiting to merge. It’s a switch on the map: you set your belt speed and the app times each walk (speed × time). A longer or shorter walk is the same small change as steps.</div>
   </div>
 
   <h2>“Only the walking changes. The story stays the same.”</h2>
@@ -106,7 +106,7 @@ td:first-child { color: var(--starlight); font-weight: 600; white-space: nowrap;
     <tr><td>Length in steps</td><td>Swap the fixed 300 m for the chosen walk.</td><td>Small, app only</td></tr>
     <tr><td>Length on a route</td><td>Send the chosen range, show the real length, warn when it lands short.</td><td>Small. The engine already takes it</td></tr>
     <tr><td>Three route lengths</td><td>A middle length for stories that only have short and long.</td><td>Engine settings, per story</td></tr>
-    <tr><td>Treadmill</td><td>Unlock on the phone’s step count, not GPS.</td><td>New work</td></tr>
+    <tr><td>Treadmill</td><td>Already built as a timed walk at your belt speed; waiting to merge. This sheet would turn its map switch on.</td><td>Small</td></tr>
     <tr><td>Greying a way out</td><td>One story setting for which ways are allowed, and why.</td><td>Server and app</td></tr>
     <tr><td>Walking + story time</td><td>Use the per-chapter time estimate that exists but isn’t called.</td><td>Small</td></tr>
     <tr><td>One set of numbers</td><td>The app uses two walking speeds and two steps-per-km figures. Pick one.</td><td>Small</td></tr>
