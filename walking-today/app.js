@@ -54,6 +54,7 @@ const S = {
   orig: Q.get('orig') === 'a' ? 'a' : 'b',
   lengthStep: Q.get('lengthStep') === 'off' ? 'off' : 'on',
   summary: Q.get('summary') === 'on' ? 'on' : 'off',
+  explain: Q.get('explain') === 'off' ? 'off' : 'on',
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 10 ? 'a' : 'd'),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
@@ -321,7 +322,7 @@ const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="non
 function vickyHead(s) {
   const two = S.lengthStep === 'on';
   const n = F.step === 2 ? 2 : 1;
-  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(W.kicker))}</h3>${two ? `<span class="vicky-count${n === 2 ? ' is-second' : ''}" role="img" aria-label="${n} of 2"><i class="vicky-step-line" aria-hidden="true"></i><i class="${n === 1 ? 'is-now' : 'is-done'}" aria-hidden="true"></i><i class="${n === 2 ? 'is-now' : ''}" aria-hidden="true"></i></span>` : ''}</div>`;
+  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(W.kicker))}</h3>${two ? `<span class="vicky-count${n === 2 ? ' is-second' : ''}" role="group" aria-label="${n} of 2"><i class="vicky-step-line" aria-hidden="true"></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of 2"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of 2" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : ''}</div>`;
 }
 function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
@@ -344,11 +345,11 @@ function vickyModes(s) {
   const sw = inC && hunt && F.picked && (F.way === 'door' || F.way === 'hunt') ? `<div class="unlock" role="group" aria-label="${esc(W.mix.unlock)}">${[door, hunt].map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${F.way === w.id}">${ic(w.id)}${esc(W.mix.unlockNames[w.id])}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic('lock')}${esc(W.mix.unlockNames[w.id])}</button>`)).join('')}</div>` : '';
     const chosen = F.picked && F.way ? mixWay(s, F.way) : null;
   const extra = chosen ? mixSub(s, F.way, lenOf(s, F.way)) : '';
-  const detail = chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small>${extra ? `<small>${esc(proof(extra))}</small>` : ''}</div>` : '';
+  const detail = S.explain === 'on' && chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small>${extra ? `<small>${esc(proof(extra))}</small>` : ''}</div>` : '';
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
-  const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(ready && F.way === 'route' && !nextLen ? W.goRoute : W.go(s)))}</button>`;
-  return `${vickyHead(s)}<div class="vicky-grid is-${vickyLayout()} is-size-${S.size}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${detail}${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}${!F.way && !s.sit ? nothing(s) : ''}`;
+  const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(nextLen ? 'Next' : ready && F.way === 'route' ? W.goRoute : W.go(s)))}</button>`;
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid is-${vickyLayout()} is-size-${S.size}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
 }
 function vickyLength(s) {
   const way = F.way;
@@ -363,7 +364,7 @@ function vickyLength(s) {
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
     : `<div class="mixlen vicky-times is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`;
   const chosen = mixWay(s, way);
-  return `${vickyHead(s)}<button type="button" class="back vicky-back" data-act="vstep" data-v="1" aria-label="${esc(W.page.back)}">${ic('back')}</button><div class="detail mix" style="--wc:${COL[way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small></div>${times}<button class="btn primary" id="go" data-act="go">${esc(proof(way === 'route' ? W.goRoute : W.go(s)))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body"><div class="detail mix" style="--wc:${COL[way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small></div>${times}</div><button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
@@ -459,7 +460,7 @@ function render() {
   const keep = $('#sheet')?.scrollTop || 0;
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
   $('#phone').classList.toggle('look-app', appLook());
-  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2><p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
+  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
   const sh = $('#sheet');
   if (sh) { sh.style.animation = F.animate ? '' : 'none'; sh.scrollTop = keep; }
   const dk = $('.deck'), on = dk?.querySelector('.card.on');
@@ -486,7 +487,8 @@ const acts = {
     const m = mixWay(s, v);
     const w = waysOf(s).find((x) => x.id === v);
     const extra = w && !w.on ? W.off[w.why].more(s) : (W.ways[v] ? W.ways[v].meta : '');
-    F.info = { title: m.name, text: proof([m.line, extra].filter(Boolean).join(' ')) };
+    const approved = { door: 'Adventure via step count', route: 'Adventure via city route', hunt: 'Find a place that matches the story, & snap a photo.' }[v] || '';
+    F.info = { title: m.name, art: v, color: COL[v], approved, text: proof([m.line, extra].filter(Boolean).join(' ')) };
   },
   closeinfo() { F.info = null; },
   heroMap() { F.heroMap = !F.heroMap; },
@@ -606,6 +608,12 @@ function rail() {
     sw.setAttribute('aria-checked', String(on));
     sw.classList.toggle('is-on', on);
   }
+  const explain = $('#explainSwitch');
+  if (explain) {
+    const on = S.explain === 'on';
+    explain.setAttribute('aria-checked', String(on));
+    explain.classList.toggle('is-on', on);
+  }
   const sum = $('#summarySwitch');
   if (sum) {
     const on = S.summary === 'on';
@@ -632,6 +640,14 @@ function setState(k, v) {
 }
 $('#rail').addEventListener('click', (e) => {
   if (e.target.closest('#lengthSwitch')) { setState('lengthStep', S.lengthStep === 'on' ? 'off' : 'on'); return; }
+  if (e.target.closest('#explainSwitch')) {
+    S.explain = S.explain === 'on' ? 'off' : 'on';
+    const u = new URL(location.href);
+    u.searchParams.set('explain', S.explain);
+    history.replaceState(null, '', u.href);
+    render();
+    return;
+  }
   if (e.target.closest('#summarySwitch')) {
     S.summary = S.summary === 'on' ? 'off' : 'on';
     const u = new URL(location.href);

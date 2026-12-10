@@ -271,17 +271,22 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .page.shot .shot-scroll > .shot-img { margin-top: 0; }
 .page.shot .shot-hit { position: absolute; border: 0; padding: 0; background: transparent; }
 .sheet.vicky .vicky-back { margin: 0 0 8px; }
-.sheet.vicky { max-height: 92%; min-height: 78%; padding: 14px 18px 22px; background: #241b46; border-top-color: rgba(255,255,255,.12); }
+.sheet.vicky { height: 78%; max-height: 78%; min-height: 78%; padding: 14px 18px 22px; background: #241b46; border-top-color: rgba(255,255,255,.12); display: flex; flex-direction: column; overflow: hidden; }
 .sheet.vicky .btn.primary { background: linear-gradient(182deg, #0259a1, #009eff); }
-.sheet.vicky .detail.mix { background: #170c35; }
+.sheet.vicky .detail.mix { background: #170c35; margin-top: 0; }
+.sheet.vicky #go { position: static; margin-top: 12px; flex: none; box-shadow: none; }
+.vicky-body { flex: 1; min-height: 0; overflow-y: auto; }
+.vicky-explain { flex: none; min-height: 92px; margin-top: 10px; padding: 4px 0; }
+.sheet.vicky .lockline { flex: none; }
 .vicky-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 10px; }
 .vicky-top .ask { margin: 0; flex: 1; }
 .vicky-count { position: relative; display: flex; align-items: center; justify-content: space-between; width: 36px; height: 14px; flex: none; }
 .vicky-count .vicky-step-line { position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; translate: 0 -50%; background: var(--line); border-radius: 2px; }
 .vicky-count.is-second .vicky-step-line { background: var(--lilac); }
-.vicky-count i:not(.vicky-step-line) { position: relative; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--line); background: #241b46; }
-.vicky-count i.is-done { background: var(--lilac); border-color: var(--lilac); }
-.vicky-count i.is-now { background: var(--starlight); border-color: var(--starlight); }
+.vicky-count button { position: relative; width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: #241b46; }
+.vicky-count button.is-done { background: var(--lilac); border-color: var(--lilac); }
+.vicky-count button.is-now { background: var(--starlight); border-color: var(--starlight); }
+.vicky-count button:disabled { opacity: .45; }
 .vicky-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 4px; }
 .vicky-sq {
   position: relative;
@@ -308,8 +313,11 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .vicky-info { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 24px; }
 .vicky-info-back { position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.55); }
 .vicky-info-card { position: relative; width: 90%; padding: 24px 20px 20px; border-radius: 12px; background: #170c35; text-align: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.vicky-info-art { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; }
+.vicky-info-art .ic { width: 44px; height: 44px; stroke-width: 1.5; }
 .vicky-info-card h2 { margin: 0 0 8px; font-size: 24px; font-weight: 800; line-height: 1.1; color: #fff; }
 .vicky-info-card p { margin: 0 0 20px; color: var(--lilac); font-size: 14px; font-weight: 600; line-height: 1.3; }
+.vicky-info-card .vicky-info-approved { margin: 0 0 8px; color: #fff; }
 .vicky-sq:active { transform: scale(0.96); }
 .vicky-sq.is-on, .vicky-sq:focus-visible {
   border-color: color-mix(in srgb, var(--cat-fill, #00c2ff) 70%, #fff);
