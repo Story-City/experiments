@@ -58,6 +58,7 @@ const S = {
   explain: Q.get('explain') === 'on' ? 'on' : 'off',
   headOut: Q.get('headOut') === 'off' ? 'off' : 'on',
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
+  startNav: Q.get('startNav') === 'in' ? 'in' : 'out',
   into: ['check', 'snack', 'load'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 ? 'd' : 'a'),
   cardsPicked: Q.has('cards'),
@@ -351,6 +352,9 @@ function vickyHeadOut(s) {
   if (S.startLook === 'd') {
     return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">Navigate to Adventure</h3></div><div class="vicky-body">${startRouteLine()}<p class="headout-note">You're about to step into your first adventure, buckle up!</p></div><button class="btn primary" id="go" data-act="headGo">I'm at the start location</button><p class="lockline">${esc(proof(W.lock))}</p>`;
   }
+  if (S.startNav === 'in') {
+    return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">Navigate to Adventure</h3></div><div class="vicky-body">${startRouteLine()}<p class="headout-note">You're about to step into your first adventure, buckle up!</p></div><button class="btn primary" id="go" data-act="headGo">I'm at the start location</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  }
   return `<div class="grab"></div><div class="vicky-body"><div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b></div>${startRouteLine()}<img class="headout-art" src="assets/headout/before_you_head_out.png" alt=""><p><b>Step 1.</b> Grab some headphones and stay hydrated!</p><img class="headout-art" src="assets/headout/navigation_app.png" alt=""><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><div class="headout-nav"><b>Choose your Navigation App</b><p>We recommend <b>Google Maps</b> for Accuracy!</p>${maps}</div></div><button class="btn primary" id="go" data-act="headGo">${esc(proof('Continue'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickySquare(s, w, label, nameOf) {
@@ -465,7 +469,7 @@ function reset(keepSheet) {
   const way = defaultWay(s);
   const lens = lensFor(s, way);
   const len = usualFits(s) && lens.includes(usual().len) ? usual().len : lens.includes('written') || !lens.length ? 'written' : lens[0];
-  Object.assign(F, { way, len, k: 1, time: 40, remember: false, open: false, foldOff: false, tip: null, info: null, done: false, chapter: false, storyNext: '', sheet: keepSheet ?? (S.v !== 8 && !isVicky()), taps: S.v === 8 || isVicky() ? 0 : 1, step: 1, picked: false });
+  Object.assign(F, { way, len, k: 1, time: 40, remember: false, open: false, foldOff: false, tip: null, info: null, done: false, chapter: false, chapterMap: false, storyNext: '', sheet: keepSheet ?? (S.v !== 8 && !isVicky()), taps: S.v === 8 || isVicky() ? 0 : 1, step: 1, picked: false });
 }
 // A link can also open on a way, a length or an open sheet (&way= &len= &time= &open=1), for sharing one exact view.
 function fromLink() {
@@ -502,8 +506,11 @@ function page(s) {
       const routeLine = F.routeName || (F.way === 'route' || F.routePicked ? 'This route is selected' : '');
       return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.id)}.jpg" alt=""><div class="load-foot"><p class="load-mode"><span class="load-mode-mark" style="color:${COL[F.way]}">${ic(F.way)}</span><span>${esc(mode.name)}</span></p>${routeLine ? `<p>${esc(F.routeName ? routeLine : proof(routeLine))}</p>` : ''}<p class="load-units">${esc(proof(loadUnits(s)))}</p><p>${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
     }
+    if (F.chapterMap) {
+      return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="assets/unified-map.png" alt="Unified map"><button type="button" class="shot-hit" data-act="chapterMapBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button></div></div></div>`;
+    }
     if (F.chapter) {
-      return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:88%"></button></div></div></div>`;
+      return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:76%"></button><button type="button" class="chapter-map" data-act="openChapterMap" aria-label="Open Map"><svg viewBox="0 0 21 22" aria-hidden="true"><path d="M8.91362 5.57345C8.91362 6.13345 8.77788 6.64678 8.55163 7.20678C8.09914 8.32678 7.42041 9.35345 6.74168 10.3334C6.19869 11.0801 5.61046 11.8268 5.02222 12.5734C4.75073 12.9468 4.29824 12.9468 4.02675 12.5734C2.89553 11.2201 1.8548 9.86678 0.995073 8.28011C0.678331 7.67345 0.361589 7.06678 0.225843 6.41345C-0.000401609 5.48012 0.135345 4.59345 0.497336 3.70678C1.13082 2.30678 2.17154 1.42012 3.61951 1.09345C5.06747 0.766782 6.42494 1.14012 7.51091 2.16678C8.41589 3.10012 8.86838 4.22012 8.91362 5.57345ZM6.33444 5.62011C6.33444 4.59345 5.61046 3.66012 4.47924 3.61345C3.48376 3.61345 2.57878 4.40678 2.53353 5.57345C2.48829 6.60011 3.34801 7.53345 4.43399 7.53345C5.42946 7.58011 6.28919 6.78678 6.33444 5.62011Z" fill="#CCD2E3"/><path d="M1.94586 12.2003C2.30785 12.6203 2.62459 12.9936 2.94134 13.4136C3.75581 14.3936 5.11328 14.3936 5.92776 13.4136C6.87799 12.2936 7.78296 11.1269 8.55219 9.86693C8.73319 9.58693 8.86894 9.30693 9.00468 9.07359C9.04993 8.98026 9.14043 8.93359 9.23093 8.93359C11.0861 8.93359 12.9413 8.93359 14.7965 8.93359C15.1585 8.93359 15.3848 9.12026 15.4753 9.40026C15.5658 9.68026 15.43 9.96026 15.1585 10.1936C13.6201 11.3136 12.0816 12.3869 10.5431 13.5069C7.55672 15.6536 4.52505 17.8003 1.53862 19.9469C1.49337 19.9936 1.44812 20.0403 1.40287 20.0403C1.17663 20.1336 0.905136 20.1336 0.678892 19.9936C0.452648 19.8069 0.36215 19.5269 0.452648 19.2469C0.633643 18.2669 0.859888 17.3336 1.04088 16.3536C1.31238 15.0469 1.62912 13.6936 1.90061 12.3869C1.94586 12.3403 1.94586 12.2469 1.94586 12.2003Z" fill="#CCD2E3"/><path d="M9.90878 21.9999C7.60109 21.9999 5.24814 21.9999 2.94045 21.9999C2.53321 21.9999 2.26172 21.7199 2.26172 21.3465C2.26172 21.0665 2.39747 20.8799 2.57846 20.7399C3.84543 19.8532 5.06715 18.9665 6.33412 18.0332C7.0581 17.5198 7.78208 17.0065 8.46081 16.4932C8.77756 16.2598 9.0943 16.2132 9.45629 16.3998C12.0355 17.8465 14.6599 19.2465 17.2391 20.6465C17.5558 20.8332 17.6916 21.1132 17.6463 21.3932C17.5558 21.7199 17.3296 21.9065 16.9224 21.9065C14.5694 21.9999 12.2617 21.9999 9.90878 21.9999Z" fill="#CCD2E3"/><path d="M19.9989 19.6199C19.9989 20.0866 19.5464 20.4132 19.1844 20.2732C19.1392 20.2732 19.0487 20.2266 19.0034 20.1799C16.4695 18.7799 13.8903 17.3799 11.3563 15.9799C11.2659 15.9332 11.1754 15.8866 11.0849 15.8399C10.6776 15.5599 10.6324 15.0466 11.0396 14.7666C11.2658 14.5799 11.5373 14.3932 11.7636 14.2532C13.5283 12.9932 15.293 11.7332 17.103 10.4732C17.6007 10.1466 18.0532 10.3332 18.1889 10.8932C18.8224 13.7399 19.4106 16.5866 20.0441 19.4332C19.9536 19.5266 19.9536 19.5732 19.9989 19.6199Z" fill="#CCD2E3"/></svg></button></div></div></div>`;
     }
     return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${src}" alt="${esc(s.title)}">${hero}<button type="button" class="shot-hit" data-act="sheet" aria-label="${esc(label)}" style="left:${hit.l}%;top:${hit.t}%;width:${hit.w}%;height:${hit.h}%"></button>${tabs}</div></div></div>`;
   }
@@ -537,7 +544,7 @@ function render() {
   $('#phone').classList.toggle('look-app', appLook());
   const snackName = F.routeName || 'This route is selected';
   const snackMeta = [F.routeAway ? `${F.routeAway} to start` : '', F.routeTime || ''].filter(Boolean).join(' · ');
-  const snack = isVicky() && F.routeNote && F.chapter && !F.loading && !F.storyNext ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span><b>${esc(F.routeName ? snackName : proof(snackName))}</b>${snackMeta ? `<small>${esc(snackMeta)}</small>` : ''}</span></div>` : '';
+  const snack = isVicky() && F.routeNote && F.chapter && !F.chapterMap && !F.loading && !F.storyNext ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span><b>${esc(F.routeName ? snackName : proof(snackName))}</b>${snackMeta ? `<small>${esc(snackMeta)}</small>` : ''}</span></div>` : '';
   $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
   if (snack) clearTimeout(snackTimer);
   const sh = $('#sheet');
@@ -576,10 +583,12 @@ const acts = {
     const sc = $('.shot-scroll');
     if (sc) sc.scrollTop = v === 'episodes' || v === 'season' ? sc.scrollHeight : 0;
   },
-  chapterBack() { F.chapter = false; F.storyNext = ''; },
+  chapterBack() { F.chapter = false; F.chapterMap = false; F.storyNext = ''; },
+  openChapterMap() { F.chapterMap = true; F.chapter = true; F.sheet = false; },
+  chapterMapBack() { F.chapterMap = false; F.chapter = true; },
   chapterNext() {
     F.routeNote = false;
-    if (isVicky()) return;
+    if (isVicky()) { F.chapterMap = true; F.chapter = true; return; }
     F.chapter = false;
     if (S.summary === 'on') { F.done = true; return; }
     const s = story();
@@ -608,8 +617,9 @@ const acts = {
     if (v === 'modes') { F.chapter = false; F.loading = false; F.sheet = true; F.step = 1; F.headOut = false; return; }
     if (v === 'time') { F.chapter = false; F.loading = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; return; }
     if (v === 'start') { openStartPoint(); return; }
-    if (v === 'chapter') { F.sheet = false; F.loading = false; F.chapter = true; F.routeNote = false; return; }
-    if (v === 'snack') { F.sheet = false; F.loading = false; F.chapter = true; F.routeNote = true; F.routePicked = true; return; }
+    if (v === 'chapter') { F.sheet = false; F.loading = false; F.chapter = true; F.chapterMap = false; F.routeNote = false; return; }
+    if (v === 'map') { F.sheet = false; F.loading = false; F.chapter = true; F.chapterMap = true; F.storyNext = ''; return; }
+    if (v === 'snack') { F.sheet = false; F.loading = false; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
     if (v === 'load') { F.sheet = false; F.chapter = true; F.loading = true; F.routeNote = false; }
   },
   time(v) { F.time = Number(v); },
@@ -737,7 +747,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'timeLook', 'into', 'face', 'startLook', 'sheetLook', 'titleAlign'].includes(k)) {
+  if (['cards', 'size', 'timeLook', 'into', 'face', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
     if (k === 'cards') S.cardsPicked = true;
     render();
     return;

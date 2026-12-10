@@ -29,6 +29,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-view="time">Time</button>
           <button type="button" data-view="start">Start</button>
           <button type="button" data-view="chapter">Chapter</button>
+          <button type="button" data-view="map">Map</button>
           <button type="button" data-view="snack">Snack</button>
           <button type="button" data-view="load">Loading</button>
         </div>
@@ -104,6 +105,12 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="gh-pick is-1">
           <button type="button" id="startJump">Go to start</button>
         </div>
+        <p class="gh-sub">Navigate</p>
+        <div class="gh-pick" role="group" aria-label="Start navigation">
+          <button type="button" data-set="startNav" data-v="in">In app</button>
+          <button type="button" data-set="startNav" data-v="out">Outside</button>
+        </div>
+        <p class="gh-sub">Look</p>
         <div class="gh-pick" role="group" aria-label="Start point">
           <button type="button" data-set="startLook" data-v="a">Head out</button>
           <button type="button" data-set="startLook" data-v="b">Maps</button>
