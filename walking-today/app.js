@@ -54,7 +54,7 @@ const S = {
   orig: Q.get('orig') === 'a' ? 'a' : 'b',
   lengthStep: Q.get('lengthStep') === 'off' ? 'off' : 'on',
   summary: Q.get('summary') === 'on' ? 'on' : 'off',
-  explain: Q.get('explain') === 'off' ? 'off' : 'on',
+  explain: Q.get('explain') === 'on' ? 'on' : 'off',
   load: Q.get('load') === 'on' ? 'on' : 'off',
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 10 ? 'a' : 'd'),
   cardsPicked: Q.has('cards'),
