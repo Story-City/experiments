@@ -14,7 +14,7 @@ export const VERSIONS = [
   { n: 7, name: 'Compact', note: 'A three-way switch and a − / + length. Everything fits without scrolling.' },
   { n: 8, name: 'No sheet', note: 'Start is one tap. Your way shows as a line above the button; the sheet opens only from Change.' },
   { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. Time shows in the same 15-minute ranges as Find a Route. No story repeat, no Remember box: it opens on your last pick.' },
-  { n: 10, name: 'Victoria’s pass', note: 'Centred mode squares, then how much time you have today. Layout, size, and time display stay in the debug.' },
+  { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. Left alignment and square size are in the debug.' },
   { n: 11, name: 'Left aligned', note: 'The same sheet, with the title and line on the left. Layout, size, and time display stay in the debug.' },
   { n: 12, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
   { n: 13, name: 'Later pass', note: 'Left aligned, with the larger squares. Layout, size, and time display stay in the debug.' },
@@ -39,8 +39,9 @@ const proof = (t) => (isVicky() ? `[${t}]` : t);
 const USUAL = { way: 'door', len: 'written' };
 
 const Q = new URLSearchParams(location.search);
+const ASKED_V = Number(Q.get('v')) || MELISSA;
 const S = {
-  v: Math.min(LAST, Math.max(1, Number(Q.get('v')) || MELISSA)),
+  v: ASKED_V >= 10 ? 10 : Math.min(LAST, Math.max(1, ASKED_V)),
   story: byId[Q.get('story')] ? Q.get('story') : 'incident',
   place: Q.get('place') === 'rural' ? 'rural' : 'city',
   off: OFF_STYLES.includes(Q.get('off')) ? Q.get('off') : 'reason',
@@ -57,9 +58,9 @@ const S = {
   explain: Q.get('explain') === 'on' ? 'on' : 'off',
   headOut: Q.get('headOut') === 'on' ? 'on' : 'off',
   into: ['check', 'snack', 'load'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
-  cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 10 ? 'a' : 'd'),
+  cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 ? 'd' : 'a'),
   cardsPicked: Q.has('cards'),
-  size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (Number(Q.get('v')) === 13 ? 'c' : 'a'),
+  size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : 'a',
 };
 // The rail can try other names for the three lengths; every version reads them from W.lengths.
@@ -318,8 +319,7 @@ const bodies = {
   15(s) { return bodies[10](s); },
 };
 function vickyLayout() {
-  if (S.cards === 'a' || S.v === 10 && !S.cardsPicked) return 'squares';
-  return 'left';
+  return S.cards === 'd' ? 'left' : 'squares';
 }
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 function vickyHead(s) {
@@ -673,7 +673,7 @@ function rail() {
     sum.classList.toggle('is-on', on);
   }
   const V = VERSIONS[S.v - 1];
-  $('#vnote').innerHTML = `<b>V${V.n === 13 ? 12 : V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
+  $('#vnote').innerHTML = `<b>V${V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
   $('#truth').innerHTML = truth();
   $('#taps').textContent = F.done ? W.done.taps(F.taps) : `${F.taps} so far`;
 }
