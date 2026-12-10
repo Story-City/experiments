@@ -274,7 +274,8 @@ body.is-published-hue .kicker {
   -webkit-text-fill-color: transparent;
 }
 .gem-name { margin: 2px 0 0; font-size: 22px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
-.gem-line { margin: 0; color: rgba(255, 255, 255, 0.86); font-size: 16px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.gem-line { margin: 0; color: rgba(255, 255, 255, 0.86); font-size: 16px; font-weight: 700; line-height: 1.2; text-wrap: balance; transition: opacity 0.7s ease; }
+.gem-line.is-fade, .gem-photo.is-fade { opacity: 0; }
 .gem-who {
   margin: 2px 0 0;
   font-size: 13px;
@@ -283,7 +284,7 @@ body.is-published-hue .kicker {
   color: color-mix(in srgb, var(--accent) 92%, #fff);
 }
 .gem-who.is-yours { color: #d9c2ff; letter-spacing: 0; }
-.gem-photo { flex: none; width: 84px; height: 84px; border-radius: 14px; background: var(--raised) center / cover no-repeat; }
+.gem-photo { flex: none; width: 84px; height: 84px; border-radius: 14px; background: var(--raised) center / cover no-repeat; transition: opacity 0.7s ease; }
 .gem-actions { display: flex; align-items: center; gap: 8px; }
 .nav-btn {
   flex: 1;

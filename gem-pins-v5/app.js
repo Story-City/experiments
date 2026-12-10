@@ -181,6 +181,18 @@ function seedGems() {
     shared: true,
     liked: i % 5 === 0,
     photo: photo(i),
+    notes: i === 1
+      ? [
+          { line: g.line, photo: photo(i) },
+          { line: 'The heron is easiest to see from the lane.', photo: photo(i + 1) },
+          { line: 'Someone added a small fish under the wing.', photo: photo(i + 2) },
+        ]
+      : i === 8
+        ? [
+            { line: g.line, photo: photo(i) },
+            { line: 'The top shelf is mostly mysteries this week.', photo: photo(i + 1) },
+          ]
+        : [],
   }));
   const yours = mapFill === 'empty' ? [] : YOURS.map((g, i) => ({ ...g, mine: true, liked: false, photo: photo(i + 1) }));
   gems = [...others, ...yours].map((g) => ({ ...g, id: nextId++ }));
@@ -244,6 +256,7 @@ function closeCard() {
   openId = null;
   setCardMenuOpen(false);
   $('card').hidden = true;
+  stopEntryCycle();
   drawPins();
 }
 
@@ -266,26 +279,75 @@ function setRailPage(page) {
   }
 }
 
+const ENTRY_HOLD_MS = 6000;
+const ENTRY_FADE_MS = 700;
+let entryCycleTimer = 0;
+let entryCycleFade = 0;
+let entryCycleId = null;
+let entryCycleIndex = 0;
+
+function stopEntryCycle() {
+  clearTimeout(entryCycleTimer);
+  clearTimeout(entryCycleFade);
+  entryCycleTimer = 0;
+  entryCycleFade = 0;
+  entryCycleId = null;
+  $('cardLine')?.classList.remove('is-fade');
+  $('cardPhoto')?.classList.remove('is-fade');
+}
+
+function entryFaces(g) {
+  if (g.notes && g.notes.length) return g.notes;
+  return [{ line: g.line || '', photo: g.photo }];
+}
+
+function paintEntryFace(g, index) {
+  const faces = entryFaces(g);
+  const face = faces[index % faces.length];
+  $('cardLine').textContent = face.line || g.line || '';
+  $('cardLine').hidden = !$('cardLine').textContent;
+  $('cardPhoto').style.backgroundImage = `url(${face.photo || g.photo})`;
+}
+
+function startEntryCycle(g) {
+  const faces = entryFaces(g);
+  if (entryCycleId === g.id && faces.length > 1) return;
+  stopEntryCycle();
+  entryCycleId = g.id;
+  entryCycleIndex = 0;
+  paintEntryFace(g, 0);
+  if (faces.length < 2) return;
+  const step = () => {
+    if (openId !== g.id) return;
+    $('cardLine').classList.add('is-fade');
+    $('cardPhoto').classList.add('is-fade');
+    entryCycleFade = setTimeout(() => {
+      entryCycleIndex = (entryCycleIndex + 1) % entryFaces(g).length;
+      paintEntryFace(g, entryCycleIndex);
+      $('cardLine').classList.remove('is-fade');
+      $('cardPhoto').classList.remove('is-fade');
+      entryCycleTimer = setTimeout(step, ENTRY_HOLD_MS);
+    }, ENTRY_FADE_MS);
+  };
+  entryCycleTimer = setTimeout(step, ENTRY_HOLD_MS);
+}
+
 function paintCard() {
   const g = gemById(openId);
   if (!g) { $('card').hidden = true; return; }
   $('card').hidden = false;
   $('cardGem').innerHTML = gemImg(g.mine && !g.shared);
   $('cardPhoto').style.backgroundImage = `url(${g.photo})`;
+  startEntryCycle(g);
   const mins = minAway(g);
   const atThisGem = g.id === arrivedId;
   const here = atThisGem || arrivalPhase === 'here';
   const arriving = arrivalPhase === 'near' || here;
   $('cardAway').textContent = arriving ? COPY.arriveKicker : (mins < 1 ? COPY.rightHere : COPY.minAway(mins));
   $('cardName').textContent = g.name;
-  $('cardLine').textContent = arrivalPhase === 'near'
-    ? COPY.arriveWalk
-    : (here && g.ownEntry)
-      ? (g.line || '')
-      : here
-        ? COPY.arriveCollect
-        : (g.line || '');
-  $('cardLine').hidden = !arriving && !g.line;
+  // The line on the card is the gem description, not a status line.
+  $('cardLine').textContent = g.line || '';
+  $('cardLine').hidden = !g.line;
   $('cardWho').textContent = g.mine ? COPY.yours(g.shared) : COPY.by(g.by);
   $('cardWho').classList.toggle('is-yours', g.mine);
   paintLike(g);
@@ -300,7 +362,7 @@ function paintCard() {
   $('card').classList.toggle('is-here', here);
   $('addEntry').hidden = !here;
   $('addEntry').textContent = g.ownEntry ? COPY.updateEntry : COPY.addEntry;
-  $('likeBtn').hidden = here || !g.shared;
+  $('likeBtn').hidden = !g.shared;
   // The pencil is only before a note. After the note, the meatball takes its place.
   $('editBtn').hidden = here || !g.mine || !!g.ownEntry;
   if (menuWrap) menuWrap.hidden = false;
@@ -833,13 +895,12 @@ function saveForm(e) {
     }
     const g = gemById(editingId);
     if (g) {
-      g.line = note;
+      if (!g.notes) g.notes = [];
+      if (!g.notes.length && g.line) g.notes.push({ line: g.line, photo: g.photo });
+      g.notes.push({ line: note, photo: draftPhoto || g.photo });
       g.ownEntry = true;
       g.shared = draftShared;
-      if (draftPhoto) {
-        g.photo = draftPhoto;
-        g.entryPhoto = true;
-      }
+      if (draftPhoto) g.entryPhoto = true;
     }
     closeSheet();
     settleArrival();
