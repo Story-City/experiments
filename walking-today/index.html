@@ -22,66 +22,66 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   <aside class="gh-rail" id="rail" aria-label="Options">
     <section class="gh-block is-victoria" id="vickyTools" hidden>
       <h2 class="gh-title">Victoria’s debug</h2>
-      <p class="gh-note">These are the controls for your versions. Green marks them as yours.</p>
+      <p class="gh-group">Cards</p>
+      <div class="gh-pick" role="group" aria-label="Card layout">
+        <button type="button" data-set="cards" data-v="a">Squares</button>
+        <button type="button" data-set="cards" data-v="d">Left</button>
+      </div>
+      <div class="gh-pick is-3" role="group" aria-label="Square size">
+        <button type="button" data-set="size" data-v="a">Current</button>
+        <button type="button" data-set="size" data-v="b">Smaller</button>
+        <button type="button" data-set="size" data-v="c">Larger</button>
+      </div>
+      <div class="gh-pick is-3" role="group" aria-label="Card face">
+        <button type="button" data-set="face" data-v="a">Current</button>
+        <button type="button" data-set="face" data-v="b">Title</button>
+        <button type="button" data-set="face" data-v="c">Flip</button>
+      </div>
+      <p class="gh-group">Time</p>
+      <div class="gh-pick is-1" role="group" aria-label="Time display">
+        <button type="button" data-set="timeLook" data-v="a">Name, then time</button>
+        <button type="button" data-set="timeLook" data-v="c">Time, then name</button>
+        <button type="button" data-set="timeLook" data-v="b">Stacked</button>
+      </div>
+      <p class="gh-group">Sheet</p>
       <div class="tool-toggle">
-        <span>Start summary</span>
+        <span>Summary</span>
         <button type="button" class="switch" id="summarySwitch" role="switch" aria-checked="false" aria-label="Start summary">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="gh-note">Shows the start summary after the chapter. Off by default.</p>
       <div class="tool-toggle">
-        <span>Length step</span>
+        <span>Time step</span>
         <button type="button" class="switch is-on" id="lengthSwitch" role="switch" aria-checked="true" aria-label="Length step">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="gh-note">On shows how much time you have today. Next can skip it. Off goes straight on.</p>
       <div class="tool-toggle">
-        <span>Selected explanation</span>
+        <span>Explanation</span>
         <button type="button" class="switch" id="explainSwitch" role="switch" aria-checked="false" aria-label="Selected explanation">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="gh-note">Shows the chosen mode’s line under the squares. Off by default.</p>
       <div class="tool-toggle">
-        <span>Before you head out</span>
+        <span>Head out</span>
         <button type="button" class="switch" id="headSwitch" role="switch" aria-checked="false" aria-label="Before you head out">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="gh-note">Adds the app’s Before you head out sheet as the last step. Off by default.</p>
-      <p class="gh-note">Into the story. How the choice moves into the story.</p>
-      <div class="gh-pick is-1" role="group" aria-label="Into the story">
-        <button type="button" data-set="into" data-v="check">A · Melissa’s checking screen</button>
-        <button type="button" data-set="into" data-v="snack">B · Route selected snack</button>
-        <button type="button" data-set="into" data-v="load">C · Loading screen</button>
-      </div>
-      <p class="gh-note">Card layout. Squares keep the title centred. Left lines the title up on the left.</p>
-      <div class="gh-pick" role="group" aria-label="Card layout">
-        <button type="button" data-set="cards" data-v="a">A · Squares</button>
-        <button type="button" data-set="cards" data-v="d">D · Left</button>
-      </div>
-      <p class="gh-note">Square size. The same squares, with smaller or larger marks and type.</p>
-      <div class="gh-pick is-3" role="group" aria-label="Square size">
-        <button type="button" data-set="size" data-v="a">A · Current</button>
-        <button type="button" data-set="size" data-v="b">B · Smaller</button>
-        <button type="button" data-set="size" data-v="c">C · Larger</button>
-      </div>
-      <p class="gh-note">Time display. A uses the jam cards, with the name above the time.</p>
-      <div class="gh-pick is-1" role="group" aria-label="Time display">
-        <button type="button" data-set="timeLook" data-v="a">A · Name, then time</button>
-        <button type="button" data-set="timeLook" data-v="c">C · Time, then name</button>
-        <button type="button" data-set="timeLook" data-v="b">B · Stacked times</button>
+      <p class="gh-group">After start</p>
+      <div class="gh-pick is-3" role="group" aria-label="Into the story">
+        <button type="button" data-set="into" data-v="check">Check</button>
+        <button type="button" data-set="into" data-v="snack">Snack</button>
+        <button type="button" data-set="into" data-v="load">Loading</button>
       </div>
     </section>
     <section class="gh-block" data-sk-skip>
       <h2 class="gh-title">Version</h2>
       <div class="gh-pick is-3" role="group" aria-label="Version">
+        <button type="button" class="is-victoria" data-set="v" data-v="10">V10</button>
         <button type="button" data-set="v" data-v="1">V1</button><button type="button" data-set="v" data-v="2">V2</button><button type="button" data-set="v" data-v="3">V3</button>
         <button type="button" data-set="v" data-v="4">V4</button><button type="button" data-set="v" data-v="5">V5</button><button type="button" data-set="v" data-v="6">V6</button>
         <button type="button" data-set="v" data-v="7">V7</button><button type="button" data-set="v" data-v="8">V8</button><button type="button" data-set="v" data-v="9">V9</button>
-        <button type="button" class="is-victoria" data-set="v" data-v="10">V10</button>
       </div>
       <p class="vnote" id="vnote"></p>
     </section>

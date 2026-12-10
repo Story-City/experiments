@@ -332,14 +332,14 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   box-shadow: 0 0 18px color-mix(in srgb, var(--cat-fill, #00c2ff) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, transparent);
 }
 .vicky-rec {
-  position: absolute; top: 8px; left: 8px; z-index: 1;
-  display: inline-flex; align-items: center; gap: 4px;
-  max-width: calc(100% - 40px);
-  font-size: 11px; font-weight: 800; line-height: 1;
+  position: static;
+  display: block;
+  max-width: 100%;
+  font-size: 11px; font-weight: 800; line-height: 1.2;
   pointer-events: none;
 }
-.vicky-rec i { color: #ffc448; font-style: normal; font-size: 11px; }
 .vicky-rec span {
+  white-space: normal; overflow: visible; text-overflow: clip;
   color: transparent;
   background: linear-gradient(105deg, rgba(255, 255, 255, 0.72) 0%, #fff 28%, #ffe08a 48%, #8af0c8 58%, #fff 72%, rgba(255, 255, 255, 0.72) 100%);
   background-size: 220% auto;
@@ -379,10 +379,15 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .route-snack small { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.82); }
 #vickyTools.is-victoria { border: 1px solid #00CD9D; box-shadow: 0 0 16px rgba(0, 205, 157, .28); background: rgba(0, 205, 157, .08); }
 #vickyTools.is-victoria .gh-title { color: #00CD9D; }
-#vickyTools .switch[aria-checked="true"] { background: #00CD9D; }
-#vickyTools .gh-pick button[aria-pressed="true"] { background: #00CD9D; color: #0b0620; }
+.gh-group { margin: 10px 0 0; color: #00CD9D; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.vicky-grid.is-face-b .vicky-sq small, .vicky-grid.is-face-c .vicky-sq small { display: block; }
+.vicky-flip { position: relative; display: block; width: 100%; min-height: 120px; transform-style: preserve-3d; transition: transform 420ms ease; }
+.vicky-flip.is-flipped { transform: rotateY(180deg); }
+.vicky-front, .vicky-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; backface-visibility: hidden; }
+.vicky-back { position: absolute; inset: 0; transform: rotateY(180deg); padding: 12px; }
+.vicky-back small { color: rgba(255,255,255,.86); font-size: 13px; line-height: 1.3; text-align: center; }
 .gh-pick button.is-victoria { color: #00CD9D; }
-.gh-pick button.is-victoria[aria-pressed="true"] { background: #00CD9D; color: #0b0620; }
+.gh-pick button.is-victoria[aria-pressed="true"] { color: #00CD9D; }
 body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .load-art { width: 100%; height: 100%; object-fit: cover; display: block; }
 .load-foot {

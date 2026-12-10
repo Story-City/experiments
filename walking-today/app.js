@@ -62,6 +62,7 @@ const S = {
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : 'a',
+  face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
 };
 // The rail can try other names for the three lengths; every version reads them from W.lengths.
 function applyNames() { LENS.forEach((k, i) => { W.lengths[k].name = W.lengthSets[S.names][i]; }); }
@@ -340,7 +341,13 @@ function vickySquare(s, w, label, nameOf) {
   const info = `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
   const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
   if (!w.on) return `<div class="vicky-sq off" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>${info}</div>`;
-  return `<div class="vicky-sq ${F.picked && F.way === id ? 'is-on' : ''}${rec ? ' is-best' : ''}" style="--cat-fill:${COL[id]}">${rec ? `<span class="vicky-rec"><i aria-hidden="true">★</i><span>${esc(proof(W.tags.best))}</span></span>` : ''}<button type="button" class="vicky-pick" role="radio" aria-checked="${F.picked && F.way === id}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></button>${info}</div>`;
+  const on = F.picked && F.way === id;
+  const best = rec && S.face === 'a' ? `<span class="vicky-rec"><span>${esc(proof(W.tags.best))}</span></span>` : '';
+  const line = S.face === 'a' || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '';
+  const face = S.face === 'c'
+    ? `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`
+    : `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${best}${line}</span></button>`;
+  return `<div class="vicky-sq ${on ? 'is-on' : ''}${rec ? ' is-best' : ''} is-face-${S.face}" style="--cat-fill:${COL[id]}">${face}${info}</div>`;
 }
 function vickyModes(s) {
   const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
@@ -360,7 +367,7 @@ function vickyModes(s) {
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(nextLen ? 'Next' : ready && F.way === 'route' ? W.goRoute : W.go(s)))}</button>`;
-  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid is-${vickyLayout()} is-size-${S.size}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid is-${vickyLayout()} is-size-${S.size} is-face-${S.face}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
 }
 function vickyLength(s) {
   const way = F.way;
@@ -500,10 +507,7 @@ function render() {
   const snackMeta = [F.routeAway ? `${F.routeAway} to start` : '', F.routeTime || ''].filter(Boolean).join(' · ');
   const snack = isVicky() && F.routeNote && F.chapter && !F.loading && !F.storyNext ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span><b>${esc(F.routeName ? snackName : proof(snackName))}</b>${snackMeta ? `<small>${esc(snackMeta)}</small>` : ''}</span></div>` : '';
   $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
-  if (snack) {
-    clearTimeout(snackTimer);
-    snackTimer = setTimeout(() => { F.routeNote = false; render(); }, 4000);
-  }
+  if (snack) clearTimeout(snackTimer);
   const sh = $('#sheet');
   if (sh) { sh.style.animation = F.animate ? '' : 'none'; sh.scrollTop = keep; }
   const dk = $('.deck'), on = dk?.querySelector('.card.on');
@@ -542,6 +546,8 @@ const acts = {
   },
   chapterBack() { F.chapter = false; F.storyNext = ''; },
   chapterNext() {
+    F.routeNote = false;
+    if (isVicky()) return;
     F.chapter = false;
     if (S.summary === 'on') { F.done = true; return; }
     const s = story();
@@ -685,7 +691,11 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (k === 'cards') { S.cardsPicked = true; render(); return; }
+  if (['cards', 'size', 'timeLook', 'into', 'face'].includes(k)) {
+    if (k === 'cards') S.cardsPicked = true;
+    render();
+    return;
+  }
   reset();
   F.animate = true;
   render();
