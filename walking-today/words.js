@@ -7,7 +7,7 @@ export const W = {
   ways: {
     door: { name: 'Out the Door', line: 'Start where you’re standing. Ends wherever you stop.', meta: 'Steps mode', short: 'Outside' },
     route: { name: 'Follow a Route', line: 'Real stops near you, placed on a map.', meta: 'Path · a pin at a time', short: 'Route' },
-    tread: { name: 'Treadmill or Pad', line: 'Set your belt speed. We time each chapter to your pace.', meta: 'Indoor · pace', short: 'Treadmill' },
+    tread: { name: 'Treadmill', line: 'Set your belt speed. We time each chapter to your pace.', meta: 'Indoor · pace', short: 'Treadmill' },
     hunt: { name: 'Scavenger Hunt', line: 'Find things around you. A photo unlocks each chapter.', meta: 'Hunt mode', short: 'Hunt' },
     there: { name: 'Walk It There', line: 'Go to the real place and follow the stops.', meta: 'Path · the real route', short: 'There' },
   },
@@ -46,8 +46,8 @@ export const W = {
   mix: {
     // The first tile's name, by layout (rail: Ways on the sheet). B names the tiles after the map's modes (Pin / Path mode becomes Route).
     doorTile: { a: 'From Here', b: 'Walk', c: 'From Here' },
-    thereTile: (s) => `In ${s.city}`,
-    there: (s) => ({ name: `Walk It in ${s.city}`, line: `The real stops, where the story is set. The start is ${s.away} from you.` }),
+    thereTile: () => 'Original Route',
+    there: (s) => ({ name: 'Original Route', line: `The real stops in ${s.city}, where the story is set. The start is ${s.away} from you.` }),
     virtual: (s) => ({ name: 'Virtual Walk', line: `Walk anywhere and picture ${s.city}. The story plays as if you’re there.` }),
     unlock: 'How chapters unlock',
     unlockNames: { door: 'Steps', hunt: 'Hunt' },
