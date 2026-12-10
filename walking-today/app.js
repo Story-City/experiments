@@ -323,7 +323,8 @@ const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="non
 function vickyHead(s) {
   const two = S.lengthStep === 'on';
   const n = F.step === 2 ? 2 : 1;
-  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(W.kicker))}</h3>${two ? `<span class="vicky-count${n === 2 ? ' is-second' : ''}" role="group" aria-label="${n} of 2"><i class="vicky-step-line" aria-hidden="true"></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of 2"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of 2" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : ''}</div>`;
+  const title = n === 2 ? 'How much time do you have today?' : W.kicker;
+  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(title))}</h3>${two ? `<span class="vicky-count${n === 2 ? ' is-second' : ''}" role="group" aria-label="${n} of 2"><i class="vicky-step-line" aria-hidden="true"></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of 2"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of 2" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : ''}</div>`;
 }
 function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
@@ -364,9 +365,8 @@ function vickyLength(s) {
   };
   const times = S.timeLook === 'b'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
-    : `<div class="mixlen vicky-times is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`;
-  const chosen = mixWay(s, way);
-  return `${vickyHead(s)}<div class="vicky-body"><div class="detail mix" style="--wc:${COL[way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small></div>${times}</div><button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+    : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`;
+  return `${vickyHead(s)}<div class="vicky-body"><p class="vicky-time-note">${esc(proof('You don’t need to finish the whole story today. You can split it up and come back to finish it.'))}</p>${times}</div><button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
