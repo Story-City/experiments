@@ -274,9 +274,14 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .sheet.vicky { max-height: 92%; min-height: 78%; padding: 14px 18px 22px; background: #241b46; border-top-color: rgba(255,255,255,.12); }
 .sheet.vicky .btn.primary { background: linear-gradient(182deg, #0259a1, #009eff); }
 .sheet.vicky .detail.mix { background: #170c35; }
-.vicky-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 2px 0 10px; }
+.vicky-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 10px; }
 .vicky-top .ask { margin: 0; flex: 1; }
-.vicky-count { font: 700 11px/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); white-space: nowrap; }
+.vicky-count { position: relative; display: flex; align-items: center; justify-content: space-between; width: 36px; height: 14px; flex: none; }
+.vicky-count .vicky-step-line { position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; translate: 0 -50%; background: var(--line); border-radius: 2px; }
+.vicky-count.is-second .vicky-step-line { background: var(--lilac); }
+.vicky-count i:not(.vicky-step-line) { position: relative; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--line); background: #241b46; }
+.vicky-count i.is-done { background: var(--lilac); border-color: var(--lilac); }
+.vicky-count i.is-now { background: var(--starlight); border-color: var(--starlight); }
 .vicky-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 4px; }
 .vicky-sq {
   position: relative;

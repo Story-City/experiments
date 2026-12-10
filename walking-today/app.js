@@ -321,7 +321,7 @@ const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="non
 function vickyHead(s) {
   const two = S.lengthStep === 'on';
   const n = F.step === 2 ? 2 : 1;
-  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(W.kicker))}</h3>${two ? `<span class="vicky-count">${n} of 2</span>` : ''}</div>`;
+  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(W.kicker))}</h3>${two ? `<span class="vicky-count${n === 2 ? ' is-second' : ''}" role="img" aria-label="${n} of 2"><i class="vicky-step-line" aria-hidden="true"></i><i class="${n === 1 ? 'is-now' : 'is-done'}" aria-hidden="true"></i><i class="${n === 2 ? 'is-now' : ''}" aria-hidden="true"></i></span>` : ''}</div>`;
 }
 function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
