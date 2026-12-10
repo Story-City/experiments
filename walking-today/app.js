@@ -15,11 +15,11 @@ export const VERSIONS = [
   { n: 8, name: 'No sheet', note: 'Start is one tap. Your way shows as a line above the button; the sheet opens only from Change.' },
   { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. Time shows in the same 15-minute ranges as Find a Route. No story repeat, no Remember box: it opens on your last pick.' },
   { n: 10, name: 'Victoria', note: 'Same decisions as V9, simpler: faithful overview, bigger mode squares, then length only when the debug toggle is on.' },
-  { n: 11, name: 'Victoria rows', note: 'Same flow as Victoria, with each mode as a row so the explanation has more room.' },
+  { n: 11, name: 'Left squares', note: 'Same flow as Victoria, with the title and subtitle on the left.' },
   { n: 12, name: 'Victoria stack', note: 'Same flow as Victoria, with one large mode card per row.' },
   { n: 13, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
   { n: 14, name: 'Filled squares', note: 'Mode squares filled with the mode colour, title and subtitle on the left.' },
-  { n: 15, name: 'Side labels', note: 'Mode squares with the mark on the left and the title and subtitle beside it.' },
+  { n: 15, name: 'Mark squares', note: 'Left-aligned squares with the mark beside the title and subtitle.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
@@ -310,19 +310,17 @@ const bodies = {
 };
 function vickyLayout() {
   if (S.cardsPicked) {
-    if (S.cards === 'b') return 'rows';
+    if (S.cards === 'b' || S.cards === 'd') return 'left';
     if (S.cards === 'c') return 'stack';
-    if (S.cards === 'd') return 'left';
     if (S.cards === 'e') return 'fill';
-    if (S.cards === 'f') return 'side';
-    return 'squares';
+    if (S.cards === 'f') return 'mark';
+    return 'left';
   }
-  if (S.v === 11) return 'rows';
   if (S.v === 12) return 'stack';
-  if (S.v === 13) return 'left';
   if (S.v === 14) return 'fill';
-  if (S.v === 15) return 'side';
-  return S.cards === 'b' ? 'rows' : S.cards === 'c' ? 'stack' : 'squares';
+  if (S.v === 15) return 'mark';
+  if (S.v >= 10) return 'left';
+  return 'squares';
 }
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 function vickyHead(s) {
@@ -381,8 +379,7 @@ function vickyRoute(s) {
   const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v) });
   location.href = `../find-route/?${q}`;
 }
-function vickyStarted(s) {
-  if (s.episodes) { F.chapter = false; F.sheet = false; F.done = true; return; }
+function vickyStarted() {
   F.chapter = true; F.sheet = false; F.done = false;
 }
 // V4: how much of the story fits the time, with the walk as written
@@ -441,9 +438,9 @@ function done(s) {
     (S.v === 9 || isVicky()) && F.way ? `<li><b>${esc(D.length)}</b> · ${esc([rangeOf(L), mixSub(s, F.way, L)].filter(Boolean).join(', '))}</li>` : `<li><b>${esc(D.length)}</b> · ${esc(totalTxt(L))}${L.km[1] ? `, ${esc(subTxt(s, L))}` : ''}</li>`,
     L.legM ? `<li><b>${esc(D.walks)}</b> · ${s.legs} walks of about ${L.legM} m</li>` : '',
     fit && !fit.all ? `<li><b>${esc(D.next)}</b> · ${esc(fit.txt)}</li>` : '',
-    F.way === 'route' ? `<li><b>${esc(D.next)}</b> · ${esc(D.nextRoute)}</li>` : '',
+    F.way === 'route' && !F.routePicked ? `<li><b>${esc(D.next)}</b> · ${esc(D.nextRoute)}</li>` : '',
   ].join('');
-  return `<div class="done" id="done"><span class="tick">${ic('check')}</span><h2>${esc(D.title(s))}</h2><ul>${rows}</ul><div class="grow"></div><p class="lockline" id="tapsLine">${esc(D.taps(F.taps))}</p>${F.way === 'route' ? `<a class="btn ghost" href="../find-route/" target="_top">${esc(D.openRoute)}</a>` : ''}<button class="btn primary" data-act="again">${esc(D.again)}</button></div>`;
+  return `<div class="done" id="done"><span class="tick">${ic('check')}</span><h2>${esc(D.title(s))}</h2><ul>${rows}</ul><div class="grow"></div><p class="lockline" id="tapsLine">${esc(D.taps(F.taps))}</p>${F.way === 'route' && !F.routePicked ? `<a class="btn ghost" href="../find-route/" target="_top">${esc(D.openRoute)}</a>` : ''}<button class="btn primary" data-act="again">${esc(D.again)}</button></div>`;
 }
 function render() {
   const s = story();
@@ -618,7 +615,8 @@ if (Q.get('started') === '1' && isVicky()) {
   if (Q.get('way')) F.way = Q.get('way');
   if (lensFor(story(), F.way).includes(Q.get('len'))) F.len = Q.get('len');
   F.picked = true;
-  vickyStarted(story());
+  F.routePicked = F.way === 'route';
+  vickyStarted();
 }
 F.animate = true;
 render();
