@@ -410,14 +410,20 @@ function fromLink() {
 function page(s) {
   if (isVicky()) {
     const episode = !!s.episodes;
-    const src = episode ? 'now/overview-episode.png' : 'now/1.jpg';
-    const hit = episode ? { l: 8.3, t: 62.6, w: 76.9, h: 11.7 } : { l: 6.8, t: 59.4, w: 88.8, h: 14.4 };
+    const onMap = episode && F.heroMap;
+    const src = onMap ? 'now/overview-map.png' : episode ? 'now/overview-episode.png' : 'now/1.jpg';
+    const hit = onMap ? { l: 4.3, t: 68.1, w: 76.8, h: 6.4 } : episode ? { l: 8.3, t: 62.6, w: 76.9, h: 11.7 } : { l: 6.8, t: 59.4, w: 88.8, h: 14.4 };
     const label = episode ? 'Continue S1 E1' : 'Start Adventure';
-    const tabs = episode
+    const tabs = onMap
+      ? `<button type="button" class="shot-hit" data-act="shotTab" data-v="details" aria-label="Details" style="left:5%;top:81.4%;width:30%;height:6.2%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="episodes" aria-label="Episodes" style="left:35%;top:81.4%;width:30%;height:6.2%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="reviews" aria-label="Reviews" style="left:65%;top:81.4%;width:30%;height:6.2%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="season" aria-label="Season 1" style="left:4.3%;top:90.3%;width:21%;height:3.6%"></button>`
+      : episode
       ? `<button type="button" class="shot-hit" data-act="shotTab" data-v="details" aria-label="Details" style="left:5%;top:81%;width:30%;height:6.8%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="episodes" aria-label="Episodes" style="left:35%;top:81%;width:30%;height:6.8%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="reviews" aria-label="Reviews" style="left:65%;top:81%;width:30%;height:6.8%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="season" aria-label="Season 1" style="left:4.3%;top:90.2%;width:21%;height:4%"></button>`
       : `<button type="button" class="shot-hit" data-act="shotTab" data-v="details" aria-label="Details" style="left:5%;top:82%;width:46%;height:6.5%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="reviews" aria-label="Reviews" style="left:51%;top:82%;width:44%;height:6.5%"></button>`;
+    const hero = episode
+      ? `<button type="button" class="shot-hit" data-act="heroMap" aria-label="Previous" style="left:4%;top:45.5%;width:14%;height:8%"></button><button type="button" class="shot-hit" data-act="heroMap" aria-label="Next" style="left:82%;top:45.5%;width:14%;height:8%"></button>`
+      : '';
     if (F.chapter) return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="${esc(W.done.title(s))}" style="left:0;top:12%;width:100%;height:88%"></button></div></div></div>`;
-    return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${src}" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="sheet" aria-label="${esc(label)}" style="left:${hit.l}%;top:${hit.t}%;width:${hit.w}%;height:${hit.h}%"></button>${tabs}</div></div></div>`;
+    return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${src}" alt="${esc(s.title)}">${hero}<button type="button" class="shot-hit" data-act="sheet" aria-label="${esc(label)}" style="left:${hit.l}%;top:${hit.t}%;width:${hit.w}%;height:${hit.h}%"></button>${tabs}</div></div></div>`;
   }
   const L = lenOf(s, F.way);
   const none = S.v === 8 && !F.way && !s.sit;
@@ -477,6 +483,7 @@ const acts = {
     F.info = { title: m.name, text: [m.line, extra].filter(Boolean).join(' ') };
   },
   closeinfo() { F.info = null; },
+  heroMap() { F.heroMap = !F.heroMap; },
   shotTab(v) {
     F.overviewTab = v;
     const sc = $('.shot-scroll');
