@@ -16,10 +16,10 @@ export const VERSIONS = [
   { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. Time shows in the same 15-minute ranges as Find a Route. No story repeat, no Remember box: it opens on your last pick.' },
   { n: 10, name: 'Victoria', note: 'Same decisions as V9, simpler: faithful overview, bigger mode squares, then length only when the debug toggle is on.' },
   { n: 11, name: 'Left squares', note: 'Same flow as Victoria, with the title and subtitle on the left.' },
-  { n: 12, name: 'Victoria stack', note: 'Same flow as Victoria, with one large mode card per row.' },
+  { n: 12, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
   { n: 13, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
-  { n: 14, name: 'Filled squares', note: 'Mode squares filled with the mode colour, title and subtitle on the left.' },
-  { n: 15, name: 'Mark squares', note: 'Left-aligned squares with the mark beside the title and subtitle.' },
+  { n: 14, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
+  { n: 15, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
@@ -54,8 +54,10 @@ const S = {
   orig: Q.get('orig') === 'a' ? 'a' : 'b',
   lengthStep: Q.get('lengthStep') === 'off' ? 'off' : 'on',
   summary: Q.get('summary') === 'on' ? 'on' : 'off',
-  cards: ['a', 'b', 'c', 'd', 'e', 'f'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 11 ? 'b' : Number(Q.get('v')) === 12 ? 'c' : 'a'),
+  cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 10 ? 'a' : 'd'),
   cardsPicked: Q.has('cards'),
+  size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
+  timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : 'a',
 };
 // The rail can try other names for the three lengths; every version reads them from W.lengths.
 function applyNames() { LENS.forEach((k, i) => { W.lengths[k].name = W.lengthSets[S.names][i]; }); }
@@ -312,18 +314,8 @@ const bodies = {
   15(s) { return bodies[10](s); },
 };
 function vickyLayout() {
-  if (S.cardsPicked) {
-    if (S.cards === 'b' || S.cards === 'd') return 'left';
-    if (S.cards === 'c') return 'stack';
-    if (S.cards === 'e') return 'fill';
-    if (S.cards === 'f') return 'mark';
-    return 'left';
-  }
-  if (S.v === 12) return 'stack';
-  if (S.v === 14) return 'fill';
-  if (S.v === 15) return 'mark';
-  if (S.v >= 10) return 'left';
-  return 'squares';
+  if (S.cards === 'a' || S.v === 10 && !S.cardsPicked) return 'squares';
+  return 'left';
 }
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 function vickyHead(s) {
@@ -356,20 +348,22 @@ function vickyModes(s) {
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(ready && F.way === 'route' && !nextLen ? W.goRoute : W.go(s)))}</button>`;
-  return `${vickyHead(s)}<div class="vicky-grid is-${vickyLayout()}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${detail}${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}${!F.way && !s.sit ? nothing(s) : ''}`;
+  return `${vickyHead(s)}<div class="vicky-grid is-${vickyLayout()} is-size-${S.size}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${detail}${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}${!F.way && !s.sit ? nothing(s) : ''}`;
 }
 function vickyLength(s) {
   const way = F.way;
   const Ls = LENS.map((k) => lenOf(s, way, k));
   const live = Ls.filter((L) => !L.missing);
   const same = new Set(live.map(rangeOf)).size < live.length && live.every((L) => L.exact);
-  const bubbles = LENS.map((k, i) => {
+  const labelOf = (i) => {
     const L = Ls[i];
-    const mins = L.missing ? W.packMissing : same ? W.mix.stepsShort(n0(L.steps[0])) : rangeOf(L);
-    return `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${L.missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(mins))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`;
-  }).join('');
+    return L.missing ? W.packMissing : same ? W.mix.stepsShort(n0(L.steps[0])) : rangeOf(L);
+  };
+  const times = S.timeLook === 'b'
+    ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
+    : `<div class="mixlen vicky-times is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`;
   const chosen = mixWay(s, way);
-  return `${vickyHead(s)}<button type="button" class="back vicky-back" data-act="vstep" data-v="1" aria-label="${esc(W.page.back)}">${ic('back')}</button><div class="detail mix" style="--wc:${COL[way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small></div><div class="vicky-bubbles" role="group" aria-label="${esc(W.length)}">${bubbles}</div><button class="btn primary" id="go" data-act="go">${esc(proof(way === 'route' ? W.goRoute : W.go(s)))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  return `${vickyHead(s)}<button type="button" class="back vicky-back" data-act="vstep" data-v="1" aria-label="${esc(W.page.back)}">${ic('back')}</button><div class="detail mix" style="--wc:${COL[way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small></div>${times}<button class="btn primary" id="go" data-act="go">${esc(proof(way === 'route' ? W.goRoute : W.go(s)))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
