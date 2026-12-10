@@ -335,8 +335,8 @@ function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
   const m = nameOf(w.on ? id : w.id);
   const info = `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
-  if (!w.on) return `<div class="vicky-sq off" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(proof(label(w.id)))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>${info}</div>`;
-  return `<div class="vicky-sq ${F.picked && F.way === id ? 'is-on' : ''}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick" role="radio" aria-checked="${F.picked && F.way === id}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(proof(label(w.id)))}</b><small>${esc(proof(m.line))}</small></span></button>${info}</div>`;
+  if (!w.on) return `<div class="vicky-sq off" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>${info}</div>`;
+  return `<div class="vicky-sq ${F.picked && F.way === id ? 'is-on' : ''}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick" role="radio" aria-checked="${F.picked && F.way === id}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></button>${info}</div>`;
 }
 function vickyModes(s) {
   const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
@@ -352,7 +352,7 @@ function vickyModes(s) {
   const sw = inC && hunt && F.picked && (F.way === 'door' || F.way === 'hunt') ? `<div class="unlock" role="group" aria-label="${esc(W.mix.unlock)}">${[door, hunt].map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${F.way === w.id}">${ic(w.id)}${esc(W.mix.unlockNames[w.id])}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic('lock')}${esc(W.mix.unlockNames[w.id])}</button>`)).join('')}</div>` : '';
     const chosen = F.picked && F.way ? mixWay(s, F.way) : null;
   const extra = chosen ? mixSub(s, F.way, lenOf(s, F.way)) : '';
-  const detail = chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(proof(chosen.name))}</b><small>${esc(proof(chosen.line))}</small>${extra ? `<small>${esc(proof(extra))}</small>` : ''}</div>` : '';
+  const detail = chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small>${extra ? `<small>${esc(proof(extra))}</small>` : ''}</div>` : '';
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(ready && F.way === 'route' && !nextLen ? W.goRoute : W.go(s)))}</button>`;
@@ -369,7 +369,7 @@ function vickyLength(s) {
     return `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${L.missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(mins))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`;
   }).join('');
   const chosen = mixWay(s, way);
-  return `${vickyHead(s)}<button type="button" class="back vicky-back" data-act="vstep" data-v="1" aria-label="${esc(W.page.back)}">${ic('back')}</button><div class="detail mix" style="--wc:${COL[way]}"><b>${esc(proof(chosen.name))}</b><small>${esc(proof(chosen.line))}</small></div><div class="vicky-bubbles" role="group" aria-label="${esc(W.length)}">${bubbles}</div><button class="btn primary" id="go" data-act="go">${esc(proof(way === 'route' ? W.goRoute : W.go(s)))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  return `${vickyHead(s)}<button type="button" class="back vicky-back" data-act="vstep" data-v="1" aria-label="${esc(W.page.back)}">${ic('back')}</button><div class="detail mix" style="--wc:${COL[way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small></div><div class="vicky-bubbles" role="group" aria-label="${esc(W.length)}">${bubbles}</div><button class="btn primary" id="go" data-act="go">${esc(proof(way === 'route' ? W.goRoute : W.go(s)))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
@@ -492,7 +492,7 @@ const acts = {
     const m = mixWay(s, v);
     const w = waysOf(s).find((x) => x.id === v);
     const extra = w && !w.on ? W.off[w.why].more(s) : (W.ways[v] ? W.ways[v].meta : '');
-    F.info = { title: proof(m.name), text: proof([m.line, extra].filter(Boolean).join(' ')) };
+    F.info = { title: m.name, text: proof([m.line, extra].filter(Boolean).join(' ')) };
   },
   closeinfo() { F.info = null; },
   heroMap() { F.heroMap = !F.heroMap; },
