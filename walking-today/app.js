@@ -14,10 +14,10 @@ export const VERSIONS = [
   { n: 7, name: 'Compact', note: 'A three-way switch and a − / + length. Everything fits without scrolling.' },
   { n: 8, name: 'No sheet', note: 'Start is one tap. Your way shows as a line above the button; the sheet opens only from Change.' },
   { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. Time shows in the same 15-minute ranges as Find a Route. No story repeat, no Remember box: it opens on your last pick.' },
-  { n: 10, name: 'Squares', note: 'Victoria: centred mode squares, then how much time you have today.' },
-  { n: 11, name: 'Left', note: 'Victoria: the same squares, with the title and line on the left.' },
+  { n: 10, name: 'Victoria’s pass', note: 'Centred mode squares, then how much time you have today. Layout, size, and time display stay in the debug.' },
+  { n: 11, name: 'Left aligned', note: 'The same sheet, with the title and line on the left. Layout, size, and time display stay in the debug.' },
   { n: 12, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
-  { n: 13, name: 'Larger', note: 'Victoria: left squares at the larger size.' },
+  { n: 13, name: 'Later pass', note: 'Left aligned, with the larger squares. Layout, size, and time display stay in the debug.' },
   { n: 14, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
   { n: 15, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
 ];
@@ -673,7 +673,7 @@ function rail() {
     sum.classList.toggle('is-on', on);
   }
   const V = VERSIONS[S.v - 1];
-  $('#vnote').innerHTML = `<b>V${V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
+  $('#vnote').innerHTML = `<b>V${V.n === 13 ? 12 : V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
   $('#truth').innerHTML = truth();
   $('#taps').textContent = F.done ? W.done.taps(F.taps) : `${F.taps} so far`;
 }
