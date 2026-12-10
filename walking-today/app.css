@@ -345,6 +345,27 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   0% { background-position: 0% center; }
   100% { background-position: 220% center; }
 }
+.page.load-page { position: absolute; inset: 0; padding: 0; background: #170c35; overflow: hidden; }
+.load-art { width: 100%; height: 100%; object-fit: cover; display: block; }
+.load-foot {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 56px 24px 36px;
+  background: linear-gradient(180deg, transparent, rgba(23, 12, 53, .96) 42%);
+  display: grid; gap: 12px;
+}
+.load-foot p { color: #fff; font-size: 16px; font-weight: 700; text-align: center; }
+.load-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.load-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: #009eff; animation: loadFill 3.5s linear forwards; }
+@keyframes loadFill { to { width: 100%; } }
+.route-snack {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 14;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 16px 18px; border-radius: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff; font-size: 18px; font-weight: 700;
+}
+.route-snack-icon { display: grid; place-items: center; color: #41C7D8; }
+.route-snack-icon .ic { width: 22px; height: 22px; }
 .vicky-sq.is-on, .vicky-sq:focus-visible {
   border-color: color-mix(in srgb, var(--cat-fill, #00c2ff) 70%, #fff);
   background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #00c2ff) 34%, transparent), color-mix(in srgb, var(--cat-fill, #00c2ff) 14%, rgba(14, 10, 34, 0.75)));

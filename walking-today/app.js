@@ -55,6 +55,7 @@ const S = {
   lengthStep: Q.get('lengthStep') === 'off' ? 'off' : 'on',
   summary: Q.get('summary') === 'on' ? 'on' : 'off',
   explain: Q.get('explain') === 'off' ? 'off' : 'on',
+  load: Q.get('load') === 'on' ? 'on' : 'off',
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 10 ? 'a' : 'd'),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
@@ -378,8 +379,17 @@ function vickyRoute(s) {
   const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v) });
   location.href = `../find-route/?${q}`;
 }
+let loadTimer = 0;
+let snackTimer = 0;
 function vickyStarted() {
   F.chapter = true; F.sheet = false; F.done = false;
+  F.routeNote = F.way === 'route' || F.routePicked;
+  clearTimeout(loadTimer);
+  clearTimeout(snackTimer);
+  if (S.load === 'on') {
+    F.loading = true;
+    loadTimer = setTimeout(() => { F.loading = false; render(); }, 3500);
+  } else F.loading = false;
 }
 // V4: how much of the story fits the time, with the walk as written
 function fits(s, way) {
@@ -427,6 +437,7 @@ function page(s) {
     if (F.storyNext === 'route') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-near.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="routeCard" aria-label="Route" style="left:4%;top:70%;width:92%;height:24%"></button></div></div></div>`;
     if (F.storyNext === 'place') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-place.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="placeRoute" aria-label="Place This Adventure in Your City!" style="left:8%;top:88.5%;width:84%;height:6%"></button></div></div></div>`;
     if (F.storyNext === 'pin') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-pin.jpg" alt="${esc(s.title)}">${backHit}</div></div></div>`;
+    if (F.loading) return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.id)}.jpg" alt=""><div class="load-foot"><p>${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
     if (F.chapter) {
       return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:88%"></button></div></div></div>`;
     }
@@ -460,7 +471,12 @@ function render() {
   const keep = $('#sheet')?.scrollTop || 0;
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
   $('#phone').classList.toggle('look-app', appLook());
-  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
+  const snack = isVicky() && F.routeNote && F.chapter && !F.loading && !F.storyNext ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span>${esc(proof('This route is selected'))}</span></div>` : '';
+  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
+  if (snack) {
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(() => { F.routeNote = false; render(); }, 4000);
+  }
   const sh = $('#sheet');
   if (sh) { sh.style.animation = F.animate ? '' : 'none'; sh.scrollTop = keep; }
   const dk = $('.deck'), on = dk?.querySelector('.card.on');
@@ -614,6 +630,12 @@ function rail() {
     explain.setAttribute('aria-checked', String(on));
     explain.classList.toggle('is-on', on);
   }
+  const load = $('#loadSwitch');
+  if (load) {
+    const on = S.load === 'on';
+    load.setAttribute('aria-checked', String(on));
+    load.classList.toggle('is-on', on);
+  }
   const sum = $('#summarySwitch');
   if (sum) {
     const on = S.summary === 'on';
@@ -644,6 +666,14 @@ $('#rail').addEventListener('click', (e) => {
     S.explain = S.explain === 'on' ? 'off' : 'on';
     const u = new URL(location.href);
     u.searchParams.set('explain', S.explain);
+    history.replaceState(null, '', u.href);
+    render();
+    return;
+  }
+  if (e.target.closest('#loadSwitch')) {
+    S.load = S.load === 'on' ? 'off' : 'on';
+    const u = new URL(location.href);
+    u.searchParams.set('load', S.load);
     history.replaceState(null, '', u.href);
     render();
     return;
