@@ -93,6 +93,33 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
       </div>
       <div class="gh-set">
+        <p class="gh-group">Look</p>
+        <label class="accent-pick" title="Accent color (keeps gradients)">
+          <span>Accent</span>
+          <input type="color" id="accentColor" value="#009eff" aria-label="Accent color">
+          <input type="range" id="accentAlpha" min="40" max="100" value="100" aria-label="Accent opacity">
+        </label>
+        <label class="accent-pick" title="Secondary radial wash colour + strength">
+          <span>Radial</span>
+          <input type="color" id="radialColor" value="#b36bff" aria-label="Button radial color">
+          <input type="range" id="radialAmount" min="0" max="100" value="55" aria-label="Radial amount">
+        </label>
+        <label class="accent-pick" title="How impactful the secondary radial wash is">
+          <span>Radial impact</span>
+          <input type="range" id="radialImpact" min="0" max="100" value="60" aria-label="Radial impact">
+        </label>
+        <label class="accent-pick" title="Corner radius on pills and action buttons">
+          <span>Button radius</span>
+          <input type="range" id="btnRadius" min="0" max="24" value="24" aria-label="Button corner radius">
+          <span class="tool-value" id="btnRadiusValue">pill</span>
+        </label>
+        <label class="accent-pick" title="Spacing scale inside the phone">
+          <span>Spacing</span>
+          <input type="range" id="spaceScale" min="70" max="140" value="100" aria-label="Spacing scale">
+          <span class="tool-value" id="spaceScaleValue">100%</span>
+        </label>
+      </div>
+      <div class="gh-set">
         <p class="gh-group">Time</p>
         <div class="gh-pick is-1" role="group" aria-label="Time display">
           <button type="button" data-set="timeLook" data-v="a">Name, then time</button>

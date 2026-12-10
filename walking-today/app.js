@@ -554,6 +554,7 @@ function render() {
   if (dk) dk.scrollLeft = hadDeck || !on ? deck : on.offsetLeft - dk.offsetLeft - (dk.clientWidth - on.offsetWidth) / 2;
   F.animate = false;
   rail();
+  publishLook();
 }
 function step(dir) {
   const ok = lensFor(story(), F.way);
@@ -704,6 +705,39 @@ function truth() {
   }
   return out.map(([c, t, x]) => `<li class="${c}"><b>${esc(t)}</b>${esc(x)}</li>`).join('');
 }
+function hexToRgb(hex) {
+  const h = String(hex || '').replace('#', '');
+  const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  return { r: parseInt(n.slice(0, 2), 16), g: parseInt(n.slice(2, 4), 16), b: parseInt(n.slice(4, 6), 16) };
+}
+function publishLook() {
+  const accentColor = $('#accentColor');
+  if (!accentColor) return;
+  const hex = accentColor.value || '#009eff';
+  const alpha = (Number($('#accentAlpha')?.value) || 100) / 100;
+  const { r, g, b } = hexToRgb(hex);
+  const deep = hex === '#009eff' ? '#0259a1' : `rgb(${Math.max(0, r - 40)}, ${Math.max(0, g - 50)}, ${Math.max(0, b - 20)})`;
+  const accent = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  const rad = hexToRgb($('#radialColor')?.value || '#b36bff');
+  const amount = (Number($('#radialAmount')?.value) || 55) / 100;
+  const impact = (Number($('#radialImpact')?.value) || 60) / 100;
+  const radAlpha = 0.35 * amount + 0.65 * amount * impact;
+  const spreadX = 140 + Math.round(120 * impact);
+  const spreadY = 55 + Math.round(35 * impact);
+  const fade = 58 + Math.round(22 * (1 - impact));
+  const radiusN = Number($('#btnRadius')?.value);
+  const radiusPill = !Number.isFinite(radiusN) || radiusN >= 24;
+  const radiusPx = radiusPill ? '999px' : `${Math.max(0, radiusN)}px`;
+  if ($('#btnRadiusValue')) $('#btnRadiusValue').textContent = radiusPill ? 'pill' : `${Math.max(0, radiusN)}`;
+  const spacePct = Number($('#spaceScale')?.value) || 100;
+  if ($('#spaceScaleValue')) $('#spaceScaleValue').textContent = `${spacePct}%`;
+  const root = document.documentElement.style;
+  root.setProperty('--accent', hex === '#009eff' && alpha === 1 ? '#009eff' : accent);
+  root.setProperty('--accent-deep', deep);
+  root.setProperty('--btn-radial-wash', `radial-gradient(ellipse ${spreadX}% ${spreadY}% at 50% 45%, rgba(${rad.r}, ${rad.g}, ${rad.b}, ${radAlpha}), transparent ${fade}%)`);
+  root.setProperty('--btn-radius', radiusPx);
+  root.setProperty('--space-scale', String(spacePct / 100));
+}
 function rail() {
   document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(String(S[b.dataset.set]) === b.dataset.v)));
   const tools = $('#vickyTools');
@@ -756,6 +790,9 @@ function setState(k, v) {
   F.animate = true;
   render();
 }
+$('#rail').addEventListener('input', (e) => {
+  if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale')) publishLook();
+});
 $('#rail').addEventListener('click', (e) => {
   if (e.target.closest('#headSwitch')) {
     S.headOut = S.headOut === 'on' ? 'off' : 'on';
