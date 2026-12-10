@@ -17,6 +17,9 @@ export const VERSIONS = [
   { n: 10, name: 'Victoria', note: 'Same decisions as V9, simpler: faithful overview, bigger mode squares, then length only when the debug toggle is on.' },
   { n: 11, name: 'Victoria rows', note: 'Same flow as Victoria, with each mode as a row so the explanation has more room.' },
   { n: 12, name: 'Victoria stack', note: 'Same flow as Victoria, with one large mode card per row.' },
+  { n: 13, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
+  { n: 14, name: 'Filled squares', note: 'Mode squares filled with the mode colour, title and subtitle on the left.' },
+  { n: 15, name: 'Side labels', note: 'Mode squares with the mark on the left and the title and subtitle beside it.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
@@ -48,7 +51,8 @@ const S = {
   look: Q.get('look') === 'brand' ? 'brand' : 'app',
   orig: Q.get('orig') === 'a' ? 'a' : 'b',
   lengthStep: Q.get('lengthStep') === 'off' ? 'off' : 'on',
-  cards: ['a', 'b', 'c'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 11 ? 'b' : Number(Q.get('v')) === 12 ? 'c' : 'a'),
+  cards: ['a', 'b', 'c', 'd', 'e', 'f'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 11 ? 'b' : Number(Q.get('v')) === 12 ? 'c' : 'a'),
+  cardsPicked: Q.has('cards'),
 };
 // The rail can try other names for the three lengths; every version reads them from W.lengths.
 function applyNames() { LENS.forEach((k, i) => { W.lengths[k].name = W.lengthSets[S.names][i]; }); }
@@ -300,7 +304,26 @@ const bodies = {
   },
   11(s) { return bodies[10](s); },
   12(s) { return bodies[10](s); },
+  13(s) { return bodies[10](s); },
+  14(s) { return bodies[10](s); },
+  15(s) { return bodies[10](s); },
 };
+function vickyLayout() {
+  if (S.cardsPicked) {
+    if (S.cards === 'b') return 'rows';
+    if (S.cards === 'c') return 'stack';
+    if (S.cards === 'd') return 'left';
+    if (S.cards === 'e') return 'fill';
+    if (S.cards === 'f') return 'side';
+    return 'squares';
+  }
+  if (S.v === 11) return 'rows';
+  if (S.v === 12) return 'stack';
+  if (S.v === 13) return 'left';
+  if (S.v === 14) return 'fill';
+  if (S.v === 15) return 'side';
+  return S.cards === 'b' ? 'rows' : S.cards === 'c' ? 'stack' : 'squares';
+}
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 function vickyHead(s) {
   const two = S.lengthStep === 'on';
@@ -311,8 +334,8 @@ function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
   const m = nameOf(w.on ? id : w.id);
   const info = `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
-  if (!w.on) return `<div class="vicky-sq off" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><b>${esc(label(w.id))}</b><small>${esc(S.off === 'tap' ? m.line : W.off[w.why].line(s))}</small></button>${info}</div>`;
-  return `<div class="vicky-sq ${F.picked && F.way === id ? 'is-on' : ''}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick" role="radio" aria-checked="${F.picked && F.way === id}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b><small>${esc(m.line)}</small></button>${info}</div>`;
+  if (!w.on) return `<div class="vicky-sq off" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(S.off === 'tap' ? m.line : W.off[w.why].line(s))}</small></span></button>${info}</div>`;
+  return `<div class="vicky-sq ${F.picked && F.way === id ? 'is-on' : ''}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick" role="radio" aria-checked="${F.picked && F.way === id}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(m.line)}</small></span></button>${info}</div>`;
 }
 function vickyModes(s) {
   const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
@@ -326,12 +349,13 @@ function vickyModes(s) {
   const folded = S.off === 'folded' && off.length ? `<button class="fold" data-act="foldOff" aria-expanded="${!!F.foldOff}">${ic('chev')}${esc(W.folded(off.length))}</button>` : '';
   const shown = S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on).map((w) => vickySquare(s, w, label, nameOf)).join('') : squares;
   const sw = inC && hunt && F.picked && (F.way === 'door' || F.way === 'hunt') ? `<div class="unlock" role="group" aria-label="${esc(W.mix.unlock)}">${[door, hunt].map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${F.way === w.id}">${ic(w.id)}${esc(W.mix.unlockNames[w.id])}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic('lock')}${esc(W.mix.unlockNames[w.id])}</button>`)).join('')}</div>` : '';
-  const chosen = F.picked && F.way ? mixWay(s, F.way) : null;
-  const detail = chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(chosen.name)}</b><small>${esc(chosen.line)}</small></div>` : '';
+    const chosen = F.picked && F.way ? mixWay(s, F.way) : null;
+  const extra = chosen ? mixSub(s, F.way, lenOf(s, F.way)) : '';
+  const detail = chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(chosen.name)}</b><small>${esc(chosen.line)}</small>${extra ? `<small>${esc(extra)}</small>` : ''}</div>` : '';
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(ready && F.way === 'route' && !nextLen ? W.goRoute : W.go(s))}</button>`;
-  return `${vickyHead(s)}<div class="vicky-grid is-${S.cards === 'b' ? 'rows' : S.cards === 'c' ? 'stack' : 'squares'}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${detail}${confirm}${lockline()}${!F.way && !s.sit ? nothing(s) : ''}`;
+  return `${vickyHead(s)}<div class="vicky-grid is-${vickyLayout()}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${detail}${confirm}${lockline()}${!F.way && !s.sit ? nothing(s) : ''}`;
 }
 function vickyLength(s) {
   const way = F.way;
@@ -343,7 +367,8 @@ function vickyLength(s) {
     const mins = L.missing ? W.packMissing : same ? W.mix.stepsShort(n0(L.steps[0])) : rangeOf(L);
     return `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${L.missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(mins)}</b><span>${esc(W.lengths[k].name)}</span></button>`;
   }).join('');
-  return `${vickyHead(s)}<div class="vicky-bubbles" role="group" aria-label="${esc(W.length)}">${bubbles}</div>${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
+  const chosen = mixWay(s, way);
+  return `${vickyHead(s)}<button type="button" class="back vicky-back" data-act="vstep" data-v="1" aria-label="${esc(W.page.back)}">${ic('back')}</button><div class="detail mix" style="--wc:${COL[way]}"><b>${esc(chosen.name)}</b><small>${esc(chosen.line)}</small></div><div class="vicky-bubbles" role="group" aria-label="${esc(W.length)}">${bubbles}</div>${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
 }
 function vickyAfterMode(s, chosen, again) {
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
@@ -387,7 +412,11 @@ function page(s) {
     const src = episode ? 'now/overview-episode.png' : 'now/1.jpg';
     const hit = episode ? { l: 8.3, t: 62.6, w: 76.9, h: 11.7 } : { l: 6.8, t: 59.4, w: 88.8, h: 14.4 };
     const label = episode ? 'Continue S1 E1' : 'Start Adventure';
-    return `<div class="page shot"><img class="shot-img" src="${src}" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="sheet" aria-label="${esc(label)}" style="left:${hit.l}%;top:${hit.t}%;width:${hit.w}%;height:${hit.h}%"></button></div>`;
+    const tabs = episode
+      ? `<button type="button" class="shot-hit" data-act="shotTab" data-v="details" aria-label="Details" style="left:5%;top:81%;width:30%;height:6.8%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="episodes" aria-label="Episodes" style="left:35%;top:81%;width:30%;height:6.8%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="reviews" aria-label="Reviews" style="left:65%;top:81%;width:30%;height:6.8%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="season" aria-label="Season 1" style="left:4.3%;top:90.2%;width:21%;height:4%"></button>`
+      : `<button type="button" class="shot-hit" data-act="shotTab" data-v="details" aria-label="Details" style="left:5%;top:82%;width:46%;height:6.5%"></button><button type="button" class="shot-hit" data-act="shotTab" data-v="reviews" aria-label="Reviews" style="left:51%;top:82%;width:44%;height:6.5%"></button>`;
+    if (F.chapter) return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="${esc(W.done.title(s))}" style="left:0;top:12%;width:100%;height:88%"></button></div></div></div>`;
+    return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${src}" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="sheet" aria-label="${esc(label)}" style="left:${hit.l}%;top:${hit.t}%;width:${hit.w}%;height:${hit.h}%"></button>${tabs}</div></div></div>`;
   }
   const L = lenOf(s, F.way);
   const none = S.v === 8 && !F.way && !s.sit;
@@ -447,6 +476,13 @@ const acts = {
     F.info = { title: m.name, text: [m.line, extra].filter(Boolean).join(' ') };
   },
   closeinfo() { F.info = null; },
+  shotTab(v) {
+    F.overviewTab = v;
+    const sc = $('.shot-scroll');
+    if (sc) sc.scrollTop = v === 'episodes' || v === 'season' ? sc.scrollHeight : 0;
+  },
+  chapterBack() { F.chapter = false; },
+  chapterNext() { F.chapter = false; F.done = true; },
   len(v) { F.len = v; },
   vstep(v) { const n = Number(v); if (n === 2 && !F.picked) return; F.step = n === 2 ? 2 : 1; F.sheet = true; },
   time(v) { F.time = Number(v); },
@@ -456,15 +492,16 @@ const acts = {
   foldOff() { F.foldOff = !F.foldOff; },
   remember() { F.remember = !F.remember; },
   tip(v) { const s = story(), w = waysOf(s).find((x) => x.id === v); F.tip = { title: `${(S.v === 9 || isVicky() ? mixWay(s, v) : W.ways[v]).name}: ${['rural', 'far'].includes(w.why) ? W.offTitleRural.toLowerCase() : W.offTitle.toLowerCase()}`, text: W.off[w.why].more(s) }; },
-  sheet() { F.sheet = true; F.animate = true; F.taps = 1; if (isVicky()) { F.step = 1; F.picked = false; } },
+  sheet() { F.chapter = false; F.sheet = true; F.animate = true; F.taps = 1; if (isVicky()) { F.step = 1; F.picked = false; } },
   change() { F.sheet = true; F.animate = true; },
   close() { F.sheet = false; if (S.v !== 8) F.taps = 0; },
   go() {
     if ((S.v === 9 || isVicky()) && F.way) lastPick = { way: F.way, len: F.len };
     if (isVicky() && F.way === 'route') { vickyRoute(story()); return; }
+    if (isVicky() && F.way && F.way !== 'route') { F.chapter = true; F.sheet = false; F.done = false; return; }
     F.done = true; F.sheet = false;
   },
-  again() { reset(); },
+  again() { F.chapter = false; reset(); },
 };
 $('#phone').addEventListener('click', (e) => {
   const had = F.tip;
@@ -552,7 +589,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (k === 'cards') { render(); return; }
+  if (k === 'cards') { S.cardsPicked = true; render(); return; }
   reset();
   F.animate = true;
   render();
