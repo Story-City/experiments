@@ -284,12 +284,16 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .sheet.vicky .lockline { flex: none; }
 .vicky-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 10px; }
 .vicky-top .ask { margin: 0; flex: 1; }
-.vicky-count { position: relative; display: flex; align-items: center; justify-content: space-between; width: 36px; height: 14px; flex: none; }
-.vicky-count .vicky-step-line { position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; translate: 0 -50%; background: var(--line); border-radius: 2px; }
-.vicky-count.is-second .vicky-step-line { background: var(--lilac); }
-.vicky-count button { position: relative; width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: #241b46; }
-.vicky-count button.is-done { background: var(--lilac); border-color: var(--lilac); }
-.vicky-count button.is-now { background: var(--starlight); border-color: var(--starlight); }
+.vicky-count { position: relative; display: flex; align-items: center; justify-content: space-between; width: 42px; height: 16px; flex: none; }
+.vicky-count.is-three { width: 58px; }
+.vicky-count .vicky-step-line { position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; translate: 0 -50%; background: #160d34; border: 1px solid #4e6caf; border-radius: 99px; overflow: hidden; }
+.vicky-count .vicky-step-fill { display: block; height: 100%; width: 0; background: #00CD9D; box-shadow: 0 0 8px rgba(0, 205, 157, .55); transition: width 280ms ease; }
+.vicky-count.is-second .vicky-step-fill { width: 100%; }
+.vicky-count.is-three.is-second .vicky-step-fill { width: 50%; }
+.vicky-count.is-third .vicky-step-fill { width: 100%; }
+.vicky-count button { position: relative; width: 12px; height: 12px; padding: 0; border-radius: 50%; border: 1px solid #4e6caf; background: #160d34; }
+.vicky-count button.is-done { border-color: transparent; background: linear-gradient(160deg, rgba(239, 110, 110, 0.25), rgba(22, 13, 52, 0) 45%, rgba(0, 205, 157, 0.49)), #00CD9D; box-shadow: 0 0 8px rgba(0, 205, 157, .4); }
+.vicky-count button.is-now { border-color: transparent; background: linear-gradient(160deg, rgba(239, 110, 110, 0.25), rgba(22, 13, 52, 0) 45%, rgba(0, 205, 157, 0.49)), #00CD9D; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 12px rgba(0, 205, 157, .7); }
 .vicky-count button:disabled { opacity: .45; }
 .vicky-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 4px; }
 .vicky-sq {
@@ -349,13 +353,43 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   0% { background-position: 0% center; }
   100% { background-position: 220% center; }
 }
+.page.load-check { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 40px; background: var(--midnight); }
+.load-check p { margin: 18px 0 0; font: 500 22px/1.2 var(--f-head); color: var(--starlight); }
+.spinner { width: 44px; height: 44px; margin: 0 auto; border-radius: 999px; border: 3px solid var(--line); border-top-color: var(--glow); animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .page.load-page { position: absolute; inset: 0; padding: 0; background: #170c35; overflow: hidden; }
+.load-mode { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.load-mode-mark { display: grid; place-items: center; }
+.load-mode-mark .ic { width: 22px; height: 22px; }
+.load-units { font-size: 14px; font-weight: 700; color: rgba(255,255,255,.82); }
+.headout-card { position: relative; background: #241b46; border-radius: 16px; padding: 8px 12px 10px; margin-top: 16px; }
+.headout-head { display: flex; align-items: flex-start; min-height: 28px; margin-bottom: 8px; }
+.headout-head b { font-family: 'Darker Grotesque', var(--f-body); font-size: 24px; font-weight: 600; color: #fff; }
+.headout-elf { position: absolute; right: -8px; top: -36px; width: 78px; height: 78px; object-fit: contain; }
+.headout-art { width: 100%; height: 56px; object-fit: contain; display: block; }
+.headout-card p { margin: 4px 0 6px; text-align: center; font-family: 'Darker Grotesque', var(--f-body); font-size: 16px; font-weight: 600; color: #fff; }
+.headout-card p b { font-weight: 800; }
+.headout-nav { margin-top: 8px; background: #241b46; border-radius: 16px 16px 0 0; padding: 8px 12px 6px; text-align: center; }
+.headout-nav b { display: block; font-size: 20px; color: #fff; }
+.headout-nav p { margin-top: 6px; font-size: 16px; color: #fff; }
+.headout-apps { display: flex; justify-content: space-around; margin-top: 8px; }
+.headout-apps button { border: 0; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800; }
+.headout-apps img { width: 40px; height: 40px; object-fit: contain; }
+.route-snack span { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.route-snack small { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.82); }
+#vickyTools.is-victoria { border: 1px solid #00CD9D; box-shadow: 0 0 16px rgba(0, 205, 157, .28); background: rgba(0, 205, 157, .08); }
+#vickyTools.is-victoria .gh-title { color: #00CD9D; }
+#vickyTools .switch[aria-checked="true"] { background: #00CD9D; }
+#vickyTools .gh-pick button[aria-pressed="true"] { background: #00CD9D; color: #0b0620; }
+.gh-pick button.is-victoria { color: #00CD9D; }
+.gh-pick button.is-victoria[aria-pressed="true"] { background: #00CD9D; color: #0b0620; }
+body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .load-art { width: 100%; height: 100%; object-fit: cover; display: block; }
 .load-foot {
   position: absolute; left: 0; right: 0; bottom: 0;
-  padding: 56px 24px 36px;
-  background: linear-gradient(180deg, transparent, rgba(23, 12, 53, .96) 42%);
-  display: grid; gap: 12px;
+  padding: 88px 24px 36px;
+  background: linear-gradient(180deg, transparent 0%, rgba(23, 12, 53, .72) 28%, rgba(23, 12, 53, .96) 62%);
+  display: grid; gap: 10px;
 }
 .load-foot p { color: #fff; font-size: 16px; font-weight: 700; text-align: center; }
 .load-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .16); overflow: hidden; }

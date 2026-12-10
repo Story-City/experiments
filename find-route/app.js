@@ -1585,7 +1585,7 @@ $('cards').addEventListener('click', (e) => {
     if (picked) tellParent('use', { route: { id: picked.id, name: cardEl.querySelector('.mark')?.textContent || picked.id, away: picked.away, time: walkLabel(picked.time) } });
     const fromWalk = new URLSearchParams(location.search);
     if (fromWalk.get('from') === 'walking-today') {
-      const back = new URLSearchParams({ v: fromWalk.get('v') || '13', story: fromWalk.get('story') || 'incident', started: '1', way: 'route', len: fromWalk.get('len') || 'written' });
+      const back = new URLSearchParams({ v: fromWalk.get('v') || '13', story: fromWalk.get('story') || 'incident', started: '1', way: 'route', len: fromWalk.get('len') || 'written', route: cardEl.querySelector('.mark')?.textContent || picked?.id || '', away: picked?.away || '', rtime: picked ? walkLabel(picked.time) : '' });
       location.href = `../walking-today/?${back}`;
     }
     return;

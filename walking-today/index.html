@@ -20,44 +20,42 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <div class="gh-workspace">
   <div class="phonewrap"><div class="phone" id="phone"></div></div>
   <aside class="gh-rail" id="rail" aria-label="Options">
-    <section class="gh-block" data-sk-skip>
-      <h2 class="gh-title">Version</h2>
-      <div class="gh-pick is-3" role="group" aria-label="Version">
-        <button type="button" data-set="v" data-v="1">V1</button><button type="button" data-set="v" data-v="2">V2</button><button type="button" data-set="v" data-v="3">V3</button>
-        <button type="button" data-set="v" data-v="4">V4</button><button type="button" data-set="v" data-v="5">V5</button><button type="button" data-set="v" data-v="6">V6</button>
-        <button type="button" data-set="v" data-v="7">V7</button><button type="button" data-set="v" data-v="8">V8</button><button type="button" data-set="v" data-v="9">V9</button>
-        <button type="button" data-set="v" data-v="10">Victoria</button>
-        <button type="button" data-set="v" data-v="11">Left</button>
-        <button type="button" data-set="v" data-v="13">Left</button>
-      </div>
-      <p class="vnote" id="vnote"></p>
-    </section>
-    <section class="gh-block" id="vickyTools" hidden>
-      <h2 class="gh-title">Debug</h2>
-      <p class="gh-note">Length is optional. On shows the time choices after a mode is picked. Next stays available, so the step can be skipped. Off goes straight on.</p>
+    <section class="gh-block is-victoria" id="vickyTools" hidden>
+      <h2 class="gh-title">Victoria’s debug</h2>
+      <p class="gh-note">These are the controls for your versions. Green marks them as yours.</p>
       <div class="tool-toggle">
         <span>Start summary</span>
         <button type="button" class="switch" id="summarySwitch" role="switch" aria-checked="false" aria-label="Start summary">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
+      <p class="gh-note">Shows the start summary after the chapter. Off by default.</p>
       <div class="tool-toggle">
         <span>Length step</span>
         <button type="button" class="switch is-on" id="lengthSwitch" role="switch" aria-checked="true" aria-label="Length step">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
       </div>
-      <div class="tool-toggle">
-        <span>Loading screen</span>
-        <button type="button" class="switch" id="loadSwitch" role="switch" aria-checked="false" aria-label="Loading screen">
-          <span class="switch-knob" aria-hidden="true"></span>
-        </button>
-      </div>
+      <p class="gh-note">On shows how much time you have today. Next can skip it. Off goes straight on.</p>
       <div class="tool-toggle">
         <span>Selected explanation</span>
         <button type="button" class="switch" id="explainSwitch" role="switch" aria-checked="false" aria-label="Selected explanation">
           <span class="switch-knob" aria-hidden="true"></span>
         </button>
+      </div>
+      <p class="gh-note">Shows the chosen mode’s line under the squares. Off by default.</p>
+      <div class="tool-toggle">
+        <span>Before you head out</span>
+        <button type="button" class="switch" id="headSwitch" role="switch" aria-checked="false" aria-label="Before you head out">
+          <span class="switch-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="gh-note">Adds the app’s Before you head out sheet as the last step. Off by default.</p>
+      <p class="gh-note">Into the story. How the choice moves into the story.</p>
+      <div class="gh-pick is-1" role="group" aria-label="Into the story">
+        <button type="button" data-set="into" data-v="check">A · Melissa’s checking screen</button>
+        <button type="button" data-set="into" data-v="snack">B · Route selected snack</button>
+        <button type="button" data-set="into" data-v="load">C · Loading screen</button>
       </div>
       <p class="gh-note">Card layout. Squares keep the title centred. Left lines the title up on the left.</p>
       <div class="gh-pick" role="group" aria-label="Card layout">
@@ -70,12 +68,24 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" data-set="size" data-v="b">B · Smaller</button>
         <button type="button" data-set="size" data-v="c">C · Larger</button>
       </div>
-      <p class="gh-note">Time display. A is the first layout: three lengths across, with the name above the time.</p>
+      <p class="gh-note">Time display. A uses the jam cards, with the name above the time.</p>
       <div class="gh-pick is-1" role="group" aria-label="Time display">
         <button type="button" data-set="timeLook" data-v="a">A · Name, then time</button>
         <button type="button" data-set="timeLook" data-v="c">C · Time, then name</button>
         <button type="button" data-set="timeLook" data-v="b">B · Stacked times</button>
       </div>
+    </section>
+    <section class="gh-block" data-sk-skip>
+      <h2 class="gh-title">Version</h2>
+      <div class="gh-pick is-3" role="group" aria-label="Version">
+        <button type="button" data-set="v" data-v="1">V1</button><button type="button" data-set="v" data-v="2">V2</button><button type="button" data-set="v" data-v="3">V3</button>
+        <button type="button" data-set="v" data-v="4">V4</button><button type="button" data-set="v" data-v="5">V5</button><button type="button" data-set="v" data-v="6">V6</button>
+        <button type="button" data-set="v" data-v="7">V7</button><button type="button" data-set="v" data-v="8">V8</button><button type="button" data-set="v" data-v="9">V9</button>
+        <button type="button" class="is-victoria" data-set="v" data-v="10">Squares</button>
+        <button type="button" class="is-victoria" data-set="v" data-v="11">Left</button>
+        <button type="button" class="is-victoria" data-set="v" data-v="13">Larger</button>
+      </div>
+      <p class="vnote" id="vnote"></p>
     </section>
     <section class="gh-block">
       <h2 class="gh-title">Story</h2>
@@ -93,14 +103,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" data-set="spots" data-v="yes">Things to find</button><button type="button" data-set="spots" data-v="no">Nothing to find</button>
       </div>
     </section>
-    <section class="gh-block">
+    <section class="gh-block" data-melissa>
       <h2 class="gh-title">Look</h2>
       <p class="gh-note">V9 only. A is the app as it ships today: Darker Grotesque, its night colours, the blue button and the map’s mode colours. B is the brand refresh (Erode and Karla).</p>
       <div class="gh-pick" role="group" aria-label="Look">
         <button type="button" data-set="look" data-v="app">A · App today</button><button type="button" data-set="look" data-v="brand">B · Brand refresh</button>
       </div>
     </section>
-    <section class="gh-block">
+    <section class="gh-block" data-melissa>
       <h2 class="gh-title">Ways on the sheet</h2>
       <p class="gh-note">V9 only. Which choices the sheet offers. B is the map’s own switch (Walk, Route, Hunt) plus Treadmill.</p>
       <div class="gh-pick is-1" role="group" aria-label="Ways on the sheet">
@@ -118,7 +128,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" data-set="orig" data-v="b">B · Original · Local</button>
       </div>
     </section>
-    <section class="gh-block">
+    <section class="gh-block" data-melissa>
       <h2 class="gh-title">Length names</h2>
       <p class="gh-note">What the three lengths are called. Only the walking changes, so the names are about the walk.</p>
       <div class="gh-pick is-1" role="group" aria-label="Length names">
@@ -127,7 +137,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" data-set="names" data-v="c">C · Stroll · Wander · Trek</button>
       </div>
     </section>
-    <section class="gh-block">
+    <section class="gh-block" data-melissa>
       <h2 class="gh-title">You</h2>
       <div class="gh-pick" role="group" aria-label="Where you are">
         <button type="button" data-set="place" data-v="city">In a city</button><button type="button" data-set="place" data-v="rural">Out of town</button>
@@ -140,7 +150,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" data-set="near" data-v="near">Near the place</button><button type="button" data-set="near" data-v="far">Far from it</button>
       </div>
     </section>
-    <section class="gh-block">
+    <section class="gh-block" data-melissa>
       <h2 class="gh-title">Ways that don’t fit</h2>
       <p class="gh-note">How the sheet shows a way this story or place rules out.</p>
       <div class="gh-pick" role="group" aria-label="Ways that don’t fit">
@@ -148,7 +158,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" data-set="off" data-v="folded">Folded away</button><button type="button" data-set="off" data-v="hidden">Hidden</button>
       </div>
     </section>
-    <section class="gh-block" data-sk-skip>
+    <section class="gh-block" data-sk-skip data-melissa>
       <h2 class="gh-title">What’s real</h2>
       <p class="gh-note">What the app and route engine do today for what’s on the phone. Taps to start: <span class="taps" id="taps"></span></p>
       <ul class="truth" id="truth"></ul>
@@ -167,9 +177,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   {"id": "v7", "label": "V7", "note": "Compact: a three-way switch and a − / + length, no scrolling.", "url": "?v=7"},
   {"id": "v8", "label": "V8", "note": "No sheet: Start is one tap, your way shows above the button.", "url": "?v=8"},
   {"id": "v9", "label": "V9", "note": "Melissa’s mix (Dec 9 review): way tiles, details below, one time range, three lengths. In the app’s look; Look in the panel switches to the brand refresh. Try A, B, C for which ways show.", "url": "?v=9"},
-  {"id": "v10", "label": "Victoria", "note": "Victoria’s pass on V9: faithful story overview, bigger mode squares, optional length step.", "url": "?v=10"},
-  {"id": "v11", "label": "Left", "note": "Victoria’s flow with the title and subtitle on the left.", "url": "?v=11"},
-  {"id": "v13", "label": "Left", "note": "Mode squares with the title and subtitle on the left.", "url": "?v=13"}
+  {"id": "v10", "label": "Squares", "note": "Victoria: centred mode squares, then the time step.", "url": "?v=10"},
+  {"id": "v11", "label": "Left", "note": "Victoria: the same squares, with the title and line on the left.", "url": "?v=11"},
+  {"id": "v13", "label": "Larger", "note": "Victoria: left squares at the larger size.", "url": "?v=13"}
 ], "defaultId": "v9"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
