@@ -41,6 +41,7 @@ const S = {
   spots: Q.get('spots') === 'no' ? 'no' : 'yes',
   near: Q.get('near') === 'far' ? 'far' : 'near',
   look: Q.get('look') === 'brand' ? 'brand' : 'app',
+  orig: Q.get('orig') === 'a' ? 'a' : 'b',
 };
 // The rail can try other names for the three lengths; every version reads them from W.lengths.
 function applyNames() { LENS.forEach((k, i) => { W.lengths[k].name = W.lengthSets[S.names][i]; }); }
@@ -274,7 +275,8 @@ const bodies = {
     // layout C folds Hunt into the From Here tile, as a Steps | Hunt switch under it
     const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
     const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
-    const label = (id) => (id === 'door' ? W.mix.doorTile[S.ways] : id === 'there' && s.city ? W.mix.thereTile(s) : W.ways[id].short);
+    const pt = s.city ? W.mix.placeTiles[S.orig] : {};
+    const label = (id) => (id === 'door' ? pt.door || W.mix.doorTile[S.ways] : id === 'there' && s.city ? pt.there : W.ways[id].short);
     const picked = (id) => way === id || (inC && id === 'door' && way === 'hunt');
     const tiles = `<div class="tiles" role="radiogroup" aria-label="${esc(W.kicker)}" style="--n:${Math.max(3, tilesOf.length)}">${tilesOf.map((w) => (w.on ? `<button class="tile" role="radio" aria-checked="${picked(w.id)}" style="--wc:${COL[picked(w.id) ? way : w.id]}" data-act="way" data-v="${w.to || w.id}">${ic(w.id)}<b>${esc(label(w.id))}</b></button>` : `<button class="tile off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(S.off === 'tap' ? w.id : 'lock')}<b>${esc(label(w.id))}</b></button>`)).join('')}</div>`;
     const sw = inC && hunt && (way === 'door' || way === 'hunt') ? `<div class="unlock" role="group" aria-label="${esc(W.mix.unlock)}">${[door, hunt].map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${way === w.id}">${ic(w.id)}${esc(W.mix.unlockNames[w.id])}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic('lock')}${esc(W.mix.unlockNames[w.id])}</button>`)).join('')}</div>` : '';
