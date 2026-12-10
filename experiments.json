@@ -26,6 +26,10 @@
       {
         "label": "Ways & stories",
         "path": "walking-today/ways.html"
+      },
+      {
+        "label": "Victoria",
+        "path": "walking-today/?v=10"
       }
     ]
   },

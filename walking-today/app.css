@@ -262,3 +262,51 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .phone.look-app .done { background: var(--midnight); }
 .phone.look-app .done h2 { font: 800 32px/1.02 var(--f-head); }
 .phone.look-app .done li { font-size: 17px; line-height: 1.2; }
+
+/* V10 Victoria: faithful overview, gem-style mode squares, optional length bubbles */
+.page.shot { padding: 0; background: #000; }
+.page.shot .shot-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+.page.shot .shot-hit { position: absolute; border: 0; padding: 0; background: transparent; }
+.vicky-steps { display: flex; gap: 6px; margin: 8px 0 4px; }
+.vicky-steps button { min-width: 36px; min-height: 32px; border-radius: 99px; border: 1px solid var(--line); background: var(--midnight); color: var(--mist); font: 700 13px/1 var(--f-body); }
+.vicky-steps button[aria-selected="true"] { border-color: var(--glow); color: var(--starlight); background: rgba(179,107,255,.2); }
+.vicky-steps button:disabled { opacity: .4; }
+.vicky-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 6px; }
+.vicky-sq {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px;
+  min-height: 148px; padding: 14px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--cat-fill, #00c2ff) 28%, rgba(255, 255, 255, 0.12));
+  border-radius: 14px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #00c2ff) 22%, transparent), color-mix(in srgb, var(--cat-fill, #00c2ff) 8%, rgba(14, 10, 34, 0.72)));
+  color: #fff; text-align: center;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, transparent);
+}
+.vicky-sq:active { transform: scale(0.96); }
+.vicky-sq.is-on, .vicky-sq:focus-visible {
+  border-color: color-mix(in srgb, var(--cat-fill, #00c2ff) 70%, #fff);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #00c2ff) 34%, transparent), color-mix(in srgb, var(--cat-fill, #00c2ff) 14%, rgba(14, 10, 34, 0.75)));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--cat-fill, #00c2ff) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, transparent);
+}
+.vicky-sq.off { opacity: .55; border-style: dashed; }
+.vicky-art { width: 44px; height: 44px; display: grid; place-items: center; color: var(--cat-fill, #00c2ff); filter: drop-shadow(0 0 10px color-mix(in srgb, var(--cat-fill, #00c2ff) 80%, transparent)); }
+.vicky-art .ic { width: 36px; height: 36px; stroke-width: 1.5; }
+.vicky-sq b { font: 800 14px/1.15 var(--f-body); }
+.vicky-sq small { color: rgba(255,255,255,.78); font-size: 12.5px; line-height: 1.25; text-wrap: pretty; }
+.vicky-bubbles { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.vicky-bubble {
+  min-height: 64px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cat-fill, #00c2ff) 28%, rgba(255,255,255,.12));
+  background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #00c2ff) 22%, transparent), color-mix(in srgb, var(--cat-fill, #00c2ff) 8%, rgba(14, 10, 34, 0.72)));
+  color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.vicky-bubble b { font: 800 18px/1.1 var(--f-body); }
+.vicky-bubble span { font-size: 13px; color: rgba(255,255,255,.78); }
+.vicky-bubble.is-on, .vicky-bubble[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--cat-fill, #00c2ff) 70%, #fff);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--cat-fill, #00c2ff) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, transparent);
+}
+.vicky-bubble:disabled { opacity: .45; border-style: dashed; }
+.tool-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 2px; color: #fff; font-size: 14px; font-weight: 700; }
+.switch { position: relative; flex: none; width: 44px; height: 26px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+.switch[aria-checked="true"] { background: color-mix(in srgb, #5b8cff 72%, #fff 8%); }
+.switch-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); transition: transform 160ms ease; }
+.switch[aria-checked="true"] .switch-knob { transform: translateX(18px); }
