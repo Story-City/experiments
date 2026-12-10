@@ -375,6 +375,25 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .headout-apps { display: flex; justify-content: space-around; margin-top: 8px; }
 .headout-apps button { border: 0; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800; }
 .headout-apps img { width: 40px; height: 40px; object-fit: contain; }
+.headout-route { margin: 8px 0 0; text-align: center; color: #fff; font-size: 16px; font-weight: 800; }
+.headout-note { margin: 12px 0; color: rgba(255,255,255,.86); font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; }
+.headout-alt { margin-top: 8px; }
+#vickyTools .gh-set { margin-top: 12px; padding: 8px 8px 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; }
+#vickyTools .gh-set .gh-group { margin-top: 0; }
+#vickyTools .gh-sub { margin: 8px 0 2px; color: rgba(255,255,255,.62); font-size: 11px; font-weight: 700; }
+#vickyTools .gh-pick { margin-top: 4px; }
+.sheet.vicky.is-hub {
+  border-top: 2px solid #009EFF;
+  box-shadow: 0 0 42px rgba(0, 158, 255, 0.34);
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.sheet.vicky.is-hub .vicky-top { flex-direction: column; align-items: center; }
+.sheet.vicky.is-hub .ask { text-align: center; font-family: 'Darker Grotesque', var(--f-body); font-size: 22px; font-weight: 700; line-height: 28px; }
+.sheet.vicky.is-hub .vicky-count { margin-top: 8px; }
+.sheet.vicky.is-title-left .ask { text-align: left; }
+.sheet.vicky.is-title-center .ask { text-align: center; }
+.sheet.vicky.is-title-center .vicky-top { flex-direction: column; align-items: center; }
 .route-snack span { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .route-snack small { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.82); }
 #vickyTools.is-victoria { border: 1px solid #00CD9D; box-shadow: 0 0 16px rgba(0, 205, 157, .28); background: rgba(0, 205, 157, .08); }

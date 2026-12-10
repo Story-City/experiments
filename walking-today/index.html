@@ -22,57 +22,102 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   <aside class="gh-rail" id="rail" aria-label="Options">
     <section class="gh-block is-victoria" id="vickyTools" hidden>
       <h2 class="gh-title">Victoria’s debug</h2>
-      <p class="gh-group">Cards</p>
-      <div class="gh-pick" role="group" aria-label="Card layout">
-        <button type="button" data-set="cards" data-v="a">Squares</button>
-        <button type="button" data-set="cards" data-v="d">Left</button>
+      <div class="gh-set">
+        <p class="gh-group">View</p>
+        <div class="gh-pick is-3" role="group" aria-label="View">
+          <button type="button" data-view="modes">Modes</button>
+          <button type="button" data-view="time">Time</button>
+          <button type="button" data-view="start">Start</button>
+          <button type="button" data-view="chapter">Chapter</button>
+          <button type="button" data-view="snack">Snack</button>
+          <button type="button" data-view="load">Loading</button>
+        </div>
       </div>
-      <div class="gh-pick is-3" role="group" aria-label="Square size">
-        <button type="button" data-set="size" data-v="a">Current</button>
-        <button type="button" data-set="size" data-v="b">Smaller</button>
-        <button type="button" data-set="size" data-v="c">Larger</button>
+      <div class="gh-set">
+        <p class="gh-group">Cards</p>
+        <p class="gh-sub">Layout</p>
+        <div class="gh-pick" role="group" aria-label="Card layout">
+          <button type="button" data-set="cards" data-v="a">Squares</button>
+          <button type="button" data-set="cards" data-v="d">Left</button>
+        </div>
+        <p class="gh-sub">Size</p>
+        <div class="gh-pick is-3" role="group" aria-label="Square size">
+          <button type="button" data-set="size" data-v="a">Current</button>
+          <button type="button" data-set="size" data-v="b">Smaller</button>
+          <button type="button" data-set="size" data-v="c">Larger</button>
+        </div>
+        <p class="gh-sub">Face</p>
+        <div class="gh-pick is-3" role="group" aria-label="Card face">
+          <button type="button" data-set="face" data-v="a">Current</button>
+          <button type="button" data-set="face" data-v="b">Title</button>
+          <button type="button" data-set="face" data-v="c">Flip</button>
+        </div>
       </div>
-      <div class="gh-pick is-3" role="group" aria-label="Card face">
-        <button type="button" data-set="face" data-v="a">Current</button>
-        <button type="button" data-set="face" data-v="b">Title</button>
-        <button type="button" data-set="face" data-v="c">Flip</button>
+      <div class="gh-set">
+        <p class="gh-group">Sheet</p>
+        <p class="gh-sub">Look</p>
+        <div class="gh-pick" role="group" aria-label="Sheet look">
+          <button type="button" data-set="sheetLook" data-v="current">Current</button>
+          <button type="button" data-set="sheetLook" data-v="hub">Hub</button>
+        </div>
+        <p class="gh-sub">Title</p>
+        <div class="gh-pick is-3" role="group" aria-label="Sheet title">
+          <button type="button" data-set="titleAlign" data-v="current">Current</button>
+          <button type="button" data-set="titleAlign" data-v="left">Left</button>
+          <button type="button" data-set="titleAlign" data-v="center">Center</button>
+        </div>
+        <div class="tool-toggle">
+          <span>Summary</span>
+          <button type="button" class="switch" id="summarySwitch" role="switch" aria-checked="false" aria-label="Start summary">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="tool-toggle">
+          <span>Time step</span>
+          <button type="button" class="switch is-on" id="lengthSwitch" role="switch" aria-checked="true" aria-label="Length step">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="tool-toggle">
+          <span>Explanation</span>
+          <button type="button" class="switch" id="explainSwitch" role="switch" aria-checked="false" aria-label="Selected explanation">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="tool-toggle">
+          <span>Head out</span>
+          <button type="button" class="switch is-on" id="headSwitch" role="switch" aria-checked="true" aria-label="Before you head out">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
-      <p class="gh-group">Time</p>
-      <div class="gh-pick is-1" role="group" aria-label="Time display">
-        <button type="button" data-set="timeLook" data-v="a">Name, then time</button>
-        <button type="button" data-set="timeLook" data-v="c">Time, then name</button>
-        <button type="button" data-set="timeLook" data-v="b">Stacked</button>
+      <div class="gh-set">
+        <p class="gh-group">Time</p>
+        <div class="gh-pick is-1" role="group" aria-label="Time display">
+          <button type="button" data-set="timeLook" data-v="a">Name, then time</button>
+          <button type="button" data-set="timeLook" data-v="c">Time, then name</button>
+          <button type="button" data-set="timeLook" data-v="b">Stacked</button>
+        </div>
       </div>
-      <p class="gh-group">Sheet</p>
-      <div class="tool-toggle">
-        <span>Summary</span>
-        <button type="button" class="switch" id="summarySwitch" role="switch" aria-checked="false" aria-label="Start summary">
-          <span class="switch-knob" aria-hidden="true"></span>
-        </button>
+      <div class="gh-set">
+        <p class="gh-group">Start point</p>
+        <div class="gh-pick is-1">
+          <button type="button" id="startJump">Go to start</button>
+        </div>
+        <div class="gh-pick" role="group" aria-label="Start point">
+          <button type="button" data-set="startLook" data-v="a">Head out</button>
+          <button type="button" data-set="startLook" data-v="b">Maps</button>
+          <button type="button" data-set="startLook" data-v="c">Select app</button>
+          <button type="button" data-set="startLook" data-v="d">At start</button>
+        </div>
       </div>
-      <div class="tool-toggle">
-        <span>Time step</span>
-        <button type="button" class="switch is-on" id="lengthSwitch" role="switch" aria-checked="true" aria-label="Length step">
-          <span class="switch-knob" aria-hidden="true"></span>
-        </button>
-      </div>
-      <div class="tool-toggle">
-        <span>Explanation</span>
-        <button type="button" class="switch" id="explainSwitch" role="switch" aria-checked="false" aria-label="Selected explanation">
-          <span class="switch-knob" aria-hidden="true"></span>
-        </button>
-      </div>
-      <div class="tool-toggle">
-        <span>Head out</span>
-        <button type="button" class="switch" id="headSwitch" role="switch" aria-checked="false" aria-label="Before you head out">
-          <span class="switch-knob" aria-hidden="true"></span>
-        </button>
-      </div>
-      <p class="gh-group">After start</p>
-      <div class="gh-pick is-3" role="group" aria-label="Into the story">
-        <button type="button" data-set="into" data-v="check">Check</button>
-        <button type="button" data-set="into" data-v="snack">Snack</button>
-        <button type="button" data-set="into" data-v="load">Loading</button>
+      <div class="gh-set">
+        <p class="gh-group">After start</p>
+        <div class="gh-pick is-3" role="group" aria-label="Into the story">
+          <button type="button" data-set="into" data-v="check">Check</button>
+          <button type="button" data-set="into" data-v="snack">Snack</button>
+          <button type="button" data-set="into" data-v="load">Loading</button>
+        </div>
       </div>
     </section>
     <section class="gh-block" data-sk-skip>

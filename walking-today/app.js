@@ -56,13 +56,16 @@ const S = {
   lengthStep: Q.get('lengthStep') === 'off' ? 'off' : 'on',
   summary: Q.get('summary') === 'on' ? 'on' : 'off',
   explain: Q.get('explain') === 'on' ? 'on' : 'off',
-  headOut: Q.get('headOut') === 'on' ? 'on' : 'off',
+  headOut: Q.get('headOut') === 'off' ? 'off' : 'on',
+  startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
   into: ['check', 'snack', 'load'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 ? 'd' : 'a'),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : 'a',
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
+  sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
+  titleAlign: ['left', 'center'].includes(Q.get('titleAlign')) ? Q.get('titleAlign') : 'current',
 };
 // The rail can try other names for the three lengths; every version reads them from W.lengths.
 function applyNames() { LENS.forEach((k, i) => { W.lengths[k].name = W.lengthSets[S.names][i]; }); }
@@ -325,15 +328,30 @@ function vickyLayout() {
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 function vickyHead(s) {
   const two = S.lengthStep === 'on';
-  const three = two && S.headOut === 'on';
-  const n = F.step === 3 ? 3 : F.step === 2 ? 2 : 1;
-  const title = n === 3 ? 'Before you head out' : n === 2 ? 'How much time do you have today?' : W.kicker;
-  const total = three ? 3 : 2;
-  const dots = two ? `<span class="vicky-count${n >= 2 ? ' is-second' : ''}${n >= 3 ? ' is-third' : ''}${three ? ' is-three' : ''}" role="group" aria-label="${n} of ${total}"><i class="vicky-step-line" aria-hidden="true"><i class="vicky-step-fill"></i></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of ${total}"></button><button type="button" class="${n === 2 ? 'is-now' : n > 2 ? 'is-done' : ''}" data-act="vstep" data-v="2" aria-label="2 of ${total}" ${F.picked && F.way ? '' : 'disabled'}></button>${three ? `<button type="button" class="${n === 3 ? 'is-now' : ''}" data-act="vstep" data-v="3" aria-label="3 of ${total}" ${F.headOut ? '' : 'disabled'}></button>` : ''}</span>` : '';
-  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(n === 3 ? title : proof(title))}</h3>${dots}</div>`;
+  const n = F.step === 2 ? 2 : 1;
+  const title = n === 2 ? 'How much time do you have today?' : W.kicker;
+  const total = 2;
+  const dots = two ? `<span class="vicky-count${n >= 2 ? ' is-second' : ''}" role="group" aria-label="${n} of ${total}"><i class="vicky-step-line" aria-hidden="true"><i class="vicky-step-fill"></i></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of ${total}"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of ${total}" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : '';
+  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(title))}</h3>${dots}</div>`;
+}
+function startRouteLine() {
+  return F.routeName ? `<p class="headout-route">${esc(F.routeName)}</p>` : '';
 }
 function vickyHeadOut(s) {
-  return `${vickyHead(s)}<div class="vicky-body"><div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b></div><img class="headout-art" src="assets/headout/before_you_head_out.png" alt=""><p><b>Step 1.</b> Grab some headphones and stay hydrated!</p><img class="headout-art" src="assets/headout/navigation_app.png" alt=""><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><div class="headout-nav"><b>Choose your Navigation App</b><p>We recommend <b>Google Maps</b> for Accuracy!</p><div class="headout-apps"><button type="button" data-act="headGo"><img src="assets/headout/apple_maps.png" alt=""><span>Apple Maps</span></button><button type="button" data-act="headGo"><img src="assets/headout/google_maps.png" alt=""><span>Google Maps</span></button></div></div></div><button class="btn primary" id="go" data-act="headGo">${esc(proof('Continue'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  if (!F.routePicked) {
+    return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof('Choose a route first'))}</h3></div><div class="vicky-body"></div><button class="btn primary" id="go" data-act="needRoute">${esc(W.goRoute)}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  }
+  const maps = `<div class="headout-apps"><button type="button" data-act="headGo"><img src="assets/headout/apple_maps.png" alt=""><span>Apple Maps</span></button><button type="button" data-act="headGo"><img src="assets/headout/google_maps.png" alt=""><span>Google Maps</span></button></div>`;
+  if (S.startLook === 'b') {
+    return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">Navigate to Adventure</h3></div><div class="vicky-body">${startRouteLine()}<div class="headout-nav"><b>Choose your Navigation App</b><p>We recommend <b>Google Maps</b> for Accuracy!</p>${maps}</div></div><button class="btn primary" id="go" data-act="headGo">${esc(proof('Continue'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  }
+  if (S.startLook === 'c') {
+    return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">Select Navigation App</h3></div><div class="vicky-body">${startRouteLine()}<p class="headout-note">We recommend Google Maps, as Apple Maps tends to move location pins to the nearest road which causes walking directions to be inaccurate.</p><button class="btn primary" id="go" data-act="headGo">Google Maps (Recommended)</button><button class="btn ghost headout-alt" data-act="headGo">Apple Maps</button><button class="btn ghost headout-alt" data-act="needRoute">Cancel</button></div><p class="lockline">${esc(proof(W.lock))}</p>`;
+  }
+  if (S.startLook === 'd') {
+    return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">Navigate to Adventure</h3></div><div class="vicky-body">${startRouteLine()}<p class="headout-note">You're about to step into your first adventure, buckle up!</p></div><button class="btn primary" id="go" data-act="headGo">I'm at the start location</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  }
+  return `<div class="grab"></div><div class="vicky-body"><div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b></div>${startRouteLine()}<img class="headout-art" src="assets/headout/before_you_head_out.png" alt=""><p><b>Step 1.</b> Grab some headphones and stay hydrated!</p><img class="headout-art" src="assets/headout/navigation_app.png" alt=""><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><div class="headout-nav"><b>Choose your Navigation App</b><p>We recommend <b>Google Maps</b> for Accuracy!</p>${maps}</div></div><button class="btn primary" id="go" data-act="headGo">${esc(proof('Continue'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
@@ -390,9 +408,23 @@ function vickyAfterMode(s, chosen, again) {
   if (S.lengthStep === 'on' && lens.length) { F.step = 2; return; }
   acts.go();
 }
-function vickyRoute(s) {
-  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v) });
+function vickyRoute(s, extra) {
+  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), ...(extra || {}) });
   location.href = `../find-route/?${q}`;
+}
+function openStartPoint() {
+  if (!F.routePicked) {
+    vickyRoute(story(), { start: '1' });
+    return;
+  }
+  F.headOutDone = false;
+  F.headOut = true;
+  F.startPoint = true;
+  F.sheet = true;
+  F.step = 3;
+  F.chapter = false;
+  F.loading = false;
+  F.storyNext = '';
 }
 let loadTimer = 0;
 let snackTimer = 0;
@@ -401,8 +433,8 @@ function vickyStarted() {
   F.routeNote = S.into === 'snack' && (F.way === 'route' || F.routePicked);
   clearTimeout(loadTimer);
   clearTimeout(snackTimer);
-  if (S.headOut === 'on' && !F.headOutDone) {
-    F.headOut = true; F.sheet = true; F.step = 3; F.chapter = false; F.loading = false;
+  if (F.routePicked && !F.headOutDone && (S.headOut === 'on' || F.forceStart)) {
+    F.headOut = true; F.startPoint = true; F.sheet = true; F.step = 3; F.chapter = false; F.loading = false;
     return;
   }
   F.chapter = true; F.sheet = false; F.headOut = false;
@@ -483,7 +515,7 @@ function page(s) {
 }
 function sheet(s) {
   const body = s.sit ? `${head(s, false)}${sitBody(s)}` : !F.way ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
-  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
+  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
 }
 function done(s) {
   const L = S.v === 1 && (F.way === 'door' || F.way === 'tread') ? lenOf(s, F.way, null, F.k) : lenOf(s, F.way);
@@ -565,8 +597,21 @@ const acts = {
   routeCard() { F.storyNext = 'place'; },
   placeRoute() { F.storyNext = 'pin'; },
   len(v) { F.len = v; },
-  vstep(v) { const n = Number(v); if (n === 2 && !F.picked) return; if (n === 3 && !F.headOut) return; F.step = n === 3 ? 3 : n === 2 ? 2 : 1; F.sheet = true; },
-  headGo() { F.headOutDone = true; F.headOut = false; vickyStarted(); },
+  vstep(v) { const n = Number(v); if (n === 2 && !F.picked) return; F.step = n === 2 ? 2 : 1; F.sheet = true; },
+  headGo() { F.headOutDone = true; F.headOut = false; F.startPoint = false; F.forceStart = false; vickyStarted(); },
+  needRoute() { vickyRoute(story(), { start: '1' }); },
+  startJump() { openStartPoint(); },
+  view(v) {
+    F.done = false;
+    F.storyNext = '';
+    F.info = null;
+    if (v === 'modes') { F.chapter = false; F.loading = false; F.sheet = true; F.step = 1; F.headOut = false; return; }
+    if (v === 'time') { F.chapter = false; F.loading = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; return; }
+    if (v === 'start') { openStartPoint(); return; }
+    if (v === 'chapter') { F.sheet = false; F.loading = false; F.chapter = true; F.routeNote = false; return; }
+    if (v === 'snack') { F.sheet = false; F.loading = false; F.chapter = true; F.routeNote = true; F.routePicked = true; return; }
+    if (v === 'load') { F.sheet = false; F.chapter = true; F.loading = true; F.routeNote = false; }
+  },
   time(v) { F.time = Number(v); },
   less() { step(-1); },
   more() { step(1); },
@@ -596,6 +641,7 @@ $('#phone').addEventListener('click', (e) => {
   const act = b.dataset.act;
   if (!['again', 'close', 'tip', 'foldOff'].includes(act) && !(act === 'tip')) F.taps++;
   if (act === 'sheet') F.taps = 0;
+  if (!acts[act]) return;
   acts[act](b.dataset.v);
   render();
 });
@@ -691,7 +737,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'timeLook', 'into', 'face'].includes(k)) {
+  if (['cards', 'size', 'timeLook', 'into', 'face', 'startLook', 'sheetLook', 'titleAlign'].includes(k)) {
     if (k === 'cards') S.cardsPicked = true;
     render();
     return;
@@ -728,6 +774,9 @@ $('#rail').addEventListener('click', (e) => {
     render();
     return;
   }
+  if (e.target.closest('#startJump')) { acts.startJump(); render(); return; }
+  const viewBtn = e.target.closest('[data-view]');
+  if (viewBtn) { acts.view(viewBtn.dataset.view); render(); return; }
   const b = e.target.closest('[data-set]');
   if (b) setState(b.dataset.set, b.dataset.v);
 });
@@ -750,6 +799,7 @@ fromLink();
   if (Q.get('route')) F.routeName = Q.get('route');
   if (Q.get('away')) F.routeAway = Q.get('away');
   if (Q.get('rtime')) F.routeTime = Q.get('rtime');
+  if (Q.get('start') === '1') F.forceStart = true;
   vickyStarted();
 }
 F.animate = true;
