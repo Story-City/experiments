@@ -378,8 +378,12 @@ function vickyAfterMode(s, chosen, again) {
   acts.go();
 }
 function vickyRoute(s) {
-  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today' });
+  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v) });
   location.href = `../find-route/?${q}`;
+}
+function vickyStarted(s) {
+  if (s.episodes) { F.chapter = false; F.sheet = false; F.done = true; return; }
+  F.chapter = true; F.sheet = false; F.done = false;
 }
 // V4: how much of the story fits the time, with the walk as written
 function fits(s, way) {
@@ -498,7 +502,7 @@ const acts = {
   go() {
     if ((S.v === 9 || isVicky()) && F.way) lastPick = { way: F.way, len: F.len };
     if (isVicky() && F.way === 'route') { vickyRoute(story()); return; }
-    if (isVicky() && F.way && F.way !== 'route') { F.chapter = true; F.sheet = false; F.done = false; return; }
+    if (isVicky() && F.way && F.way !== 'route') { vickyStarted(story()); return; }
     F.done = true; F.sheet = false;
   },
   again() { F.chapter = false; reset(); },
@@ -610,6 +614,12 @@ fit();
 applyNames();
 reset();
 fromLink();
+if (Q.get('started') === '1' && isVicky()) {
+  if (Q.get('way')) F.way = Q.get('way');
+  if (lensFor(story(), F.way).includes(Q.get('len'))) F.len = Q.get('len');
+  F.picked = true;
+  vickyStarted(story());
+}
 F.animate = true;
 render();
 window.__walking = { S, F, story, waysOf, lenOf, totalTxt, VERSIONS };

@@ -1583,6 +1583,11 @@ $('cards').addEventListener('click', (e) => {
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
     const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id);
     if (picked) tellParent('use', { route: { id: picked.id, name: cardEl.querySelector('.mark')?.textContent || picked.id, away: picked.away, time: walkLabel(picked.time) } });
+    const fromWalk = new URLSearchParams(location.search);
+    if (fromWalk.get('from') === 'walking-today') {
+      const back = new URLSearchParams({ v: fromWalk.get('v') || '13', story: fromWalk.get('story') || 'incident', started: '1', way: 'route', len: fromWalk.get('len') || 'written' });
+      location.href = `../walking-today/?${back}`;
+    }
     return;
   }
   if (cardDragged) { cardDragged = false; return; }
@@ -1593,7 +1598,14 @@ const EMBED = new URLSearchParams(location.search).has('embed');
 function tellParent(type, extra = {}) {
   if (EMBED && window.parent !== window) window.parent.postMessage({ source: 'find-route', type, ...extra }, '*');
 }
-document.querySelector('.head .back').addEventListener('click', () => tellParent('back'));
+document.querySelector('.head .back').addEventListener('click', () => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('from') === 'walking-today') {
+    location.href = `../walking-today/?v=${encodeURIComponent(q.get('v') || '13')}&story=${encodeURIComponent(q.get('story') || 'incident')}`;
+    return;
+  }
+  tellParent('back');
+});
 document.addEventListener('click', (e) => { if (e.target.closest('#phone button, #phone .card')) tellParent('tap'); }, true);
 
 $('sheet').addEventListener('click', (e) => {
