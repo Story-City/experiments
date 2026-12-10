@@ -36,6 +36,12 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <h2 class="gh-title">Debug</h2>
       <p class="gh-note">Length is optional. On shows the three time bubbles after a mode is picked. Off goes straight on.</p>
       <div class="tool-toggle">
+        <span>Start summary</span>
+        <button type="button" class="switch" id="summarySwitch" role="switch" aria-checked="false" aria-label="Start summary">
+          <span class="switch-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="tool-toggle">
         <span>Length step</span>
         <button type="button" class="switch is-on" id="lengthSwitch" role="switch" aria-checked="true" aria-label="Length step">
           <span class="switch-knob" aria-hidden="true"></span>

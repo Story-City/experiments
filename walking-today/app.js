@@ -51,6 +51,7 @@ const S = {
   look: Q.get('look') === 'brand' ? 'brand' : 'app',
   orig: Q.get('orig') === 'a' ? 'a' : 'b',
   lengthStep: Q.get('lengthStep') === 'off' ? 'off' : 'on',
+  summary: Q.get('summary') === 'on' ? 'on' : 'off',
   cards: ['a', 'b', 'c', 'd', 'e', 'f'].includes(Q.get('cards')) ? Q.get('cards') : (Number(Q.get('v')) === 11 ? 'b' : Number(Q.get('v')) === 12 ? 'c' : 'a'),
   cardsPicked: Q.has('cards'),
 };
@@ -397,7 +398,7 @@ function reset(keepSheet) {
   const way = defaultWay(s);
   const lens = lensFor(s, way);
   const len = usualFits(s) && lens.includes(usual().len) ? usual().len : lens.includes('written') || !lens.length ? 'written' : lens[0];
-  Object.assign(F, { way, len, k: 1, time: 40, remember: false, open: false, foldOff: false, tip: null, info: null, done: false, sheet: keepSheet ?? (S.v !== 8 && !isVicky()), taps: S.v === 8 || isVicky() ? 0 : 1, step: 1, picked: false });
+  Object.assign(F, { way, len, k: 1, time: 40, remember: false, open: false, foldOff: false, tip: null, info: null, done: false, chapter: false, storyNext: '', sheet: keepSheet ?? (S.v !== 8 && !isVicky()), taps: S.v === 8 || isVicky() ? 0 : 1, step: 1, picked: false });
 }
 // A link can also open on a way, a length or an open sheet (&way= &len= &time= &open=1), for sharing one exact view.
 function fromLink() {
@@ -422,7 +423,13 @@ function page(s) {
     const hero = episode
       ? `<button type="button" class="shot-hit" data-act="heroMap" aria-label="Previous" style="left:4%;top:45.5%;width:14%;height:8%"></button><button type="button" class="shot-hit" data-act="heroMap" aria-label="Next" style="left:82%;top:45.5%;width:14%;height:8%"></button>`
       : '';
-    if (F.chapter) return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="${esc(W.done.title(s))}" style="left:0;top:12%;width:100%;height:88%"></button></div></div></div>`;
+    const backHit = `<button type="button" class="shot-hit" data-act="storyBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button>`;
+    if (F.storyNext === 'path') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-path.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="pathPick" aria-label="Enter the Whispering Woods" style="left:9%;top:42.9%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Explore the Temple of Echoes" style="left:9%;top:56.6%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Visit the Merchant's Quarter" style="left:9%;top:70.4%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="new chapter connection" style="left:9%;top:84.1%;width:82%;height:9%"></button></div></div></div>`;
+    if (F.storyNext === 'adventure') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-adventure.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="stepCount" aria-label="Adventure via step count" style="left:8%;top:87.4%;width:40%;height:4.4%"></button><button type="button" class="shot-hit" data-act="cityRoute" aria-label="Adventure via city route" style="left:50%;top:87.4%;width:42%;height:4.4%"></button></div></div></div>`;
+    if (F.storyNext === 'route') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-near.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="routeCard" aria-label="Route" style="left:4%;top:70%;width:92%;height:24%"></button></div></div></div>`;
+    if (F.storyNext === 'place') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-place.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="placeRoute" aria-label="Place This Adventure in Your City!" style="left:8%;top:88.5%;width:84%;height:6%"></button></div></div></div>`;
+    if (F.storyNext === 'pin') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-pin.jpg" alt="${esc(s.title)}">${backHit}</div></div></div>`;
+    if (F.chapter) return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:88%"></button></div></div></div>`;
     return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${src}" alt="${esc(s.title)}">${hero}<button type="button" class="shot-hit" data-act="sheet" aria-label="${esc(label)}" style="left:${hit.l}%;top:${hit.t}%;width:${hit.w}%;height:${hit.h}%"></button>${tabs}</div></div></div>`;
   }
   const L = lenOf(s, F.way);
@@ -453,7 +460,7 @@ function render() {
   const keep = $('#sheet')?.scrollTop || 0;
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
   $('#phone').classList.toggle('look-app', appLook());
-  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${F.done ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2><p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
+  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2><p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
   const sh = $('#sheet');
   if (sh) { sh.style.animation = F.animate ? '' : 'none'; sh.scrollTop = keep; }
   const dk = $('.deck'), on = dk?.querySelector('.card.on');
@@ -489,8 +496,24 @@ const acts = {
     const sc = $('.shot-scroll');
     if (sc) sc.scrollTop = v === 'episodes' || v === 'season' ? sc.scrollHeight : 0;
   },
-  chapterBack() { F.chapter = false; },
-  chapterNext() { F.chapter = false; F.done = true; },
+  chapterBack() { F.chapter = false; F.storyNext = ''; },
+  chapterNext() {
+    F.chapter = false;
+    if (S.summary === 'on') { F.done = true; return; }
+    const s = story();
+    F.storyNext = s.episodes && F.way === 'route' ? 'route' : s.episodes ? 'adventure' : 'path';
+  },
+  storyBack() {
+    if (F.storyNext === 'pin') F.storyNext = 'place';
+    else if (F.storyNext === 'place') F.storyNext = 'route';
+    else if (F.storyNext === 'route' && story().episodes && F.way !== 'route') F.storyNext = 'adventure';
+    else { F.storyNext = ''; F.chapter = true; }
+  },
+  pathPick() { if (S.summary === 'on') { F.storyNext = ''; F.done = true; } },
+  stepCount() { if (S.summary === 'on') { F.storyNext = ''; F.done = true; } },
+  cityRoute() { F.storyNext = 'route'; },
+  routeCard() { F.storyNext = 'place'; },
+  placeRoute() { F.storyNext = 'pin'; },
   len(v) { F.len = v; },
   vstep(v) { const n = Number(v); if (n === 2 && !F.picked) return; F.step = n === 2 ? 2 : 1; F.sheet = true; },
   time(v) { F.time = Number(v); },
@@ -509,7 +532,7 @@ const acts = {
     if (isVicky() && F.way && F.way !== 'route') { vickyStarted(story()); return; }
     F.done = true; F.sheet = false;
   },
-  again() { F.chapter = false; reset(); },
+  again() { F.chapter = false; F.storyNext = ''; reset(); },
 };
 $('#phone').addEventListener('click', (e) => {
   const had = F.tip;
@@ -584,6 +607,12 @@ function rail() {
     sw.setAttribute('aria-checked', String(on));
     sw.classList.toggle('is-on', on);
   }
+  const sum = $('#summarySwitch');
+  if (sum) {
+    const on = S.summary === 'on';
+    sum.setAttribute('aria-checked', String(on));
+    sum.classList.toggle('is-on', on);
+  }
   const V = VERSIONS[S.v - 1];
   $('#vnote').innerHTML = `<b>V${V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
   $('#truth').innerHTML = truth();
@@ -604,6 +633,16 @@ function setState(k, v) {
 }
 $('#rail').addEventListener('click', (e) => {
   if (e.target.closest('#lengthSwitch')) { setState('lengthStep', S.lengthStep === 'on' ? 'off' : 'on'); return; }
+  if (e.target.closest('#summarySwitch')) {
+    S.summary = S.summary === 'on' ? 'off' : 'on';
+    const u = new URL(location.href);
+    u.searchParams.set('summary', S.summary);
+    history.replaceState(null, '', u.href);
+    if (S.summary === 'on' && isVicky() && (F.chapter || F.storyNext || F.done)) F.done = true;
+    if (S.summary === 'off') F.done = false;
+    render();
+    return;
+  }
   const b = e.target.closest('[data-set]');
   if (b) setState(b.dataset.set, b.dataset.v);
 });
