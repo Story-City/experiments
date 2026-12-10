@@ -328,13 +328,14 @@ function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
   const m = nameOf(w.on ? id : w.id);
   const info = `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
+  const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
   if (!w.on) return `<div class="vicky-sq off" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>${info}</div>`;
-  return `<div class="vicky-sq ${F.picked && F.way === id ? 'is-on' : ''}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick" role="radio" aria-checked="${F.picked && F.way === id}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></button>${info}</div>`;
+  return `<div class="vicky-sq ${F.picked && F.way === id ? 'is-on' : ''}${rec ? ' is-best' : ''}" style="--cat-fill:${COL[id]}">${rec ? `<span class="vicky-rec"><i aria-hidden="true">★</i><span>${esc(proof(W.tags.best))}</span></span>` : ''}<button type="button" class="vicky-pick" role="radio" aria-checked="${F.picked && F.way === id}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></button>${info}</div>`;
 }
 function vickyModes(s) {
   const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
   const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
-  const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
+  const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on);
   const pt = s.city ? W.mix.placeTiles[S.orig] : {};
   const label = (id) => (id === 'door' ? pt.door || W.mix.doorTile[S.ways] : id === 'there' && s.city ? pt.there : W.ways[id].short);
   const nameOf = (id) => mixWay(s, id);
