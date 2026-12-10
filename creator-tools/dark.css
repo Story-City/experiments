@@ -1,0 +1,113 @@
+/* Dark theme for the whole tool: map, script, build, pop-ups. Switched with Light / Dark in the dark bar.
+   Text is at least 4.5:1 on its background; category and stop colours are lightened for text on dark. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10131F; --card: #1A1E2E; --card2: #232839; --ink: #E8EBF3; --muted: #A9B0C5; --faint: #8189A2; --line: #2F3549;
+  --primary: #3BA4F7; --primary-d: #8CC8FF; --primary-l: rgba(59, 164, 247, .18);
+  --ok: #4CAF50; --ok-d: #86DA92; --warn: #F5B53B; --warn-l: rgba(245, 181, 59, .16); --bad: #FF6B66; --bad-l: rgba(255, 107, 102, .16);
+  --fr: #8E6CF0; --fr-l: rgba(142, 108, 240, .2);
+  --shadow: 0 2px 12px rgba(0, 0, 0, .45);
+  --amber-t: #F2C45A; --amber-bg: rgba(242, 196, 90, .14);
+}
+[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+
+/* Every light surface becomes a card */
+[data-theme="dark"] :is(.hub__story, .chipbtn, .btn, .iconbtn, .zoom, .stopchip, .node, .mini, .mini__bar, .panel, .quote.missing, .golist button,
+  .sbar, .editor, .help code, .chap, .ch, .ch select, .checks, .about__card, kbd, .search, .hlsel, .crow, .crow__go select, .tchip, .inserts, .ins,
+  .suggest, .puz select, .bd__title:focus, .bd__start, .gstep, .tl, .tl-label, .clip, .clip__fork, .seam.is-empty, .shelf, .insp, .ui, .uchip, .ubtn,
+  .seamchip, .upick, .ued, .utile, .pal, .blk, .fork__t, .fork__add, .b-frmiss, .today .node__head, .handle.new) { background-color: var(--card); }
+[data-theme="dark"] :is(.ui, .bd__start, .hub__story, .ch select, .crow__go select, .puz select, .search, .hlsel, .clabel:focus) { background-color: var(--card2); color: var(--ink); }
+[data-theme="dark"] .tab[aria-selected="true"] { background: var(--card2); }
+[data-theme="dark"] .btn { color: var(--primary-d); }
+[data-theme="dark"] .btn--fill { background: var(--primary); color: #fff; }
+[data-theme="dark"] .btn--ghost { color: var(--ink); }
+[data-theme="dark"] .btn--warn { background: var(--warn-l); color: var(--amber-t); }
+[data-theme="dark"] .btn--bad { background: var(--bad-l); color: #FF9A96; }
+[data-theme="dark"] .ubtn--go:hover { background: #2B8FE0; }
+[data-theme="dark"] .toolbar { background: rgba(26, 30, 46, .96); }
+[data-theme="dark"] .zoomlvl { background: rgba(26, 30, 46, .9); }
+[data-theme="dark"] .about { background: rgba(0, 0, 0, .55); }
+[data-theme="dark"] .devbar { background: #0A0C15; border-bottom: 1px solid var(--line); }
+[data-theme="dark"] .toast, [data-theme="dark"] .tips { background: #2A3045; border: 1px solid #3A4260; }
+
+/* Map */
+[data-theme="dark"] .mapwrap { background-color: #121624; background-image: radial-gradient(#262C3F 1px, transparent 1px); }
+[data-theme="dark"] .edge-label { fill: var(--muted); }
+[data-theme="dark"] [style*="--sbg"] { --sbg: color-mix(in srgb, var(--sc, #8890A6) 22%, var(--card)) !important; }
+[data-theme="dark"] .stoplabel { color: color-mix(in srgb, var(--sc) 60%, white); }
+[data-theme="dark"] .node__code { background: rgba(0, 0, 0, .25); }
+[data-theme="dark"] .choice, [data-theme="dark"] .quote, [data-theme="dark"] .para, [data-theme="dark"] .ins { color: #CDD2E0; }
+[data-theme="dark"] .choice .lk, [data-theme="dark"] .t-pz { color: var(--amber-t); }
+[data-theme="dark"] .handle { border-color: var(--card); }
+[data-theme="dark"] .b-start { background: rgba(76, 175, 80, .18); color: #86DA92; }
+[data-theme="dark"] .b-end { background: rgba(171, 71, 188, .2); color: #DDA3EA; }
+[data-theme="dark"] :is(.b-score, .ch .needs, .crow .needs) { background: var(--amber-bg); color: var(--amber-t); }
+[data-theme="dark"] .b-issue { color: #FF9A96; }
+[data-theme="dark"] .today .node__title { color: #C4C9D6; }
+[data-theme="dark"] .today .choice { color: #9EA5B8; }
+[data-theme="dark"] .search em { background: #FFE58F; color: #3D2C00; }
+[data-theme="dark"] .hlsel.on { background: rgba(224, 177, 0, .18); border-color: #E0B100; color: #FFE08A; }
+[data-theme="dark"] .node.match { box-shadow: 0 0 0 3px #FFD54F, 0 6px 18px rgba(224, 177, 0, .3); }
+[data-theme="dark"] .play, [data-theme="dark"] .bd__phone { background: #151927; }
+[data-theme="dark"] .play__trail .ic { color: var(--faint); }
+
+/* Script */
+[data-theme="dark"] .code, [data-theme="dark"] .editor textarea { background: #151927; }
+[data-theme="dark"] .code .hl { color: #D5DAE6; }
+[data-theme="dark"] .editor.drag::after { background: rgba(16, 19, 31, .92); }
+[data-theme="dark"] .bubble { background: var(--card2); }
+[data-theme="dark"] .bubble.phone { background: #0A0C15; }
+[data-theme="dark"] .slot { background: #161A28; border-color: #3A4260; color: #C4C9D6; }
+[data-theme="dark"] .slot.filled { background: rgba(76, 175, 80, .12); }
+[data-theme="dark"] .slot__icon { background: var(--card2); }
+[data-theme="dark"] .slot.filled .slot__icon { background: rgba(76, 175, 80, .2); }
+[data-theme="dark"] .puz { background: var(--amber-bg); }
+[data-theme="dark"] .puz .slot__icon { background: rgba(242, 196, 90, .2); color: var(--amber-t); }
+[data-theme="dark"] .endnote { color: #DDA3EA; }
+[data-theme="dark"] .stat.ok { background: rgba(76, 175, 80, .18); }
+[data-theme="dark"] .preview.over { background: rgba(59, 164, 247, .12); }
+[data-theme="dark"] .t-h { color: #8CC8FF; background: rgba(59, 164, 247, .14); }
+[data-theme="dark"] .t-ch { color: #D9AEF5; }
+[data-theme="dark"] .t-to { color: #D9AEF5; background: rgba(171, 71, 188, .18); }
+[data-theme="dark"] .t-bad { color: #FF9A96; background: var(--bad-l); }
+[data-theme="dark"] .t-loc { color: #5ED6C4; }
+[data-theme="dark"] .t-as { color: #8FD694; }
+[data-theme="dark"] .t-sp { color: #5FD3E0; }
+[data-theme="dark"] .t-sms { color: #C9D3DB; background: #263038; }
+[data-theme="dark"] .help code:is(.t-h, .t-loc, .t-as, .t-pz, .t-ch, .t-sms, .t-fr) { background: var(--card); }
+
+/* Build */
+[data-theme="dark"] .tl { background-image: radial-gradient(#262C3F 1px, transparent 1px); }
+[data-theme="dark"] .tl-link { stroke: #48506A; }
+[data-theme="dark"] .tl-link.ghostline { stroke: #3A4260; }
+[data-theme="dark"] .clip__band, [data-theme="dark"] .blk__head { background: linear-gradient(90deg, #241B4F, #33267A); }
+[data-theme="dark"] .clip:hover, [data-theme="dark"] .blk:hover { border-color: #4B6E9C; }
+[data-theme="dark"] .clip.ghost { background: rgba(26, 30, 46, .6); border-color: #3A4260; }
+[data-theme="dark"] .clip.playing, [data-theme="dark"] .blk.playing { box-shadow: 0 0 0 4px rgba(34, 197, 94, .25); }
+[data-theme="dark"] .seam.playing { box-shadow: 0 0 0 4px rgba(34, 197, 94, .3); }
+[data-theme="dark"] .clip__n.is-empty, [data-theme="dark"] :is(.tl-lost, .warn, .stack__lost > b) { color: var(--amber-t); }
+[data-theme="dark"] .gstep.done { color: #86DA92; border-color: rgba(34, 197, 94, .35); background: rgba(34, 197, 94, .1); }
+[data-theme="dark"] .ui.need { background: rgba(245, 158, 11, .12); }
+[data-theme="dark"] .need { box-shadow: 0 0 0 2px var(--card); }
+[data-theme="dark"] .usw { border-color: var(--card); }
+[data-theme="dark"] .usw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+[data-theme="dark"] .utile__tag.live { background: rgba(34, 197, 94, .16); color: #86DA92; }
+[data-theme="dark"] .utile__tag.idea { background: var(--amber-bg); color: var(--amber-t); }
+[data-theme="dark"] :is(.seam.is-empty, .seamchip, .bslot.is-empty, .fork__add) { border-color: #3C6FA3; }
+[data-theme="dark"] .bslot.is-empty, [data-theme="dark"] .bslot--after { background: rgba(26, 30, 46, .6); }
+[data-theme="dark"] .bslot--after { border-color: #3A4260; }
+[data-theme="dark"] .bslot::before, [data-theme="dark"] .bslot::after { background: #3A4260; }
+[data-theme="dark"] .fork__t[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+[data-theme="dark"] .pblk:not(.pblk--u) { background: #2A3045; }
+[data-theme="dark"] .pal__h[style] { filter: brightness(1.7) saturate(.85); }
+[data-theme="dark"] .stile--ch { --uc: #C7CDE0 !important; }
+/* Unlock category colours: dark tint behind, lighter colour for text */
+[data-theme="dark"] [style*="--ub"], [data-theme="dark"] .stile--ch { --ub: color-mix(in srgb, var(--uc) 20%, var(--card)) !important; }
+[data-theme="dark"] :is(.seam.full, .stile, .utile__ic, .seamchip.full, .bslot.full, .mseam.full, .ued__ic, .upick__cat) { color: color-mix(in srgb, var(--uc) 55%, white); }
+[data-theme="dark"] .bslot.full .bslot__row span { color: var(--ink); }
+[data-theme="dark"] .utile.on { background: color-mix(in srgb, var(--uc, #3BA4F7) 16%, var(--card)); }
+[data-theme="dark"] .mseam.is-empty { background: var(--card); border-color: #3C6FA3; }
+[data-theme="dark"] .ued__ph .phone, [data-theme="dark"] .bd__phone .phone { box-shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 0 0 1px #2F3549; }
+
+/* Theme switch in the dark bar */
+.devbar .theme-ic { width: 14px; height: 14px; vertical-align: -2px; }

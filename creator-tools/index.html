@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Darker+Grotesque:wght@500;600;700&display=swap">
 <script>
 window.CACHE_V = '?v=' + Date.now();
-document.write(`<link rel="stylesheet" href="app.css${CACHE_V}"><link rel="stylesheet" href="build.css${CACHE_V}">`);
+document.write(`<link rel="stylesheet" href="app.css${CACHE_V}"><link rel="stylesheet" href="build.css${CACHE_V}"><link rel="stylesheet" href="dark.css${CACHE_V}">`);
+(() => { let t = new URLSearchParams(location.search).get('theme'); try { t = t || localStorage.getItem('ct-theme'); } catch (e) {} if (t === 'dark') document.documentElement.dataset.theme = 'dark'; })();
 </script>
 </head>
 <body>

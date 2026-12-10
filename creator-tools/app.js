@@ -119,8 +119,9 @@ function renderDevbar() {
     ${tab === 'build' ? `<span class="devbar__lbl">Build look:</span><span class="seg"><button data-lay="timeline" aria-pressed="${buildLayout === 'timeline'}">Timeline</button><button data-lay="blocks" aria-pressed="${buildLayout === 'blocks'}">Blocks</button></span><button class="link" id="resetBuild">Reset the example</button>`
     : tab === 'map' && mapPlus ? '<span class="devbar__lbl">Map +: tap a + on any line to add an unlock</span>'
     : tab === 'map' ? `<span class="devbar__lbl">Map look:</span><span class="seg"><button data-cmp="today" aria-pressed="${compare === 'today'}">Today</button><button data-cmp="clean" aria-pressed="${compare === 'clean'}">New</button></span>` : '<span class="devbar__lbl">Paste a script, or start from an example</span>'}
-    <span class="spacer"></span><button class="link" id="keysBtn">${icon('keys', 14)} Shortcuts</button><button class="link" id="aboutBtn">What's in this mockup?</button>`;
+    <span class="spacer"></span><span class="seg" aria-label="Theme"><button data-theme-set="light" aria-pressed="${!isDark()}">Light</button><button data-theme-set="dark" aria-pressed="${isDark()}">Dark</button></span><button class="link" id="keysBtn">${icon('keys', 14)} Shortcuts</button><button class="link" id="aboutBtn">What's in this mockup?</button>`;
 }
+function isDark() { return document.documentElement.dataset.theme === 'dark'; }
 $('#devbar').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.cmp) {
@@ -131,6 +132,12 @@ $('#devbar').addEventListener('click', (e) => {
   if (b.dataset.lay) {
     buildLayout = b.dataset.lay; builder.setLayout(buildLayout); renderDevbar();
     const u = new URL(location.href); u.searchParams.set('v', buildLayout); history.replaceState(null, '', u);
+  }
+  if (b.dataset.themeSet) {
+    if (b.dataset.themeSet === 'dark') document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem('ct-theme', b.dataset.themeSet); } catch (err) {}
+    const u = new URL(location.href); if (isDark()) u.searchParams.set('theme', 'dark'); else u.searchParams.delete('theme');
+    history.replaceState(null, '', u); renderDevbar(); window.dispatchEvent(new Event('resize'));
   }
   if (b.id === 'resetBuild') { builder.reset(); toast('Example story back to how it started.'); }
   if (b.id === 'aboutBtn') openAbout();

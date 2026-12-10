@@ -361,7 +361,8 @@ export function createMapView(root, ctx) {
     if (!model || ($('#mini').classList.contains('folded') && !today())) return;
     const g = miniC.getContext('2d'); const { s, ox, oy } = miniScale();
     g.clearRect(0, 0, miniC.width, miniC.height);
-    g.fillStyle = '#F7F8FB'; g.fillRect(0, 0, miniC.width, miniC.height);
+    const dark = document.documentElement.dataset.theme === 'dark';
+    g.fillStyle = dark ? '#151927' : '#F7F8FB'; g.fillRect(0, 0, miniC.width, miniC.height);
     for (const c of model.chapters) {
       const p = pos.get(c.id); if (!p) continue;
       g.globalAlpha = matches && !matches.has(c.id) ? 0.18 : 1;
@@ -370,7 +371,7 @@ export function createMapView(root, ctx) {
     }
     g.globalAlpha = 1;
     const r = mw.getBoundingClientRect();
-    g.strokeStyle = '#1D2433'; g.lineWidth = 2;
+    g.strokeStyle = dark ? '#E8EBF3' : '#1D2433'; g.lineWidth = 2;
     g.strokeRect(ox + (-view.x / view.s) * s, oy + (-view.y / view.s) * s, (r.width / view.s) * s, (r.height / view.s) * s);
   }
   miniC.addEventListener('click', (e) => {
