@@ -232,7 +232,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   font: 500 18px/1.3 var(--f-body); letter-spacing: 0;
 }
 .phone.look-app .page { background: var(--midnight); }
-.phone.look-app .page.headout-page { background: #170c35; }
+.phone.look-app .page.headout-page { background: transparent; }
 .phone.look-app .page h1 { font: 800 34px/1 var(--f-head); }
 .phone.look-app .page .by { font-size: 16px; }
 .phone.look-app .page .blurb { font-size: 18px; line-height: 1.25; }
@@ -396,7 +396,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .load-mode-mark { display: grid; place-items: center; }
 .load-mode-mark .ic { width: 22px; height: 22px; }
 .load-units { font-size: 14px; font-weight: 700; color: rgba(255,255,255,.82); }
-.headout-card { position: relative; background: #241b46; border-radius: 24px; padding: 8px 24px 24px; margin: 48px 12px 0; }
+.headout-card { position: relative; z-index: 1; background: #241b46; border-radius: 24px; padding: 8px 24px 24px; margin: 48px 12px 0; }
 .headout-head { display: flex; align-items: flex-start; min-height: 28px; margin-bottom: 8px; }
 .headout-head b { font-family: 'Darker Grotesque', var(--f-body); font-size: 24px; font-weight: 600; color: #fff; }
 .headout-elf { position: absolute; right: -28px; top: -130px; width: 170px; height: 170px; object-fit: contain; }
@@ -488,7 +488,26 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .arrival .burst i { position: absolute; left: -2px; top: -88px; width: 4px; height: 42px; border-radius: 4px; background: var(--accent, #00c2ff); transform-origin: 2px 88px; rotate: var(--r); opacity: .7; animation: startRay .7s ease-out both; pointer-events: none; }
 @keyframes startRay { from { scale: 1 .1; opacity: 0; } }
 .start-adventure { width: auto; min-width: 220px; padding: 14px 28px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 22px color-mix(in srgb, var(--accent, #00c2ff) 70%, transparent); }
-.headout-page { display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; padding: 0; background: #170c35; }
+.headout-page { display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; padding: 0; background: transparent; }
+.headout-page::before { content: ""; position: absolute; inset: 0; background: rgba(23, 12, 53, 0.28); pointer-events: none; z-index: 0; }
+.headout-page .headout-card, .headout-page .headout-nav, .headout-page .btn { position: relative; z-index: 1; }
+.headout-page .start-arrive-banner, .headout-page .arrive-ring, .headout-page .arrive-walk { z-index: 2; }
+.start-nav-map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.start-nav-page { padding: 0; background: #1d1b3d; }
+.start-route { position: absolute; top: 18px; left: 16px; right: 16px; z-index: 2; margin: 0; text-align: center; color: #fff; font-size: 16px; font-weight: 800; }
+.start-guide { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.start-guide path { stroke: rgba(0, 194, 255, 0.95); stroke-width: 1.35; stroke-linecap: round; stroke-dasharray: 2.2 2.4; }
+.start-nav-page .you-dot { position: absolute; left: 28%; top: 72%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff 0%, #7ad4ff 42%, #0259a1 100%); box-shadow: 0 0 0 3px rgba(0, 194, 255, 0.28), 0 0 14px rgba(0, 194, 255, 0.55); z-index: 2; }
+.start-pin { position: absolute; left: 62%; top: 38%; z-index: 3; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; border: 0; background: none; filter: drop-shadow(0 0 10px rgba(0, 194, 255, 0.75)); }
+.start-pin svg { width: 28px; height: 28px; display: block; margin: 6px auto; }
+.start-nav-go { position: absolute; left: 50%; bottom: 22px; z-index: 3; transform: translateX(-50%); height: 40px; padding: 0 22px; border: 0; border-radius: 999px; color: #fff; font-weight: 800; background: var(--btn-radial-wash, radial-gradient(ellipse 212% 76% at 50% 45%, rgba(179, 107, 255, 0.41), transparent 67%)), linear-gradient(90deg, #0259a1, var(--accent, #00c2ff)); }
+.start-nav-go.is-cancel { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); }
+.start-arrive-banner { position: absolute; top: 18px; left: 16px; right: 16px; z-index: 4; display: grid; justify-items: center; gap: 10px; padding: 14px 16px; border-radius: 20px; background: rgba(36, 27, 70, 0.92); border: 1px solid rgba(255, 255, 255, 0.12); text-align: center; }
+.start-arrive-banner p { margin: 0; color: #fff; font-size: 16px; font-weight: 800; }
+.start-adventure.is-pulse { animation: startPulse 1.6s ease-in-out infinite; }
+@keyframes startPulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent, #00c2ff) 35%, transparent), 0 0 22px color-mix(in srgb, var(--accent, #00c2ff) 70%, transparent); } }
+.arrive-ring { position: absolute; left: 50%; top: 52%; width: 28%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #2f8bff; box-shadow: 0 0 0 8px rgba(47, 139, 255, 0.22); transform: translate(-50%, -50%); z-index: 2; pointer-events: none; }
+.arrive-walk { position: absolute; left: 24px; right: 24px; top: calc(52% + 18%); z-index: 2; margin: 0; text-align: center; color: #fff; font-size: 15px; font-weight: 700; }
 .headout-page .headout-card { margin-top: 130px; }
 .headout-page .headout-art { height: 115px; }
 .headout-close { position: absolute; right: 0; top: 0; border: 0; background: none; color: #fff; font-size: 24px; line-height: 1; }

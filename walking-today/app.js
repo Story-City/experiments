@@ -343,26 +343,30 @@ function mapShot() {
   if (F.way === 'hunt') return 'assets/map-hunt.png';
   return 'assets/map-walk.png';
 }
+function startMap() {
+  return `<img class="start-nav-map" src="../gem-pins/img/edmonton-map.jpg" alt="">`;
+}
 function arrivalBlock() {
-  return `<div class="arrival"><div class="burst" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--r:${i * 30}deg"></i>`).join('')}</div><p>${esc(proof('You have arrived at the start of the story, at the first chapter.'))}</p><button type="button" class="btn primary start-adventure" data-act="beginAdventure">Start Adventure</button></div>`;
+  return `<div class="start-arrive-banner" role="status"><p>${esc(proof('You are right at the start of the story.'))}</p><button type="button" class="btn primary start-adventure is-pulse" data-act="beginAdventure">Start Adventure</button></div><div class="arrive-ring" aria-hidden="true"></div><p class="arrive-walk">${esc(proof('keep walking inside the circle'))}</p>`;
 }
 function outsideStart() {
-  if (F.navPhase === 'arrived') return `<div class="page headout-page">${arrivalBlock()}</div>`;
+  const map = startMap();
+  if (F.navPhase === 'arrived') return `<div class="page headout-page">${map}${arrivalBlock()}</div>`;
   if (F.navPhase === 'away') {
-    return `<div class="page headout-page"><div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b></div><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><button type="button" class="btn primary" data-act="atStart">I'm at the start location</button></div>`;
+    return `<div class="page headout-page">${map}<div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b></div><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><button type="button" class="btn primary" data-act="atStart">I'm at the start location</button></div>`;
   }
   const maps = `<div class="headout-apps"><button type="button" data-act="mapsGo"><img src="assets/headout/apple_maps.png" alt=""><span>Apple Maps</span></button><button type="button" data-act="mapsGo"><img src="assets/headout/google_maps.png" alt=""><span>Google Maps</span></button></div>`;
-  return `<div class="page headout-page"><div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b><button type="button" class="headout-close" data-act="headClose" aria-label="Close">×</button></div><img class="headout-art" src="assets/headout/before_you_head_out.png" alt=""><p><b>Step 1.</b> Grab some headphones and stay hydrated!</p><img class="headout-art" src="assets/headout/navigation_app.png" alt=""><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><div class="headout-nav"><b>Choose your Navigation App</b><p>We recommend <b>Google Maps</b> for Accuracy!</p>${maps}</div></div>`;
+  return `<div class="page headout-page">${map}<div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b><button type="button" class="headout-close" data-act="headClose" aria-label="Close">×</button></div><img class="headout-art" src="assets/headout/before_you_head_out.png" alt=""><p><b>Step 1.</b> Grab some headphones and stay hydrated!</p><img class="headout-art" src="assets/headout/navigation_app.png" alt=""><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><div class="headout-nav"><b>Choose your Navigation App</b><p>We recommend <b>Google Maps</b> for Accuracy!</p>${maps}</div></div>`;
+}
+function startNavPage() {
+  const going = F.navPhase === 'going';
+  const route = F.routeName ? `<p class="start-route">${esc(F.routeName)}</p>` : '';
+  if (F.navPhase === 'arrived') return `<div class="page start-nav-page">${startMap()}${arrivalBlock()}</div>`;
+  return `<div class="page start-nav-page">${startMap()}${route}<svg class="start-guide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M28 72 L62 38" fill="none"></path></svg><span class="you-dot is-on" aria-hidden="true"></span><button type="button" class="start-pin" data-act="navArrive" aria-label="Start"><svg viewBox="0 0 21 22" aria-hidden="true"><path d="M8.91362 5.57345C8.91362 6.13345 8.77788 6.64678 8.55163 7.20678C8.09914 8.32678 7.42041 9.35345 6.74168 10.3334C6.19869 11.0801 5.61046 11.8268 5.02222 12.5734C4.75073 12.9468 4.29824 12.9468 4.02675 12.5734C2.89553 11.2201 1.8548 9.86678 0.995073 8.28011C0.678331 7.67345 0.361589 7.06678 0.225843 6.41345C-0.000401609 5.48012 0.135345 4.59345 0.497336 3.70678C1.13082 2.30678 2.17154 1.42012 3.61951 1.09345C5.06747 0.766782 6.42494 1.14012 7.51091 2.16678C8.41589 3.10012 8.86838 4.22012 8.91362 5.57345ZM6.33444 5.62011C6.33444 4.59345 5.61046 3.66012 4.47924 3.61345C3.48376 3.61345 2.57878 4.40678 2.53353 5.57345C2.48829 6.60011 3.34801 7.53345 4.43399 7.53345C5.42946 7.58011 6.28919 6.78678 6.33444 5.62011Z" fill="#CCD2E3"/></svg></button><button type="button" class="nav-btn start-nav-go${going ? ' is-cancel' : ''}" data-act="${going ? 'navStop' : 'navStart'}">${going ? 'Cancel' : 'Navigate'}</button></div>`;
 }
 function mapPage() {
-  const nav = F.navPhase;
-  const action = nav === 'guide'
-    ? `<button type="button" class="btn primary start-nav" data-act="navStart">${esc(proof('Start navigation'))}</button>`
-    : nav === 'going'
-      ? `<button type="button" class="btn primary start-nav" data-act="navStop">${esc(proof('Stop navigation'))}</button>`
-      : '';
-  const arrived = nav === 'arrived' ? arrivalBlock() : '';
-  return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${mapShot()}" alt="Unified map"><button type="button" class="shot-hit" data-act="chapterMapBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button></div></div>${action}${arrived}</div>`;
+  if (F.navPhase) return startNavPage();
+  return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${mapShot()}" alt="Unified map"><button type="button" class="shot-hit" data-act="chapterMapBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button></div></div></div>`;
 }
 function vickyHeadOut(s) {
   if (!F.routePicked) {
@@ -606,7 +610,7 @@ function render() {
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
   $('#phone').classList.toggle('look-app', appLook());
   const snackName = F.routeName || '';
-  const snack = isVicky() && F.routeNote && !F.loading && !F.storyNext && !F.headOut && (F.chapterMap || F.chapter) ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span><b>${esc(proof('Route selected'))}</b>${snackName ? `<small>${esc(snackName)}</small>` : ''}</span></div>` : '';
+  const snack = '';
   $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
   if (snack) clearTimeout(snackTimer);
   const sh = $('#sheet');
@@ -672,7 +676,8 @@ const acts = {
   vstep(v) { const n = Number(v); if (n === 2 && !F.picked) return; F.step = n === 2 ? 2 : 1; F.sheet = true; },
   headGo() { F.headOutDone = true; F.headOut = false; F.startPoint = false; F.forceStart = false; vickyStarted(); },
   navStart() { F.navPhase = 'going'; },
-  navStop() { F.navPhase = 'arrived'; },
+  navStop() { F.navPhase = 'guide'; },
+  navArrive() { if (F.navPhase === 'going') F.navPhase = 'arrived'; },
   mapsGo() { F.navPhase = 'away'; },
   atStart() { F.navPhase = 'arrived'; },
   beginAdventure() { F.headOutDone = true; F.headOut = false; F.navPhase = ''; F.chapterMap = false; F.chapter = true; F.routeNote = false; F.sheet = false; },
