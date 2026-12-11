@@ -424,16 +424,17 @@ function vickySquare(s, w, label, nameOf) {
     return `<div class="vicky-sq off${mono ? ' is-mono' : ''}" style="--cat-fill:${COL[w.id]}">${monoImg}${body}${info}</div>`;
   }
   const on = F.picked && F.way === id;
-  // Face: Current keeps mono quiet (title only). Title shows the secondary line when selected. Flip reveals it on the back.
+  const rowLayout = vickyLayout() === 'left';
+  // Rows always show the explanation. Title face shows it when selected. Flip keeps it on the back.
   const line = mono
-    ? (S.face === 'b' && on ? `<small>${esc(proof(m.line))}</small>` : '')
-    : (S.face === 'a' || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '');
+    ? (rowLayout || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '')
+    : (rowLayout || S.face === 'a' || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '');
   let face;
-  if (mono && S.face === 'c') {
+  if (mono && S.face === 'c' && !rowLayout) {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-copy"><b>${esc(label(w.id))}</b></span></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
   } else if (mono) {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span></button>`;
-  } else if (S.face === 'c') {
+  } else if (S.face === 'c' && !rowLayout) {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
   } else {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span></button>`;
@@ -467,7 +468,9 @@ function vickyModes(s) {
     S.cardArt === 'mono' ? 'is-mono' : '',
     S.cardArt === 'mono' ? `is-mono-${S.monoFit}` : '',
   ].filter(Boolean).join(' ');
-  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
+  const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
+  const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}"${gridStyle} role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
 }
 function vickyLength(s) {
   const way = F.way;

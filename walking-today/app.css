@@ -924,71 +924,122 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .vicky-grid.is-left .vicky-pick b, .vicky-grid.is-left .vicky-pick small,
 .vicky-grid.is-fill .vicky-pick b, .vicky-grid.is-fill .vicky-pick small,
 .vicky-grid.is-mark .vicky-pick b, .vicky-grid.is-mark .vicky-pick small { text-align: left; width: 100%; }
-/* Left layout = rows: copy left, visuals right, soft fade between. */
-.sheet.vicky .vicky-grid.is-left {
-  grid-template-columns: 1fr;
-  grid-template-rows: none;
-  align-content: start;
-  gap: calc(10px * var(--space-scale, 1));
+/* Rows: equal bands fill the sheet — copy left, art right (zoomed out), line always on. */
+.sheet.vicky:has(.vicky-grid.is-left) .vicky-top { margin-bottom: 6px; }
+.sheet.vicky:has(.vicky-grid.is-left) #go { margin-top: 8px; }
+.sheet.vicky:has(.vicky-grid.is-left) .lockline { margin-top: 4px; }
+.sheet.vicky .vicky-body:has(.vicky-grid.is-left) {
+  overflow: hidden;
 }
-.sheet.vicky .vicky-grid.is-left .vicky-sq {
+.sheet.vicky .vicky-body:has(.vicky-grid.is-left) + .vicky-explain { display: none; }
+.sheet.vicky .vicky-grid.is-left,
+.sheet.vicky .vicky-grid.is-left.is-shape-sq,
+.sheet.vicky .vicky-grid.is-left.is-shape-rect,
+.sheet.vicky .vicky-grid.is-left.is-gap-tight,
+.sheet.vicky .vicky-grid.is-left.is-gap-norm,
+.sheet.vicky .vicky-grid.is-left.is-gap-loose {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr));
+  align-content: stretch;
+  justify-items: stretch;
+  gap: 4px;
+  overflow: hidden;
+}
+.sheet.vicky .vicky-grid.is-left .vicky-sq,
+.sheet.vicky .vicky-grid.is-left.is-shape-sq .vicky-sq,
+.sheet.vicky .vicky-grid.is-left.is-shape-rect .vicky-sq {
   height: auto;
-  min-height: 112px;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
   aspect-ratio: auto;
+  transform: none;
 }
 .sheet.vicky .vicky-grid.is-left .vicky-pick {
-  height: auto;
-  min-height: 112px;
+  height: 100%;
+  min-height: 0;
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
   text-align: left;
-  padding: 12px 40px 12px 14px;
-  gap: 12px;
+  padding: 6px 34px 6px 10px;
+  gap: 6px;
 }
-.sheet.vicky .vicky-grid.is-left .vicky-art { order: 2; margin-left: auto; flex: none; }
+.sheet.vicky .vicky-grid.is-left .vicky-art {
+  order: 2;
+  margin-left: auto;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.sheet.vicky .vicky-grid.is-left .vicky-art .ic { width: 28px; height: 28px; }
 .sheet.vicky .vicky-grid.is-left .vicky-copy { order: 1; flex: 1; min-width: 0; }
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-mono-img {
-  inset: 0 0 0 42%;
+  left: 48%;
+  right: -12%;
+  top: -14%;
+  bottom: -14%;
   width: auto;
-  height: 100%;
+  height: auto;
   object-fit: cover;
-  object-position: center;
+  object-position: 55% center;
+  transform: none !important;
+  --mono-zoom: 1;
+  opacity: calc(var(--mono-opacity, 0.82) * 0.92);
 }
-.sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-mono-scrim {
-  background: linear-gradient(
-    90deg,
-    #170c35 0%,
-    #170c35 34%,
-    rgba(23, 12, 53, 0.72) 48%,
-    rgba(23, 12, 53, 0.28) 62%,
-    transparent 82%
-  );
+.sheet.vicky .vicky-grid.is-left.is-mono-out .vicky-sq.is-mono .vicky-mono-img,
+.sheet.vicky .vicky-grid.is-left.is-mono-fill .vicky-sq.is-mono .vicky-mono-img,
+.sheet.vicky .vicky-grid.is-left.is-mono-in .vicky-sq.is-mono .vicky-mono-img {
+  --mono-zoom: 1;
+  left: 46%;
+  right: -14%;
+  top: -16%;
+  bottom: -16%;
+  transform: none !important;
 }
+.sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-mono-scrim,
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono.is-face-b .vicky-mono-scrim,
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono.is-face-c .vicky-mono-scrim {
   background: linear-gradient(
     90deg,
     #170c35 0%,
-    #170c35 40%,
-    rgba(23, 12, 53, 0.88) 54%,
-    rgba(23, 12, 53, 0.4) 68%,
-    transparent 86%
+    #170c35 38%,
+    rgba(23, 12, 53, 0.92) 50%,
+    rgba(23, 12, 53, 0.5) 64%,
+    transparent 82%
   );
 }
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-pick {
-  justify-content: center;
-  align-items: flex-start;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
   padding: 0;
-  min-height: 120px;
+  min-height: 0;
+  height: 100%;
 }
-.sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-copy {
-  max-width: 46%;
-  padding: 16px 10px 16px 14px;
-}
+.sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-copy,
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-flip {
-  max-width: 46%;
-  padding: 16px 10px 16px 14px;
+  max-width: 50%;
+  width: 50%;
+  padding: 6px 8px 6px 12px;
+  gap: 2px;
+  justify-content: center;
+}
+.sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-copy b {
+  font-size: 15px;
+  line-height: 1.1;
+}
+.sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-copy small {
+  font-size: 11px;
+  line-height: 1.22;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .vicky-grid.is-fill .vicky-sq { background: var(--cat-fill, #00c2ff); border-color: color-mix(in srgb, var(--cat-fill, #00c2ff) 70%, #fff); }
 .vicky-grid.is-fill .vicky-art { color: #0b0620; filter: none; }
