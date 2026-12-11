@@ -1631,11 +1631,32 @@ function beginStayNav(cardEl, picked, btn) {
   btn.textContent = 'Cancel';
   btn.classList.add('is-cancel', 'is-on');
   btn.dataset.act = 'stopNav';
+  showNavBanner();
   walkStayToStart();
+}
+
+function showNavBanner() {
+  if (stayQ.get('navBanner') === 'off') return;
+  if ($('phone').querySelector('.nav-going')) return;
+  $('phone').insertAdjacentHTML('beforeend', '<div class="nav-going" role="status"><div class="likes-haze" aria-hidden="true"></div><p>[You\'re navigating to the starting point.]</p></div>');
+}
+
+function hideNavBanner() {
+  $('phone').querySelector('.nav-going')?.remove();
+}
+
+function placeStartRing() {
+  const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
+  const start = route?.stops?.[0];
+  $('world').querySelector('.arrive-ring.is-start')?.remove();
+  if (!start) return;
+  $('world').insertAdjacentHTML('beforeend', `<div class="arrive-ring is-start" style="left:${start[0]}%;top:${start[1]}%" aria-hidden="true"></div>`);
 }
 
 function stopStayNav() {
   if (!stayNav) return;
+  hideNavBanner();
+  $('world').querySelector('.arrive-ring.is-start')?.remove();
   clearStayWalk();
   const btn = stayNav.btn;
   stayNav = null;
@@ -1648,10 +1669,10 @@ function stopStayNav() {
 
 function showStayArrival() {
   stayWalk += 1;
+  hideNavBanner();
+  placeStartRing();
   if ($('phone').querySelector('.stay-arrive')) return;
-  const id = stayQ.get('story') || 'incident';
-  const title = STORIES.find((st) => st.id === id)?.title || '';
-  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze" aria-hidden="true"></div><div class="likes-shine" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure" data-act="beginStay">Start Adventure</button><div class="likes-jam-stack"><article class="likes-jam-card"><img class="likes-jam-photo" src="../walking-today/covers/${id}.jpg" alt=""><div class="likes-jam-body"><p class="likes-jam-text">${title}</p></div></article></div><div class="arrive-ring" aria-hidden="true"></div><p class="arrive-walk">[keep walking inside the circle]</p></div>`);
+  $('phone').insertAdjacentHTML('beforeend', '<div class="stay-arrive" role="status"><div class="likes-haze" aria-hidden="true"></div><div class="likes-shine" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure" data-act="beginStay">Start Adventure</button><p class="arrive-walk">[keep walking inside the circle]</p></div>');
 }
 
 function finishStayNav() {

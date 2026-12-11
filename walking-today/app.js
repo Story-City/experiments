@@ -60,6 +60,7 @@ const S = {
   headOut: Q.get('headOut') === 'off' ? 'off' : 'on',
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
   startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (ASKED_V === 11 ? 'in' : 'out'),
+  navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
   into: ['check', 'snack', 'load'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 && ASKED_V !== 11 ? 'd' : 'a'),
   cardsPicked: Q.has('cards'),
@@ -349,7 +350,7 @@ function startMap() {
 }
 function arrivalBlock() {
   const s = story();
-  return `<div class="likes-banner is-on" role="status"><div class="likes-haze" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy is-on"><p class="likes-headline"><span class="likes-rich">${esc(proof('You are right at the start of the story.'))}</span></p><p class="likes-subtitle">${esc(proof('keep walking inside the circle'))}</p></div><button type="button" class="btn primary start-adventure is-pulse" data-act="beginAdventure">Start Adventure</button><div class="likes-jam-stack"><article class="likes-jam-card is-in"><div class="likes-jam-media"><img class="likes-jam-photo" src="covers/${esc(s.id)}.jpg" alt=""></div><div class="likes-jam-body"><p class="likes-jam-text">${esc(s.title)}</p></div></article></div></div><div class="arrive-ring" aria-hidden="true"></div><p class="arrive-walk">${esc(proof('keep walking inside the circle'))}</p>`;
+  return `<div class="likes-banner is-on" role="status"><div class="likes-haze" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy is-on"><p class="likes-headline"><span class="likes-rich">${esc(proof('You are right at the start of the story.'))}</span></p><p class="likes-subtitle">${esc(proof('keep walking inside the circle'))}</p></div><button type="button" class="btn primary start-adventure is-pulse" data-act="beginAdventure">Start Adventure</button></div><div class="arrive-ring is-start" aria-hidden="true"></div><p class="arrive-walk">${esc(proof('keep walking inside the circle'))}</p>`;
 }
 function outsideStart() {
   const map = startMap();
@@ -368,7 +369,8 @@ function startNavPage() {
 }
 function mapPage() {
   if (F.navPhase) return startNavPage();
-  return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${mapShot()}" alt="Unified map"><button type="button" class="shot-hit" data-act="chapterMapBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button></div></div></div>`;
+  const asRoute = isVicky() && (F.routePicked || F.way === 'route' || F.way === 'there');
+  return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${mapShot()}" alt="Unified map">${asRoute ? '<span class="mode-as-route">Route</span>' : ''}<button type="button" class="shot-hit" data-act="chapterMapBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button></div></div></div>`;
 }
 function vickyHeadOut(s) {
   if (!F.routePicked) {
@@ -445,7 +447,7 @@ function vickyAfterMode(s, chosen, again) {
   acts.go();
 }
 function vickyRoute(s, extra) {
-  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, ...(extra || {}) });
+  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, ...(extra || {}) });
   location.href = `../find-route/?${q}`;
 }
 function rememberStart() {
@@ -832,6 +834,12 @@ function rail() {
   if (tools) tools.hidden = !isVicky();
   document.body.classList.toggle('is-vicky', isVicky());
   document.querySelectorAll('[data-melissa]').forEach((el) => { el.hidden = isVicky(); });
+  const navBanner = $('#navBannerSwitch');
+  if (navBanner) {
+    const on = S.navBanner === 'on';
+    navBanner.setAttribute('aria-checked', String(on));
+    navBanner.classList.toggle('is-on', on);
+  }
   const headSw = $('#headSwitch');
   if (headSw) {
     const on = S.headOut === 'on';
@@ -900,6 +908,14 @@ setTimeout(showAccent, 1200);
 setTimeout(showAccent, 2000);
 setTimeout(showAccent, 2800);
 $('#rail').addEventListener('click', (e) => {
+  if (e.target.closest('#navBannerSwitch')) {
+    S.navBanner = S.navBanner === 'on' ? 'off' : 'on';
+    const u = new URL(location.href);
+    u.searchParams.set('navBanner', S.navBanner);
+    history.replaceState(null, '', u.href);
+    render();
+    return;
+  }
   if (e.target.closest('#headSwitch')) {
     S.headOut = S.headOut === 'on' ? 'off' : 'on';
     const u = new URL(location.href);

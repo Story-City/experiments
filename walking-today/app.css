@@ -521,6 +521,8 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .start-adventure.is-pulse { animation: startPulse 1.6s ease-in-out infinite; }
 @keyframes startPulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent, #00c2ff) 35%, transparent), 0 0 22px color-mix(in srgb, var(--accent, #00c2ff) 70%, transparent); } }
 .arrive-ring { position: absolute; left: 50%; top: 52%; width: 28%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #2f8bff; box-shadow: 0 0 0 8px rgba(47, 139, 255, 0.22); transform: translate(-50%, -50%); z-index: 2; pointer-events: none; }
+.arrive-ring.is-start { left: 62%; top: 38%; width: 28%; }
+.mode-as-route { position: absolute; left: 50%; top: 63.4%; transform: translate(-50%, -50%); min-width: 24%; height: 3.8%; display: grid; place-items: center; border-radius: 999px; background: #2f8bff; color: #fff; font-weight: 800; font-size: 15px; pointer-events: none; z-index: 2; }
 .arrive-walk { position: absolute; left: 24px; right: 24px; top: calc(52% + 18%); z-index: 2; margin: 0; text-align: center; color: #fff; font-size: 15px; font-weight: 700; }
 .headout-page .headout-card { margin-top: 130px; }
 .headout-page .headout-art { height: 115px; }
