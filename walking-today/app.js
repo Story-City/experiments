@@ -460,11 +460,9 @@ function openStartPoint() {
   F.storyNext = '';
   F.navPhase = 'guide';
   if (!F.routePicked) {
-    F.headOut = false;
-    F.sheet = true;
-    F.step = 3;
-    F.chapter = false;
-    F.chapterMap = false;
+    F.way = 'route';
+    F.picked = true;
+    vickyRoute(story(), { start: '1' });
     return;
   }
   F.routeNote = true;
@@ -608,7 +606,7 @@ function render() {
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
   $('#phone').classList.toggle('look-app', appLook());
   const snackName = F.routeName || '';
-  const snack = isVicky() && F.routeNote && !F.loading && !F.storyNext && (F.chapterMap || F.headOut || F.chapter) ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span><b>${esc(proof('Route selected'))}</b>${snackName ? `<small>${esc(snackName)}</small>` : ''}</span></div>` : '';
+  const snack = isVicky() && F.routeNote && !F.loading && !F.storyNext && !F.headOut && (F.chapterMap || F.chapter) ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span><b>${esc(proof('Route selected'))}</b>${snackName ? `<small>${esc(snackName)}</small>` : ''}</span></div>` : '';
   $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
   if (snack) clearTimeout(snackTimer);
   const sh = $('#sheet');
@@ -688,10 +686,10 @@ const acts = {
     if (v === 'modes') { F.chapter = false; F.loading = false; F.sheet = true; F.step = 1; F.headOut = false; return; }
     if (v === 'time') { F.chapter = false; F.loading = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; return; }
     if (v === 'start') { openStartPoint(); return; }
-    if (v === 'chapter') { F.sheet = false; F.loading = false; F.chapter = true; F.chapterMap = false; F.routeNote = false; return; }
-    if (v === 'map') { F.sheet = false; F.loading = false; F.chapter = true; F.chapterMap = true; F.storyNext = ''; return; }
-    if (v === 'snack') { F.sheet = false; F.loading = false; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
-    if (v === 'load') { F.sheet = false; F.chapter = true; F.loading = true; F.routeNote = false; }
+    if (v === 'chapter') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; return; }
+    if (v === 'map') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = true; F.storyNext = ''; return; }
+    if (v === 'snack') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
+    if (v === 'load') { F.sheet = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.loading = true; F.routeNote = false; }
   },
   time(v) { F.time = Number(v); },
   less() { step(-1); },
