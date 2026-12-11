@@ -34,8 +34,11 @@ const COLS = {
 };
 const isVicky = () => S.v >= 10;
 const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
-const VICKY_COL = { door: '#00CD9D', route: '#41C7D8', tread: '#F7C85C', there: '#F1A638', hunt: '#B36BFF' };
+// App map-mode accents (ScriptedFtue MAP_MODE_COLORS): Walk greener, Route pin blue, Hunt purple.
+// Treadmill leans cyan-green from the same family as walk/emerald in the app.
+const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
+const MONO_ART = { door: 'assets/mono/door.png', route: 'assets/mono/route.png', there: 'assets/mono/route.png', hunt: 'assets/mono/hunt.png', tread: 'assets/mono/tread.png' };
 const proof = (t) => (isVicky() ? `[${t}]` : t);
 const USUAL = { way: 'door', len: 'written' };
 
@@ -67,6 +70,7 @@ const S = {
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
+  cardArt: Q.get('cardArt') === 'icons' ? 'icons' : (ASKED_V >= 10 ? 'mono' : 'icons'),
   sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
   titleAlign: ['left', 'center'].includes(Q.get('titleAlign')) ? Q.get('titleAlign') : 'current',
 };
@@ -396,14 +400,27 @@ function vickySquare(s, w, label, nameOf) {
   const m = nameOf(w.on ? id : w.id);
   const info = `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
   const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
-  if (!w.on) return `<div class="vicky-sq off" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>${info}</div>`;
+  // Mono art first when the Art debug is Mono and this mode has a picture; icons only fill the rest.
+  const mono = isVicky() && S.cardArt === 'mono' && !!MONO_ART[id];
+  const monoImg = mono ? `<img class="vicky-mono-img" src="${MONO_ART[id]}" alt="" decoding="async">` : '';
+  if (!w.on) {
+    const body = mono
+      ? `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>`
+      : `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>`;
+    return `<div class="vicky-sq off${mono ? ' is-mono' : ''}" style="--cat-fill:${COL[w.id]}">${monoImg}${body}${info}</div>`;
+  }
   const on = F.picked && F.way === id;
   const best = rec ? `<span class="vicky-rec"><span>${esc(proof(W.tags.best))}</span></span>` : '';
   const line = S.face === 'a' || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '';
-  const face = S.face === 'c'
-    ? `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b>${best}</span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`
-    : `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${best}${line}</span></button>`;
-  return `<div class="vicky-sq ${on ? 'is-on' : ''}${rec ? ' is-best' : ''} is-face-${S.face}" style="--cat-fill:${COL[id]}">${face}${info}</div>`;
+  let face;
+  if (mono) {
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${best}${line}</span></button>`;
+  } else if (S.face === 'c') {
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b>${best}</span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
+  } else {
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${best}${line}</span></button>`;
+  }
+  return `<div class="vicky-sq ${on ? 'is-on' : ''}${rec ? ' is-best' : ''}${mono ? ' is-mono' : ''} is-face-${S.face}" style="--cat-fill:${COL[id]}">${monoImg}${face}${info}</div>`;
 }
 function vickyModes(s) {
   const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
@@ -423,7 +440,7 @@ function vickyModes(s) {
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(nextLen ? 'Next' : ready && F.way === 'route' ? W.goRoute : W.go(s)))}</button>`;
-  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid is-${vickyLayout()} is-size-${S.size} is-face-${S.face}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid is-${vickyLayout()} is-size-${S.size} is-face-${S.face}${S.cardArt === 'mono' ? ' is-mono' : ''}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
 }
 function vickyLength(s) {
   const way = F.way;
@@ -877,7 +894,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'timeLook', 'into', 'face', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
+  if (['cards', 'size', 'timeLook', 'into', 'face', 'cardArt', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
     if (k === 'cards') S.cardsPicked = true;
     if (k === 'startNav') {
       if (S.v === 11 && !F.routePicked && !F.startPoint && !F.headOut && !F.chapter) { rememberStart(); render(); return; }

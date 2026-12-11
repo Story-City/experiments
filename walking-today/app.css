@@ -373,6 +373,81 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   border-color: color-mix(in srgb, var(--cat-fill, #00c2ff) 70%, #fff);
   box-shadow: 0 0 18px color-mix(in srgb, var(--cat-fill, #00c2ff) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, transparent);
 }
+.vicky-sq.is-mono {
+  overflow: hidden;
+  background: #170c35;
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 42%, rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat-fill, #3ddc84) 18%, transparent);
+}
+.vicky-sq.is-mono.is-on, .vicky-sq.is-mono.is-best, .vicky-sq.is-mono:focus-visible {
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 78%, #fff);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--cat-fill, #3ddc84) 48%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--cat-fill, #3ddc84) 28%, transparent);
+}
+.vicky-mono-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: 0;
+}
+.vicky-sq.is-mono .vicky-pick {
+  position: relative;
+  z-index: 1;
+  justify-content: flex-end;
+  align-items: stretch;
+  text-align: left;
+  min-height: 100%;
+  padding: 0;
+  background: none;
+}
+/* Figma example used a close indigo; StoryCity night indigo is #170c35. */
+.vicky-mono-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(191deg, rgba(23, 12, 53, 0) 56%, #170c35 89%);
+}
+.vicky-sq.is-mono .vicky-copy {
+  position: relative;
+  z-index: 1;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  width: 100%;
+}
+.vicky-sq.is-mono .vicky-copy b {
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 18px;
+  line-height: 0.95;
+  font-weight: 900;
+  text-shadow: 0 1px 10px rgba(8, 3, 22, 0.75);
+}
+.vicky-sq.is-mono .vicky-copy small {
+  text-align: left;
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+  font-size: 12px;
+  line-height: 1.05;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(8, 3, 22, 0.75);
+}
+.vicky-sq.is-mono .vicky-rec {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+.vicky-sq.is-mono .vicky-art { display: none; }
+.vicky-sq.is-mono .info { z-index: 2; color: rgba(255, 255, 255, 0.86); }
+.vicky-grid.is-size-b.is-mono .vicky-sq.is-mono .vicky-copy b { font-size: 15px; }
+.vicky-grid.is-size-b.is-mono .vicky-sq.is-mono .vicky-copy small { font-size: 11px; }
+.vicky-grid.is-size-c.is-mono .vicky-sq.is-mono .vicky-copy b { font-size: 20px; }
+.vicky-grid.is-size-c.is-mono .vicky-sq.is-mono .vicky-copy small { font-size: 13px; }
 .vicky-rec {
   position: static;
   display: block;
