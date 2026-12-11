@@ -362,7 +362,25 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .sheet.vicky .btn.primary:disabled { opacity: .78; color: #fff; }
 .vicky-info { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 24px; }
 .vicky-info-back { position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.55); }
-.vicky-info-card { position: relative; width: 90%; padding: 24px 20px 20px; border-radius: 12px; background: #170c35; text-align: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.vicky-info-card { position: relative; width: 90%; padding: 24px 20px 20px; border-radius: 12px; background: #170c35; text-align: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); overflow: hidden; }
+.vicky-info-card.has-art { padding: 0; }
+.vicky-info-top {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 11 / 5;
+  background: #170c35;
+  overflow: hidden;
+}
+.vicky-info-top-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: var(--mono-opacity, 0.82);
+}
+.vicky-info-body { padding: 20px 20px 20px; }
 .vicky-info-art { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; }
 .vicky-info-art .ic { width: 44px; height: 44px; stroke-width: 1.5; }
 .vicky-info-card h2 { margin: 0 0 8px; font-size: 24px; font-weight: 800; line-height: 1.1; color: #fff; }
@@ -392,7 +410,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   object-position: center;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.82;
+  opacity: var(--mono-opacity, 0.82);
 }
 .vicky-sq.is-mono .vicky-pick {
   position: relative;
@@ -418,7 +436,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   position: relative;
   z-index: 1;
   align-items: flex-start;
-  gap: 0;
+  gap: 4px;
   padding: 10px 12px 12px;
   width: 100%;
 }
@@ -431,6 +449,40 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   font-weight: 800;
   text-shadow: 0 1px 10px rgba(8, 3, 22, 0.75);
 }
+.vicky-sq.is-mono .vicky-copy small {
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 10px rgba(8, 3, 22, 0.75);
+}
+.vicky-sq.is-mono .vicky-flip {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100%;
+  flex: 1;
+}
+.vicky-sq.is-mono .vicky-front {
+  align-items: stretch;
+  justify-content: flex-end;
+  min-height: 100%;
+}
+.vicky-sq.is-mono .vicky-back {
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 10px 12px 12px;
+  background: linear-gradient(191deg, rgba(23, 12, 53, 0.2) 40%, #170c35 88%);
+}
+.vicky-sq.is-mono .vicky-back small {
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 700;
+}
 .vicky-sq.is-mono .vicky-art { display: none; }
 .vicky-sq.is-mono .info {
   z-index: 2;
@@ -438,7 +490,9 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   filter: drop-shadow(0 1px 6px rgba(8, 3, 22, 0.9));
 }
 .vicky-grid.is-size-b.is-mono .vicky-sq.is-mono .vicky-copy b { font-size: 15px; }
+.vicky-grid.is-size-b.is-mono .vicky-sq.is-mono .vicky-copy small { font-size: 11px; }
 .vicky-grid.is-size-c.is-mono .vicky-sq.is-mono .vicky-copy b { font-size: 20px; }
+.vicky-grid.is-size-c.is-mono .vicky-sq.is-mono .vicky-copy small { font-size: 13px; }
 .vicky-rec {
   position: static;
   display: block;

@@ -39,6 +39,9 @@ const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
 const MONO_ART = { door: 'assets/mono/door.png', route: 'assets/mono/route.png', there: 'assets/mono/route.png', hunt: 'assets/mono/hunt.png', tread: 'assets/mono/tread.png' };
+// Info dialog tops: Hunt uses the Figma “top of info box” banner; other modes reuse their square mono art.
+const INFO_ART = { door: 'assets/mono/door.png', route: 'assets/mono/route.png', there: 'assets/mono/route.png', hunt: 'assets/mono/info-hunt.png', tread: 'assets/mono/tread.png' };
+const MONO_OP_DEFAULT = 82;
 const proof = (t) => (isVicky() ? `[${t}]` : t);
 const USUAL = { way: 'door', len: 'written' };
 
@@ -71,6 +74,7 @@ const S = {
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
   cardArt: Q.get('cardArt') === 'icons' ? 'icons' : (ASKED_V >= 10 ? 'mono' : 'icons'),
+  monoOp: Math.min(100, Math.max(40, Number(Q.get('monoOp')) || MONO_OP_DEFAULT)),
   sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
   titleAlign: ['left', 'center'].includes(Q.get('titleAlign')) ? Q.get('titleAlign') : 'current',
 };
@@ -411,10 +415,15 @@ function vickySquare(s, w, label, nameOf) {
   }
   const on = F.picked && F.way === id;
   const best = !mono && rec ? `<span class="vicky-rec"><span>${esc(proof(W.tags.best))}</span></span>` : '';
-  const line = !mono && (S.face === 'a' || (S.face === 'b' && on)) ? `<small>${esc(proof(m.line))}</small>` : '';
+  // Face: Current keeps mono quiet (title only). Title shows the secondary line when selected. Flip reveals it on the back.
+  const line = mono
+    ? (S.face === 'b' && on ? `<small>${esc(proof(m.line))}</small>` : '')
+    : (S.face === 'a' || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '');
   let face;
-  if (mono) {
-    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b></span></button>`;
+  if (mono && S.face === 'c') {
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-copy"><b>${esc(label(w.id))}</b></span></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
+  } else if (mono) {
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span></button>`;
   } else if (S.face === 'c') {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b>${best}</span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
   } else {
@@ -640,7 +649,10 @@ function render() {
   $('#phone').classList.toggle('look-app', appLook());
   const snackName = F.routeName || '';
   const snack = '';
-  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
+    const infoTop = F.info?.img
+    ? `<div class="vicky-info-top" aria-hidden="true"><img class="vicky-info-top-img" src="${F.info.img}" alt="" decoding="async"></div>`
+    : (F.info ? `<span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span>` : '');
+  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card${F.info.img ? ' has-art' : ''}" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle">${infoTop}<div class="vicky-info-body"><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div></div>` : ''}`;
   if (snack) clearTimeout(snackTimer);
   const sh = $('#sheet');
   if (sh) { sh.style.animation = F.animate ? '' : 'none'; sh.scrollTop = keep; }
@@ -670,7 +682,8 @@ const acts = {
     const w = waysOf(s).find((x) => x.id === v);
     const extra = w && !w.on ? W.off[w.why].more(s) : (W.ways[v] ? W.ways[v].meta : '');
     const approved = { door: 'Adventure via step count', route: 'Adventure via city route', hunt: 'Find a place that matches the story, & snap a photo.' }[v] || '';
-    F.info = { title: m.name, art: v, color: COL[v], approved, text: proof([m.line, extra].filter(Boolean).join(' ')) };
+    const img = (isVicky() && S.cardArt === 'mono' && INFO_ART[v]) ? INFO_ART[v] : '';
+    F.info = { title: m.name, art: v, color: COL[v], approved, text: proof([m.line, extra].filter(Boolean).join(' ')), img };
   },
   closeinfo() { F.info = null; },
   heroMap() { F.heroMap = !F.heroMap; },
@@ -844,6 +857,19 @@ function publishLook() {
   root.setProperty('--btn-radial-wash', `radial-gradient(ellipse ${spreadX}% ${spreadY}% at 50% 45%, rgba(${rad.r}, ${rad.g}, ${rad.b}, ${radAlpha}), transparent ${fade}%)`);
   root.setProperty('--btn-radius', radiusPx);
   root.setProperty('--space-scale', String(spacePct / 100));
+  publishMonoOp();
+}
+function publishMonoOp() {
+  const el = $('#monoOpacity');
+  const pct = el ? (Number(el.value) || MONO_OP_DEFAULT) : S.monoOp;
+  S.monoOp = Math.min(100, Math.max(40, pct));
+  if (el && Number(el.value) !== S.monoOp) el.value = String(S.monoOp);
+  if ($('#monoOpacityValue')) $('#monoOpacityValue').textContent = `${S.monoOp}%`;
+  document.documentElement.style.setProperty('--mono-opacity', String(S.monoOp / 100));
+  const u = new URL(location.href);
+  if (S.monoOp === MONO_OP_DEFAULT) u.searchParams.delete('monoOp');
+  else u.searchParams.set('monoOp', String(S.monoOp));
+  history.replaceState(null, '', u.href);
 }
 function rail() {
   document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(String(S[b.dataset.set]) === b.dataset.v)));
@@ -909,13 +935,17 @@ function setState(k, v) {
 }
 $('#rail').addEventListener('input', (e) => {
   if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale')) publishLook();
+  if (e.target.closest('#monoOpacity')) publishMonoOp();
 });
 $('#rail').addEventListener('change', (e) => {
   if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale')) publishLook();
+  if (e.target.closest('#monoOpacity')) publishMonoOp();
 });
 function showAccent() {
   const accentColor = $('#accentColor');
   if (accentColor && accentColor.value.toLowerCase() === '#009eff' && accentColor.dataset.picked !== '1') accentColor.value = '#00c2ff';
+  const monoOp = $('#monoOpacity');
+  if (monoOp) monoOp.value = String(S.monoOp);
   publishLook();
 }
 $('#accentColor')?.addEventListener('pointerdown', () => { $('#accentColor').dataset.picked = '1'; });

@@ -58,7 +58,12 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="cardArt" data-v="mono">Mono</button>
           <button type="button" data-set="cardArt" data-v="icons">Icons</button>
         </div>
-        <p class="gh-note">Mono uses the mode pictures when one exists. Icons only fill modes with no picture.</p>
+        <p class="gh-note">Mono uses the mode pictures when one exists. Icons only fill modes with no picture. Title and Flip still show the secondary line.</p>
+        <label class="accent-pick" title="How solid the mono pictures look on the squares and info tops">
+          <span>Mono opacity</span>
+          <input type="range" id="monoOpacity" min="40" max="100" value="82" aria-label="Mono image opacity">
+          <span class="tool-value" id="monoOpacityValue">82%</span>
+        </label>
       </div>
       <div class="gh-set">
         <p class="gh-group">Sheet</p>
