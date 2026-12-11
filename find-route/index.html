@@ -40,6 +40,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <div class="map-area" id="mapArea">
         <div class="map" id="map">
           <div class="world" id="world">
+            <div class="map-photo" aria-hidden="true"></div>
             <canvas class="fog" id="fog" aria-hidden="true"></canvas>
             <svg class="route" id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <defs>
@@ -415,7 +416,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "final", "versions": [{"id": "final", "label": "Final", "note": "Black thin outline, Starry void 61%, Under name one-liner, filled flags, walk/car travel.", "url": "?v=47"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=47&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=47&edition=v1"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "nav-close", "versions": [{"id": "nav-close", "label": "Closer nav", "note": "V48: nav-to-start zooms in hard; map photo extends so + / − / Whole route still fill.", "url": "?v=48"}, {"id": "final", "label": "Final", "note": "Black thin outline, Starry void 61%, Under name one-liner, filled flags, walk/car travel.", "url": "?v=47"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=48&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=48&edition=v1"}]};</script>
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&presets=off&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->

@@ -16,15 +16,12 @@ export const VERSIONS = [
   { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. Time shows in the same 15-minute ranges as Find a Route. No story repeat, no Remember box: it opens on your last pick.' },
   { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. Left alignment and square size are in the debug.' },
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
-  { n: 11, name: 'Left aligned', note: 'The same sheet, with the title and line on the left. Layout, size, and time display stay in the debug.' },
-  { n: 12, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
-  { n: 13, name: 'Later pass', note: 'Left aligned, with the larger squares. Layout, size, and time display stay in the debug.' },
-  { n: 14, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
-  { n: 15, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
+  { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
 const MELISSA = 9;
+const SAME_MAP_VS = new Set([11, 12]);
 const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 // Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
@@ -33,6 +30,7 @@ const COLS = {
   app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF' },
 };
 const isVicky = () => S.v >= 10;
+const sameMapNav = () => SAME_MAP_VS.has(S.v);
 const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // App map-mode accents (ScriptedFtue MAP_MODE_COLORS): Walk greener, Route pin blue, Hunt purple.
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
@@ -48,7 +46,7 @@ const USUAL = { way: 'door', len: 'written' };
 const Q = new URLSearchParams(location.search);
 const ASKED_V = Number(Q.get('v')) || MELISSA;
 const S = {
-  v: ASKED_V === 11 ? 11 : ASKED_V >= 10 ? 10 : Math.min(LAST, Math.max(1, ASKED_V)),
+  v: SAME_MAP_VS.has(ASKED_V) ? ASKED_V : ASKED_V >= 10 ? 10 : Math.min(LAST, Math.max(1, ASKED_V)),
   story: byId[Q.get('story')] ? Q.get('story') : 'incident',
   place: Q.get('place') === 'rural' ? 'rural' : 'city',
   off: OFF_STYLES.includes(Q.get('off')) ? Q.get('off') : 'reason',
@@ -65,12 +63,12 @@ const S = {
   explain: Q.get('explain') === 'on' ? 'on' : 'off',
   headOut: Q.get('headOut') === 'off' ? 'off' : 'on',
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
-  startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (ASKED_V === 11 ? 'in' : 'out'),
+  startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (SAME_MAP_VS.has(ASKED_V) ? 'in' : 'out'),
   navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
   into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
-  cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 && ASKED_V !== 11 ? 'd' : 'a'),
+  cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (SAME_MAP_VS.has(ASKED_V) ? 'a' : (ASKED_V >= 11 ? 'd' : 'a')),
   cardsPicked: Q.has('cards'),
-  size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
+  size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
   shape: Q.get('shape') === 'rect' ? 'rect' : 'sq',
   gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : 'norm',
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V >= 10 ? 'b' : 'a'),
@@ -497,7 +495,7 @@ function rememberStart() {
 function restoreStart() {
   const nav = sessionStorage.getItem('wt-startNav');
   const look = sessionStorage.getItem('wt-startLook');
-  if ((nav === 'in' || nav === 'out') && !(S.v === 11 && !Q.has('startNav'))) S.startNav = nav;
+  if ((nav === 'in' || nav === 'out') && !(sameMapNav() && !Q.has('startNav'))) S.startNav = nav;
   if (look === 'a' || look === 'b' || look === 'c' || look === 'd') S.startLook = look;
 }
 function openStartPoint() {
@@ -513,7 +511,7 @@ function openStartPoint() {
     vickyRoute(story(), { start: '1' });
     return;
   }
-  if (S.v === 11 && S.startNav === 'in') {
+  if (sameMapNav() && S.startNav === 'in') {
     vickyRoute(story(), { start: '1', nav: '1', route: F.routeName || '', away: F.routeAway || '', rtime: F.routeTime || '' });
     return;
   }
@@ -661,7 +659,7 @@ function vickyStarted() {
     F.storyNext = '';
     F.sheet = false;
     if (S.startNav === 'in') {
-      if (S.v === 11) {
+      if (sameMapNav()) {
         vickyRoute(story(), { start: '1', nav: '1', route: F.routeName || '', away: F.routeAway || '', rtime: F.routeTime || '' });
         return;
       }
@@ -1075,7 +1073,7 @@ function setState(k, v) {
       destroyPortal();
     }
     if (k === 'startNav') {
-      if (S.v === 11 && !F.routePicked && !F.startPoint && !F.headOut && !F.chapter) { rememberStart(); render(); return; }
+      if (sameMapNav() && !F.routePicked && !F.startPoint && !F.headOut && !F.chapter) { rememberStart(); render(); return; }
       openStartPoint();
     }
     render();
@@ -1146,7 +1144,7 @@ $('#rail').addEventListener('click', (e) => {
   const viewBtn = e.target.closest('[data-view]');
   if (viewBtn) { acts.view(viewBtn.dataset.view); render(); return; }
   const b = e.target.closest('[data-set]');
-  if (b && b.dataset.set === 'startNav' && !e.isTrusted && S.v === 11 && Q.get('startNav') !== b.dataset.v) return;
+  if (b && b.dataset.set === 'startNav' && !e.isTrusted && sameMapNav() && Q.get('startNav') !== b.dataset.v) return;
   if (b) setState(b.dataset.set, b.dataset.v);
 });
 

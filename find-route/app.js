@@ -3,12 +3,14 @@ const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 1;
-const Z_MAX = 2.8;
+const Z_MAX = 4.2;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '47';
+const CACHE_BUST = '48';
+const NAV_START_ZOOM_MIN = 3.35;
+const NAV_ARRIVE_ZOOM_MIN = 3.7;
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -1169,14 +1171,14 @@ function settle() {
   if (route && route !== active) show(route, true);
 }
 
-const MAP_OVERSCAN = 0.2;
+const MAP_OVERSCAN = 0.28;
 function clampView() {
   const map = $('map');
   const w = map.clientWidth;
   const h = map.clientHeight;
   if (!w || !h) return;
   view.z = Math.min(Z_MAX, Math.max(Z_MIN, view.z));
-  // Overscan lets Whole route / pan still move a little at fill zoom without letterboxing.
+  // Overscan + oversized .map-photo: Whole route / pan still move without empty phone gaps.
   const slackX = w * MAP_OVERSCAN * Math.max(1, view.z);
   const slackY = h * MAP_OVERSCAN * Math.max(1, view.z);
   const minX = w - w * view.z - slackX;
@@ -1593,7 +1595,8 @@ $('cardPrev').addEventListener('click', () => scrollToIndex(centeredIndex() - 1)
 $('cardNext').addEventListener('click', () => scrollToIndex(centeredIndex() + 1));
 
 const stayQ = new URLSearchParams(location.search);
-const stayOnMap = stayQ.get('from') === 'walking-today' && stayQ.get('v') === '11' && stayQ.get('startNav') !== 'out';
+const stayNavV = stayQ.get('v') || '';
+const stayOnMap = stayQ.get('from') === 'walking-today' && ['11', '12'].includes(stayNavV) && stayQ.get('startNav') !== 'out';
 let stayNav = null;
 let stayWalk = 0;
 let viewAnim = 0;
@@ -1612,8 +1615,8 @@ function navLegBounds(route, w, h) {
   const ys = [you[1], start[1]].map((p) => (p / 100) * h);
   const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
   const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const spanX = Math.max(Math.max(...xs) - Math.min(...xs), w * 0.38);
-  const spanY = Math.max(Math.max(...ys) - Math.min(...ys), h * 0.32);
+  const spanX = Math.max(Math.max(...xs) - Math.min(...xs), w * 0.22);
+  const spanY = Math.max(Math.max(...ys) - Math.min(...ys), h * 0.18);
   return {
     minX: midX - spanX / 2,
     maxX: midX + spanX / 2,
@@ -1670,8 +1673,9 @@ function zoomOntoNav(route) {
   const w = map.clientWidth;
   const h = map.clientHeight;
   if (!w || !h || !route) return;
-  const target = viewForBounds(navLegBounds(route, w, h), 40);
-  target.z = Math.min(Math.max(target.z * 1.28, view.z * 1.35, 2.05), Math.min(Z_MAX, 2.65));
+  // Nav-start only: pull in hard on the you→start leg. Browse / Whole route keep frameRoute.
+  const target = viewForBounds(navLegBounds(route, w, h), 28);
+  target.z = Math.min(Math.max(target.z * 1.72, view.z * 1.55, NAV_START_ZOOM_MIN), Z_MAX);
   animateViewTo(target, 1280);
 }
 
@@ -1684,12 +1688,12 @@ function zoomOntoStart(route) {
   const cx = (start[0] / 100) * w;
   const cy = (start[1] / 100) * h;
   const target = viewForBounds({
-    minX: cx - w * 0.12,
-    maxX: cx + w * 0.12,
-    minY: cy - h * 0.11,
-    maxY: cy + h * 0.11,
-  }, 56);
-  target.z = Math.min(Math.max(target.z, 2.35), Z_MAX * 0.92);
+    minX: cx - w * 0.055,
+    maxX: cx + w * 0.055,
+    minY: cy - h * 0.05,
+    maxY: cy + h * 0.05,
+  }, 36);
+  target.z = Math.min(Math.max(target.z, NAV_ARRIVE_ZOOM_MIN), Z_MAX);
   animateViewTo(target, 1100);
 }
 
@@ -1810,7 +1814,7 @@ function showStayArrival() {
 
 function finishStayNav() {
   const back = new URLSearchParams({
-    v: '11',
+    v: ['11', '12'].includes(stayNavV) ? stayNavV : '12',
     story: stayQ.get('story') || 'incident',
     started: '1',
     way: 'route',
