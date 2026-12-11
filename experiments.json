@@ -1,7 +1,7 @@
 [
   {
     "slug": "walking-today",
-    "path": "walking-today/?v=16",
+    "path": "walking-today/?v=17",
     "area": "map",
     "title": "How are you walking today?",
     "what": "The sheet that opens when you start a story, nine ways (switch inside). It opens on V9, Melissa’s mix from her Dec 9 review: square tiles for the way, its details below, one summary, three lengths, and it remembers your last pick. In V9 you can also try three sets of ways (with or without Hunt), a story set in one real place when you’re near it or far from it, and a Passport story as a virtual walk. The Ways & stories tab has the draft definitions and the questions for Emily. V1 is the sheet as it is in The Whole New App; V2 to V8 are honest presets, one pick, time first, snap slider, cards, compact and no sheet. Try three sets of names for the lengths, six real stories, in a city or out of town, and four ways to show a way that doesn’t fit the story. A “What’s real” panel says what the app does today. The Findings tab answers whether the length slider can be real.",
@@ -177,7 +177,7 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=50",
+    "path": "find-route/?v=51",
     "area": "map",
     "title": "Find a route near you",
     "what": "V49 Closer nav: frames you→start (not empty map); extended map photo so zoom and Whole route still fill. Final still at ?v=47.",

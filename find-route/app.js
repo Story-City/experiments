@@ -3,12 +3,12 @@ const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 1;
-const Z_MAX = 2.8;
+const Z_MAX = 3.35;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '50';
+const CACHE_BUST = '51';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -1614,8 +1614,9 @@ function navLegBounds(route, w, h) {
   const ys = [you[1], start[1]].map((p) => (p / 100) * h);
   const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
   const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const spanX = Math.max(Math.max(...xs) - Math.min(...xs), w * 0.38);
-  const spanY = Math.max(Math.max(...ys) - Math.min(...ys), h * 0.32);
+  // Tight min span so nav zooms in on the you→start leg (not the whole neighbourhood).
+  const spanX = Math.max(Math.max(...xs) - Math.min(...xs), w * 0.16);
+  const spanY = Math.max(Math.max(...ys) - Math.min(...ys), h * 0.14);
   return {
     minX: midX - spanX / 2,
     maxX: midX + spanX / 2,
@@ -1672,10 +1673,10 @@ function zoomOntoNav(route) {
   const w = map.clientWidth;
   const h = map.clientHeight;
   if (!w || !h || !route) return;
-  // Frame the you→start leg only — do not over-zoom past the navigation path.
-  const target = viewForBounds(navLegBounds(route, w, h), 40);
-  target.z = Math.min(Math.max(target.z * 1.28, view.z * 1.35, 2.05), Math.min(Z_MAX, 2.65));
-  animateViewTo(target, 1280);
+  // Slow, close zoom onto the you→start leg for in-app navigation.
+  const target = viewForBounds(navLegBounds(route, w, h), 36);
+  target.z = Math.min(Math.max(target.z * 1.62, view.z * 1.7, 2.55), Z_MAX);
+  animateViewTo(target, 1900);
 }
 
 function zoomOntoStart(route) {
@@ -1687,13 +1688,13 @@ function zoomOntoStart(route) {
   const cx = (start[0] / 100) * w;
   const cy = (start[1] / 100) * h;
   const target = viewForBounds({
-    minX: cx - w * 0.12,
-    maxX: cx + w * 0.12,
-    minY: cy - h * 0.11,
-    maxY: cy + h * 0.11,
-  }, 56);
-  target.z = Math.min(Math.max(target.z, 2.35), Z_MAX * 0.92);
-  animateViewTo(target, 1100);
+    minX: cx - w * 0.055,
+    maxX: cx + w * 0.055,
+    minY: cy - h * 0.05,
+    maxY: cy + h * 0.05,
+  }, 48);
+  target.z = Math.min(Math.max(target.z, 2.95), Z_MAX);
+  animateViewTo(target, 1700);
 }
 
 function clearStayWalk() {
@@ -1812,6 +1813,7 @@ function showStayArrival() {
 }
 
 function finishStayNav() {
+  const into = ['load', 'portal', 'check', 'snack'].includes(stayQ.get('into')) ? stayQ.get('into') : 'portal';
   const back = new URLSearchParams({
     v: Number(stayNavV) >= 10 ? stayNavV : '10',
     story: stayQ.get('story') || 'incident',
@@ -1823,6 +1825,7 @@ function finishStayNav() {
     rtime: stayNav?.time || stayQ.get('rtime') || '',
     begun: '1',
     startNav: 'in',
+    into,
   });
   location.href = `../walking-today/?${back}`;
 }

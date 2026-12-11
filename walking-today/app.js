@@ -69,7 +69,8 @@ const S = {
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
   startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (ASKED_V >= 10 ? 'in' : 'out'),
   navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
-  into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
+  // Victoria: Portal wipe is the default after Start Adventure; Loading stays on the either/or toggle.
+  into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (SAME_MAP_VS.has(ASKED_V) ? 'a' : (ASKED_V >= 11 ? 'd' : 'a')),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
@@ -491,7 +492,8 @@ function vickyAfterMode(s, chosen, again) {
   acts.go();
 }
 function vickyRoute(s, extra) {
-  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, ...(extra || {}) });
+  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, into: S.into, ...(extra || {}) });
+  sessionStorage.setItem('wt-into', S.into);
   location.href = `../find-route/?${q}`;
 }
 function rememberStart() {
@@ -1165,6 +1167,9 @@ fromLink();
   if (Q.get('rtime')) F.routeTime = Q.get('rtime');
   if (Q.get('start') === '1') F.forceStart = true;
   if (Q.get('begun') === '1') F.headOutDone = true;
+  if (['load', 'portal', 'check', 'snack'].includes(Q.get('into'))) S.into = Q.get('into');
+  else if (['load', 'portal'].includes(sessionStorage.getItem('wt-into'))) S.into = sessionStorage.getItem('wt-into');
+  else if (isVicky() && !['load', 'portal', 'check', 'snack'].includes(S.into)) S.into = 'portal';
   vickyStarted();
 }
 F.animate = true;
