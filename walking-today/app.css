@@ -978,11 +978,14 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .sheet.vicky .vicky-grid.is-left .vicky-art .ic { width: 28px; height: 28px; }
 .sheet.vicky .vicky-grid.is-left .vicky-copy { order: 1; flex: 1; min-width: 0; }
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-mono-img {
-  inset: 0 -6% 0 44%;
-  width: auto;
+  top: 0;
+  bottom: 0;
+  left: 42%;
+  right: auto;
+  width: 62%;
   height: 100%;
   object-fit: cover;
-  object-position: 58% center;
+  object-position: 55% center;
   transform: none !important;
   --mono-zoom: 1;
   opacity: calc(var(--mono-opacity, 0.82) * 0.92);
@@ -991,9 +994,11 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .sheet.vicky .vicky-grid.is-left.is-mono-fill .vicky-sq.is-mono .vicky-mono-img,
 .sheet.vicky .vicky-grid.is-left.is-mono-in .vicky-sq.is-mono .vicky-mono-img {
   --mono-zoom: 1;
-  inset: -6% -10% -6% 42%;
-  width: auto;
-  height: 100%;
+  top: -8%;
+  bottom: auto;
+  left: 40%;
+  width: 68%;
+  height: 116%;
   transform: none !important;
 }
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-mono-scrim,
