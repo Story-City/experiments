@@ -1002,7 +1002,15 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .vicky-grid.is-fill .vicky-pick b, .vicky-grid.is-fill .vicky-pick small,
 .vicky-grid.is-mark .vicky-pick b, .vicky-grid.is-mark .vicky-pick small { text-align: left; width: 100%; }
 /* Rows: equal bands fill the sheet — copy left, art right (zoomed out), line always on. */
-.sheet.vicky:has(.vicky-grid.is-left) .vicky-top { margin-bottom: 6px; }
+/* Rows: trim the title band a little so rows can breathe and faces fit. */
+.sheet.vicky:has(.vicky-grid.is-left) .vicky-top {
+  margin: 0 0 4px;
+  min-height: 0;
+}
+.sheet.vicky:has(.vicky-grid.is-left) .vicky-top .ask {
+  font-size: 17px;
+  line-height: 1.15;
+}
 .sheet.vicky:has(.vicky-grid.is-left) #go { margin-top: 8px; }
 .sheet.vicky:has(.vicky-grid.is-left) .lockline { margin-top: 4px; }
 .sheet.vicky .vicky-body:has(.vicky-grid.is-left) {
@@ -1022,7 +1030,7 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
   grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr));
   align-content: stretch;
   justify-items: stretch;
-  gap: 4px;
+  gap: 8px;
   overflow: hidden;
 }
 .sheet.vicky .vicky-grid.is-left .vicky-sq,
@@ -1062,8 +1070,9 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
   width: 62%;
   height: 100%;
   object-fit: cover;
-  object-position: 55% center;
-  transform: none !important;
+  /* Pull art down in-frame so faces sit below the top edge. */
+  object-position: 58% 22%;
+  transform: translateY(10%) !important;
   --mono-zoom: 1;
   opacity: calc(var(--mono-opacity, 0.82) * 0.92);
 }
@@ -1071,12 +1080,13 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .sheet.vicky .vicky-grid.is-left.is-mono-fill .vicky-sq.is-mono .vicky-mono-img,
 .sheet.vicky .vicky-grid.is-left.is-mono-in .vicky-sq.is-mono .vicky-mono-img {
   --mono-zoom: 1;
-  top: -8%;
-  bottom: auto;
+  top: 0;
+  bottom: 0;
   left: 40%;
   width: 68%;
-  height: 116%;
-  transform: none !important;
+  height: 100%;
+  object-position: 58% 20%;
+  transform: translateY(10%) !important;
 }
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-mono-scrim,
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono.is-face-b .vicky-mono-scrim,
