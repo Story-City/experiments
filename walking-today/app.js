@@ -517,7 +517,8 @@ function openStartPoint() {
     vickyRoute(story(), { start: '1' });
     return;
   }
-  if (sameMapNav() && S.startNav === 'in') {
+  // Victoria same-map: both In the app and Out of the app stay on Find a Route.
+  if (sameMapNav()) {
     vickyRoute(story(), { start: '1', nav: '1', route: F.routeName || '', away: F.routeAway || '', rtime: F.routeTime || '' });
     return;
   }
@@ -652,11 +653,11 @@ function vickyStarted() {
     F.loading = false;
     F.storyNext = '';
     F.sheet = false;
+    if (sameMapNav()) {
+      vickyRoute(story(), { start: '1', nav: '1', route: F.routeName || '', away: F.routeAway || '', rtime: F.routeTime || '' });
+      return;
+    }
     if (S.startNav === 'in') {
-      if (sameMapNav()) {
-        vickyRoute(story(), { start: '1', nav: '1', route: F.routeName || '', away: F.routeAway || '', rtime: F.routeTime || '' });
-        return;
-      }
       F.headOut = false; F.chapter = true; F.chapterMap = true; F.navPhase = 'guide';
       return;
     }
@@ -720,6 +721,10 @@ function page(s) {
       const mode = mixWay(s, way);
       const routeLine = F.routeName || (way === 'route' || F.routePicked ? 'This route is selected' : '');
       return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.id)}.jpg" alt=""><div class="load-foot"><p class="load-mode" style="--cat-fill:${COL[way]}"><span class="load-mode-mark">${ic(way)}</span><b>${esc(mode.name)}</b></p>${routeLine ? `<p class="load-route">${esc(F.routeName ? routeLine : proof(routeLine))}</p>` : ''}<p class="load-units">${esc(proof(loadUnits(s)))}</p><p class="load-ready">${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
+    }
+    // Housekeeping only — second location navigation on the unified route map. Do not invent the map here.
+    if (F.storyNext === 'routemap') {
+      return `<div class="page route-map-stub"><div class="route-map-stub-card"><p class="route-map-stub-kicker">${esc(proof('Route map'))}</p><h2>${esc(proof('Second location navigation'))}</h2><p>${esc(proof('Unified map with the route instead of the pin. To be added later.'))}</p></div></div>`;
     }
     // Portal is an overlay only — chapter sits underneath and soft-reveals through the wipe.
     if (F.storyNext === 'path') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-path.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="pathPick" aria-label="Enter the Whispering Woods" style="left:9%;top:42.9%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Explore the Temple of Echoes" style="left:9%;top:56.6%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Visit the Merchant's Quarter" style="left:9%;top:70.4%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="new chapter connection" style="left:9%;top:84.1%;width:82%;height:9%"></button></div></div></div>`;
@@ -873,6 +878,11 @@ const acts = {
     if (v === 'start') { F.intoHold = false; F.loading = false; openStartPoint(); return; }
     if (v === 'chapter') { F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; return; }
     if (v === 'snack') { F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
+    if (v === 'routemap') {
+      F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = '';
+      F.chapter = false; F.chapterMap = false; F.routeNote = false; F.storyNext = 'routemap';
+      return;
+    }
     if (v === 'load') { pinIntoPreview('load'); return; }
     if (v === 'portal') { pinIntoPreview('portal'); }
   },

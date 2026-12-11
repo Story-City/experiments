@@ -33,6 +33,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
       </div>
       <div class="gh-set">
+        <p class="gh-group">Start navigation</p>
+        <p class="gh-sub">In the app keeps today’s same-map flow. Out of the app overlays Before you head out on the map — does not replace the in-app path.</p>
+        <div class="gh-pick" role="group" aria-label="Start navigation">
+          <button type="button" data-set="startNav" data-v="in">In the app</button>
+          <button type="button" data-set="startNav" data-v="out">Out of the app</button>
+        </div>
+      </div>
+      <div class="gh-set">
         <p class="gh-group">View</p>
         <div class="gh-pick is-3" role="group" aria-label="View">
           <button type="button" data-view="modes">Modes</button>
@@ -40,7 +48,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-view="start">Start</button>
           <button type="button" data-view="chapter">Chapter</button>
           <button type="button" data-view="snack">Snack</button>
+          <button type="button" data-view="routemap">Route map</button>
         </div>
+        <p class="gh-sub">Route map = second location navigation on the unified map with the route (not the pin). To be added later.</p>
       </div>
       <div class="gh-set">
         <p class="gh-group">Cards</p>
@@ -149,14 +159,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set">
         <p class="gh-group">Start point</p>
-        <p class="gh-sub">After the route is chosen</p>
+        <p class="gh-sub">After the route is chosen. Navigation mode is at the top (In the app / Out of the app).</p>
         <div class="gh-pick is-1">
           <button type="button" id="startJump">Go to start</button>
-        </div>
-        <p class="gh-sub">How to get there</p>
-        <div class="gh-pick" role="group" aria-label="Start navigation">
-          <button type="button" data-set="startNav" data-v="in">In the app</button>
-          <button type="button" data-set="startNav" data-v="out">Outside</button>
         </div>
       </div>
       <div class="gh-set">
