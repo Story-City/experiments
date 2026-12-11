@@ -978,9 +978,9 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .vicky-bubble b { font: 800 18px/1.1 var(--f-body); }
 .vicky-bubble span { font-size: 13px; color: rgba(255,255,255,.78); }
 .vicky-bubble.is-on, .vicky-bubble[aria-pressed="true"] {
-  border-color: var(--cat-fill, var(--accent, #009eff));
-  background: color-mix(in srgb, var(--cat-fill, var(--accent, #009eff)) 16%, var(--glass-fill, #160d34));
-  box-shadow: inset 0 0 0 1px var(--cat-fill, var(--accent, #009eff));
+  border-color: rgba(255, 255, 255, 0.55);
+  background: var(--glass-fill, #160d34);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
 .vicky-bubble:disabled { opacity: .45; border-style: dashed; }
 .vicky-grid.is-rows, .vicky-grid.is-stack { grid-template-columns: 1fr; }
@@ -1183,9 +1183,9 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .vicky-times.is-jam .choice span { margin-top: 0; color: rgba(255,255,255,.78); font-size: 12px; font-weight: 700; }
 .vicky-times.is-jam .choice[aria-pressed="true"],
 .phone.look-app .vicky-times.is-jam .choice[aria-pressed="true"] {
-  border-color: var(--cat-fill, var(--accent, #009eff));
-  background: color-mix(in srgb, var(--cat-fill, var(--accent, #009eff)) 16%, var(--glass-fill, #160d34));
-  box-shadow: inset 0 0 0 1px var(--cat-fill, var(--accent, #009eff));
+  border-color: rgba(255, 255, 255, 0.55);
+  background: var(--glass-fill, #160d34);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
 .sheet.vicky .vicky-body:has(.vicky-times),
 .sheet.vicky .vicky-body:has(.vicky-bubbles) {
