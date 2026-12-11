@@ -543,6 +543,9 @@ let portalRevealTimer = 0;
 let portalAnim = null;
 const PORTAL_PLAYBACK_SPEED = 0.62;
 const PORTAL_FADE_START_MS = 1560;
+const PORTAL_FADE_OUT_MS = 520;
+// App UnlockModeWelcome: chapter soft-dissolves in behind the wipe (~2s).
+const PORTAL_CHAPTER_DISSOLVE_MS = 2000;
 const PORTAL_HOLD_MS = 3400;
 const LOAD_HOLD_MS = 3500;
 // FTUE Start Adventure wipe — blue swirl welcome_hook_loading, not the purple door portal.
@@ -608,7 +611,14 @@ function mountAdventurePortal() {
   destroyPortal();
   const lottieHost = host.querySelector('.portal-loading-lottie');
   if (!lottieHost) return;
-  // App WelcomeHookLoading: full-bleed cover wipe on top of the chapter, then soft transparent fade.
+  const chapter = $('#portalChapter');
+  // Forward-only like UnlockModeWelcome: wipe on top; chapter starts invisible and dissolves in behind.
+  if (chapter) {
+    chapter.classList.remove('is-in');
+    chapter.style.setProperty('--portal-dissolve-ms', `${PORTAL_CHAPTER_DISSOLVE_MS}ms`);
+    // Next frame so the opacity:0 paint sticks before the dissolve runs.
+    requestAnimationFrame(() => requestAnimationFrame(() => chapter.classList.add('is-in')));
+  }
   portalAnim = window.lottie.loadAnimation({
     container: lottieHost,
     renderer: 'svg',
@@ -622,15 +632,15 @@ function mountAdventurePortal() {
     if (svg) svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   });
   const fade = () => {
+    // Overlay eases out late — chapter is already mostly in, so we only see it clearly near the end.
     host.classList.add('is-fading');
     if (F.intoHold) return;
-    // After the soft fade, drop the overlay so the chapter is fully interactive.
     window.setTimeout(() => {
       if (F.intoHold) return;
       F.loading = false;
       destroyPortal();
       render();
-    }, 520);
+    }, PORTAL_FADE_OUT_MS);
   };
   portalAnim.addEventListener('complete', fade);
   portalRevealTimer = setTimeout(fade, PORTAL_FADE_START_MS);
@@ -726,12 +736,12 @@ function page(s) {
       return mapPage();
     }
     if (F.chapter) {
-      const chapter = `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:76%"></button><button type="button" class="chapter-map" data-act="openChapterMap" aria-label="Open Map"><svg viewBox="0 0 21 22" aria-hidden="true"><path d="M8.91362 5.57345C8.91362 6.13345 8.77788 6.64678 8.55163 7.20678C8.09914 8.32678 7.42041 9.35345 6.74168 10.3334C6.19869 11.0801 5.61046 11.8268 5.02222 12.5734C4.75073 12.9468 4.29824 12.9468 4.02675 12.5734C2.89553 11.2201 1.8548 9.86678 0.995073 8.28011C0.678331 7.67345 0.361589 7.06678 0.225843 6.41345C-0.000401609 5.48012 0.135345 4.59345 0.497336 3.70678C1.13082 2.30678 2.17154 1.42012 3.61951 1.09345C5.06747 0.766782 6.42494 1.14012 7.51091 2.16678C8.41589 3.10012 8.86838 4.22012 8.91362 5.57345ZM6.33444 5.62011C6.33444 4.59345 5.61046 3.66012 4.47924 3.61345C3.48376 3.61345 2.57878 4.40678 2.53353 5.57345C2.48829 6.60011 3.34801 7.53345 4.43399 7.53345C5.42946 7.58011 6.28919 6.78678 6.33444 5.62011Z" fill="#CCD2E3"/><path d="M1.94586 12.2003C2.30785 12.6203 2.62459 12.9936 2.94134 13.4136C3.75581 14.3936 5.11328 14.3936 5.92776 13.4136C6.87799 12.2936 7.78296 11.1269 8.55219 9.86693C8.73319 9.58693 8.86894 9.30693 9.00468 9.07359C9.04993 8.98026 9.14043 8.93359 9.23093 8.93359C11.0861 8.93359 12.9413 8.93359 14.7965 8.93359C15.1585 8.93359 15.3848 9.12026 15.4753 9.40026C15.5658 9.68026 15.43 9.96026 15.1585 10.1936C13.6201 11.3136 12.0816 12.3869 10.5431 13.5069C7.55672 15.6536 4.52505 17.8003 1.53862 19.9469C1.49337 19.9936 1.44812 20.0403 1.40287 20.0403C1.17663 20.1336 0.905136 20.1336 0.678892 19.9936C0.452648 19.8069 0.36215 19.5269 0.452648 19.2469C0.633643 18.2669 0.859888 17.3336 1.04088 16.3536C1.31238 15.0469 1.62912 13.6936 1.90061 12.3869C1.94586 12.3403 1.94586 12.2469 1.94586 12.2003Z" fill="#CCD2E3"/><path d="M9.90878 21.9999C7.60109 21.9999 5.24814 21.9999 2.94045 21.9999C2.53321 21.9999 2.26172 21.7199 2.26172 21.3465C2.26172 21.0665 2.39747 20.8799 2.57846 20.7399C3.84543 19.8532 5.06715 18.9665 6.33412 18.0332C7.0581 17.5198 7.78208 17.0065 8.46081 16.4932C8.77756 16.2598 9.0943 16.2132 9.45629 16.3998C12.0355 17.8465 14.6599 19.2465 17.2391 20.6465C17.5558 20.8332 17.6916 21.1132 17.6463 21.3932C17.5558 21.7199 17.3296 21.9065 16.9224 21.9065C14.5694 21.9999 12.2617 21.9999 9.90878 21.9999Z" fill="#CCD2E3"/><path d="M19.9989 19.6199C19.9989 20.0866 19.5464 20.4132 19.1844 20.2732C19.1392 20.2732 19.0487 20.2266 19.0034 20.1799C16.4695 18.7799 13.8903 17.3799 11.3563 15.9799C11.2659 15.9332 11.1754 15.8866 11.0849 15.8399C10.6776 15.5599 10.6324 15.0466 11.0396 14.7666C11.2658 14.5799 11.5373 14.3932 11.7636 14.2532C13.5283 12.9932 15.293 11.7332 17.103 10.4732C17.6007 10.1466 18.0532 10.3332 18.1889 10.8932C18.8224 13.7399 19.4106 16.5866 20.0441 19.4332C19.9536 19.5266 19.9536 19.5732 19.9989 19.6199Z" fill="#CCD2E3"/></svg></button></div></div></div>`;
-      // Wipe on top; chapter soft-reveals underneath (same forward-only pattern as UnlockModeWelcome).
+      const chapterBody = `<div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:76%"></button><button type="button" class="chapter-map" data-act="openChapterMap" aria-label="Open Map"><svg viewBox="0 0 21 22" aria-hidden="true"><path d="M8.91362 5.57345C8.91362 6.13345 8.77788 6.64678 8.55163 7.20678C8.09914 8.32678 7.42041 9.35345 6.74168 10.3334C6.19869 11.0801 5.61046 11.8268 5.02222 12.5734C4.75073 12.9468 4.29824 12.9468 4.02675 12.5734C2.89553 11.2201 1.8548 9.86678 0.995073 8.28011C0.678331 7.67345 0.361589 7.06678 0.225843 6.41345C-0.000401609 5.48012 0.135345 4.59345 0.497336 3.70678C1.13082 2.30678 2.17154 1.42012 3.61951 1.09345C5.06747 0.766782 6.42494 1.14012 7.51091 2.16678C8.41589 3.10012 8.86838 4.22012 8.91362 5.57345ZM6.33444 5.62011C6.33444 4.59345 5.61046 3.66012 4.47924 3.61345C3.48376 3.61345 2.57878 4.40678 2.53353 5.57345C2.48829 6.60011 3.34801 7.53345 4.43399 7.53345C5.42946 7.58011 6.28919 6.78678 6.33444 5.62011Z" fill="#CCD2E3"/><path d="M1.94586 12.2003C2.30785 12.6203 2.62459 12.9936 2.94134 13.4136C3.75581 14.3936 5.11328 14.3936 5.92776 13.4136C6.87799 12.2936 7.78296 11.1269 8.55219 9.86693C8.73319 9.58693 8.86894 9.30693 9.00468 9.07359C9.04993 8.98026 9.14043 8.93359 9.23093 8.93359C11.0861 8.93359 12.9413 8.93359 14.7965 8.93359C15.1585 8.93359 15.3848 9.12026 15.4753 9.40026C15.5658 9.68026 15.43 9.96026 15.1585 10.1936C13.6201 11.3136 12.0816 12.3869 10.5431 13.5069C7.55672 15.6536 4.52505 17.8003 1.53862 19.9469C1.49337 19.9936 1.44812 20.0403 1.40287 20.0403C1.17663 20.1336 0.905136 20.1336 0.678892 19.9936C0.452648 19.8069 0.36215 19.5269 0.452648 19.2469C0.633643 18.2669 0.859888 17.3336 1.04088 16.3536C1.31238 15.0469 1.62912 13.6936 1.90061 12.3869C1.94586 12.3403 1.94586 12.2469 1.94586 12.2003Z" fill="#CCD2E3"/><path d="M9.90878 21.9999C7.60109 21.9999 5.24814 21.9999 2.94045 21.9999C2.53321 21.9999 2.26172 21.7199 2.26172 21.3465C2.26172 21.0665 2.39747 20.8799 2.57846 20.7399C3.84543 19.8532 5.06715 18.9665 6.33412 18.0332C7.0581 17.5198 7.78208 17.0065 8.46081 16.4932C8.77756 16.2598 9.0943 16.2132 9.45629 16.3998C12.0355 17.8465 14.6599 19.2465 17.2391 20.6465C17.5558 20.8332 17.6916 21.1132 17.6463 21.3932C17.5558 21.7199 17.3296 21.9065 16.9224 21.9065C14.5694 21.9999 12.2617 21.9999 9.90878 21.9999Z" fill="#CCD2E3"/><path d="M19.9989 19.6199C19.9989 20.0866 19.5464 20.4132 19.1844 20.2732C19.1392 20.2732 19.0487 20.2266 19.0034 20.1799C16.4695 18.7799 13.8903 17.3799 11.3563 15.9799C11.2659 15.9332 11.1754 15.8866 11.0849 15.8399C10.6776 15.5599 10.6324 15.0466 11.0396 14.7666C11.2658 14.5799 11.5373 14.3932 11.7636 14.2532C13.5283 12.9932 15.293 11.7332 17.103 10.4732C17.6007 10.1466 18.0532 10.3332 18.1889 10.8932C18.8224 13.7399 19.4106 16.5866 20.0441 19.4332C19.9536 19.5266 19.9536 19.5732 19.9989 19.6199Z" fill="#CCD2E3"/></svg></button></div></div>`;
+      // Wipe on top; chapter crossfades in underneath and only reads clearly as the portal finishes.
       if (F.loading && S.into === 'portal') {
-        return `${chapter}<div class="portal-loading" id="adventurePortal" aria-hidden="true"><div class="portal-loading-lottie"></div></div>`;
+        return `<div class="page shot portal-chapter" id="portalChapter">${chapterBody}</div><div class="portal-loading" id="adventurePortal" aria-hidden="true"><div class="portal-loading-lottie"></div></div>`;
       }
-      return chapter;
+      return `<div class="page shot">${chapterBody}</div>`;
     }
     return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${src}" alt="${esc(s.title)}">${hero}<button type="button" class="shot-hit" data-act="sheet" aria-label="${esc(label)}" style="left:${hit.l}%;top:${hit.t}%;width:${hit.w}%;height:${hit.h}%"></button>${tabs}</div></div></div>`;
   }
