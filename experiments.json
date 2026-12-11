@@ -177,10 +177,10 @@
   },
   {
     "slug": "find-route",
-    "path": "find-route/?v=48",
+    "path": "find-route/?v=49",
     "area": "map",
     "title": "Find a route near you",
-    "what": "V48 Closer nav: hard zoom on nav-to-start only; extended map photo so zoom and Whole route still fill. Final still at ?v=47.",
+    "what": "V49 Closer nav: frames you→start (not empty map); extended map photo so zoom and Whole route still fill. Final still at ?v=47.",
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-12",

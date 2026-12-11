@@ -533,18 +533,12 @@ let loadTimer = 0;
 let snackTimer = 0;
 let portalRevealTimer = 0;
 let portalAnim = null;
-let portalWasRevealed = false;
-const PORTAL_OPEN_SPEED = 0.85;
-const PORTAL_FIRST_OPEN_END_FRAME = 61;
-const PORTAL_AUTO_REVEAL_MS = 1600;
-const PORTAL_HOLD_MS = 4200;
+const PORTAL_PLAYBACK_SPEED = 0.62;
+const PORTAL_FADE_START_MS = 1560;
+const PORTAL_HOLD_MS = 3400;
 const LOAD_HOLD_MS = 3500;
-const PORTAL_ASSET = {
-  lottie: '../approved-ui/ports/portal/welcome_hook_reveal_first.json',
-  prop: '../approved-ui/ports/sprites/summons-prop.png',
-  character: '../approved-ui/ports/sprites/summons-character.png',
-  tint: '#5A38AE',
-};
+// FTUE Start Adventure wipe — blue swirl welcome_hook_loading, not the purple door portal.
+const PORTAL_LOADING_LOTTIE = '../approved-ui/ports/portal/welcome_hook_loading.json';
 function intoLoading() {
   return S.into === 'check' || S.into === 'load' || S.into === 'portal';
 }
@@ -569,7 +563,6 @@ function pinIntoPreview(kind) {
   clearTimeout(loadTimer);
   loadTimer = 0;
   F.loading = true;
-  portalWasRevealed = false;
   destroyPortal();
   render();
 }
@@ -577,7 +570,6 @@ function startIntoLoading() {
   F.intoHold = false;
   clearTimeout(loadTimer);
   clearTimeout(portalRevealTimer);
-  portalWasRevealed = false;
   destroyPortal();
   if (!intoLoading()) {
     F.loading = false;
@@ -588,7 +580,6 @@ function startIntoLoading() {
   loadTimer = setTimeout(() => {
     if (F.intoHold) return;
     F.loading = false;
-    portalWasRevealed = false;
     destroyPortal();
     render();
   }, hold);
@@ -601,52 +592,24 @@ function destroyPortal() {
     portalAnim = null;
   }
 }
-function tintPortalPurple(animation) {
-  try {
-    const root = animation.renderer && animation.renderer.svgElement;
-    if (!root) return;
-    root.querySelectorAll('[fill]').forEach((node) => {
-      const f = node.getAttribute('fill');
-      if (f && f !== 'none' && f !== 'transparent') node.setAttribute('fill', PORTAL_ASSET.tint);
-    });
-  } catch (_) { /* best-effort */ }
-}
 function mountAdventurePortal() {
   const host = $('#adventurePortal');
   if (!host || !window.lottie) return;
   destroyPortal();
-  const lottieHost = host.querySelector('.portal-lottie');
-  const prop = host.querySelector('.portal-prop');
-  const character = host.querySelector('.portal-character');
-  const hit = host.querySelector('.portal-hit');
-  if (!lottieHost || !prop || !character) return;
-  prop.src = PORTAL_ASSET.prop;
-  character.src = PORTAL_ASSET.character;
-  // Energy circle loops frames 0→61. Reveal is layered character opacity, not Lottie playback.
+  const lottieHost = host.querySelector('.portal-loading-lottie');
+  if (!lottieHost) return;
+  // App WelcomeHookLoading: play once at 0.62, soft fade before the wipe finishes.
   portalAnim = window.lottie.loadAnimation({
     container: lottieHost,
     renderer: 'svg',
-    loop: true,
+    loop: false,
     autoplay: true,
-    path: PORTAL_ASSET.lottie,
+    path: PORTAL_LOADING_LOTTIE,
   });
-  portalAnim.setSpeed(PORTAL_OPEN_SPEED);
-  portalAnim.addEventListener('DOMLoaded', () => {
-    tintPortalPurple(portalAnim);
-    try {
-      portalAnim.playSegments([0, PORTAL_FIRST_OPEN_END_FRAME], true);
-    } catch (_) { /* loop full if segments unavailable */ }
-  });
-  const reveal = () => {
-    clearTimeout(portalRevealTimer);
-    portalRevealTimer = 0;
-    portalWasRevealed = true;
-    host.classList.add('is-revealed');
-  };
-  hit?.addEventListener('click', reveal);
-  if (portalWasRevealed) host.classList.add('is-revealed');
-  // Preview stays idle until tap. Adventure flow auto-reveals, then holds until the timer ends.
-  if (!F.intoHold && !portalWasRevealed) portalRevealTimer = setTimeout(reveal, PORTAL_AUTO_REVEAL_MS);
+  portalAnim.setSpeed(PORTAL_PLAYBACK_SPEED);
+  const fade = () => host.classList.add('is-fading');
+  portalAnim.addEventListener('complete', fade);
+  portalRevealTimer = setTimeout(fade, PORTAL_FADE_START_MS);
 }
 function vickyStarted() {
   F.done = false;
@@ -722,12 +685,12 @@ function page(s) {
     const backHit = `<button type="button" class="shot-hit" data-act="storyBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button>`;
     if (F.loading && S.into === 'check') return `<div class="page load-check"><div><div class="spinner"></div><p>${esc(F.way === 'route' ? 'Cooking up your route…' : F.way === 'hunt' ? 'Looking for something near you…' : 'Getting your story ready…')}</p></div></div>`;
     if (F.loading && S.into === 'portal') {
-      return `<div class="page load-portal"><div class="portal-host" id="adventurePortal"><div class="portal-stage"><div class="portal-lottie" aria-hidden="true"></div><img class="portal-prop" alt="" decoding="async"><img class="portal-character" alt="" decoding="async"><button type="button" class="portal-hit" aria-label="Reveal portal"></button></div></div></div>`;
+      return `<div class="page load-portal"><div class="portal-loading" id="adventurePortal"><div class="portal-loading-lottie" aria-hidden="true"></div></div></div>`;
     }
     if (F.loading) {
       const mode = mixWay(s, F.way);
       const routeLine = F.routeName || (F.way === 'route' || F.routePicked ? 'This route is selected' : '');
-      return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.id)}.jpg" alt=""><div class="load-foot"><p class="load-mode"><span class="load-mode-mark" style="color:${COL[F.way]}">${ic(F.way)}</span><span>${esc(mode.name)}</span></p>${routeLine ? `<p>${esc(F.routeName ? routeLine : proof(routeLine))}</p>` : ''}<p class="load-units">${esc(proof(loadUnits(s)))}</p><p>${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
+      return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.id)}.jpg" alt=""><div class="load-foot"><div class="load-pill" style="--cat-fill:${COL[F.way]}"><span class="load-mode-mark">${ic(F.way)}</span><b>${esc(mode.name)}</b></div>${routeLine ? `<p class="load-route">${esc(F.routeName ? routeLine : proof(routeLine))}</p>` : ''}<p class="load-units">${esc(proof(loadUnits(s)))}</p><p class="load-ready">${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
     }
     if (F.storyNext === 'path') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-path.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="pathPick" aria-label="Enter the Whispering Woods" style="left:9%;top:42.9%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Explore the Temple of Echoes" style="left:9%;top:56.6%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Visit the Merchant's Quarter" style="left:9%;top:70.4%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="new chapter connection" style="left:9%;top:84.1%;width:82%;height:9%"></button></div></div></div>`;
     if (F.storyNext === 'adventure') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-adventure.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="stepCount" aria-label="Adventure via step count" style="left:8%;top:87.4%;width:40%;height:4.4%"></button><button type="button" class="shot-hit" data-act="cityRoute" aria-label="Adventure via city route" style="left:50%;top:87.4%;width:42%;height:4.4%"></button></div></div></div>`;

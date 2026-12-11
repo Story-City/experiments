@@ -3,14 +3,12 @@ const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
 const Z_MIN = 1;
-const Z_MAX = 4.2;
+const Z_MAX = 2.8;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '48';
-const NAV_START_ZOOM_MIN = 3.35;
-const NAV_ARRIVE_ZOOM_MIN = 3.7;
+const CACHE_BUST = '49';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -1615,8 +1613,8 @@ function navLegBounds(route, w, h) {
   const ys = [you[1], start[1]].map((p) => (p / 100) * h);
   const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
   const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const spanX = Math.max(Math.max(...xs) - Math.min(...xs), w * 0.22);
-  const spanY = Math.max(Math.max(...ys) - Math.min(...ys), h * 0.18);
+  const spanX = Math.max(Math.max(...xs) - Math.min(...xs), w * 0.38);
+  const spanY = Math.max(Math.max(...ys) - Math.min(...ys), h * 0.32);
   return {
     minX: midX - spanX / 2,
     maxX: midX + spanX / 2,
@@ -1673,9 +1671,9 @@ function zoomOntoNav(route) {
   const w = map.clientWidth;
   const h = map.clientHeight;
   if (!w || !h || !route) return;
-  // Nav-start only: pull in hard on the you→start leg. Browse / Whole route keep frameRoute.
-  const target = viewForBounds(navLegBounds(route, w, h), 28);
-  target.z = Math.min(Math.max(target.z * 1.72, view.z * 1.55, NAV_START_ZOOM_MIN), Z_MAX);
+  // Frame the you→start leg only — do not over-zoom past the navigation path.
+  const target = viewForBounds(navLegBounds(route, w, h), 40);
+  target.z = Math.min(Math.max(target.z * 1.28, view.z * 1.35, 2.05), Math.min(Z_MAX, 2.65));
   animateViewTo(target, 1280);
 }
 
@@ -1688,12 +1686,12 @@ function zoomOntoStart(route) {
   const cx = (start[0] / 100) * w;
   const cy = (start[1] / 100) * h;
   const target = viewForBounds({
-    minX: cx - w * 0.055,
-    maxX: cx + w * 0.055,
-    minY: cy - h * 0.05,
-    maxY: cy + h * 0.05,
-  }, 36);
-  target.z = Math.min(Math.max(target.z, NAV_ARRIVE_ZOOM_MIN), Z_MAX);
+    minX: cx - w * 0.12,
+    maxX: cx + w * 0.12,
+    minY: cy - h * 0.11,
+    maxY: cy + h * 0.11,
+  }, 56);
+  target.z = Math.min(Math.max(target.z, 2.35), Z_MAX * 0.92);
   animateViewTo(target, 1100);
 }
 
@@ -1862,15 +1860,26 @@ $('cards').addEventListener('click', (e) => {
   if (btn?.dataset.act === 'use') {
     cardDragged = false;
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
-    const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id);
-    if (picked) tellParent('use', { route: { id: picked.id, name: cardEl.querySelector('.mark')?.textContent || picked.id, away: picked.away, time: walkLabel(picked.time) } });
+    const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id) || active;
+    const routeName = cardEl?.querySelector('.mark')?.textContent || picked?.id || '';
+    if (picked) tellParent('use', { route: { id: picked.id, name: routeName, away: picked.away, time: walkLabel(picked.time) } });
     const fromWalk = new URLSearchParams(location.search);
     if (stayOnMap) {
-      beginStayNav(cardEl, picked, btn);
+      beginStayNav(cardEl || $('cards')?.querySelector('.card'), picked, btn);
       return;
     }
     if (fromWalk.get('from') === 'walking-today') {
-      const back = new URLSearchParams({ v: fromWalk.get('v') || '13', story: fromWalk.get('story') || 'incident', started: '1', way: 'route', len: fromWalk.get('len') || 'written', route: cardEl.querySelector('.mark')?.textContent || picked?.id || '', away: picked?.away || '', rtime: picked ? walkLabel(picked.time) : '' });
+      const back = new URLSearchParams({
+        v: fromWalk.get('v') || '12',
+        story: fromWalk.get('story') || 'incident',
+        started: '1',
+        way: 'route',
+        len: fromWalk.get('len') || 'written',
+        route: routeName,
+        away: picked?.away || '',
+        rtime: picked ? walkLabel(picked.time) : '',
+        startNav: fromWalk.get('startNav') || 'in',
+      });
       if (fromWalk.get('start') === '1') back.set('start', '1');
       location.href = `../walking-today/?${back}`;
     }
