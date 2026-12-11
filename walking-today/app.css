@@ -478,15 +478,18 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .vicky-sq small { color: rgba(255,255,255,.78); font-size: 13px; line-height: 1.3; text-wrap: pretty; }
 .vicky-bubbles { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .vicky-bubble {
-  min-height: 64px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cat-fill, #00c2ff) 28%, rgba(255,255,255,.12));
-  background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #00c2ff) 22%, transparent), color-mix(in srgb, var(--cat-fill, #00c2ff) 8%, rgba(14, 10, 34, 0.72)));
+  min-height: 64px; border-radius: 999px; border: 1px solid #4e6caf;
+  background: #160d34;
   color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
 .vicky-bubble b { font: 800 18px/1.1 var(--f-body); }
 .vicky-bubble span { font-size: 13px; color: rgba(255,255,255,.78); }
 .vicky-bubble.is-on, .vicky-bubble[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--cat-fill, #00c2ff) 70%, #fff);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--cat-fill, #00c2ff) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, transparent);
+  border-color: transparent;
+  background:
+    linear-gradient(160deg, rgba(239, 110, 110, 0.25), rgba(22, 13, 52, 0) 45%, color-mix(in srgb, var(--accent, #00c2ff) 49%, transparent)),
+    var(--accent, #00c2ff);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 16px color-mix(in srgb, var(--accent, #00c2ff) 55%, transparent);
 }
 .vicky-bubble:disabled { opacity: .45; border-style: dashed; }
 .vicky-grid.is-rows, .vicky-grid.is-stack { grid-template-columns: 1fr; }
@@ -531,19 +534,24 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .vicky-times.is-jam .choice {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   min-height: 88px; padding: 12px 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--cat-fill, #00c2ff) 28%, rgba(255, 255, 255, 0.12));
+  border: 1px solid #4e6caf;
   border-radius: 14px;
-  background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #00c2ff) 22%, transparent), color-mix(in srgb, var(--cat-fill, #00c2ff) 8%, rgba(14, 10, 34, 0.72)));
+  background: #160d34;
   color: #fff; text-align: center;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, transparent);
+  box-shadow: none;
 }
 .vicky-times.is-jam .choice b { font: 800 13px/1.15 var(--f-body); color: #fff; }
 .vicky-times.is-jam .choice span { margin-top: 0; color: rgba(255,255,255,.78); font-size: 12px; font-weight: 700; }
-.vicky-times.is-jam .choice[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--cat-fill, #00c2ff) 70%, #fff);
-  background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #00c2ff) 34%, transparent), color-mix(in srgb, var(--cat-fill, #00c2ff) 14%, rgba(14, 10, 34, 0.75)));
-  box-shadow: 0 0 18px color-mix(in srgb, var(--cat-fill, #00c2ff) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, transparent);
+.vicky-times.is-jam .choice[aria-pressed="true"],
+.phone.look-app .vicky-times.is-jam .choice[aria-pressed="true"] {
+  border-color: transparent;
+  background:
+    linear-gradient(160deg, rgba(239, 110, 110, 0.25), rgba(22, 13, 52, 0) 45%, color-mix(in srgb, var(--accent, #00c2ff) 49%, transparent)),
+    var(--accent, #00c2ff);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 16px color-mix(in srgb, var(--accent, #00c2ff) 55%, transparent);
 }
+.sheet.vicky .vicky-body:has(.vicky-times),
+.sheet.vicky .vicky-body:has(.vicky-bubbles) { justify-content: flex-end; padding-bottom: 0; }
 .vicky-times .choice { min-height: 56px; text-align: center; }
 .vicky-times.is-size-b .choice { min-height: 48px; }
 .vicky-times.is-size-b .choice b { font-size: 13px; }
