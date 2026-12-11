@@ -96,7 +96,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="gh-group">Look</p>
         <label class="accent-pick" title="Accent color (keeps gradients)">
           <span>Accent</span>
-          <input type="color" id="accentColor" value="#009eff" aria-label="Accent color">
+          <input type="color" id="accentColor" value="#00c2ff" aria-label="Accent color">
           <input type="range" id="accentAlpha" min="40" max="100" value="100" aria-label="Accent opacity">
         </label>
         <label class="accent-pick" title="Secondary radial wash colour + strength">
@@ -129,15 +129,16 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set">
         <p class="gh-group">Start point</p>
+        <p class="gh-sub">After the route is chosen</p>
         <div class="gh-pick is-1">
           <button type="button" id="startJump">Go to start</button>
         </div>
-        <p class="gh-sub">Navigate</p>
+        <p class="gh-sub">How to get there</p>
         <div class="gh-pick" role="group" aria-label="Start navigation">
-          <button type="button" data-set="startNav" data-v="in">In app</button>
+          <button type="button" data-set="startNav" data-v="in">In the app</button>
           <button type="button" data-set="startNav" data-v="out">Outside</button>
         </div>
-        <p class="gh-sub">Look</p>
+        <p class="gh-sub">Outside screens</p>
         <div class="gh-pick" role="group" aria-label="Start point">
           <button type="button" data-set="startLook" data-v="a">Head out</button>
           <button type="button" data-set="startLook" data-v="b">Maps</button>

@@ -273,13 +273,28 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .page.shot .shot-hit { position: absolute; border: 0; padding: 0; background: transparent; }
 .sheet.vicky .vicky-back { margin: 0 0 8px; }
 .sheet.vicky { height: 78%; max-height: 78%; min-height: 78%; padding: 14px 18px 22px; background: #241b46; border-top-color: rgba(255,255,255,.12); display: flex; flex-direction: column; overflow: hidden; }
-.sheet.vicky .btn.primary {
-  background: var(--btn-radial-wash, none), linear-gradient(182deg, var(--accent-deep, #0259a1), var(--accent, #009eff));
+.sheet.vicky .btn.primary,
+.sheet.vicky .btn.primary:disabled,
+.phone.look-app .sheet.vicky .btn.primary,
+.phone.look-app .sheet.vicky .btn.primary:disabled {
+  background-color: transparent;
+  background-image: var(--btn-radial-wash, radial-gradient(ellipse 212% 76% at 50% 45%, rgba(179, 107, 255, 0.41), transparent 67%)), linear-gradient(90deg, var(--accent-deep, #0087b3), var(--accent, #00c2ff));
   border-radius: var(--btn-radius, 999px);
+  color: #fff;
 }
+.sheet.vicky .btn.primary:disabled,
+.phone.look-app .sheet.vicky .btn.primary:disabled { opacity: .78; color: #fff; }
+.sheet.vicky .btn.ghost { border-color: var(--accent, #009eff); color: #fff; }
 .sheet.vicky .detail.mix { background: #170c35; margin-top: 0; }
 .sheet.vicky #go { position: static; margin-top: 12px; flex: none; box-shadow: none; }
-.vicky-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.vicky-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; padding-top: calc(8px * var(--space-scale, 1)); }
+.sheet.vicky .vicky-grid { margin-top: auto; gap: calc(14px * var(--space-scale, 1)); padding: calc(10px * var(--space-scale, 1)) 0 calc(8px * var(--space-scale, 1)); }
+.sheet.vicky .vicky-body:has(+ .vicky-explain .detail) .vicky-grid { margin-top: 0; gap: calc(10px * var(--space-scale, 1)); padding-top: 4px; }
+.sheet.vicky .vicky-body:has(+ .vicky-explain .detail) .vicky-sq,
+.sheet.vicky .vicky-body:has(+ .vicky-explain .detail) .vicky-pick { min-height: 128px; }
+.sheet.vicky .vicky-body:has(+ .vicky-explain .detail) .vicky-pick { padding: 12px 10px 10px; gap: 4px; }
+.sheet.vicky .vicky-explain:has(.detail) { padding: calc(12px * var(--space-scale, 1)) 2px calc(8px * var(--space-scale, 1)); }
+.sheet.vicky .vicky-top { margin-bottom: calc(16px * var(--space-scale, 1)); }
 .vicky-body::-webkit-scrollbar { display: none; }
 .vicky-explain { flex: none; margin-top: 10px; padding: 4px 0; }
 .vicky-explain:has(.detail) {
@@ -327,7 +342,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   color: rgba(255,255,255,.72); display: grid; place-items: center;
 }
 .vicky-sq .info svg { width: 15px; height: 15px; display: block; }
-.sheet.vicky .btn.primary:disabled { opacity: .4; }
+.sheet.vicky .btn.primary:disabled { opacity: .78; color: #fff; }
 .vicky-info { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 24px; }
 .vicky-info-back { position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.55); }
 .vicky-info-card { position: relative; width: 90%; padding: 24px 20px 20px; border-radius: 12px; background: #170c35; text-align: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }

@@ -424,20 +424,28 @@ function vickyRoute(s, extra) {
   const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), ...(extra || {}) });
   location.href = `../find-route/?${q}`;
 }
+function rememberStart() {
+  sessionStorage.setItem('wt-startNav', S.startNav);
+  sessionStorage.setItem('wt-startLook', S.startLook);
+}
+function restoreStart() {
+  const nav = sessionStorage.getItem('wt-startNav');
+  const look = sessionStorage.getItem('wt-startLook');
+  if (nav === 'in' || nav === 'out') S.startNav = nav;
+  if (look === 'a' || look === 'b' || look === 'c' || look === 'd') S.startLook = look;
+}
 function openStartPoint() {
-  if (!F.routePicked) {
-    vickyRoute(story(), { start: '1' });
-    return;
-  }
+  rememberStart();
   F.headOutDone = false;
   F.headOut = true;
   F.startPoint = true;
   F.sheet = true;
   F.step = 3;
   F.chapter = false;
+  F.chapterMap = false;
   F.loading = false;
   F.storyNext = '';
-  if (S.startNav === 'in') {
+  if (F.routePicked && S.startNav === 'in') {
     F.headOutDone = true;
     F.headOut = false;
     F.sheet = false;
@@ -736,10 +744,10 @@ function hexToRgb(hex) {
 function publishLook() {
   const accentColor = $('#accentColor');
   if (!accentColor) return;
-  const hex = accentColor.value || '#009eff';
+  const hex = accentColor.value || '#00c2ff';
   const alpha = (Number($('#accentAlpha')?.value) || 100) / 100;
   const { r, g, b } = hexToRgb(hex);
-  const deep = hex === '#009eff' ? '#0259a1' : `rgb(${Math.max(0, r - 40)}, ${Math.max(0, g - 50)}, ${Math.max(0, b - 20)})`;
+  const deep = hex === '#00c2ff' ? '#0087b3' : hex === '#009eff' ? '#0259a1' : `rgb(${Math.max(0, r - 40)}, ${Math.max(0, g - 50)}, ${Math.max(0, b - 20)})`;
   const accent = `rgba(${r}, ${g}, ${b}, ${alpha})`;
   const rad = hexToRgb($('#radialColor')?.value || '#b36bff');
   const amount = (Number($('#radialAmount')?.value) || 55) / 100;
@@ -755,7 +763,12 @@ function publishLook() {
   const spacePct = Number($('#spaceScale')?.value) || 100;
   if ($('#spaceScaleValue')) $('#spaceScaleValue').textContent = `${spacePct}%`;
   const root = document.documentElement.style;
-  root.setProperty('--accent', hex === '#009eff' && alpha === 1 ? '#009eff' : accent);
+  root.setProperty('--accent', accent);
+  document.querySelectorAll('.sheet.vicky .btn.primary').forEach((btn) => {
+    btn.style.backgroundImage = `var(--btn-radial-wash), linear-gradient(90deg, var(--accent-deep), var(--accent))`;
+    btn.style.borderRadius = 'var(--btn-radius, 999px)';
+    btn.style.color = '#fff';
+  });
   root.setProperty('--accent-deep', deep);
   root.setProperty('--btn-radial-wash', `radial-gradient(ellipse ${spreadX}% ${spreadY}% at 50% 45%, rgba(${rad.r}, ${rad.g}, ${rad.b}, ${radAlpha}), transparent ${fade}%)`);
   root.setProperty('--btn-radius', radiusPx);
@@ -806,6 +819,8 @@ function setState(k, v) {
   history.replaceState(null, '', u.href);
   if (['cards', 'size', 'timeLook', 'into', 'face', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
     if (k === 'cards') S.cardsPicked = true;
+    if (k === 'startLook') S.startNav = 'out';
+    if (k === 'startNav' || k === 'startLook') openStartPoint();
     render();
     return;
   }
@@ -816,6 +831,20 @@ function setState(k, v) {
 $('#rail').addEventListener('input', (e) => {
   if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale')) publishLook();
 });
+$('#rail').addEventListener('change', (e) => {
+  if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale')) publishLook();
+});
+function showAccent() {
+  const accentColor = $('#accentColor');
+  if (accentColor && accentColor.value.toLowerCase() === '#009eff' && accentColor.dataset.picked !== '1') accentColor.value = '#00c2ff';
+  publishLook();
+}
+$('#accentColor')?.addEventListener('pointerdown', () => { $('#accentColor').dataset.picked = '1'; });
+setTimeout(showAccent, 0);
+setTimeout(showAccent, 500);
+setTimeout(showAccent, 1200);
+setTimeout(showAccent, 2000);
+setTimeout(showAccent, 2800);
 $('#rail').addEventListener('click', (e) => {
   if (e.target.closest('#headSwitch')) {
     S.headOut = S.headOut === 'on' ? 'off' : 'on';
@@ -862,6 +891,7 @@ applyNames();
 reset();
 fromLink();
   if (Q.get('started') === '1' && isVicky()) {
+  restoreStart();
   if (Q.get('way')) F.way = Q.get('way');
   if (lensFor(story(), F.way).includes(Q.get('len'))) F.len = Q.get('len');
   F.picked = true;
