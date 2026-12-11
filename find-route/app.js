@@ -8,7 +8,7 @@ const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '53';
+const CACHE_BUST = '54';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -1750,6 +1750,7 @@ function beginStayNav(cardEl, picked, btn) {
     away: picked?.away || '',
     time: picked ? walkLabel(picked.time) : '',
     btn,
+    card: cardEl || null,
     mode: stayOutApp ? 'out' : 'in',
   };
   btn.textContent = 'Cancel';
@@ -1758,45 +1759,87 @@ function beginStayNav(cardEl, picked, btn) {
   const route = ROUTES.find((r) => r.id === stayNav.id) || picked || active;
   zoomOntoNav(route);
   showNavBanner();
-  // Out of the app: keep the map + navigating banner; overlay Before you head out. Do not walk the you-dot.
+  // Out of the app: same route card expands for maps; Before you head out slides in from the right.
   if (stayOutApp) {
+    expandStayCardApps(cardEl);
     showStayHeadOut();
+    syncOutBackDebug(true);
     return;
   }
   walkStayToStart();
 }
 
+const STAY_APP_HTML = `<div class="card-apps" role="group" aria-label="Choose your navigation app">
+  <button type="button" class="card-app is-rec" data-act="outMaps" data-v="google" aria-pressed="true">
+    <span class="stay-rec-tag" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="#3ddc84" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg><span class="stay-rec-shine">Recommended</span></span>
+    <img src="../walking-today/assets/headout/google_maps.png" alt=""><span>Google Maps</span>
+  </button>
+  <button type="button" class="card-app" data-act="outMaps" data-v="apple" aria-pressed="false">
+    <img src="../walking-today/assets/headout/apple_maps.png" alt=""><span>Apple Maps</span>
+  </button>
+</div>`;
+
+function expandStayCardApps(cardEl) {
+  const card = cardEl || stayNav?.card || $('cards')?.querySelector('.card');
+  if (!card || card.classList.contains('is-out-apps')) return;
+  stayNav.card = card;
+  card.classList.add('is-out-apps');
+  card.querySelectorAll('.desc, .travel, .info, .use').forEach((el) => { el.hidden = true; });
+  if (!card.querySelector('.card-apps')) card.insertAdjacentHTML('beforeend', STAY_APP_HTML);
+  document.querySelector('.dock')?.classList.add('is-out-apps');
+  $('cards')?.classList.add('is-out-apps');
+  $('cards')?.querySelectorAll('.card').forEach((c) => {
+    if (c !== card) c.classList.add('is-out-sib');
+  });
+  // Nudge layout after class so the width expand can animate from the old size.
+  requestAnimationFrame(() => card.classList.add('is-out-wide'));
+}
+
+function restoreStayCardApps() {
+  const card = stayNav?.card || $('cards')?.querySelector('.card.is-out-apps');
+  document.querySelector('.dock')?.classList.remove('is-out-apps');
+  $('cards')?.classList.remove('is-out-apps');
+  $('cards')?.querySelectorAll('.card.is-out-sib').forEach((c) => c.classList.remove('is-out-sib'));
+  if (!card) return;
+  card.classList.remove('is-out-apps', 'is-out-wide');
+  card.querySelector('.card-apps')?.remove();
+  card.querySelectorAll('.desc, .travel, .info, .use').forEach((el) => { el.hidden = false; });
+}
+
 function showStayHeadOut() {
   if ($('phone').querySelector('.stay-headout')) return;
-  const routeName = stayNav?.name || 'Route';
   $('phone').insertAdjacentHTML('beforeend', `<div class="stay-headout" id="stayHeadOut" role="dialog" aria-label="Before you head out">
-    <div class="stay-headout-top">
+    <div class="stay-headout-panel">
       <div class="stay-headout-card">
-        <div class="stay-headout-head"><img class="stay-headout-elf" src="../walking-today/assets/headout/elf.png" alt=""><b>Before you head out</b></div>
+        <div class="stay-headout-head">
+          <b>Before you head out</b>
+          <button type="button" class="stay-headout-close" data-act="headDismiss" aria-label="Dismiss">×</button>
+        </div>
+        <button type="button" class="stay-headout-under" data-act="outBack">_come back_</button>
+        <img class="stay-headout-elf" src="../walking-today/assets/headout/elf.png" alt="">
         <img class="stay-headout-art" src="../walking-today/assets/headout/before_you_head_out.png" alt="">
         <p><b>Step 1.</b> Grab some headphones and stay hydrated!</p>
         <img class="stay-headout-art" src="../walking-today/assets/headout/navigation_app.png" alt="">
         <p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p>
       </div>
     </div>
-    <div class="stay-headout-dock">
-      <p class="stay-headout-route">${routeName}</p>
-      <div class="stay-headout-apps" role="group" aria-label="Choose your navigation app">
-        <button type="button" class="stay-headout-app is-rec" data-act="outMaps" data-v="google" aria-pressed="true">
-          <span class="stay-rec-tag" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="#3ddc84" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg><span class="stay-rec-shine">Recommended</span></span>
-          <img src="../walking-today/assets/headout/google_maps.png" alt=""><span>Google Maps</span>
-        </button>
-        <button type="button" class="stay-headout-app" data-act="outMaps" data-v="apple" aria-pressed="false">
-          <img src="../walking-today/assets/headout/apple_maps.png" alt=""><span>Apple Maps</span>
-        </button>
-      </div>
-      <button type="button" class="stay-headout-debug" data-act="outBack">[Debug] Come back to the app</button>
-    </div>
   </div>`);
+  requestAnimationFrame(() => $('stayHeadOut')?.classList.add('is-in'));
 }
 
-function hideStayHeadOut() {
-  $('phone').querySelector('.stay-headout')?.remove();
+function hideStayHeadOut(immediate) {
+  const el = $('phone').querySelector('.stay-headout');
+  if (!el) return;
+  if (immediate) { el.remove(); return; }
+  el.classList.remove('is-in');
+  el.classList.add('is-out');
+  window.setTimeout(() => el.remove(), 460);
+}
+
+function syncOutBackDebug(on) {
+  const block = $('outBackDebug');
+  if (!block) return;
+  block.hidden = !on;
 }
 
 function showNavBanner() {
@@ -1819,7 +1862,9 @@ function placeStartRing() {
 
 function stopStayNav() {
   if (!stayNav) return;
-  hideStayHeadOut();
+  restoreStayCardApps();
+  hideStayHeadOut(true);
+  syncOutBackDebug(false);
   hideNavBanner();
   $('world').querySelector('.arrive-ring.is-start')?.remove();
   clearStayWalk();
@@ -1839,12 +1884,15 @@ function stopStayNav() {
   btn.textContent = stayUseLabel();
   btn.classList.remove('is-cancel');
   btn.dataset.act = 'use';
+  btn.hidden = false;
   $('phone').querySelector('.stay-arrive')?.remove();
 }
 
 function showStayArrival() {
   stayWalk += 1;
-  hideStayHeadOut();
+  restoreStayCardApps();
+  hideStayHeadOut(true);
+  syncOutBackDebug(false);
   hideNavBanner();
   placeStartRing();
   const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
@@ -1874,9 +1922,9 @@ function finishStayNav() {
 }
 
 function pickStayMaps(which) {
-  const root = $('phone').querySelector('.stay-headout');
+  const root = stayNav?.card || $('cards')?.querySelector('.card.is-out-apps');
   if (!root) return;
-  root.querySelectorAll('.stay-headout-app').forEach((b) => {
+  root.querySelectorAll('.card-app').forEach((b) => {
     const on = b.dataset.v === which;
     b.classList.toggle('is-rec', on);
     b.setAttribute('aria-pressed', String(on));
@@ -1893,10 +1941,15 @@ $('phone').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="beginStay"]')) { finishStayNav(); return; }
   const maps = e.target.closest('[data-act="outMaps"]');
   if (maps) { pickStayMaps(maps.dataset.v || 'google'); return; }
+  if (e.target.closest('[data-act="headDismiss"]')) { hideStayHeadOut(); return; }
   if (e.target.closest('[data-act="outBack"]')) {
     // Debug stand-in for returning from Google/Apple Maps near the start circle.
     showStayArrival();
   }
+});
+
+$('rail')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="outBack"]')) showStayArrival();
 });
 
 document.addEventListener('click', (e) => {
