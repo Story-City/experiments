@@ -11,10 +11,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..800;1,400..800&family=Darker+Grotesque:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
+<link rel="stylesheet" href="../approved-ui/ports/portal.css">
 <script>
 window.CACHE_V = '?v=' + Date.now();
 document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 <div class="gh-workspace">
@@ -32,6 +34,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-view="map">Map</button>
           <button type="button" data-view="snack">Snack</button>
           <button type="button" data-view="load">Loading</button>
+          <button type="button" data-view="portal">Portal</button>
         </div>
       </div>
       <div class="gh-set">
@@ -158,10 +161,12 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set">
         <p class="gh-group">After start</p>
-        <div class="gh-pick is-3" role="group" aria-label="Into the story">
+        <p class="gh-sub">What plays when Start Adventure is tapped</p>
+        <div class="gh-pick is-2" role="group" aria-label="Into the story">
           <button type="button" data-set="into" data-v="check">Check</button>
           <button type="button" data-set="into" data-v="snack">Snack</button>
           <button type="button" data-set="into" data-v="load">Loading</button>
+          <button type="button" data-set="into" data-v="portal">Portal</button>
         </div>
       </div>
     </section>

@@ -67,7 +67,7 @@ const S = {
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
   startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (ASKED_V === 11 ? 'in' : 'out'),
   navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
-  into: ['check', 'snack', 'load'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
+  into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 && ASKED_V !== 11 ? 'd' : 'a'),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
@@ -519,6 +519,83 @@ function openStartPoint() {
 }
 let loadTimer = 0;
 let snackTimer = 0;
+let portalRevealTimer = 0;
+let portalAnim = null;
+const PORTAL_OPEN_SPEED = 0.85;
+const PORTAL_FIRST_OPEN_END_FRAME = 61;
+const PORTAL_AUTO_REVEAL_MS = 1600;
+const PORTAL_HOLD_MS = 4200;
+const PORTAL_ASSET = {
+  lottie: '../approved-ui/ports/portal/welcome_hook_reveal_first.json',
+  prop: '../approved-ui/ports/sprites/summons-prop.png',
+  character: '../approved-ui/ports/sprites/summons-character.png',
+  tint: '#5A38AE',
+};
+function intoLoading() {
+  return S.into === 'check' || S.into === 'load' || S.into === 'portal';
+}
+function startIntoLoading() {
+  clearTimeout(loadTimer);
+  clearTimeout(portalRevealTimer);
+  destroyPortal();
+  if (!intoLoading()) {
+    F.loading = false;
+    return;
+  }
+  F.loading = true;
+  const hold = S.into === 'portal' ? PORTAL_HOLD_MS : 3500;
+  loadTimer = setTimeout(() => { F.loading = false; destroyPortal(); render(); }, hold);
+}
+function destroyPortal() {
+  clearTimeout(portalRevealTimer);
+  portalRevealTimer = 0;
+  if (portalAnim) {
+    portalAnim.destroy();
+    portalAnim = null;
+  }
+}
+function tintPortalPurple(animation) {
+  try {
+    const root = animation.renderer && animation.renderer.svgElement;
+    if (!root) return;
+    root.querySelectorAll('[fill]').forEach((node) => {
+      const f = node.getAttribute('fill');
+      if (f && f !== 'none' && f !== 'transparent') node.setAttribute('fill', PORTAL_ASSET.tint);
+    });
+  } catch (_) { /* best-effort */ }
+}
+function mountAdventurePortal() {
+  const host = $('#adventurePortal');
+  if (!host || !window.lottie) return;
+  destroyPortal();
+  const lottieHost = host.querySelector('.portal-lottie');
+  const prop = host.querySelector('.portal-prop');
+  const character = host.querySelector('.portal-character');
+  const hit = host.querySelector('.portal-hit');
+  if (!lottieHost || !prop || !character) return;
+  prop.src = PORTAL_ASSET.prop;
+  character.src = PORTAL_ASSET.character;
+  portalAnim = window.lottie.loadAnimation({
+    container: lottieHost,
+    renderer: 'svg',
+    loop: true,
+    autoplay: true,
+    path: PORTAL_ASSET.lottie,
+  });
+  portalAnim.setSpeed(PORTAL_OPEN_SPEED);
+  portalAnim.addEventListener('DOMLoaded', () => {
+    tintPortalPurple(portalAnim);
+    try {
+      portalAnim.playSegments([0, PORTAL_FIRST_OPEN_END_FRAME], true);
+    } catch (_) { /* loop full if segments unavailable */ }
+  });
+  const reveal = () => {
+    clearTimeout(portalRevealTimer);
+    host.classList.add('is-revealed');
+  };
+  hit?.addEventListener('click', reveal);
+  portalRevealTimer = setTimeout(reveal, PORTAL_AUTO_REVEAL_MS);
+}
 function vickyStarted() {
   F.done = false;
   F.routeNote = S.into === 'snack' && (F.way === 'route' || F.routePicked);
@@ -541,10 +618,7 @@ function vickyStarted() {
     return;
   }
   F.chapter = true; F.sheet = false; F.headOut = false;
-  if (S.into === 'check' || S.into === 'load') {
-    F.loading = true;
-    loadTimer = setTimeout(() => { F.loading = false; render(); }, 3500);
-  } else F.loading = false;
+  startIntoLoading();
 }
 function loadUnits(s) {
   const L = lenOf(s, F.way, F.len);
@@ -601,6 +675,9 @@ function page(s) {
     if (F.storyNext === 'place') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-place.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="placeRoute" aria-label="Place This Adventure in Your City!" style="left:8%;top:88.5%;width:84%;height:6%"></button></div></div></div>`;
     if (F.storyNext === 'pin') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-pin.jpg" alt="${esc(s.title)}">${backHit}</div></div></div>`;
     if (F.loading && S.into === 'check') return `<div class="page load-check"><div><div class="spinner"></div><p>${esc(F.way === 'route' ? 'Cooking up your route…' : F.way === 'hunt' ? 'Looking for something near you…' : 'Getting your story ready…')}</p></div></div>`;
+    if (F.loading && S.into === 'portal') {
+      return `<div class="page load-portal"><div class="portal-host" id="adventurePortal"><div class="portal-stage"><div class="portal-lottie" aria-hidden="true"></div><img class="portal-prop" alt="" decoding="async"><img class="portal-character" alt="" decoding="async"><button type="button" class="portal-hit" aria-label="Reveal portal"></button></div></div></div>`;
+    }
     if (F.loading) {
       const mode = mixWay(s, F.way);
       const routeLine = F.routeName || (F.way === 'route' || F.routePicked ? 'This route is selected' : '');
@@ -662,6 +739,8 @@ function render() {
   F.animate = false;
   rail();
   publishLook();
+  if (F.loading && S.into === 'portal') mountAdventurePortal();
+  else destroyPortal();
 }
 function step(dir) {
   const ok = lensFor(story(), F.way);
@@ -722,7 +801,16 @@ const acts = {
   navArrive() { if (F.navPhase === 'going') F.navPhase = 'arrived'; },
   mapsGo() { F.navPhase = 'away'; },
   atStart() { F.navPhase = 'arrived'; },
-  beginAdventure() { F.headOutDone = true; F.headOut = false; F.navPhase = ''; F.chapterMap = false; F.chapter = true; F.routeNote = false; F.sheet = false; },
+  beginAdventure() {
+    F.headOutDone = true;
+    F.headOut = false;
+    F.navPhase = '';
+    F.chapterMap = false;
+    F.routeNote = false;
+    F.sheet = false;
+    F.chapter = true;
+    startIntoLoading();
+  },
   headClose() { F.headOut = false; F.navPhase = ''; F.chapter = false; F.chapterMap = false; F.sheet = false; },
   needRoute() { vickyRoute(story(), { start: '1' }); },
   startJump() { openStartPoint(); },
@@ -736,7 +824,17 @@ const acts = {
     if (v === 'chapter') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; return; }
     if (v === 'map') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = true; F.storyNext = ''; return; }
     if (v === 'snack') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
-    if (v === 'load') { F.sheet = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.loading = true; F.routeNote = false; }
+    if (v === 'load') {
+      if (S.into === 'portal') setState('into', 'load');
+      F.sheet = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.routeNote = false;
+      startIntoLoading();
+      return;
+    }
+    if (v === 'portal') {
+      if (S.into !== 'portal') setState('into', 'portal');
+      F.sheet = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.routeNote = false;
+      startIntoLoading();
+    }
   },
   time(v) { F.time = Number(v); },
   less() { step(-1); },

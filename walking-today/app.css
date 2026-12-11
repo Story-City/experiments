@@ -520,6 +520,9 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .spinner { width: 44px; height: 44px; margin: 0 auto; border-radius: 999px; border: 3px solid var(--line); border-top-color: var(--glow); animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .page.load-page { position: absolute; inset: 0; padding: 0; background: #170c35; overflow: hidden; }
+.page.load-portal { position: absolute; inset: 0; padding: 0; background: var(--midnight); overflow: hidden; }
+.page.load-portal .portal-host { --bg: var(--midnight); }
+.page.load-portal .portal-stage { top: 46%; }
 .load-mode { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .load-mode-mark { display: grid; place-items: center; }
 .load-mode-mark .ic { width: 22px; height: 22px; }
