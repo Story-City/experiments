@@ -14,14 +14,15 @@ export const VERSIONS = [
   { n: 7, name: 'Compact', note: 'A three-way switch and a − / + length. Everything fits without scrolling.' },
   { n: 8, name: 'No sheet', note: 'Start is one tap. Your way shows as a line above the button; the sheet opens only from Change.' },
   { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. Time shows in the same 15-minute ranges as Find a Route. No story repeat, no Remember box: it opens on your last pick.' },
-  { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. Left alignment and square size are in the debug.' },
+  { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. In-app start nav stays on Find a Route (same map).' },
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
 const MELISSA = 9;
-const SAME_MAP_VS = new Set([11, 12]);
+// V11/V12 named the same-map nav; every Victoria sheet (V10+) uses it when Start is “In the app”.
+const SAME_MAP_VS = new Set([10, 11, 12]);
 const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 // Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
@@ -30,7 +31,8 @@ const COLS = {
   app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF' },
 };
 const isVicky = () => S.v >= 10;
-const sameMapNav = () => SAME_MAP_VS.has(S.v);
+// Proper flow: stay on Find a Route (Use This Route → Cancel → arrive → Start Adventure). Never the stub Navigate page.
+const sameMapNav = () => isVicky();
 const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // App map-mode accents (ScriptedFtue MAP_MODE_COLORS): Walk greener, Route pin blue, Hunt purple.
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
@@ -65,7 +67,7 @@ const S = {
   explain: Q.get('explain') === 'on' ? 'on' : 'off',
   headOut: Q.get('headOut') === 'off' ? 'off' : 'on',
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
-  startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (SAME_MAP_VS.has(ASKED_V) ? 'in' : 'out'),
+  startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (ASKED_V >= 10 ? 'in' : 'out'),
   navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
   into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (SAME_MAP_VS.has(ASKED_V) ? 'a' : (ASKED_V >= 11 ? 'd' : 'a')),

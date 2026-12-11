@@ -8,7 +8,7 @@ const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '49';
+const CACHE_BUST = '50';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -1594,7 +1594,8 @@ $('cardNext').addEventListener('click', () => scrollToIndex(centeredIndex() + 1)
 
 const stayQ = new URLSearchParams(location.search);
 const stayNavV = stayQ.get('v') || '';
-const stayOnMap = stayQ.get('from') === 'walking-today' && ['11', '12'].includes(stayNavV) && stayQ.get('startNav') !== 'out';
+// Victoria’s walking-today sheets (V10+) keep nav on this map when Start is in-app.
+const stayOnMap = stayQ.get('from') === 'walking-today' && Number(stayNavV) >= 10 && stayQ.get('startNav') !== 'out';
 let stayNav = null;
 let stayWalk = 0;
 let viewAnim = 0;
@@ -1812,7 +1813,7 @@ function showStayArrival() {
 
 function finishStayNav() {
   const back = new URLSearchParams({
-    v: ['11', '12'].includes(stayNavV) ? stayNavV : '12',
+    v: Number(stayNavV) >= 10 ? stayNavV : '10',
     story: stayQ.get('story') || 'incident',
     started: '1',
     way: 'route',
