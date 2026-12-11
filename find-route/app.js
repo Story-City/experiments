@@ -2,7 +2,7 @@
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
-const Z_MIN = 0.42;
+const Z_MIN = 1;
 const Z_MAX = 2.8;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
@@ -1169,7 +1169,26 @@ function settle() {
   if (route && route !== active) show(route, true);
 }
 
+function clampView() {
+  const map = $('map');
+  const w = map.clientWidth;
+  const h = map.clientHeight;
+  if (!w || !h) return;
+  view.z = Math.min(Z_MAX, Math.max(Z_MIN, view.z));
+  // At fill zoom the map photo is the phone; any pan would leave empty gaps.
+  if (view.z <= 1.001) {
+    view.x = 0;
+    view.y = 0;
+    return;
+  }
+  const minX = w - w * view.z;
+  const minY = h - h * view.z;
+  view.x = Math.min(0, Math.max(minX, view.x));
+  view.y = Math.min(0, Math.max(minY, view.y));
+}
+
 function applyView() {
+  clampView();
   $('world').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
   $('world').style.setProperty('--unscale', String(1 / view.z));
   paintAwayOverlay();
@@ -1208,19 +1227,28 @@ function frameRoute(route) {
   const h = map.clientHeight;
   if (!w || !h) return;
   const dock = document.querySelector('.dock').offsetHeight;
-  const padX = 28;
-  const padY = 36;
+  const padX = 36;
+  const padY = 40;
   const top = padY;
   const bottom = h - dock - padY;
   const availH = Math.max(80, bottom - top);
+  // Fit to stops and you, not the full fog outline, so the map photo can fill the phone
+  // instead of shrinking into a floating rectangle with empty gaps.
   const fitZ = (b) => Math.min(
     (w - padX * 2) / Math.max(48, b.maxX - b.minX),
     availH / Math.max(48, b.maxY - b.minY),
   );
-  const own = routeBounds(route, w, h, true);
+  const coreBounds = (r) => {
+    const pts = [...(r.stops || []), r.you].filter(Boolean);
+    const xs = pts.map((p) => (p[0] / 100) * w);
+    const ys = pts.map((p) => (p[1] / 100) * h);
+    return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+  };
+  const own = coreBounds(route);
   const z = dbg.mapZoom === 'each'
     ? fitZ(own)
-    : Math.min(...[...visibleRoutes(), ...(onePlace() ? SAMPLE_ROUTES : [])].map((r) => fitZ(routeBounds(r, w, h, false))));
+    : Math.min(...[...visibleRoutes(), ...(onePlace() ? SAMPLE_ROUTES : [])].map((r) => fitZ(coreBounds(r))));
+  // Never letterbox the Edmonton map photo inside the phone.
   view.z = Math.min(Z_MAX, Math.max(Z_MIN, z));
   view.x = w / 2 - ((own.minX + own.maxX) / 2) * view.z;
   view.y = (top + bottom) / 2 - ((own.minY + own.maxY) / 2) * view.z;
