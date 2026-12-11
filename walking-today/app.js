@@ -405,16 +405,16 @@ function vickySquare(s, w, label, nameOf) {
   const monoImg = mono ? `<img class="vicky-mono-img" src="${MONO_ART[id]}" alt="" decoding="async">` : '';
   if (!w.on) {
     const body = mono
-      ? `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>`
+      ? `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b></span></button>`
       : `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>`;
     return `<div class="vicky-sq off${mono ? ' is-mono' : ''}" style="--cat-fill:${COL[w.id]}">${monoImg}${body}${info}</div>`;
   }
   const on = F.picked && F.way === id;
-  const best = rec ? `<span class="vicky-rec"><span>${esc(proof(W.tags.best))}</span></span>` : '';
-  const line = S.face === 'a' || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '';
+  const best = !mono && rec ? `<span class="vicky-rec"><span>${esc(proof(W.tags.best))}</span></span>` : '';
+  const line = !mono && (S.face === 'a' || (S.face === 'b' && on)) ? `<small>${esc(proof(m.line))}</small>` : '';
   let face;
   if (mono) {
-    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${best}${line}</span></button>`;
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b></span></button>`;
   } else if (S.face === 'c') {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b>${best}</span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
   } else {
