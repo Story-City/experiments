@@ -716,6 +716,22 @@ body.is-v1 .edition-pill {
   background: var(--btn);
 }
 .use.is-on { opacity: 0.72; }
+.use.is-cancel { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); }
+.stay-arrive { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.stay-arrive .likes-haze { position: absolute; inset: 0; background: radial-gradient(90% 36% at 50% 8%, rgba(0, 158, 255, 0.16), transparent 68%), radial-gradient(120% 48% at 50% 4%, rgba(8, 3, 22, 0.88), transparent 70%), linear-gradient(180deg, rgba(8, 3, 22, 0.92) 0%, rgba(12, 6, 32, 0.82) 16%, rgba(18, 10, 42, 0.55) 32%, rgba(0, 158, 255, 0.1) 44%, rgba(11, 5, 28, 0) 60%); }
+.stay-arrive .likes-shine { position: absolute; inset: 0; background: radial-gradient(64% 28% at 50% 8%, rgba(255, 255, 255, 0.28), transparent 68%); }
+.stay-arrive .likes-copy { position: absolute; left: 16px; right: 16px; top: 16px; z-index: 7; text-align: center; }
+.stay-arrive .likes-headline { margin: 0; font-size: 24px; line-height: 1.05; font-weight: 900; letter-spacing: -0.02em; color: #fff; }
+.stay-arrive .likes-rich { background: linear-gradient(100deg, #fff 8%, #00c2ff 42%, #b9e5ff 68%, #fff 100%); background-size: 180% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stay-arrive .likes-subtitle { margin: 4px 0 0; font-size: 13px; line-height: 1.25; font-weight: 600; color: #b9e5ff; }
+.stay-arrive .start-adventure { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); z-index: 8; width: auto; min-width: 220px; height: 44px; padding: 0 28px; border: 0; border-radius: 999px; color: #fff; font-weight: 800; pointer-events: auto; background: var(--btn); }
+.stay-arrive .likes-jam-stack { position: absolute; left: 50%; top: 138px; z-index: 2; width: calc((100% - 48px) * 0.5); transform: translateX(-50%); }
+.stay-arrive .likes-jam-card { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #241b46; border: 1px solid rgba(255, 255, 255, 0.16); transform: rotate(-2deg); }
+.stay-arrive .likes-jam-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.stay-arrive .likes-jam-body { padding: 8px; }
+.stay-arrive .likes-jam-text { margin: 0; color: #fff; font-size: 14px; font-weight: 700; }
+.stay-arrive .arrive-ring { position: absolute; left: 50%; top: 52%; width: 28%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #2f8bff; box-shadow: 0 0 0 8px rgba(47, 139, 255, 0.22); transform: translate(-50%, -50%); }
+.stay-arrive .arrive-walk { position: absolute; left: 24px; right: 24px; top: calc(52% + 18%); margin: 0; text-align: center; color: #fff; font-size: 15px; font-weight: 700; }
 .gh-rail { width: 240px; }
 .gh-rail[hidden] { display: none; }
 .gh-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: rgba(255,255,255,.8); font-size: 13px; font-weight: 700; }

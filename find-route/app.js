@@ -1564,6 +1564,73 @@ $('cards').addEventListener('pointercancel', endCardDrag);
 $('cardPrev').addEventListener('click', () => scrollToIndex(centeredIndex() - 1));
 $('cardNext').addEventListener('click', () => scrollToIndex(centeredIndex() + 1));
 
+const stayQ = new URLSearchParams(location.search);
+const stayOnMap = stayQ.get('from') === 'walking-today' && stayQ.get('v') === '11' && stayQ.get('startNav') !== 'out';
+let stayNav = null;
+
+function stayUseLabel() {
+  return onePlace() ? 'Go Here' : 'Use This Route';
+}
+
+function beginStayNav(cardEl, picked, btn) {
+  stayNav = {
+    id: picked?.id || '',
+    name: cardEl?.querySelector('.mark')?.textContent || picked?.id || '',
+    away: picked?.away || '',
+    time: picked ? walkLabel(picked.time) : '',
+    btn,
+  };
+  btn.textContent = 'Cancel';
+  btn.classList.add('is-cancel', 'is-on');
+  btn.dataset.act = 'stopNav';
+}
+
+function stopStayNav() {
+  if (!stayNav) return;
+  const btn = stayNav.btn;
+  stayNav = null;
+  if (!btn) return;
+  btn.textContent = stayUseLabel();
+  btn.classList.remove('is-cancel');
+  btn.dataset.act = 'use';
+  $('phone').querySelector('.stay-arrive')?.remove();
+}
+
+function showStayArrival() {
+  if ($('phone').querySelector('.stay-arrive')) return;
+  const id = stayQ.get('story') || 'incident';
+  const title = STORIES.find((st) => st.id === id)?.title || '';
+  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze" aria-hidden="true"></div><div class="likes-shine" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure" data-act="beginStay">Start Adventure</button><div class="likes-jam-stack"><article class="likes-jam-card"><img class="likes-jam-photo" src="../walking-today/covers/${id}.jpg" alt=""><div class="likes-jam-body"><p class="likes-jam-text">${title}</p></div></article></div><div class="arrive-ring" aria-hidden="true"></div><p class="arrive-walk">[keep walking inside the circle]</p></div>`);
+}
+
+function finishStayNav() {
+  const back = new URLSearchParams({
+    v: '11',
+    story: stayQ.get('story') || 'incident',
+    started: '1',
+    way: 'route',
+    len: stayQ.get('len') || 'written',
+    route: stayNav?.name || stayQ.get('route') || '',
+    away: stayNav?.away || stayQ.get('away') || '',
+    rtime: stayNav?.time || stayQ.get('rtime') || '',
+    begun: '1',
+    startNav: 'in',
+  });
+  location.href = `../walking-today/?${back}`;
+}
+
+$('phone').addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="beginStay"]')) finishStayNav();
+});
+
+document.addEventListener('click', (e) => {
+  if (!stayOnMap || !stayNav || $('phone').querySelector('.stay-arrive')) return;
+  if (!e.target.closest('[data-tip="start"]')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  showStayArrival();
+}, true);
+
 $('cards').addEventListener('click', (e) => {
   const btn = e.target.closest('button');
   const cardEl = e.target.closest('.card');
@@ -1578,12 +1645,21 @@ $('cards').addEventListener('click', (e) => {
     btn.classList.add('is-on');
     return;
   }
+  if (btn?.dataset.act === 'stopNav') {
+    cardDragged = false;
+    stopStayNav();
+    return;
+  }
   if (btn?.dataset.act === 'use') {
     cardDragged = false;
     $('cards').querySelectorAll('.use').forEach((b) => b.classList.toggle('is-on', b === btn));
     const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id);
     if (picked) tellParent('use', { route: { id: picked.id, name: cardEl.querySelector('.mark')?.textContent || picked.id, away: picked.away, time: walkLabel(picked.time) } });
     const fromWalk = new URLSearchParams(location.search);
+    if (stayOnMap) {
+      beginStayNav(cardEl, picked, btn);
+      return;
+    }
     if (fromWalk.get('from') === 'walking-today') {
       const back = new URLSearchParams({ v: fromWalk.get('v') || '13', story: fromWalk.get('story') || 'incident', started: '1', way: 'route', len: fromWalk.get('len') || 'written', route: cardEl.querySelector('.mark')?.textContent || picked?.id || '', away: picked?.away || '', rtime: picked ? walkLabel(picked.time) : '' });
       if (fromWalk.get('start') === '1') back.set('start', '1');
@@ -1687,6 +1763,14 @@ syncEditionChrome();
 paint();
 paintCardNav();
 show(visibleRoutes()[0], true);
+if (stayOnMap && stayQ.get('nav') === '1') {
+  const want = stayQ.get('route') || '';
+  const cards = [...$('cards').querySelectorAll('.card')];
+  const cardEl = cards.find((c) => c.querySelector('.mark')?.textContent === want) || cards[0];
+  const btn = cardEl?.querySelector('.use');
+  const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id);
+  if (btn && picked) beginStayNav(cardEl, picked, btn);
+}
 requestAnimationFrame(fogLoop);
 window.addEventListener('resize', () => frameRoute(active));
 const fitWatch = new ResizeObserver(() => frameRoute(active));

@@ -15,6 +15,7 @@ export const VERSIONS = [
   { n: 8, name: 'No sheet', note: 'Start is one tap. Your way shows as a line above the button; the sheet opens only from Change.' },
   { n: 9, name: 'Melissa’s mix', note: 'From the Dec 9 review: square tiles for the way, its details below, one summary, then three lengths. Time shows in the same 15-minute ranges as Find a Route. No story repeat, no Remember box: it opens on your last pick.' },
   { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. Left alignment and square size are in the debug.' },
+  { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 11, name: 'Left aligned', note: 'The same sheet, with the title and line on the left. Layout, size, and time display stay in the debug.' },
   { n: 12, name: 'Left squares', note: 'Mode squares with the title and subtitle lined up on the left.' },
   { n: 13, name: 'Later pass', note: 'Left aligned, with the larger squares. Layout, size, and time display stay in the debug.' },
@@ -41,7 +42,7 @@ const USUAL = { way: 'door', len: 'written' };
 const Q = new URLSearchParams(location.search);
 const ASKED_V = Number(Q.get('v')) || MELISSA;
 const S = {
-  v: ASKED_V >= 10 ? 10 : Math.min(LAST, Math.max(1, ASKED_V)),
+  v: ASKED_V === 11 ? 11 : ASKED_V >= 10 ? 10 : Math.min(LAST, Math.max(1, ASKED_V)),
   story: byId[Q.get('story')] ? Q.get('story') : 'incident',
   place: Q.get('place') === 'rural' ? 'rural' : 'city',
   off: OFF_STYLES.includes(Q.get('off')) ? Q.get('off') : 'reason',
@@ -58,9 +59,9 @@ const S = {
   explain: Q.get('explain') === 'on' ? 'on' : 'off',
   headOut: Q.get('headOut') === 'off' ? 'off' : 'on',
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
-  startNav: Q.get('startNav') === 'in' ? 'in' : 'out',
+  startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (ASKED_V === 11 ? 'in' : 'out'),
   into: ['check', 'snack', 'load'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : 'snack'),
-  cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 ? 'd' : 'a'),
+  cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 && ASKED_V !== 11 ? 'd' : 'a'),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : 'a',
@@ -444,7 +445,7 @@ function vickyAfterMode(s, chosen, again) {
   acts.go();
 }
 function vickyRoute(s, extra) {
-  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), ...(extra || {}) });
+  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, ...(extra || {}) });
   location.href = `../find-route/?${q}`;
 }
 function rememberStart() {
@@ -454,7 +455,7 @@ function rememberStart() {
 function restoreStart() {
   const nav = sessionStorage.getItem('wt-startNav');
   const look = sessionStorage.getItem('wt-startLook');
-  if (nav === 'in' || nav === 'out') S.startNav = nav;
+  if ((nav === 'in' || nav === 'out') && !(S.v === 11 && !Q.has('startNav'))) S.startNav = nav;
   if (look === 'a' || look === 'b' || look === 'c' || look === 'd') S.startLook = look;
 }
 function openStartPoint() {
@@ -468,6 +469,10 @@ function openStartPoint() {
     F.way = 'route';
     F.picked = true;
     vickyRoute(story(), { start: '1' });
+    return;
+  }
+  if (S.v === 11 && S.startNav === 'in') {
+    vickyRoute(story(), { start: '1', nav: '1', route: F.routeName || '', away: F.routeAway || '', rtime: F.routeTime || '' });
     return;
   }
   F.routeNote = true;
@@ -497,6 +502,10 @@ function vickyStarted() {
     F.storyNext = '';
     F.sheet = false;
     if (S.startNav === 'in') {
+      if (S.v === 11) {
+        vickyRoute(story(), { start: '1', nav: '1', route: F.routeName || '', away: F.routeAway || '', rtime: F.routeTime || '' });
+        return;
+      }
       F.headOut = false; F.chapter = true; F.chapterMap = true; F.navPhase = 'guide';
       return;
     }
@@ -862,7 +871,10 @@ function setState(k, v) {
   history.replaceState(null, '', u.href);
   if (['cards', 'size', 'timeLook', 'into', 'face', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
     if (k === 'cards') S.cardsPicked = true;
-    if (k === 'startNav') openStartPoint();
+    if (k === 'startNav') {
+      if (S.v === 11 && !F.routePicked && !F.startPoint && !F.headOut && !F.chapter) { rememberStart(); render(); return; }
+      openStartPoint();
+    }
     render();
     return;
   }
@@ -919,6 +931,7 @@ $('#rail').addEventListener('click', (e) => {
   const viewBtn = e.target.closest('[data-view]');
   if (viewBtn) { acts.view(viewBtn.dataset.view); render(); return; }
   const b = e.target.closest('[data-set]');
+  if (b && b.dataset.set === 'startNav' && !e.isTrusted && S.v === 11 && Q.get('startNav') !== b.dataset.v) return;
   if (b) setState(b.dataset.set, b.dataset.v);
 });
 
@@ -942,6 +955,7 @@ fromLink();
   if (Q.get('away')) F.routeAway = Q.get('away');
   if (Q.get('rtime')) F.routeTime = Q.get('rtime');
   if (Q.get('start') === '1') F.forceStart = true;
+  if (Q.get('begun') === '1') F.headOutDone = true;
   vickyStarted();
 }
 F.animate = true;
