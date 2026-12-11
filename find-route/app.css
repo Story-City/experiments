@@ -717,6 +717,11 @@ body.is-v1 .edition-pill {
 }
 .use.is-on { opacity: 0.72; }
 .use.is-cancel { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); }
+.stay-guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: 0; }
+.stay-guide.is-on { opacity: 1; }
+.stay-guide-line { stroke: rgba(0, 194, 255, 0.95); stroke-width: 1.35; stroke-linecap: round; stroke-dasharray: 2.2 2.4; stroke-dashoffset: 64; filter: drop-shadow(0 0 3px rgba(0, 194, 255, 0.55)); }
+.stay-guide.is-draw .stay-guide-line { animation: stayLineDraw 900ms ease forwards; }
+@keyframes stayLineDraw { to { stroke-dashoffset: 0; } }
 .stay-arrive { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 .stay-arrive .likes-haze { position: absolute; inset: 0; background: radial-gradient(90% 36% at 50% 8%, rgba(0, 158, 255, 0.16), transparent 68%), radial-gradient(120% 48% at 50% 4%, rgba(8, 3, 22, 0.88), transparent 70%), linear-gradient(180deg, rgba(8, 3, 22, 0.92) 0%, rgba(12, 6, 32, 0.82) 16%, rgba(18, 10, 42, 0.55) 32%, rgba(0, 158, 255, 0.1) 44%, rgba(11, 5, 28, 0) 60%); }
 .stay-arrive .likes-shine { position: absolute; inset: 0; background: radial-gradient(64% 28% at 50% 8%, rgba(255, 255, 255, 0.28), transparent 68%); }

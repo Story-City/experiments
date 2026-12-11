@@ -1567,6 +1567,54 @@ $('cardNext').addEventListener('click', () => scrollToIndex(centeredIndex() + 1)
 const stayQ = new URLSearchParams(location.search);
 const stayOnMap = stayQ.get('from') === 'walking-today' && stayQ.get('v') === '11' && stayQ.get('startNav') !== 'out';
 let stayNav = null;
+let stayWalk = 0;
+
+function stayGuide() {
+  let el = $('stayGuide');
+  if (el) return el;
+  $('world').insertAdjacentHTML('beforeend', '<svg class="stay-guide" id="stayGuide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="stay-guide-line" id="stayGuideLine" fill="none"></path></svg>');
+  return $('stayGuide');
+}
+
+function clearStayWalk() {
+  stayWalk += 1;
+  const guide = $('stayGuide');
+  if (guide) guide.classList.remove('is-on', 'is-draw');
+  const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
+  if (route?.you && $('you')) {
+    $('you').style.left = `${route.you[0]}%`;
+    $('you').style.top = `${route.you[1]}%`;
+  }
+}
+
+function walkStayToStart() {
+  const token = ++stayWalk;
+  const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
+  const from = [...(route?.you || [48, 64])];
+  const to = [...(route?.stops?.[0] || from)];
+  const guide = stayGuide();
+  const line = $('stayGuideLine');
+  guide.classList.add('is-on');
+  guide.classList.remove('is-draw');
+  void guide.offsetWidth;
+  guide.classList.add('is-draw');
+  line.setAttribute('d', `M${from[0]} ${from[1]} L${to[0]} ${to[1]}`);
+  const t0 = performance.now();
+  const ms = 2400;
+  const tick = (now) => {
+    if (token !== stayWalk || !stayNav) return;
+    const u = Math.min(1, (now - t0) / ms);
+    const e = 1 - (1 - u) ** 3;
+    const x = from[0] + (to[0] - from[0]) * e;
+    const y = from[1] + (to[1] - from[1]) * e;
+    $('you').style.left = `${x}%`;
+    $('you').style.top = `${y}%`;
+    line.setAttribute('d', `M${x} ${y} L${to[0]} ${to[1]}`);
+    if (u < 1) requestAnimationFrame(tick);
+    else showStayArrival();
+  };
+  requestAnimationFrame(tick);
+}
 
 function stayUseLabel() {
   return onePlace() ? 'Go Here' : 'Use This Route';
@@ -1583,10 +1631,12 @@ function beginStayNav(cardEl, picked, btn) {
   btn.textContent = 'Cancel';
   btn.classList.add('is-cancel', 'is-on');
   btn.dataset.act = 'stopNav';
+  walkStayToStart();
 }
 
 function stopStayNav() {
   if (!stayNav) return;
+  clearStayWalk();
   const btn = stayNav.btn;
   stayNav = null;
   if (!btn) return;
@@ -1597,6 +1647,7 @@ function stopStayNav() {
 }
 
 function showStayArrival() {
+  stayWalk += 1;
   if ($('phone').querySelector('.stay-arrive')) return;
   const id = stayQ.get('story') || 'incident';
   const title = STORIES.find((st) => st.id === id)?.title || '';
