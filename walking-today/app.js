@@ -1038,7 +1038,6 @@ function setState(k, v) {
     if (k === 'into') {
       F.intoHold = false;
       F.loading = false;
-      portalWasRevealed = false;
       destroyPortal();
     }
     if (k === 'startNav') {
