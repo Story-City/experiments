@@ -724,8 +724,13 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 }
 .route-map-stub-card h2 { margin: 0 0 10px; color: #fff; font: 800 22px/1.15 var(--f-body); }
 .route-map-stub-card p { margin: 0; color: rgba(255,255,255,.78); font-size: 14px; font-weight: 600; line-height: 1.35; }
-/* Portal interstitial: opaque plate + wipe. Chapter stays hidden until the late crossfade. */
+/* Portal: transparent wipe over the Start Adventure page; chapter crossfades in (no indigo plate). */
+.portal-from {
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none;
+}
 .portal-chapter {
+  position: absolute; inset: 0; z-index: 2;
   opacity: 0 !important;
   visibility: hidden;
   pointer-events: none;
@@ -742,8 +747,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .portal-loading {
   position: absolute; inset: 0; z-index: 50;
   pointer-events: none;
-  /* Solid plate so transparent lottie gaps never flash the chapter underneath. */
-  background: #170c35;
+  background: transparent;
   opacity: 1;
   transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
