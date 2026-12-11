@@ -36,9 +36,11 @@ const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
 const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
-const MONO_ART = { door: 'assets/mono/door.png', route: 'assets/mono/route.png', there: 'assets/mono/route.png', hunt: 'assets/mono/hunt.png', tread: 'assets/mono/tread.png' };
-// Info dialog tops: Hunt uses the Figma “top of info box” banner; other modes reuse their square mono art.
-const INFO_ART = { door: 'assets/mono/door.png', route: 'assets/mono/route.png', there: 'assets/mono/route.png', hunt: 'assets/mono/info-hunt.png', tread: 'assets/mono/tread.png' };
+const MONO_ASSET_V = '15';
+const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
+const MONO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('hunt.png'), tread: monoSrc('tread.png') };
+// Info dialog tops: same mode monos, cropped + indigo wash like Figma “top of info box”.
+const INFO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('info-hunt.png'), tread: monoSrc('tread.png') };
 const MONO_OP_DEFAULT = 82;
 const proof = (t) => (isVicky() ? `[${t}]` : t);
 const USUAL = { way: 'door', len: 'written' };
@@ -344,7 +346,9 @@ function vickyHead(s) {
   const title = n === 2 ? 'How much time do you have today?' : W.kicker;
   const total = 2;
   const dots = two ? `<span class="vicky-count${n >= 2 ? ' is-second' : ''}" role="group" aria-label="${n} of ${total}"><i class="vicky-step-line" aria-hidden="true"><i class="vicky-step-fill"></i></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of ${total}"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of ${total}" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : '';
-  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(title))}</h3>${dots}</div>`;
+  // Time note sits under the title (not down in the body gap).
+  const timeNote = n === 2 ? `<p class="vicky-time-note">${esc(proof('You don’t need to finish the whole story today. You can split it up and come back to finish it.'))}</p>` : '';
+  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(title))}</h3>${dots}</div>${timeNote}`;
 }
 function startRouteLine() {
   return F.routeName ? `<p class="headout-route">${esc(F.routeName)}</p>` : '';
@@ -475,7 +479,7 @@ function vickyLength(s) {
   const times = S.timeLook === 'b'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
     : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`;
-  return `${vickyHead(s)}<div class="vicky-body"><p class="vicky-time-note">${esc(proof('You don’t need to finish the whole story today. You can split it up and come back to finish it.'))}</p>${times}</div><button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body">${times}</div><button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
@@ -1004,6 +1008,8 @@ function rail() {
   document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(String(S[b.dataset.set]) === b.dataset.v)));
   const tools = $('#vickyTools');
   if (tools) tools.hidden = !isVicky();
+  const design = $('#designRail');
+  if (design) design.hidden = !isVicky();
   document.body.classList.toggle('is-vicky', isVicky());
   document.querySelectorAll('[data-melissa]').forEach((el) => { el.hidden = isVicky(); });
   const navBanner = $('#navBannerSwitch');
