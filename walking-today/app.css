@@ -428,7 +428,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .vicky-grid.is-mono-fill .vicky-mono-img { --mono-zoom: 1; object-fit: cover; }
 .vicky-grid.is-mono-in .vicky-mono-img { --mono-zoom: 1.22; object-fit: cover; }
 .vicky-grid.is-mono-out .vicky-mono-img { --mono-zoom: 0.86; object-fit: cover; }
-/* Rectangle = today’s tall 2×2 tiles. Square = true 1:1. */
+/* Layout Squares: 2×2. Shape Square = true 1:1. Shape Rectangle = tall stretch tiles. */
 .vicky-grid.is-shape-sq .vicky-sq { aspect-ratio: 1; min-height: 0; }
 .vicky-grid.is-shape-rect .vicky-sq { aspect-ratio: auto; }
 .vicky-grid.is-gap-tight { gap: 6px; }
@@ -437,32 +437,100 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .sheet.vicky .vicky-grid.is-gap-tight { gap: calc(6px * var(--space-scale, 1)); }
 .sheet.vicky .vicky-grid.is-gap-norm { gap: calc(10px * var(--space-scale, 1)); }
 .sheet.vicky .vicky-grid.is-gap-loose { gap: calc(16px * var(--space-scale, 1)); }
-.sheet.vicky .vicky-grid.is-shape-sq {
-  grid-template-rows: none;
-  align-content: center;
+.sheet.vicky .vicky-body:has(.vicky-grid.is-squares) {
+  overflow: hidden;
 }
-.sheet.vicky .vicky-grid.is-shape-sq .vicky-sq {
-  aspect-ratio: 1;
-  height: auto;
-  width: 100%;
-}
-.sheet.vicky .vicky-grid.is-shape-sq .vicky-pick { height: 100%; min-height: 0; }
-.sheet.vicky .vicky-grid.is-shape-rect {
+.sheet.vicky .vicky-grid.is-squares {
+  flex: 1;
+  min-height: 0;
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: 1fr 1fr;
-  align-content: stretch;
+  overflow: hidden;
 }
-.sheet.vicky .vicky-grid.is-shape-rect .vicky-sq {
+/* True squares: sized by column width, packed tight at the top — no hollow stretch. */
+.sheet.vicky .vicky-grid.is-squares.is-shape-sq {
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  align-content: start;
+  align-items: stretch;
+  justify-items: stretch;
+}
+.sheet.vicky .vicky-grid.is-squares.is-shape-sq .vicky-sq {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transform: none;
+}
+.sheet.vicky .vicky-grid.is-squares.is-shape-sq .vicky-pick {
   height: 100%;
   min-height: 0;
+}
+/* Rectangle: fill the sheet as tall 2×2 bands (the look you already had). */
+.sheet.vicky .vicky-grid.is-squares.is-shape-rect {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: stretch;
+  align-items: stretch;
+}
+.sheet.vicky .vicky-grid.is-squares.is-shape-rect .vicky-sq {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
   aspect-ratio: auto;
+  transform: none;
+}
+.sheet.vicky .vicky-grid.is-squares.is-shape-rect .vicky-pick {
+  height: 100%;
+  min-height: 0;
+}
+/* Squares mono: art biased right + slightly zoomed out; wash keeps title readable. */
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-img {
+  top: -6%;
+  left: -2%;
+  right: auto;
+  bottom: auto;
+  width: 118%;
+  height: 112%;
+  object-fit: cover;
+  object-position: 70% center;
+  transform: none !important;
+  --mono-zoom: 1;
+}
+.sheet.vicky .vicky-grid.is-squares.is-mono-out .vicky-sq.is-mono .vicky-mono-img {
+  top: -12%;
+  left: -6%;
+  width: 130%;
+  height: 124%;
+  object-position: 68% center;
+}
+.sheet.vicky .vicky-grid.is-squares.is-mono-in .vicky-sq.is-mono .vicky-mono-img {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-position: 62% center;
+}
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono.is-face-b .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono.is-face-c .vicky-mono-scrim {
+  background:
+    radial-gradient(ellipse 62% 52% at 100% 0%, rgba(23, 12, 53, 0.82) 0%, transparent 64%),
+    linear-gradient(191deg, rgba(23, 12, 53, 0) 48%, rgba(23, 12, 53, 0.55) 72%, #170c35 94%);
+}
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono.is-face-b .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono.is-face-c .vicky-mono-scrim {
+  background:
+    radial-gradient(ellipse 74% 60% at 100% 0%, rgba(23, 12, 53, 0.9) 0%, transparent 70%),
+    linear-gradient(191deg, rgba(23, 12, 53, 0) 28%, rgba(23, 12, 53, 0.62) 58%, #170c35 88%);
 }
 .vicky-grid.is-size-b.is-shape-sq .vicky-sq { transform: scale(0.92); transform-origin: center; }
+.sheet.vicky .vicky-grid.is-squares.is-size-b.is-shape-sq .vicky-sq { transform: scale(0.92); transform-origin: center top; }
 .vicky-grid.is-size-c.is-shape-sq .vicky-sq { min-height: 0; }
-.sheet.vicky .vicky-grid.is-size-c.is-shape-sq {
+.sheet.vicky .vicky-grid.is-squares.is-size-c.is-shape-sq {
   gap: 12px;
 }
-.sheet.vicky .vicky-grid.is-size-c.is-shape-sq .vicky-sq.is-mono {
+.sheet.vicky .vicky-grid.is-squares.is-size-c.is-shape-sq .vicky-sq.is-mono {
   min-height: 0;
 }
 .vicky-sq.is-mono .vicky-pick {
