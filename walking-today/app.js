@@ -65,7 +65,7 @@ const S = {
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 && ASKED_V !== 11 ? 'd' : 'a'),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
-  timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : 'a',
+  timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
   sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
   titleAlign: ['left', 'center'].includes(Q.get('titleAlign')) ? Q.get('titleAlign') : 'current',
@@ -398,10 +398,10 @@ function vickySquare(s, w, label, nameOf) {
   const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
   if (!w.on) return `<div class="vicky-sq off" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>${info}</div>`;
   const on = F.picked && F.way === id;
-  const best = rec && S.face === 'a' ? `<span class="vicky-rec"><span>${esc(proof(W.tags.best))}</span></span>` : '';
+  const best = rec ? `<span class="vicky-rec"><span>${esc(proof(W.tags.best))}</span></span>` : '';
   const line = S.face === 'a' || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '';
   const face = S.face === 'c'
-    ? `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`
+    ? `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b>${best}</span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`
     : `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${best}${line}</span></button>`;
   return `<div class="vicky-sq ${on ? 'is-on' : ''}${rec ? ' is-best' : ''} is-face-${S.face}" style="--cat-fill:${COL[id]}">${face}${info}</div>`;
 }
