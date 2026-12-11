@@ -440,10 +440,6 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .sheet.vicky .vicky-body:has(.vicky-grid.is-squares) {
   overflow: hidden;
 }
-/* True 1:1 tiles should not leave a hollow band above Start — body hugs the grid. */
-.sheet.vicky .vicky-body:has(.vicky-grid.is-squares.is-shape-sq) {
-  flex: 0 1 auto;
-}
 .sheet.vicky .vicky-grid.is-squares {
   flex: 1;
   min-height: 0;
@@ -451,9 +447,9 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
 }
-/* True squares: sized by column width, packed tight — no hollow stretch. */
+/* True squares: sized by column width, packed at top. Never shrink body — #go stays put. */
 .sheet.vicky .vicky-grid.is-squares.is-shape-sq {
-  flex: 0 0 auto;
+  flex: 1;
   grid-template-rows: none;
   grid-auto-rows: auto;
   align-content: start;
@@ -1011,8 +1007,7 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
   font-size: 17px;
   line-height: 1.15;
 }
-.sheet.vicky:has(.vicky-grid.is-left) #go { margin-top: 8px; }
-.sheet.vicky:has(.vicky-grid.is-left) .lockline { margin-top: 4px; }
+/* Never move #go — only the title band above may shrink for Rows. */
 .sheet.vicky .vicky-body:has(.vicky-grid.is-left) {
   overflow: hidden;
 }
