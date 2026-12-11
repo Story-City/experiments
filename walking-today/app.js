@@ -71,6 +71,8 @@ const S = {
   navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
   // Victoria: Portal wipe is the default after Start Adventure; Loading stays on the either/or toggle.
   into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
+  // Portal crossfade variants — Soft matches UnlockModeWelcome dissolve + wipe timings.
+  portalFx: ['soft', 'long', 'early'].includes(Q.get('portalFx')) ? Q.get('portalFx') : 'soft',
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (SAME_MAP_VS.has(ASKED_V) ? 'a' : (ASKED_V >= 11 ? 'd' : 'a')),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
@@ -79,7 +81,7 @@ const S = {
   gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : 'norm',
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
-  cardArt: Q.get('cardArt') === 'icons' ? 'icons' : (ASKED_V >= 10 ? 'mono' : 'icons'),
+  cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
   monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
   monoOp: Math.min(100, Math.max(40, Number(Q.get('monoOp')) || MONO_OP_DEFAULT)),
   sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
@@ -412,16 +414,20 @@ function vickySquare(s, w, label, nameOf) {
   const m = nameOf(w.on ? id : w.id);
   const info = `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
   const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
-  // Mono art first when the Art debug is Mono and this mode has a picture; icons only fill the rest.
-  const mono = isVicky() && S.cardArt === 'mono' && !!MONO_ART[id];
+  // Art debug: mono picture, icons only, or both (mono + left mode icon).
+  const wantMono = isVicky() && (S.cardArt === 'mono' || S.cardArt === 'both') && !!MONO_ART[id];
+  const showIcon = S.cardArt === 'icons' || S.cardArt === 'both' || !wantMono;
+  const mono = wantMono;
   const monoImg = mono ? `<img class="vicky-mono-img" src="${MONO_ART[id]}" alt="" decoding="async">` : '';
+  const iconMark = showIcon ? `<span class="vicky-art">${ic(!w.on && S.off !== 'tap' ? 'lock' : id)}</span>` : '';
   const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(proof('Recommended'))}</span></span>` : '';
+  const bothCls = S.cardArt === 'both' && mono ? ' is-both' : '';
   if (!w.on) {
     const why = proof(S.off === 'tap' ? m.line : W.off[w.why].line(s));
     const body = mono
-      ? `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(why)}</small></span></button>`
-      : `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(why)}</small></span></button>`;
-    return `<div class="vicky-sq off${mono ? ' is-mono' : ''}" style="--cat-fill:${COL[w.id]}">${monoImg}${body}${info}</div>`;
+      ? `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-mono-scrim" aria-hidden="true"></span>${S.cardArt === 'both' ? iconMark : ''}<span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(why)}</small></span></button>`
+      : `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}">${iconMark}<span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(why)}</small></span></button>`;
+    return `<div class="vicky-sq off${mono ? ' is-mono' : ''}${bothCls}" style="--cat-fill:${COL[w.id]}">${monoImg}${body}${info}</div>`;
   }
   const on = F.picked && F.way === id;
   const rowLayout = vickyLayout() === 'left';
@@ -429,17 +435,20 @@ function vickySquare(s, w, label, nameOf) {
   const line = mono
     ? (rowLayout || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '')
     : (rowLayout || S.face === 'a' || (S.face === 'b' && on) ? `<small>${esc(proof(m.line))}</small>` : '');
+  const titleBit = S.cardArt === 'both' && mono
+    ? `${iconMark}<span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span>`
+    : `<span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span>`;
   let face;
   if (mono && S.face === 'c' && !rowLayout) {
-    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-copy"><b>${esc(label(w.id))}</b></span></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front">${S.cardArt === 'both' ? iconMark : ''}<span class="vicky-copy"><b>${esc(label(w.id))}</b></span></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
   } else if (mono) {
-    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span></button>`;
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span>${titleBit}</button>`;
   } else if (S.face === 'c' && !rowLayout) {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
   } else {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span></button>`;
   }
-  return `<div class="vicky-sq ${on ? 'is-on' : ''}${rec ? ' is-best' : ''}${mono ? ' is-mono' : ''} is-face-${S.face}" style="--cat-fill:${COL[id]}">${monoImg}${recTag}${face}${info}</div>`;
+  return `<div class="vicky-sq ${on ? 'is-on' : ''}${rec ? ' is-best' : ''}${mono ? ' is-mono' : ''}${bothCls} is-face-${S.face}" style="--cat-fill:${COL[id]}">${monoImg}${recTag}${face}${info}</div>`;
 }
 function vickyModes(s) {
   const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
@@ -458,15 +467,18 @@ function vickyModes(s) {
   const detail = S.explain === 'on' && chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small>${extra ? `<small>${esc(proof(extra))}</small>` : ''}</div>` : '';
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
-  const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(nextLen ? 'Next' : ready && F.way === 'route' ? W.goRoute : W.go(s)))}</button>`;
+  const startCta = ready && !nextLen && F.way && F.way !== 'route';
+  const confirmLabel = nextLen ? 'Next' : ready && F.way === 'route' ? W.goRoute : startCta ? 'Start Adventure' : W.go(s);
+  const confirm = `<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(confirmLabel))}</button>`;
   const gridCls = [
     `is-${vickyLayout()}`,
     `is-size-${S.size}`,
     `is-shape-${S.shape}`,
     `is-gap-${S.gap}`,
     `is-face-${S.face}`,
-    S.cardArt === 'mono' ? 'is-mono' : '',
-    S.cardArt === 'mono' ? `is-mono-${S.monoFit}` : '',
+    (S.cardArt === 'mono' || S.cardArt === 'both') ? 'is-mono' : '',
+    S.cardArt === 'both' ? 'is-both' : '',
+    (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-mono-${S.monoFit}` : '',
   ].filter(Boolean).join(' ');
   const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
@@ -484,7 +496,8 @@ function vickyLength(s) {
   const times = S.timeLook === 'b'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
     : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`;
-  return `${vickyHead(s)}<div class="vicky-body">${times}</div><button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  const startCta = F.way && F.way !== 'route';
+  return `${vickyHead(s)}<div class="vicky-body">${times}</div><button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="go">${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
@@ -543,16 +556,21 @@ function openStartPoint() {
 let loadTimer = 0;
 let snackTimer = 0;
 let portalRevealTimer = 0;
+let portalPeekTimer = 0;
 let portalAnim = null;
-const PORTAL_PLAYBACK_SPEED = 0.62;
-const PORTAL_FADE_START_MS = 1560;
-const PORTAL_FADE_OUT_MS = 520;
-// App UnlockModeWelcome: chapter soft-dissolves in behind the wipe (~2s).
-const PORTAL_CHAPTER_DISSOLVE_MS = 2000;
+// App UnlockModeWelcome timings (WelcomeHookLoadingLottie + ENTRY_DISSOLVE_MS).
 const PORTAL_HOLD_MS = 3400;
 const LOAD_HOLD_MS = 3500;
-// FTUE Start Adventure wipe — blue swirl welcome_hook_loading, not the purple door portal.
 const PORTAL_LOADING_LOTTIE = '../approved-ui/ports/portal/welcome_hook_loading.json';
+/** Debug dissolve variants — Soft ≈ app; Long / Early are softer experiments. */
+const PORTAL_FX = {
+  soft: { veil: 0.4, dissolveMs: 2000, fadeStartMs: 1560, fadeOutMs: 520, peekMs: 0, speed: 0.62 },
+  long: { veil: 0.28, dissolveMs: 2600, fadeStartMs: 1800, fadeOutMs: 720, peekMs: 0, speed: 0.55 },
+  early: { veil: 0.52, dissolveMs: 1800, fadeStartMs: 1400, fadeOutMs: 560, peekMs: 240, speed: 0.62 },
+};
+function portalFx() {
+  return PORTAL_FX[S.portalFx] || PORTAL_FX.soft;
+}
 function intoLoading() {
   return S.into === 'check' || S.into === 'load' || S.into === 'portal';
 }
@@ -567,14 +585,10 @@ function pinIntoPreview(kind) {
   F.done = false;
   F.storyNext = '';
   F.info = null;
-  F.sheet = false;
   F.headOut = false;
-  F.navPhase = '';
-  F.chapter = true;
-  F.chapterMap = false;
-  F.routeNote = false;
+  // Keep the sheet / page under the wipe — do not close the slider on Portal preview.
   F.intoHold = true;
-  F.portalFrom = 'cover';
+  F.portalPending = true;
   if (!F.way) F.way = 'door';
   clearTimeout(loadTimer);
   loadTimer = 0;
@@ -582,42 +596,65 @@ function pinIntoPreview(kind) {
   destroyPortal();
   render();
 }
-
-/** Page under the portal wipe — the Start Adventure screen we came from, not indigo. */
-function portalFromPage(s) {
-  if (F.portalFrom === 'arrive') {
-    return `<div class="page headout-page portal-from" aria-hidden="true">${startMap()}${arrivalBlock()}</div>`;
-  }
-  const episode = !!s.episodes;
-  const onMap = episode && F.heroMap;
-  const src = onMap ? 'now/overview-map.png' : episode ? 'now/overview-episode.png' : 'now/1.jpg';
-  return `<div class="page shot portal-from" aria-hidden="true"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${src}" alt="${esc(s.title)}"></div></div></div>`;
+function chapterShotBody(s) {
+  return `<div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:76%"></button><button type="button" class="chapter-map" data-act="openChapterMap" aria-label="Open Map"><svg viewBox="0 0 21 22" aria-hidden="true"><path d="M8.91362 5.57345C8.91362 6.13345 8.77788 6.64678 8.55163 7.20678C8.09914 8.32678 7.42041 9.35345 6.74168 10.3334C6.19869 11.0801 5.61046 11.8268 5.02222 12.5734C4.75073 12.9468 4.29824 12.9468 4.02675 12.5734C2.89553 11.2201 1.8548 9.86678 0.995073 8.28011C0.678331 7.67345 0.361589 7.06678 0.225843 6.41345C-0.000401609 5.48012 0.135345 4.59345 0.497336 3.70678C1.13082 2.30678 2.17154 1.42012 3.61951 1.09345C5.06747 0.766782 6.42494 1.14012 7.51091 2.16678C8.41589 3.10012 8.86838 4.22012 8.91362 5.57345ZM6.33444 5.62011C6.33444 4.59345 5.61046 3.66012 4.47924 3.61345C3.48376 3.61345 2.57878 4.40678 2.53353 5.57345C2.48829 6.60011 3.34801 7.53345 4.43399 7.53345C5.42946 7.58011 6.28919 6.78678 6.33444 5.62011Z" fill="#CCD2E3"/><path d="M1.94586 12.2003C2.30785 12.6203 2.62459 12.9936 2.94134 13.4136C3.75581 14.3936 5.11328 14.3936 5.92776 13.4136C6.87799 12.2936 7.78296 11.1269 8.55219 9.86693C8.73319 9.58693 8.86894 9.30693 9.00468 9.07359C9.04993 8.98026 9.14043 8.93359 9.23093 8.93359C11.0861 8.93359 12.9413 8.93359 14.7965 8.93359C15.1585 8.93359 15.3848 9.12026 15.4753 9.40026C15.5658 9.68026 15.43 9.96026 15.1585 10.1936C13.6201 11.3136 12.0816 12.3869 10.5431 13.5069C7.55672 15.6536 4.52505 17.8003 1.53862 19.9469C1.49337 19.9936 1.44812 20.0403 1.40287 20.0403C1.17663 20.1336 0.905136 20.1336 0.678892 19.9936C0.452648 19.8069 0.36215 19.5269 0.452648 19.2469C0.633643 18.2669 0.859888 17.3336 1.04088 16.3536C1.31238 15.0469 1.62912 13.6936 1.90061 12.3869C1.94586 12.3403 1.94586 12.2469 1.94586 12.2003Z" fill="#CCD2E3"/><path d="M9.90878 21.9999C7.60109 21.9999 5.24814 21.9999 2.94045 21.9999C2.53321 21.7199 2.26172 21.3465C2.26172 21.0665 2.39747 20.8799 2.57846 20.7399C3.84543 19.8532 5.06715 18.9665 6.33412 18.0332C7.0581 17.5198 7.78208 17.0065 8.46081 16.4932C8.77756 16.2598 9.0943 16.2132 9.45629 16.3998C12.0355 17.8465 14.6599 19.2465 17.2391 20.6465C17.5558 20.8332 17.6916 21.1132 17.6463 21.3932C17.5558 21.7199 17.3296 21.9065 16.9224 21.9065C14.5694 21.9999 12.2617 21.9999 9.90878 21.9999Z" fill="#CCD2E3"/><path d="M19.9989 19.6199C19.9989 20.0866 19.5464 20.4132 19.1844 20.2732C19.1392 20.2732 19.0487 20.2266 19.0034 20.1799C16.4695 18.7799 13.8903 17.3799 11.3563 15.9799C11.2659 15.9332 11.1754 15.8866 11.0849 15.8399C10.6776 15.5599 10.6324 15.0466 11.0396 14.7666C11.2658 14.5799 11.5373 14.3932 11.7636 14.2532C13.5283 12.9932 15.293 11.7332 17.103 10.4732C17.6007 10.1466 18.0532 10.3332 18.1889 10.8932C18.8224 13.7399 19.4106 16.5866 20.0441 19.4332C19.9536 19.5266 19.9536 19.5732 19.9989 19.6199Z" fill="#CCD2E3"/></svg></button></div></div>`;
+}
+/** Overlay on top of the real previous page (sheet / arrive / cover) — app UnlockModeWelcome pattern. */
+function portalOverlayHtml(s) {
+  if (!(F.loading && S.into === 'portal')) return '';
+  const fx = portalFx();
+  return `<div class="portal-stack is-${S.portalFx || 'soft'}" id="portalStack" style="--portal-veil:${fx.veil};--portal-dissolve-ms:${fx.dissolveMs}ms;--portal-fade-ms:${fx.fadeOutMs}ms" aria-hidden="true">
+    <div class="portal-veil"></div>
+    <div class="page shot portal-chapter" id="portalChapter">${chapterShotBody(s)}</div>
+    <div class="portal-loading" id="adventurePortal"><div class="portal-loading-lottie"></div></div>
+  </div>`;
+}
+function finishPortalToChapter() {
+  F.loading = false;
+  F.portalPending = false;
+  F.portalFrom = '';
+  F.intoHold = false;
+  F.sheet = false;
+  F.headOut = false;
+  F.navPhase = '';
+  F.chapterMap = false;
+  F.chapter = true;
+  F.routeNote = false;
+  destroyPortal();
+  render();
 }
 function startIntoLoading() {
   F.intoHold = false;
   clearTimeout(loadTimer);
   clearTimeout(portalRevealTimer);
+  clearTimeout(portalPeekTimer);
   destroyPortal();
   if (!intoLoading()) {
     F.loading = false;
+    F.portalPending = false;
     F.portalFrom = '';
     return;
   }
-  if (!F.portalFrom) F.portalFrom = 'cover';
+  F.portalPending = true;
   F.loading = true;
-  // Portal: fade owns the exit; this hold is only a safety fallback (same as the app).
-  const hold = S.into === 'portal' ? PORTAL_HOLD_MS : LOAD_HOLD_MS;
+  const fx = portalFx();
+  const hold = S.into === 'portal' ? Math.max(PORTAL_HOLD_MS, fx.fadeStartMs + fx.fadeOutMs + 400) : LOAD_HOLD_MS;
   loadTimer = setTimeout(() => {
     if (F.intoHold) return;
-    F.loading = false;
-    F.portalFrom = '';
-    destroyPortal();
-    render();
+    if (S.into === 'portal') finishPortalToChapter();
+    else {
+      F.loading = false;
+      F.portalPending = false;
+      destroyPortal();
+      render();
+    }
   }, hold);
 }
 function destroyPortal() {
   clearTimeout(portalRevealTimer);
+  clearTimeout(portalPeekTimer);
   portalRevealTimer = 0;
+  portalPeekTimer = 0;
   if (portalAnim) {
     portalAnim.destroy();
     portalAnim = null;
@@ -630,11 +667,13 @@ function mountAdventurePortal() {
   const lottieHost = host.querySelector('.portal-loading-lottie');
   if (!lottieHost) return;
   const chapter = $('#portalChapter');
-  // Chapter stays fully hidden until the wipe is almost done — then both crossfade.
+  const fx = portalFx();
   if (chapter) {
     chapter.classList.remove('is-in');
-    chapter.style.setProperty('--portal-dissolve-ms', `${PORTAL_FADE_OUT_MS}ms`);
+    chapter.style.setProperty('--portal-dissolve-ms', `${fx.dissolveMs}ms`);
   }
+  // App: destination soft-dissolves in behind the wipe for ~2s from the start.
+  portalPeekTimer = window.setTimeout(() => chapter?.classList.add('is-in'), fx.peekMs);
   portalAnim = window.lottie.loadAnimation({
     container: lottieHost,
     renderer: 'svg',
@@ -642,26 +681,25 @@ function mountAdventurePortal() {
     autoplay: true,
     path: PORTAL_LOADING_LOTTIE,
   });
-  portalAnim.setSpeed(PORTAL_PLAYBACK_SPEED);
+  portalAnim.setSpeed(fx.speed);
   portalAnim.addEventListener('DOMLoaded', () => {
     const svg = lottieHost.querySelector('svg');
-    if (svg) svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    if (svg) {
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      svg.style.overflow = 'visible';
+    }
   });
-  const fade = () => {
-    // Chapter crossfades over the Start Adventure page as the wipe fades (transparent — no indigo plate).
-    chapter?.classList.add('is-in');
+  const fadeWipe = () => {
     host.classList.add('is-fading');
+    $('portalStack')?.classList.add('is-clearing');
     if (F.intoHold) return;
     window.setTimeout(() => {
       if (F.intoHold) return;
-      F.loading = false;
-      F.portalFrom = '';
-      destroyPortal();
-      render();
-    }, PORTAL_FADE_OUT_MS);
+      finishPortalToChapter();
+    }, fx.fadeOutMs);
   };
-  portalAnim.addEventListener('complete', fade);
-  portalRevealTimer = setTimeout(fade, PORTAL_FADE_START_MS);
+  portalAnim.addEventListener('complete', fadeWipe);
+  portalRevealTimer = setTimeout(fadeWipe, fx.fadeStartMs);
 }
 function vickyStarted() {
   F.done = false;
@@ -684,7 +722,7 @@ function vickyStarted() {
     F.headOut = true; F.startPoint = true; F.chapter = false; F.chapterMap = false; F.navPhase = '';
     return;
   }
-  F.chapter = true; F.sheet = false; F.headOut = false;
+  F.sheet = false; F.headOut = false; F.chapter = false; F.portalPending = true; F.portalFrom = 'cover';
   startIntoLoading();
 }
 function loadUnits(s) {
@@ -758,12 +796,7 @@ function page(s) {
       return mapPage();
     }
     if (F.chapter) {
-      const chapterBody = `<div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:76%"></button><button type="button" class="chapter-map" data-act="openChapterMap" aria-label="Open Map"><svg viewBox="0 0 21 22" aria-hidden="true"><path d="M8.91362 5.57345C8.91362 6.13345 8.77788 6.64678 8.55163 7.20678C8.09914 8.32678 7.42041 9.35345 6.74168 10.3334C6.19869 11.0801 5.61046 11.8268 5.02222 12.5734C4.75073 12.9468 4.29824 12.9468 4.02675 12.5734C2.89553 11.2201 1.8548 9.86678 0.995073 8.28011C0.678331 7.67345 0.361589 7.06678 0.225843 6.41345C-0.000401609 5.48012 0.135345 4.59345 0.497336 3.70678C1.13082 2.30678 2.17154 1.42012 3.61951 1.09345C5.06747 0.766782 6.42494 1.14012 7.51091 2.16678C8.41589 3.10012 8.86838 4.22012 8.91362 5.57345ZM6.33444 5.62011C6.33444 4.59345 5.61046 3.66012 4.47924 3.61345C3.48376 3.61345 2.57878 4.40678 2.53353 5.57345C2.48829 6.60011 3.34801 7.53345 4.43399 7.53345C5.42946 7.58011 6.28919 6.78678 6.33444 5.62011Z" fill="#CCD2E3"/><path d="M1.94586 12.2003C2.30785 12.6203 2.62459 12.9936 2.94134 13.4136C3.75581 14.3936 5.11328 14.3936 5.92776 13.4136C6.87799 12.2936 7.78296 11.1269 8.55219 9.86693C8.73319 9.58693 8.86894 9.30693 9.00468 9.07359C9.04993 8.98026 9.14043 8.93359 9.23093 8.93359C11.0861 8.93359 12.9413 8.93359 14.7965 8.93359C15.1585 8.93359 15.3848 9.12026 15.4753 9.40026C15.5658 9.68026 15.43 9.96026 15.1585 10.1936C13.6201 11.3136 12.0816 12.3869 10.5431 13.5069C7.55672 15.6536 4.52505 17.8003 1.53862 19.9469C1.49337 19.9936 1.44812 20.0403 1.40287 20.0403C1.17663 20.1336 0.905136 20.1336 0.678892 19.9936C0.452648 19.8069 0.36215 19.5269 0.452648 19.2469C0.633643 18.2669 0.859888 17.3336 1.04088 16.3536C1.31238 15.0469 1.62912 13.6936 1.90061 12.3869C1.94586 12.3403 1.94586 12.2469 1.94586 12.2003Z" fill="#CCD2E3"/><path d="M9.90878 21.9999C7.60109 21.9999 5.24814 21.9999 2.94045 21.9999C2.53321 21.9999 2.26172 21.7199 2.26172 21.3465C2.26172 21.0665 2.39747 20.8799 2.57846 20.7399C3.84543 19.8532 5.06715 18.9665 6.33412 18.0332C7.0581 17.5198 7.78208 17.0065 8.46081 16.4932C8.77756 16.2598 9.0943 16.2132 9.45629 16.3998C12.0355 17.8465 14.6599 19.2465 17.2391 20.6465C17.5558 20.8332 17.6916 21.1132 17.6463 21.3932C17.5558 21.7199 17.3296 21.9065 16.9224 21.9065C14.5694 21.9999 12.2617 21.9999 9.90878 21.9999Z" fill="#CCD2E3"/><path d="M19.9989 19.6199C19.9989 20.0866 19.5464 20.4132 19.1844 20.2732C19.1392 20.2732 19.0487 20.2266 19.0034 20.1799C16.4695 18.7799 13.8903 17.3799 11.3563 15.9799C11.2659 15.9332 11.1754 15.8866 11.0849 15.8399C10.6776 15.5599 10.6324 15.0466 11.0396 14.7666C11.2658 14.5799 11.5373 14.3932 11.7636 14.2532C13.5283 12.9932 15.293 11.7332 17.103 10.4732C17.6007 10.1466 18.0532 10.3332 18.1889 10.8932C18.8224 13.7399 19.4106 16.5866 20.0441 19.4332C19.9536 19.5266 19.9536 19.5732 19.9989 19.6199Z" fill="#CCD2E3"/></svg></button></div></div>`;
-      // Transparent wipe over the Start Adventure page; chapter crossfades in as the wipe finishes.
-      if (F.loading && S.into === 'portal') {
-        return `${portalFromPage(s)}<div class="page shot portal-chapter" id="portalChapter">${chapterBody}</div><div class="portal-loading" id="adventurePortal" aria-hidden="true"><div class="portal-loading-lottie"></div></div>`;
-      }
-      return `<div class="page shot">${chapterBody}</div>`;
+      return `<div class="page shot">${chapterShotBody(s)}</div>`;
     }
     return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${src}" alt="${esc(s.title)}">${hero}<button type="button" class="shot-hit" data-act="sheet" aria-label="${esc(label)}" style="left:${hit.l}%;top:${hit.t}%;width:${hit.w}%;height:${hit.h}%"></button>${tabs}</div></div></div>`;
   }
@@ -804,7 +837,7 @@ function render() {
     const infoTop = F.info?.img
     ? `<div class="vicky-info-top" aria-hidden="true"><img class="vicky-info-top-img" src="${F.info.img}" alt="" decoding="async"></div>`
     : (F.info ? `<span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span>` : '');
-  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card${F.info.img ? ' has-art' : ''}" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle">${infoTop}<div class="vicky-info-body"><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div></div>` : ''}`;
+  $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card${F.info.img ? ' has-art' : ''}" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle">${infoTop}<div class="vicky-info-body"><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div></div>` : ''}${portalOverlayHtml(s)}`;
   if (snack) clearTimeout(snackTimer);
   const sh = $('#sheet');
   if (sh) { sh.style.animation = F.animate ? '' : 'none'; sh.scrollTop = keep; }
@@ -836,7 +869,7 @@ const acts = {
     const w = waysOf(s).find((x) => x.id === v);
     const extra = w && !w.on ? W.off[w.why].more(s) : (W.ways[v] ? W.ways[v].meta : '');
     const approved = { door: 'Adventure via step count', route: 'Adventure via city route', hunt: 'Find a place that matches the story, & snap a photo.' }[v] || '';
-    const img = (isVicky() && S.cardArt === 'mono' && INFO_ART[v]) ? INFO_ART[v] : '';
+    const img = (isVicky() && (S.cardArt === 'mono' || S.cardArt === 'both') && INFO_ART[v]) ? INFO_ART[v] : '';
     F.info = { title: m.name, art: v, color: COL[v], approved, text: proof([m.line, extra].filter(Boolean).join(' ')), img };
   },
   closeinfo() { F.info = null; },
@@ -877,15 +910,14 @@ const acts = {
   mapsGo() { F.navPhase = 'away'; },
   atStart() { F.navPhase = 'arrived'; },
   beginAdventure() {
-    // Keep the arrive / Start Adventure page under the wipe so the crossfade is page→chapter, not indigo.
+    // Keep the real arrive / cover page under the wipe; chapter dissolves in as an overlay.
     F.portalFrom = (F.navPhase === 'arrived' || F.chapterMap) ? 'arrive' : 'cover';
     F.headOutDone = true;
     F.headOut = false;
-    F.navPhase = '';
-    F.chapterMap = false;
     F.routeNote = false;
     F.sheet = false;
-    F.chapter = true;
+    F.chapter = false;
+    F.portalPending = true;
     startIntoLoading();
   },
   headClose() { F.headOut = false; F.navPhase = ''; F.chapter = false; F.chapterMap = false; F.sheet = false; },
@@ -895,10 +927,10 @@ const acts = {
     F.done = false;
     F.storyNext = '';
     F.info = null;
-    if (v === 'modes') { F.intoHold = false; F.chapter = false; F.loading = false; F.sheet = true; F.step = 1; F.headOut = false; return; }
-    if (v === 'time') { F.intoHold = false; F.chapter = false; F.loading = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; return; }
-    if (v === 'start') { F.intoHold = false; F.loading = false; openStartPoint(); return; }
-    if (v === 'chapter') { F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; return; }
+    if (v === 'modes') { F.intoHold = false; F.chapter = false; F.loading = false; F.portalPending = false; F.sheet = true; F.step = 1; F.headOut = false; destroyPortal(); return; }
+    if (v === 'time') { F.intoHold = false; F.chapter = false; F.loading = false; F.portalPending = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; destroyPortal(); return; }
+    if (v === 'start') { F.intoHold = false; F.loading = false; F.portalPending = false; destroyPortal(); openStartPoint(); return; }
+    if (v === 'chapter') { F.intoHold = false; F.sheet = false; F.loading = false; F.portalPending = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; destroyPortal(); return; }
     if (v === 'snack') { F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
     if (v === 'routemap') {
       F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = '';
@@ -1098,7 +1130,20 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'startLook', 'startNav', 'sheetLook', 'titleAlign', 'portalFx'].includes(k)) {
+    if (k === 'portalFx') {
+      S.portalFx = v;
+      const u = new URL(location.href);
+      u.searchParams.set('portalFx', v);
+      history.replaceState(null, '', u.href);
+      if (F.loading && S.into === 'portal') {
+        F.intoHold = true;
+        F.portalPending = true;
+        destroyPortal();
+      }
+      render();
+      return;
+    }
     if (k === 'cards') S.cardsPicked = true;
     if (k === 'into' && (v === 'load' || v === 'portal')) {
       pinIntoPreview(v);

@@ -26,10 +26,19 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <h2 class="gh-title">Victoria’s debug</h2>
       <div class="gh-set">
         <p class="gh-group">Loading or Portal</p>
-        <p class="gh-sub">Default is Portal. Tap either to preview; Start Adventure uses the same choice.</p>
+        <p class="gh-sub">Default is Portal. Tap either to preview; Start Adventure uses the same choice. Preview keeps the sheet open underneath.</p>
         <div class="gh-pick" role="group" aria-label="Loading or Portal">
           <button type="button" data-set="into" data-v="load">Loading</button>
           <button type="button" data-set="into" data-v="portal">Portal</button>
+        </div>
+      </div>
+      <div class="gh-set">
+        <p class="gh-group">Portal transition</p>
+        <p class="gh-sub">Compare dissolves — previous page stays under a soft indigo veil. Soft ≈ app timings.</p>
+        <div class="gh-pick is-3" role="group" aria-label="Portal transition">
+          <button type="button" data-set="portalFx" data-v="soft">Soft veil</button>
+          <button type="button" data-set="portalFx" data-v="long">Long dissolve</button>
+          <button type="button" data-set="portalFx" data-v="early">Early peek</button>
         </div>
       </div>
       <div class="gh-set">
@@ -83,9 +92,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="face" data-v="c">Flip</button>
         </div>
         <p class="gh-sub">Art</p>
-        <div class="gh-pick" role="group" aria-label="Card art">
+        <div class="gh-pick is-3" role="group" aria-label="Card art">
           <button type="button" data-set="cardArt" data-v="mono">Mono</button>
           <button type="button" data-set="cardArt" data-v="icons">Icons</button>
+          <button type="button" data-set="cardArt" data-v="both">Both</button>
         </div>
         <p class="gh-sub">Mono crop</p>
         <div class="gh-pick is-3" role="group" aria-label="Mono crop">
@@ -93,7 +103,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="monoFit" data-v="in">Zoomed in</button>
           <button type="button" data-set="monoFit" data-v="out">Zoomed out</button>
         </div>
-        <p class="gh-note">Mono uses the mode pictures when one exists. Icons only fill modes with no picture. Title and Flip still show the secondary line. Unavailable modes follow Melissa’s Hidden / Folded / Greyed controls under Story.</p>
+        <p class="gh-note">Mono = pictures. Icons = mode logos. Both = logo on the left (title height) plus the picture. Mono crop zooms the picture; Zoomed in frames faces. Switch anytime to compare.</p>
         <label class="accent-pick" title="How solid the mono pictures look on the squares and info tops">
           <span>Mono opacity</span>
           <input type="range" id="monoOpacity" min="40" max="100" value="82" aria-label="Mono image opacity">

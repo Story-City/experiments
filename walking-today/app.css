@@ -720,36 +720,62 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 }
 .route-map-stub-card h2 { margin: 0 0 10px; color: #fff; font: 800 22px/1.15 var(--f-body); }
 .route-map-stub-card p { margin: 0; color: rgba(255,255,255,.78); font-size: 14px; font-weight: 600; line-height: 1.35; }
-/* Portal: transparent wipe over the Start Adventure page; chapter crossfades in (no indigo plate). */
-.portal-from {
-  position: absolute; inset: 0; z-index: 1;
+/* Portal stack: real previous page stays; soft indigo veil; chapter dissolves (app UnlockModeWelcome). */
+.portal-stack {
+  position: absolute; inset: 0; z-index: 40;
   pointer-events: none;
+  overflow: hidden;
 }
+.portal-veil {
+  position: absolute; inset: 0; z-index: 1;
+  background: #170c35;
+  opacity: var(--portal-veil, 0.4);
+  transition: opacity var(--portal-fade-ms, 520ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.portal-stack.is-long .portal-veil { opacity: var(--portal-veil, 0.28); }
+.portal-stack.is-early .portal-veil { opacity: var(--portal-veil, 0.52); }
 .portal-chapter {
   position: absolute; inset: 0; z-index: 2;
   opacity: 0 !important;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--portal-dissolve-ms, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear var(--portal-dissolve-ms, 520ms);
+  overflow: hidden;
+  transition: opacity var(--portal-dissolve-ms, 2000ms) cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear var(--portal-dissolve-ms, 2000ms);
 }
 .portal-chapter.is-in {
   opacity: 1 !important;
   visibility: visible;
-  pointer-events: auto;
-  transition: opacity var(--portal-dissolve-ms, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
+  transition: opacity var(--portal-dissolve-ms, 2000ms) cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
+}
+.portal-chapter .shot-scroll,
+.portal-chapter .shot-frame,
+.portal-chapter .shot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .portal-loading {
   position: absolute; inset: 0; z-index: 50;
   pointer-events: none;
   background: transparent;
   opacity: 1;
-  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity var(--portal-fade-ms, 520ms) cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
 }
 .portal-loading.is-fading { opacity: 0; }
-.portal-loading-lottie { position: absolute; inset: 0; background: transparent; }
-.portal-loading-lottie svg { width: 100% !important; height: 100% !important; display: block; }
+.portal-stack.is-clearing .portal-veil { opacity: 0; }
+.portal-loading-lottie {
+  position: absolute; inset: -12%;
+  background: transparent;
+  transform: scale(1.12);
+  transform-origin: center center;
+}
+.portal-loading-lottie svg {
+  width: 100% !important; height: 100% !important; display: block;
+  overflow: visible !important;
+}
 .load-mode {
   display: inline-flex; align-items: center; gap: 6px;
   margin: 0; color: var(--cat-fill, #00c2ff);
@@ -879,7 +905,17 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .arrival p, .arrival .start-adventure { position: relative; z-index: 1; }
 .arrival .burst i { position: absolute; left: -2px; top: -88px; width: 4px; height: 42px; border-radius: 4px; background: var(--accent, #00c2ff); transform-origin: 2px 88px; rotate: var(--r); opacity: .7; animation: startRay .7s ease-out both; pointer-events: none; }
 @keyframes startRay { from { scale: 1 .1; opacity: 0; } }
-.start-adventure { width: auto; min-width: 220px; padding: 14px 28px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 22px color-mix(in srgb, var(--accent, #00c2ff) 70%, transparent); }
+.start-adventure {
+  width: auto; min-width: 248px; min-height: 52px; padding: 16px 34px;
+  font-size: 17px; font-weight: 800; letter-spacing: 0.01em;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.42),
+    0 0 28px color-mix(in srgb, var(--accent, #00c2ff) 75%, transparent),
+    0 10px 28px rgba(8, 3, 22, 0.35);
+}
+.sheet.vicky .btn.primary.start-adventure {
+  min-height: 54px; font-size: 17px; padding: 16px 28px;
+}
 .headout-page { display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; padding: 0; background: transparent; }
 .headout-page::before { content: ""; position: absolute; inset: 0; background: rgba(23, 12, 53, 0.28); pointer-events: none; z-index: 0; }
 .headout-page .headout-card, .headout-page .headout-nav, .headout-page .btn { position: relative; z-index: 1; }
@@ -931,10 +967,25 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .start-nav-go.is-cancel { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); }
 .start-arrive-banner { position: absolute; top: 18px; left: 16px; right: 16px; z-index: 4; display: grid; justify-items: center; gap: 10px; padding: 14px 16px; border-radius: 20px; background: rgba(36, 27, 70, 0.92); border: 1px solid rgba(255, 255, 255, 0.12); text-align: center; }
 .start-arrive-banner p { margin: 0; color: #fff; font-size: 16px; font-weight: 800; }
-.start-adventure.is-pulse { animation: startPulse 1.4s ease-in-out infinite; }
+.start-adventure.is-pulse { animation: startPulse 1.55s ease-in-out infinite; }
 @keyframes startPulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent, #00c2ff) 45%, transparent), 0 0 22px color-mix(in srgb, var(--accent, #00c2ff) 70%, transparent); transform: scale(1); }
-  50% { box-shadow: 0 0 0 14px transparent, 0 0 40px color-mix(in srgb, var(--accent, #00c2ff) 95%, transparent); transform: scale(1.06); }
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--accent, #00c2ff) 45%, transparent),
+      0 0 28px color-mix(in srgb, var(--accent, #00c2ff) 75%, transparent),
+      0 10px 28px rgba(8, 3, 22, 0.35);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow:
+      0 0 0 16px transparent,
+      0 0 48px color-mix(in srgb, var(--accent, #00c2ff) 95%, transparent),
+      0 12px 32px rgba(8, 3, 22, 0.4);
+    transform: scale(1.08);
+  }
+}
+.likes-banner .start-adventure {
+  min-width: 260px; min-height: 54px; padding: 16px 36px; font-size: 18px;
 }
 .likes-banner .start-adventure.is-pulse { transform-origin: center center; }
 .arrive-ring { position: absolute; left: 50%; top: 52%; width: 28%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #2f8bff; box-shadow: 0 0 0 8px rgba(47, 139, 255, 0.22); transform: translate(-50%, -50%); z-index: 2; pointer-events: none; }
