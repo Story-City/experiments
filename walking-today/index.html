@@ -103,7 +103,25 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="monoFit" data-v="in">Zoomed in</button>
           <button type="button" data-set="monoFit" data-v="out">Zoomed out</button>
         </div>
-        <p class="gh-note">Mono = pictures. Icons = mode logos. Both = logo on the left (title height) plus the picture. Mono crop zooms the picture; Zoomed in frames faces. Switch anytime to compare.</p>
+        <p class="gh-sub">Face focus</p>
+        <div class="gh-pick is-3" role="group" aria-label="Face focus">
+          <button type="button" data-set="monoFocus" data-v="face">Faces</button>
+          <button type="button" data-set="monoFocus" data-v="upper">Upper</button>
+          <button type="button" data-set="monoFocus" data-v="scene">Scene</button>
+        </div>
+        <p class="gh-sub">Speech wash</p>
+        <div class="gh-pick is-3" role="group" aria-label="Speech wash">
+          <button type="button" data-set="monoWash" data-v="soft">Soft</button>
+          <button type="button" data-set="monoWash" data-v="mid">Mid</button>
+          <button type="button" data-set="monoWash" data-v="deep">Deep</button>
+        </div>
+        <p class="gh-sub">Selected look</p>
+        <div class="gh-pick is-3" role="group" aria-label="Selected look">
+          <button type="button" data-set="cardOn" data-v="glow">Glow</button>
+          <button type="button" data-set="cardOn" data-v="line">Line</button>
+          <button type="button" data-set="cardOn" data-v="tint">Tint</button>
+        </div>
+        <p class="gh-note">Mono / Icons / Both for art. Crop + Face focus frame the picture. Wash softens the left fade for the speech. Selected look is Glow (default), Line, or a light Tint — switch to compare and revert.</p>
         <label class="accent-pick" title="How solid the mono pictures look on the squares and info tops">
           <span>Mono opacity</span>
           <input type="range" id="monoOpacity" min="40" max="100" value="82" aria-label="Mono image opacity">

@@ -1136,7 +1136,7 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 }
 .sheet.vicky .vicky-grid.is-left .vicky-art .ic { width: 28px; height: 28px; }
 .sheet.vicky .vicky-grid.is-left .vicky-copy { order: 1; flex: 1; min-width: 0; }
-/* Rows mono: cover + zone into the face third (right). Use Mono crop debug to compare. */
+/* Rows mono: cover + face zone. Crop / Face focus / Wash are debug toggles. */
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-mono-img {
   top: 0;
   left: 40%;
@@ -1145,31 +1145,39 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
   width: 68%;
   height: 100%;
   object-fit: cover;
-  object-position: 72% 28%;
+  object-position: var(--mono-pos, 72% 28%);
   transform: scale(var(--mono-zoom, 1.28)) !important;
-  transform-origin: 70% 30%;
+  transform-origin: var(--mono-origin, 70% 30%);
   --mono-zoom: 1.28;
   opacity: calc(var(--mono-opacity, 0.82) * 0.92);
 }
-.sheet.vicky .vicky-grid.is-left.is-mono-fill .vicky-sq.is-mono .vicky-mono-img {
-  --mono-zoom: 1.28;
-  object-position: 72% 28%;
-  transform-origin: 70% 30%;
+.sheet.vicky .vicky-grid.is-left.is-mono-fill .vicky-sq.is-mono .vicky-mono-img { --mono-zoom: 1.28; }
+.sheet.vicky .vicky-grid.is-left.is-mono-in .vicky-sq.is-mono .vicky-mono-img { --mono-zoom: 1.52; }
+.sheet.vicky .vicky-grid.is-left.is-mono-out .vicky-sq.is-mono .vicky-mono-img { --mono-zoom: 1.1; }
+/* Face focus: where the crop sits in the picture. */
+.sheet.vicky .vicky-grid.is-left.is-focus-face .vicky-sq.is-mono .vicky-mono-img {
+  --mono-pos: 74% 26%;
+  --mono-origin: 72% 28%;
 }
-.sheet.vicky .vicky-grid.is-left.is-mono-in .vicky-sq.is-mono .vicky-mono-img {
-  --mono-zoom: 1.48;
-  object-position: 74% 26%;
-  transform-origin: 72% 28%;
+.sheet.vicky .vicky-grid.is-left.is-focus-upper .vicky-sq.is-mono .vicky-mono-img {
+  --mono-pos: 68% 34%;
+  --mono-origin: 66% 36%;
+  left: 36%;
+  width: 72%;
 }
-.sheet.vicky .vicky-grid.is-left.is-mono-out .vicky-sq.is-mono .vicky-mono-img {
-  --mono-zoom: 1.08;
-  object-position: 68% 32%;
-  transform-origin: 65% 35%;
+.sheet.vicky .vicky-grid.is-left.is-focus-scene .vicky-sq.is-mono .vicky-mono-img {
+  --mono-pos: 62% 42%;
+  --mono-origin: 60% 45%;
+  --mono-zoom: 1.05;
+  left: 34%;
+  width: 74%;
 }
+.sheet.vicky .vicky-grid.is-left.is-mono-in.is-focus-face .vicky-sq.is-mono .vicky-mono-img { --mono-zoom: 1.58; }
+.sheet.vicky .vicky-grid.is-left.is-mono-out.is-focus-scene .vicky-sq.is-mono .vicky-mono-img { --mono-zoom: 0.98; }
+/* Speech wash: how far the left fade reaches. */
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-mono-scrim,
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono.is-face-b .vicky-mono-scrim,
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono.is-face-c .vicky-mono-scrim {
-  /* Softer wash, held further left so speech can run longer. */
   background: linear-gradient(
     90deg,
     #170c35 0%,
@@ -1178,6 +1186,61 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
     rgba(23, 12, 53, 0.4) 48%,
     transparent 64%
   );
+}
+.sheet.vicky .vicky-grid.is-left.is-wash-soft .vicky-sq.is-mono .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-left.is-wash-soft .vicky-sq.is-mono.is-face-b .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-left.is-wash-soft .vicky-sq.is-mono.is-face-c .vicky-mono-scrim {
+  background: linear-gradient(
+    90deg,
+    #170c35 0%,
+    #170c35 18%,
+    rgba(23, 12, 53, 0.75) 32%,
+    rgba(23, 12, 53, 0.32) 44%,
+    transparent 58%
+  );
+}
+.sheet.vicky .vicky-grid.is-left.is-wash-mid .vicky-sq.is-mono .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-left.is-wash-mid .vicky-sq.is-mono.is-face-b .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-left.is-wash-mid .vicky-sq.is-mono.is-face-c .vicky-mono-scrim {
+  background: linear-gradient(
+    90deg,
+    #170c35 0%,
+    #170c35 28%,
+    rgba(23, 12, 53, 0.88) 42%,
+    rgba(23, 12, 53, 0.45) 56%,
+    transparent 72%
+  );
+}
+.sheet.vicky .vicky-grid.is-left.is-wash-deep .vicky-sq.is-mono .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-left.is-wash-deep .vicky-sq.is-mono.is-face-b .vicky-mono-scrim,
+.sheet.vicky .vicky-grid.is-left.is-wash-deep .vicky-sq.is-mono.is-face-c .vicky-mono-scrim {
+  background: linear-gradient(
+    90deg,
+    #170c35 0%,
+    #170c35 38%,
+    rgba(23, 12, 53, 0.94) 52%,
+    rgba(23, 12, 53, 0.55) 66%,
+    transparent 82%
+  );
+}
+/* Selected look — never muddy fill over the art. */
+.sheet.vicky .vicky-grid.is-onlook-glow .vicky-sq.is-mono.is-on,
+.sheet.vicky .vicky-grid.is-onlook-glow .vicky-sq.is-mono.is-best {
+  background: #170c35;
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 78%, #fff);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--cat-fill, #3ddc84) 48%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--cat-fill, #3ddc84) 28%, transparent);
+}
+.sheet.vicky .vicky-grid.is-onlook-line .vicky-sq.is-mono.is-on,
+.sheet.vicky .vicky-grid.is-onlook-line .vicky-sq.is-mono.is-best {
+  background: #170c35;
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 88%, #fff);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cat-fill, #3ddc84) 55%, #fff);
+}
+.sheet.vicky .vicky-grid.is-onlook-tint .vicky-sq.is-mono.is-on,
+.sheet.vicky .vicky-grid.is-onlook-tint .vicky-sq.is-mono.is-best {
+  background: color-mix(in srgb, var(--cat-fill, #3ddc84) 12%, #170c35);
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 72%, #fff);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--cat-fill, #3ddc84) 36%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--cat-fill, #3ddc84) 22%, transparent);
 }
 .sheet.vicky .vicky-grid.is-left.is-mono .vicky-sq.is-mono .vicky-pick {
   display: flex;

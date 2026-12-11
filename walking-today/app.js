@@ -83,6 +83,10 @@ const S = {
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
   monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
+  // Face frame / wash / select — Rows mono variants, all switchable in debug.
+  monoFocus: ['face', 'upper', 'scene'].includes(Q.get('monoFocus')) ? Q.get('monoFocus') : 'face',
+  monoWash: ['soft', 'mid', 'deep'].includes(Q.get('monoWash')) ? Q.get('monoWash') : 'soft',
+  cardOn: ['glow', 'line', 'tint'].includes(Q.get('cardOn')) ? Q.get('cardOn') : 'glow',
   monoOp: Math.min(100, Math.max(40, Number(Q.get('monoOp')) || MONO_OP_DEFAULT)),
   sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
   titleAlign: ['left', 'center'].includes(Q.get('titleAlign')) ? Q.get('titleAlign') : 'current',
@@ -479,6 +483,9 @@ function vickyModes(s) {
     (S.cardArt === 'mono' || S.cardArt === 'both') ? 'is-mono' : '',
     S.cardArt === 'both' ? 'is-both' : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-mono-${S.monoFit}` : '',
+    (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-focus-${S.monoFocus}` : '',
+    (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-wash-${S.monoWash}` : '',
+    `is-onlook-${S.cardOn}`,
   ].filter(Boolean).join(' ');
   const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
@@ -1130,7 +1137,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'startLook', 'startNav', 'sheetLook', 'titleAlign', 'portalFx'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'sheetLook', 'titleAlign', 'portalFx'].includes(k)) {
     if (k === 'portalFx') {
       S.portalFx = v;
       const u = new URL(location.href);
