@@ -8,7 +8,7 @@ const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '51';
+const CACHE_BUST = '52';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -1808,8 +1808,8 @@ function showStayArrival() {
   const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
   zoomOntoStart(route);
   if ($('phone').querySelector('.stay-arrive')) return;
-  const cover = `../walking-today/covers/${encodeURIComponent(stayQ.get('story') || 'incident')}.jpg`;
-  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure is-pulse" data-act="beginStay">Start Adventure</button><div class="likes-jam-stack is-on" aria-hidden="true"><article class="likes-jam-card"><div class="likes-jam-media"><img class="likes-jam-photo" src="${cover}" alt=""><div class="likes-jam-bombs"></div></div><div class="likes-jam-body"><p class="likes-jam-text">[Your first find]</p></div></article></div><p class="arrive-walk">[keep walking inside the circle]</p></div>`);
+  // No story cover card on arrive — copy + pulsing Start Adventure only over the map.
+  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure is-pulse" data-act="beginStay">Start Adventure</button><p class="arrive-walk">[keep walking inside the circle]</p></div>`);
 }
 
 function finishStayNav() {

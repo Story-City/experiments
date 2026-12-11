@@ -608,16 +608,26 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .spinner { width: 44px; height: 44px; margin: 0 auto; border-radius: 999px; border: 3px solid var(--line); border-top-color: var(--glow); animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .page.load-page { position: absolute; inset: 0; padding: 0; background: #170c35; overflow: hidden; }
-/* Full-bleed wipe on top — chapter starts invisible and dissolves in behind (app UnlockModeWelcome). */
+/* Portal interstitial: opaque plate + wipe. Chapter stays hidden until the late crossfade. */
 .portal-chapter {
-  opacity: 0;
-  transition: opacity var(--portal-dissolve-ms, 2000ms) cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--portal-dissolve-ms, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear var(--portal-dissolve-ms, 520ms);
 }
-.portal-chapter.is-in { opacity: 1; }
+.portal-chapter.is-in {
+  opacity: 1 !important;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--portal-dissolve-ms, 520ms) cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
 .portal-loading {
   position: absolute; inset: 0; z-index: 50;
   pointer-events: none;
-  background: transparent;
+  /* Solid plate so transparent lottie gaps never flash the chapter underneath. */
+  background: #170c35;
   opacity: 1;
   transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -804,8 +814,12 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
 .start-nav-go.is-cancel { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); }
 .start-arrive-banner { position: absolute; top: 18px; left: 16px; right: 16px; z-index: 4; display: grid; justify-items: center; gap: 10px; padding: 14px 16px; border-radius: 20px; background: rgba(36, 27, 70, 0.92); border: 1px solid rgba(255, 255, 255, 0.12); text-align: center; }
 .start-arrive-banner p { margin: 0; color: #fff; font-size: 16px; font-weight: 800; }
-.start-adventure.is-pulse { animation: startPulse 1.6s ease-in-out infinite; }
-@keyframes startPulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent, #00c2ff) 35%, transparent), 0 0 22px color-mix(in srgb, var(--accent, #00c2ff) 70%, transparent); } }
+.start-adventure.is-pulse { animation: startPulse 1.4s ease-in-out infinite; }
+@keyframes startPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent, #00c2ff) 45%, transparent), 0 0 22px color-mix(in srgb, var(--accent, #00c2ff) 70%, transparent); transform: scale(1); }
+  50% { box-shadow: 0 0 0 14px transparent, 0 0 40px color-mix(in srgb, var(--accent, #00c2ff) 95%, transparent); transform: scale(1.06); }
+}
+.likes-banner .start-adventure.is-pulse { transform-origin: center center; }
 .arrive-ring { position: absolute; left: 50%; top: 52%; width: 28%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #2f8bff; box-shadow: 0 0 0 8px rgba(47, 139, 255, 0.22); transform: translate(-50%, -50%); z-index: 2; pointer-events: none; }
 .arrive-ring.is-start { left: 62%; top: 38%; width: 28%; }
 .mode-as-route { position: absolute; left: 50%; top: 63.4%; transform: translate(-50%, -50%); min-width: 24%; height: 3.8%; display: grid; place-items: center; border-radius: 999px; background: #2f8bff; color: #fff; font-weight: 800; font-size: 15px; pointer-events: none; z-index: 2; }

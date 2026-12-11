@@ -365,9 +365,7 @@ function startMap() {
   return `<img class="start-nav-map" src="../gem-pins/img/edmonton-map.jpg" alt="">`;
 }
 function arrivalBlock() {
-  const s = story();
-  const jam = `<div class="likes-jam-stack is-on" aria-hidden="true"><article class="likes-jam-card"><div class="likes-jam-media"><img class="likes-jam-photo" src="covers/${esc(story().id)}.jpg" alt=""><div class="likes-jam-bombs"></div></div><div class="likes-jam-body"><p class="likes-jam-text">${esc(proof('Your first find'))}</p></div></article></div>`;
-  return `<div class="likes-banner is-on" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy is-on"><p class="likes-headline"><span class="likes-rich">${esc(proof('You are right at the start of the story.'))}</span></p><p class="likes-subtitle">${esc(proof('keep walking inside the circle'))}</p></div><button type="button" class="btn primary start-adventure is-pulse" data-act="beginAdventure">Start Adventure</button>${jam}</div><div class="arrive-ring is-start" aria-hidden="true"></div><p class="arrive-walk">${esc(proof('keep walking inside the circle'))}</p>`;
+  return `<div class="likes-banner is-on" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy is-on"><p class="likes-headline"><span class="likes-rich">${esc(proof('You are right at the start of the story.'))}</span></p><p class="likes-subtitle">${esc(proof('keep walking inside the circle'))}</p></div><button type="button" class="btn primary start-adventure is-pulse" data-act="beginAdventure">Start Adventure</button></div><div class="arrive-ring is-start" aria-hidden="true"></div><p class="arrive-walk">${esc(proof('keep walking inside the circle'))}</p>`;
 }
 function outsideStart() {
   const map = startMap();
@@ -612,12 +610,10 @@ function mountAdventurePortal() {
   const lottieHost = host.querySelector('.portal-loading-lottie');
   if (!lottieHost) return;
   const chapter = $('#portalChapter');
-  // Forward-only like UnlockModeWelcome: wipe on top; chapter starts invisible and dissolves in behind.
+  // Chapter stays fully hidden until the wipe is almost done — then both crossfade.
   if (chapter) {
     chapter.classList.remove('is-in');
-    chapter.style.setProperty('--portal-dissolve-ms', `${PORTAL_CHAPTER_DISSOLVE_MS}ms`);
-    // Next frame so the opacity:0 paint sticks before the dissolve runs.
-    requestAnimationFrame(() => requestAnimationFrame(() => chapter.classList.add('is-in')));
+    chapter.style.setProperty('--portal-dissolve-ms', `${PORTAL_FADE_OUT_MS}ms`);
   }
   portalAnim = window.lottie.loadAnimation({
     container: lottieHost,
@@ -632,7 +628,8 @@ function mountAdventurePortal() {
     if (svg) svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   });
   const fade = () => {
-    // Overlay eases out late — chapter is already mostly in, so we only see it clearly near the end.
+    // Only now: chapter fades in as the opaque portal plate fades out.
+    chapter?.classList.add('is-in');
     host.classList.add('is-fading');
     if (F.intoHold) return;
     window.setTimeout(() => {
