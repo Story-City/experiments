@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Summons · save the hiding spot as a gem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700&family=Darker+Grotesque:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=177">
+<link rel="stylesheet" href="summons.css?v=177">
+</head>
+<body class="is-victoria-create" data-story="summons">
+  <header>
+    <h1>Summons · save the hiding spot</h1>
+    <p class="lede">After the hunt photo, the story opens the location-gem name sheet. Photo and place come from that hunt.</p>
+  </header>
+  <div class="stage">
+    <main class="phone" id="phone" aria-label="The Summons hiding spot">
+      <div class="chat-bg" aria-hidden="true"></div>
+      <div class="rtop">
+        <span></span>
+        <div class="rt"><b>The Hiding Spot</b><small>The Summons</small></div>
+        <span></span>
+      </div>
+      <div class="thread" id="thread"></div>
+      <div class="reply" id="reply"></div>
+
+      <div class="publish-sheet is-words" id="publishSheet" hidden aria-hidden="true">
+        <button type="button" class="publish-sheet-scrim" id="publishSheetScrim" aria-label="Back"></button>
+        <div class="publish-sheet-stack">
+          <div class="publish-sheet-card" role="dialog" aria-labelledby="publishTitleLabel" aria-modal="true">
+            <div class="publish-photo">
+              <img class="publish-photo-img" id="publishPhoto" src="assets/find-a.jpg" alt="">
+              <p class="publish-photo-address" aria-label="Address">
+                <span class="publish-photo-pin" aria-hidden="true"></span>
+                <span>[your location]</span>
+              </p>
+            </div>
+            <div class="publish-step publish-step-words">
+              <div class="publish-fields">
+                <div class="publish-field">
+                  <div class="publish-field-head">
+                    <p class="side-label" id="publishTitleLabel">Name it</p>
+                    <span class="publish-char" id="publishTitleCount" aria-live="polite"></span>
+                  </div>
+                  <input class="note-input" id="publishTitle" type="text" maxlength="40" placeholder="e.g. The hydrant who cried" autocomplete="off" aria-label="Title">
+                </div>
+                <div class="publish-field">
+                  <div class="publish-field-head">
+                    <p class="side-label" id="publishWriteLabel">What makes this spot special?</p>
+                    <span class="publish-char" id="publishNoteCount" aria-live="polite"></span>
+                  </div>
+                  <textarea class="note-input note-area" id="publishNote" maxlength="160" rows="2" placeholder="It looks like it’s crying. Every single day." autocomplete="off" aria-label="A few words"></textarea>
+                </div>
+              </div>
+              <div class="side-actions">
+                <button type="button" class="confirm-pill" id="publishNext">Save Gem to My Map</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="summons.js?v=177"></script>
+</body>
+</html>

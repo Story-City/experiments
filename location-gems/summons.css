@@ -1,0 +1,143 @@
+/* Summons chat chrome reused from first-story-flow (scripted FTUE). */
+:root {
+  --lav: #b9b2d9;
+  --dg: 'Darker Grotesque', system-ui, sans-serif;
+  --bar: 'Barlow', system-ui, sans-serif;
+  --sys: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --accent: #009EFF;
+}
+body[data-story="summons"] {
+  margin: 0;
+  min-height: 100%;
+  background: #0b0620;
+  color: #fff;
+  font: 600 16px/1.3 var(--dg);
+}
+body[data-story="summons"] header {
+  padding: 20px 24px 0;
+}
+body[data-story="summons"] h1 { margin: 0 0 6px; font-size: 28px; }
+body[data-story="summons"] .lede { margin: 0; color: var(--lav); }
+.stage { display: flex; justify-content: center; padding: 24px; }
+body[data-story="summons"] .phone {
+  position: relative;
+  width: 376px;
+  height: 814px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.phone .thread {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.chat-bg {
+  position: absolute;
+  inset: 0;
+  background: #170c35 url('../first-story-flow/img/summons-chat-bg.jpg') center / cover no-repeat;
+}
+.chat-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 6, 30, .3);
+}
+.rtop {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px 10px;
+  background: rgba(16, 5, 46, .94);
+}
+.rt { text-align: center; min-width: 0; }
+.rt b { display: block; font-size: 19px; line-height: 1; font-weight: 700; }
+.rt small { display: block; color: var(--lav); font-size: 14px; font-weight: 600; }
+.thread {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 16px 16px;
+  overflow-y: auto;
+  font: 400 17px/22px var(--sys);
+}
+.row { display: flex; gap: 8px; align-items: flex-end; }
+.row.mine { justify-content: flex-end; }
+.col { max-width: 82%; display: grid; }
+.from { margin: 0 0 4px 2px; font: 400 12px var(--sys); color: #DEDEDE; }
+.bub {
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .22);
+  border: 1px solid rgba(255, 255, 255, .4);
+  backdrop-filter: blur(20px);
+  color: #fff;
+  white-space: pre-line;
+}
+.row.mine .bub { background: rgba(82, 45, 128, .9); border-color: #402364; }
+.av {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #3a2f66;
+}
+.av.letter {
+  display: grid;
+  place-items: center;
+  font: 700 15px var(--dg);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .4);
+}
+.opt {
+  background: rgba(150, 120, 195, .5);
+  border: 1.5px solid var(--accent);
+}
+.pic {
+  margin: 4px 0;
+  align-self: center;
+  width: 78%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .4);
+}
+.pic img { width: 100%; display: block; }
+.pill {
+  align-self: center;
+  margin: 4px 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .3);
+  font: 700 14px var(--dg);
+  color: #DEDEDE;
+  text-align: center;
+}
+.reply {
+  position: relative;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 16px 18px;
+  background: linear-gradient(0deg, rgba(16, 5, 46, .9) 40%, transparent);
+}
+.opt {
+  max-width: 82%;
+  padding: 8px 16px;
+  border-radius: 18px;
+  text-align: right;
+  font: 400 17px/22px var(--sys);
+  color: #fff;
+  cursor: pointer;
+}

@@ -290,10 +290,20 @@
   },
   {
     "slug": "location-gems",
-    "path": "location-gems/?v=176",
+    "path": "location-gems/?v=177",
     "area": "gems",
     "title": "Location Gems hub",
-    "what": "V4 default (handoff). V5: Melissa category picker as gems with labels, plus Victoria create debug (title, description, Save) off by default.",
+    "what": "V4 default (handoff). V5: Melissa category picker as gems with labels, plus Victoria create debug (title, description, Save) off by default. Summons hook: after the hiding-spot hunt photo, Save it opens that name sheet.",
+    "tabs": [
+      {
+        "label": "Hub",
+        "path": "location-gems/?v=177"
+      },
+      {
+        "label": "Summons",
+        "path": "location-gems/summons.html?v=177"
+      }
+    ],
     "author": "victoria",
     "authorName": "Victoria",
     "date": "2026-11",
