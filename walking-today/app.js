@@ -533,8 +533,6 @@ function openStartPoint() {
 }
 let loadTimer = 0;
 let snackTimer = 0;
-let loadTimer = 0;
-let snackTimer = 0;
 let portalRevealTimer = 0;
 let portalAnim = null;
 let portalWasRevealed = false;
