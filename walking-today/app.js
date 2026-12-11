@@ -439,7 +439,7 @@ function vickyModes(s) {
   const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
   const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
   const pt = s.city ? W.mix.placeTiles[S.orig] : {};
-  const label = (id) => (id === 'door' ? W.ways.door.name : id === 'there' && s.city ? pt.there : W.ways[id].short);
+  const label = (id) => (id === 'door' ? pt.door || W.mix.doorTile[S.ways] : id === 'there' && s.city ? pt.there : W.ways[id].short);
   const nameOf = (id) => mixWay(s, id);
   const squares = tilesOf.map((w) => vickySquare(s, w, label, nameOf)).join('');
   const off = tilesOf.filter((w) => !w.on);
