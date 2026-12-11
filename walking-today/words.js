@@ -45,7 +45,7 @@ export const W = {
   rangeLong: '2 hr+',
   mix: {
     // The first tile's name, by layout (rail: Ways on the sheet). B names the tiles after the map's modes (Pin / Path mode becomes Route).
-    doorTile: { a: 'From Here', b: 'Walk', c: 'From Here' },
+    doorTile: { a: 'Out the Door', b: 'Out the Door', c: 'Out the Door' },
     // For a story set in one real place (rail: Real-place tiles): the real route's tile, and the tile for walking it where you are.
     placeTiles: { a: { there: 'Original Route' }, b: { there: 'Original', door: 'Local' } },
     there: (s) => ({ name: 'Original Route', line: `The real stops in ${s.city}, where the story is set. The start is ${s.away} from you.` }),

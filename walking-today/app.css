@@ -597,14 +597,25 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .spinner { width: 44px; height: 44px; margin: 0 auto; border-radius: 999px; border: 3px solid var(--line); border-top-color: var(--glow); animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .page.load-page { position: absolute; inset: 0; padding: 0; background: #170c35; overflow: hidden; }
-.page.load-portal { position: absolute; inset: 0; padding: 0; background: #07061a; overflow: hidden; }
-.portal-loading { position: absolute; inset: 0; opacity: 1; transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* Full-bleed wipe on top of the chapter — transparent, never a separate dark page. */
+.portal-loading {
+  position: absolute; inset: 0; z-index: 50;
+  pointer-events: none;
+  background: transparent;
+  opacity: 1;
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 .portal-loading.is-fading { opacity: 0; }
-.portal-loading-lottie { position: absolute; inset: 0; }
+.portal-loading-lottie { position: absolute; inset: 0; background: transparent; }
 .portal-loading-lottie svg { width: 100% !important; height: 100% !important; display: block; }
+.load-mode {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0; color: var(--cat-fill, #00c2ff);
+}
+.load-mode b { font: 800 15px/1.1 var(--f-body); color: #fff; letter-spacing: 0.01em; }
 .load-mode-mark { display: grid; place-items: center; color: var(--cat-fill, #00c2ff); }
-.load-mode-mark .ic { width: 16px; height: 16px; }
-.load-units { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.78); letter-spacing: 0.01em; }
+.load-mode-mark .ic { width: 15px; height: 15px; }
+.load-units { margin: 0; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.78); letter-spacing: 0.01em; text-align: left; }
 .headout-card { position: relative; z-index: 1; background: #241b46; border-radius: 24px; padding: 8px 24px 24px; margin: 48px 12px 0; }
 .headout-head { display: flex; align-items: flex-start; min-height: 28px; margin-bottom: 8px; }
 .headout-head b { font-family: 'Darker Grotesque', var(--f-body); font-size: 24px; font-weight: 600; color: #fff; }
@@ -683,35 +694,17 @@ body.is-vicky .scd-tab { border-color: rgba(0, 205, 157, .7); color: #00CD9D; }
   filter: saturate(1.08) contrast(1.04);
 }
 .load-foot {
-  position: absolute; left: 14px; right: 14px; bottom: 18px;
-  padding: 14px 14px 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background:
-    linear-gradient(180deg, rgba(36, 27, 70, 0.72), rgba(23, 12, 53, 0.94)),
-    rgba(22, 13, 52, 0.88);
-  box-shadow: 0 12px 28px rgba(8, 3, 22, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  display: grid; gap: 6px; justify-items: center;
-  backdrop-filter: blur(10px);
+  position: absolute; left: 16px; right: 16px; bottom: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  display: grid; gap: 3px; justify-items: start;
+  text-align: left;
 }
-.load-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  max-width: 100%;
-  padding: 5px 10px 5px 7px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--cat-fill, #00c2ff) 45%, rgba(255,255,255,0.2));
-  background: color-mix(in srgb, var(--cat-fill, #00c2ff) 16%, rgba(22, 13, 52, 0.92));
-  box-shadow: 0 0 16px color-mix(in srgb, var(--cat-fill, #00c2ff) 22%, transparent);
-}
-.load-pill b {
-  font: 800 13px/1 var(--f-body);
-  color: #fff;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-.load-route, .load-ready { margin: 0; color: #fff; font-size: 13px; font-weight: 700; text-align: center; text-wrap: balance; }
-.load-ready { color: rgba(255,255,255,.9); font-weight: 800; }
-.load-bar { width: 100%; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .14); overflow: hidden; margin-top: 2px; }
+.load-route, .load-ready { margin: 0; color: #fff; font-size: 13px; font-weight: 700; text-align: left; }
+.load-ready { color: rgba(255,255,255,.88); font-weight: 700; }
+.load-bar { width: 100%; height: 3px; border-radius: 999px; background: rgba(255, 255, 255, .14); overflow: hidden; margin-top: 6px; }
 .load-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #0259a1, #00c2ff); animation: loadFill 3.5s linear forwards; }
 @keyframes loadFill { to { width: 100%; } }
 .vicky-start-map { width: 100%; height: auto; display: block; border-radius: 12px; margin-top: 8px; }
