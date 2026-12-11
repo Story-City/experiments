@@ -302,10 +302,6 @@
       {
         "label": "Summons",
         "path": "location-gems/summons.html?v=179"
-      },
-      {
-        "label": "Summons map",
-        "path": "location-gems/summons-map.html?v=179"
       }
     ],
     "author": "victoria",
