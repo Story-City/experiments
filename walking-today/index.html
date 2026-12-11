@@ -95,8 +95,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="gh-sub">Look</p>
         <div class="gh-pick" role="group" aria-label="Sheet look">
           <button type="button" data-set="sheetLook" data-v="current">Current</button>
-          <button type="button" data-set="sheetLook" data-v="hub">Hub</button>
+          <button type="button" data-set="sheetLook" data-v="hub">Training hub</button>
         </div>
+        <label class="accent-pick" title="How tall the Training hub slide-out sits">
+          <span>Hub height</span>
+          <input type="range" id="sheetHubH" min="72" max="94" value="86" aria-label="Training hub sheet height">
+          <span class="tool-value" id="sheetHubHValue">86%</span>
+        </label>
         <p class="gh-sub">Title</p>
         <div class="gh-pick is-3" role="group" aria-label="Sheet title">
           <button type="button" data-set="titleAlign" data-v="current">Current</button>

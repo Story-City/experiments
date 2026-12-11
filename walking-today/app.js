@@ -986,7 +986,13 @@ function publishLook() {
   if ($('#btnRadiusValue')) $('#btnRadiusValue').textContent = radiusPill ? 'pill' : `${Math.max(0, radiusN)}`;
   const spacePct = Number($('#spaceScale')?.value) || 100;
   if ($('#spaceScaleValue')) $('#spaceScaleValue').textContent = `${spacePct}%`;
+  const hubH = Math.min(94, Math.max(72, Number($('#sheetHubH')?.value) || 86));
+  if ($('#sheetHubHValue')) $('#sheetHubHValue').textContent = `${hubH}%`;
+  if ($('#sheetHubH') && Number($('#sheetHubH').value) !== hubH) $('#sheetHubH').value = String(hubH);
   const root = document.documentElement.style;
+  root.setProperty('--glass-outline', 'rgba(78, 108, 175, 0.6)');
+  root.setProperty('--glass-fill', '#160D34');
+  root.setProperty('--sheet-hub-h', `${hubH}%`);
   root.setProperty('--accent', accent);
   document.querySelectorAll('.sheet.vicky .btn.primary').forEach((btn) => {
     btn.style.backgroundImage = `var(--btn-radial-wash), linear-gradient(90deg, var(--accent-deep), var(--accent))`;
@@ -1084,11 +1090,11 @@ function setState(k, v) {
   render();
 }
 $('#rail').addEventListener('input', (e) => {
-  if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale')) publishLook();
+  if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale, #sheetHubH')) publishLook();
   if (e.target.closest('#monoOpacity')) publishMonoOp();
 });
 $('#rail').addEventListener('change', (e) => {
-  if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale')) publishLook();
+  if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale, #sheetHubH')) publishLook();
   if (e.target.closest('#monoOpacity')) publishMonoOp();
 });
 function showAccent() {
