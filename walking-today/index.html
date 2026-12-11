@@ -44,11 +44,22 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="cards" data-v="a">Squares</button>
           <button type="button" data-set="cards" data-v="d">Left</button>
         </div>
+        <p class="gh-sub">Shape</p>
+        <div class="gh-pick" role="group" aria-label="Card shape">
+          <button type="button" data-set="shape" data-v="sq">Square</button>
+          <button type="button" data-set="shape" data-v="rect">Rect</button>
+        </div>
         <p class="gh-sub">Size</p>
-        <div class="gh-pick is-3" role="group" aria-label="Square size">
+        <div class="gh-pick is-3" role="group" aria-label="Card size">
           <button type="button" data-set="size" data-v="a">Current</button>
           <button type="button" data-set="size" data-v="b">Smaller</button>
           <button type="button" data-set="size" data-v="c">Larger</button>
+        </div>
+        <p class="gh-sub">Spacing</p>
+        <div class="gh-pick is-3" role="group" aria-label="Card spacing">
+          <button type="button" data-set="gap" data-v="tight">Tight</button>
+          <button type="button" data-set="gap" data-v="norm">Normal</button>
+          <button type="button" data-set="gap" data-v="loose">Loose</button>
         </div>
         <p class="gh-sub">Face</p>
         <div class="gh-pick is-3" role="group" aria-label="Card face">
@@ -61,7 +72,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="cardArt" data-v="mono">Mono</button>
           <button type="button" data-set="cardArt" data-v="icons">Icons</button>
         </div>
-        <p class="gh-note">Mono uses the mode pictures when one exists. Icons only fill modes with no picture. Title and Flip still show the secondary line.</p>
+        <p class="gh-sub">Mono crop</p>
+        <div class="gh-pick is-3" role="group" aria-label="Mono crop">
+          <button type="button" data-set="monoFit" data-v="fill">Filled</button>
+          <button type="button" data-set="monoFit" data-v="in">Zoomed in</button>
+          <button type="button" data-set="monoFit" data-v="out">Zoomed out</button>
+        </div>
+        <p class="gh-note">Mono uses the mode pictures when one exists. Icons only fill modes with no picture. Title and Flip still show the secondary line. Unavailable modes follow Melissa’s Hidden / Folded / Greyed controls under Story.</p>
         <label class="accent-pick" title="How solid the mono pictures look on the squares and info tops">
           <span>Mono opacity</span>
           <input type="range" id="monoOpacity" min="40" max="100" value="82" aria-label="Mono image opacity">

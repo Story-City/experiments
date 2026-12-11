@@ -124,7 +124,7 @@ body.is-v1 .edition-pill {
 .world {
   position: absolute;
   inset: 0;
-  background: #1d1b3d url(../gem-pins/img/edmonton-map.jpg) center / cover no-repeat;
+  background: #1d1b3d url(../gem-pins/img/edmonton-map.jpg) center / 140% 140% no-repeat;
   transform-origin: 0 0;
   --unscale: 1;
 }
@@ -724,20 +724,61 @@ body.is-v1 .edition-pill {
 @keyframes stayLineDraw { to { stroke-dashoffset: 0; } }
 .stay-arrive { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 .stay-arrive .likes-haze { position: absolute; inset: 0; background: radial-gradient(90% 36% at 50% 8%, rgba(0, 158, 255, 0.16), transparent 68%), radial-gradient(120% 48% at 50% 4%, rgba(8, 3, 22, 0.88), transparent 70%), linear-gradient(180deg, rgba(8, 3, 22, 0.92) 0%, rgba(12, 6, 32, 0.82) 16%, rgba(18, 10, 42, 0.55) 32%, rgba(0, 158, 255, 0.1) 44%, rgba(11, 5, 28, 0) 60%); }
+.stay-arrive .likes-haze.is-strong {
+  background:
+    radial-gradient(88% 42% at 50% 6%, rgba(0, 194, 255, 0.34), transparent 62%),
+    radial-gradient(120% 54% at 50% 0%, rgba(8, 3, 22, 0.96), transparent 72%),
+    linear-gradient(180deg, rgba(8, 3, 22, 0.97) 0%, rgba(12, 6, 32, 0.9) 18%, rgba(18, 10, 42, 0.62) 36%, rgba(0, 158, 255, 0.16) 48%, rgba(11, 5, 28, 0) 66%);
+}
 .stay-arrive .likes-shine { position: absolute; inset: 0; background: radial-gradient(64% 28% at 50% 8%, rgba(255, 255, 255, 0.28), transparent 68%); }
+.stay-arrive .likes-shine.is-on { animation: likesTopShine 1.4s ease-out forwards; }
 .stay-arrive .likes-copy { position: absolute; left: 16px; right: 16px; top: 16px; z-index: 7; text-align: center; }
 .stay-arrive .likes-headline { margin: 0; font-size: 24px; line-height: 1.05; font-weight: 900; letter-spacing: -0.02em; color: #fff; }
-.stay-arrive .likes-rich { background: linear-gradient(100deg, #fff 8%, #00c2ff 42%, #b9e5ff 68%, #fff 100%); background-size: 180% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stay-arrive .likes-rich { background: linear-gradient(100deg, #fff 8%, #00c2ff 42%, #b9e5ff 68%, #fff 100%); background-size: 180% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: textShine 2.8s linear infinite; }
 .stay-arrive .likes-subtitle { margin: 4px 0 0; font-size: 13px; line-height: 1.25; font-weight: 600; color: #b9e5ff; }
-.stay-arrive .start-adventure { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); z-index: 8; width: auto; min-width: 220px; height: 44px; padding: 0 28px; border: 0; border-radius: 999px; color: #fff; font-weight: 800; pointer-events: auto; background: var(--btn); }
-.stay-arrive .likes-jam-stack { position: absolute; left: 50%; top: 138px; z-index: 2; width: calc((100% - 48px) * 0.5); transform: translateX(-50%); }
-.stay-arrive .likes-jam-card { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #241b46; border: 1px solid rgba(255, 255, 255, 0.16); transform: rotate(-2deg); }
+.stay-arrive .start-adventure { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); z-index: 8; width: auto; min-width: 220px; height: 44px; padding: 0 28px; border: 0; border-radius: 999px; color: #fff; font-weight: 800; pointer-events: auto; background: var(--btn); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 26px rgba(0, 194, 255, 0.7); }
+.stay-arrive .start-adventure.is-pulse { animation: startPulse 1.6s ease-in-out infinite; }
+@keyframes startPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 22px rgba(0, 194, 255, 0.55); }
+  50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 34px rgba(0, 194, 255, 0.9); }
+}
+@keyframes likesTopShine {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  55% { opacity: 0.5; }
+  100% { opacity: 0.2; }
+}
+@keyframes textShine {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
+}
+.stay-arrive .likes-jam-stack { position: absolute; left: 50%; top: 138px; z-index: 2; width: calc((100% - 48px) * 0.5); transform: translateX(-50%); pointer-events: none; }
+.stay-arrive .likes-jam-card { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #241b46; border: 1px solid rgba(255, 255, 255, 0.16); transform: rotate(-2deg); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+.stay-arrive .likes-jam-media { position: relative; overflow: hidden; }
 .stay-arrive .likes-jam-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.stay-arrive .likes-jam-bombs {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 224, 138, 0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 18%, rgba(0, 194, 255, 0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 62% 70%, rgba(179, 107, 255, 0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 30% 76%, rgba(61, 220, 132, 0.9) 0 2px, transparent 3px);
+  animation: jamBombs 1.8s ease-in-out infinite;
+}
+@keyframes jamBombs {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
 .stay-arrive .likes-jam-body { padding: 8px; }
 .stay-arrive .likes-jam-text { margin: 0; color: #fff; font-size: 14px; font-weight: 700; }
 .arrive-ring.is-start { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 2px solid #2f8bff; box-shadow: 0 0 0 8px rgba(47, 139, 255, 0.22); transform: scale(var(--unscale)); z-index: 4; pointer-events: none; }
 .nav-going { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .nav-going .likes-haze { position: absolute; inset: 0; background: radial-gradient(90% 36% at 50% 8%, rgba(0, 158, 255, 0.16), transparent 68%), linear-gradient(180deg, rgba(8, 3, 22, 0.55) 0%, rgba(18, 10, 42, 0.28) 28%, rgba(11, 5, 28, 0) 52%); }
+.nav-going .likes-haze.is-strong {
+  background:
+    radial-gradient(92% 44% at 50% 4%, rgba(0, 194, 255, 0.38), transparent 58%),
+    linear-gradient(180deg, rgba(8, 3, 22, 0.92) 0%, rgba(12, 6, 32, 0.72) 22%, rgba(18, 10, 42, 0.4) 40%, rgba(11, 5, 28, 0) 58%);
+}
 .nav-going p { position: absolute; left: 16px; right: 16px; top: 58px; margin: 0; text-align: center; color: #fff; font-size: 18px; font-weight: 800; text-shadow: 0 2px 12px rgba(8, 3, 22, 0.9); }
 .stay-arrive .arrive-walk { position: absolute; left: 24px; right: 24px; top: calc(52% + 18%); margin: 0; text-align: center; color: #fff; font-size: 15px; font-weight: 700; }
 .gh-rail { width: 240px; }
@@ -751,10 +792,11 @@ body.is-v1 .edition-pill {
   position: absolute;
   top: 12px;
   right: 12px;
-  z-index: 4;
+  z-index: 12;
   display: grid;
   gap: 6px;
   justify-items: end;
+  pointer-events: auto;
 }
 .zoom button {
   min-width: 36px;
@@ -767,8 +809,15 @@ body.is-v1 .edition-pill {
   font-size: 18px;
   font-weight: 800;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
 }
-.zoom button[data-zoom="fit"] { font-size: 13px; }
+.zoom button[data-zoom="fit"] {
+  font-size: 12px;
+  width: auto;
+  min-width: 0;
+  padding: 0 12px;
+  height: 34px;
+}
 .sheet {
   position: absolute;
   inset: 0;

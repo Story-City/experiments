@@ -1169,22 +1169,22 @@ function settle() {
   if (route && route !== active) show(route, true);
 }
 
+const MAP_OVERSCAN = 0.2;
 function clampView() {
   const map = $('map');
   const w = map.clientWidth;
   const h = map.clientHeight;
   if (!w || !h) return;
   view.z = Math.min(Z_MAX, Math.max(Z_MIN, view.z));
-  // At fill zoom the map photo is the phone; any pan would leave empty gaps.
-  if (view.z <= 1.001) {
-    view.x = 0;
-    view.y = 0;
-    return;
-  }
-  const minX = w - w * view.z;
-  const minY = h - h * view.z;
-  view.x = Math.min(0, Math.max(minX, view.x));
-  view.y = Math.min(0, Math.max(minY, view.y));
+  // Overscan lets Whole route / pan still move a little at fill zoom without letterboxing.
+  const slackX = w * MAP_OVERSCAN * Math.max(1, view.z);
+  const slackY = h * MAP_OVERSCAN * Math.max(1, view.z);
+  const minX = w - w * view.z - slackX;
+  const maxX = slackX;
+  const minY = h - h * view.z - slackY;
+  const maxY = slackY;
+  view.x = Math.min(maxX, Math.max(minX, view.x));
+  view.y = Math.min(maxY, Math.max(minY, view.y));
 }
 
 function applyView() {
@@ -1248,8 +1248,8 @@ function frameRoute(route) {
   const z = dbg.mapZoom === 'each'
     ? fitZ(own)
     : Math.min(...[...visibleRoutes(), ...(onePlace() ? SAMPLE_ROUTES : [])].map((r) => fitZ(coreBounds(r))));
-  // Never letterbox the Edmonton map photo inside the phone.
-  view.z = Math.min(Z_MAX, Math.max(Z_MIN, z));
+  // Keep the map filling the phone, but stay a touch above fill so pan / Whole route still have room.
+  view.z = Math.min(Z_MAX, Math.max(Math.max(Z_MIN, 1.12), z));
   view.x = w / 2 - ((own.minX + own.maxX) / 2) * view.z;
   view.y = (top + bottom) / 2 - ((own.minY + own.maxY) / 2) * view.z;
   applyView();
@@ -1654,7 +1654,8 @@ function animateViewTo(target, ms = 900) {
   const tick = (now) => {
     if (token !== viewAnim) return;
     const u = Math.min(1, (now - t0) / ms);
-    const e = 1 - (1 - u) ** 3;
+    // Softer ease — less abrupt settle than a hard cubic.
+    const e = u * u * (3 - 2 * u);
     view.x = from.x + (target.x - from.x) * e;
     view.y = from.y + (target.y - from.y) * e;
     view.z = from.z + (target.z - from.z) * e;
@@ -1669,9 +1670,9 @@ function zoomOntoNav(route) {
   const w = map.clientWidth;
   const h = map.clientHeight;
   if (!w || !h || !route) return;
-  const target = viewForBounds(navLegBounds(route, w, h), 56);
-  target.z = Math.min(Math.max(target.z, view.z * 1.15), 1.85);
-  animateViewTo(target, 980);
+  const target = viewForBounds(navLegBounds(route, w, h), 40);
+  target.z = Math.min(Math.max(target.z * 1.28, view.z * 1.35, 2.05), Math.min(Z_MAX, 2.65));
+  animateViewTo(target, 1280);
 }
 
 function zoomOntoStart(route) {
@@ -1683,13 +1684,13 @@ function zoomOntoStart(route) {
   const cx = (start[0] / 100) * w;
   const cy = (start[1] / 100) * h;
   const target = viewForBounds({
-    minX: cx - w * 0.18,
-    maxX: cx + w * 0.18,
-    minY: cy - h * 0.16,
-    maxY: cy + h * 0.16,
-  }, 72);
-  target.z = Math.min(target.z, Z_MAX * 0.82);
-  animateViewTo(target, 760);
+    minX: cx - w * 0.12,
+    maxX: cx + w * 0.12,
+    minY: cy - h * 0.11,
+    maxY: cy + h * 0.11,
+  }, 56);
+  target.z = Math.min(Math.max(target.z, 2.35), Z_MAX * 0.92);
+  animateViewTo(target, 1100);
 }
 
 function clearStayWalk() {
@@ -1757,7 +1758,7 @@ function beginStayNav(cardEl, picked, btn) {
 function showNavBanner() {
   if (stayQ.get('navBanner') === 'off') return;
   if ($('phone').querySelector('.nav-going')) return;
-  $('phone').insertAdjacentHTML('beforeend', '<div class="nav-going" role="status"><div class="likes-haze" aria-hidden="true"></div><p>[You\'re navigating to the starting point.]</p></div>');
+  $('phone').insertAdjacentHTML('beforeend', '<div class="nav-going" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><p>[You\'re navigating to the starting point.]</p></div>');
 }
 
 function hideNavBanner() {
@@ -1803,7 +1804,8 @@ function showStayArrival() {
   const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
   zoomOntoStart(route);
   if ($('phone').querySelector('.stay-arrive')) return;
-  $('phone').insertAdjacentHTML('beforeend', '<div class="stay-arrive" role="status"><div class="likes-haze" aria-hidden="true"></div><div class="likes-shine" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure" data-act="beginStay">Start Adventure</button><p class="arrive-walk">[keep walking inside the circle]</p></div>');
+  const cover = `../walking-today/covers/${encodeURIComponent(stayQ.get('story') || 'incident')}.jpg`;
+  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure is-pulse" data-act="beginStay">Start Adventure</button><div class="likes-jam-stack is-on" aria-hidden="true"><article class="likes-jam-card"><div class="likes-jam-media"><img class="likes-jam-photo" src="${cover}" alt=""><div class="likes-jam-bombs"></div></div><div class="likes-jam-body"><p class="likes-jam-text">[Your first find]</p></div></article></div><p class="arrive-walk">[keep walking inside the circle]</p></div>`);
 }
 
 function finishStayNav() {

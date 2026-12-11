@@ -71,9 +71,12 @@ const S = {
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (ASKED_V >= 11 && ASKED_V !== 11 ? 'd' : 'a'),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : (ASKED_V === 13 ? 'c' : 'a'),
+  shape: Q.get('shape') === 'rect' ? 'rect' : 'sq',
+  gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : 'norm',
   timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
   cardArt: Q.get('cardArt') === 'icons' ? 'icons' : (ASKED_V >= 10 ? 'mono' : 'icons'),
+  monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
   monoOp: Math.min(100, Math.max(40, Number(Q.get('monoOp')) || MONO_OP_DEFAULT)),
   sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
   titleAlign: ['left', 'center'].includes(Q.get('titleAlign')) ? Q.get('titleAlign') : 'current',
@@ -358,7 +361,8 @@ function startMap() {
 }
 function arrivalBlock() {
   const s = story();
-  return `<div class="likes-banner is-on" role="status"><div class="likes-haze" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy is-on"><p class="likes-headline"><span class="likes-rich">${esc(proof('You are right at the start of the story.'))}</span></p><p class="likes-subtitle">${esc(proof('keep walking inside the circle'))}</p></div><button type="button" class="btn primary start-adventure is-pulse" data-act="beginAdventure">Start Adventure</button></div><div class="arrive-ring is-start" aria-hidden="true"></div><p class="arrive-walk">${esc(proof('keep walking inside the circle'))}</p>`;
+  const jam = `<div class="likes-jam-stack is-on" aria-hidden="true"><article class="likes-jam-card"><div class="likes-jam-media"><img class="likes-jam-photo" src="covers/${esc(story().id)}.jpg" alt=""><div class="likes-jam-bombs"></div></div><div class="likes-jam-body"><p class="likes-jam-text">${esc(proof('Your first find'))}</p></div></article></div>`;
+  return `<div class="likes-banner is-on" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy is-on"><p class="likes-headline"><span class="likes-rich">${esc(proof('You are right at the start of the story.'))}</span></p><p class="likes-subtitle">${esc(proof('keep walking inside the circle'))}</p></div><button type="button" class="btn primary start-adventure is-pulse" data-act="beginAdventure">Start Adventure</button>${jam}</div><div class="arrive-ring is-start" aria-hidden="true"></div><p class="arrive-walk">${esc(proof('keep walking inside the circle'))}</p>`;
 }
 function outsideStart() {
   const map = startMap();
@@ -407,14 +411,15 @@ function vickySquare(s, w, label, nameOf) {
   // Mono art first when the Art debug is Mono and this mode has a picture; icons only fill the rest.
   const mono = isVicky() && S.cardArt === 'mono' && !!MONO_ART[id];
   const monoImg = mono ? `<img class="vicky-mono-img" src="${MONO_ART[id]}" alt="" decoding="async">` : '';
+  const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(proof('Recommended'))}</span></span>` : '';
   if (!w.on) {
+    const why = proof(S.off === 'tap' ? m.line : W.off[w.why].line(s));
     const body = mono
-      ? `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b></span></button>`
-      : `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(proof(S.off === 'tap' ? m.line : W.off[w.why].line(s)))}</small></span></button>`;
+      ? `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(why)}</small></span></button>`
+      : `<button type="button" class="vicky-pick" aria-disabled="true" data-act="tip" data-v="${w.id}"><span class="vicky-art">${ic(S.off === 'tap' ? w.id : 'lock')}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b><small>${esc(why)}</small></span></button>`;
     return `<div class="vicky-sq off${mono ? ' is-mono' : ''}" style="--cat-fill:${COL[w.id]}">${monoImg}${body}${info}</div>`;
   }
   const on = F.picked && F.way === id;
-  const best = !mono && rec ? `<span class="vicky-rec"><span>${esc(proof(W.tags.best))}</span></span>` : '';
   // Face: Current keeps mono quiet (title only). Title shows the secondary line when selected. Flip reveals it on the back.
   const line = mono
     ? (S.face === 'b' && on ? `<small>${esc(proof(m.line))}</small>` : '')
@@ -425,16 +430,16 @@ function vickySquare(s, w, label, nameOf) {
   } else if (mono) {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span></button>`;
   } else if (S.face === 'c') {
-    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b>${best}</span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
   } else {
-    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${best}${line}</span></button>`;
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span></button>`;
   }
-  return `<div class="vicky-sq ${on ? 'is-on' : ''}${rec ? ' is-best' : ''}${mono ? ' is-mono' : ''} is-face-${S.face}" style="--cat-fill:${COL[id]}">${monoImg}${face}${info}</div>`;
+  return `<div class="vicky-sq ${on ? 'is-on' : ''}${rec ? ' is-best' : ''}${mono ? ' is-mono' : ''} is-face-${S.face}" style="--cat-fill:${COL[id]}">${monoImg}${recTag}${face}${info}</div>`;
 }
 function vickyModes(s) {
   const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
   const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
-  const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on);
+  const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
   const pt = s.city ? W.mix.placeTiles[S.orig] : {};
   const label = (id) => (id === 'door' ? pt.door || W.mix.doorTile[S.ways] : id === 'there' && s.city ? pt.there : W.ways[id].short);
   const nameOf = (id) => mixWay(s, id);
@@ -449,7 +454,16 @@ function vickyModes(s) {
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const confirm = `<button class="btn primary" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(nextLen ? 'Next' : ready && F.way === 'route' ? W.goRoute : W.go(s)))}</button>`;
-  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid is-${vickyLayout()} is-size-${S.size} is-face-${S.face}${S.cardArt === 'mono' ? ' is-mono' : ''}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
+  const gridCls = [
+    `is-${vickyLayout()}`,
+    `is-size-${S.size}`,
+    `is-shape-${S.shape}`,
+    `is-gap-${S.gap}`,
+    `is-face-${S.face}`,
+    S.cardArt === 'mono' ? 'is-mono' : '',
+    S.cardArt === 'mono' ? `is-mono-${S.monoFit}` : '',
+  ].filter(Boolean).join(' ');
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}" role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
 }
 function vickyLength(s) {
   const way = F.way;
@@ -1018,7 +1032,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'timeLook', 'into', 'face', 'cardArt', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
     if (k === 'cards') S.cardsPicked = true;
     if (k === 'startNav') {
       if (S.v === 11 && !F.routePicked && !F.startPoint && !F.headOut && !F.chapter) { rememberStart(); render(); return; }
