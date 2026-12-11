@@ -367,7 +367,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .vicky-info-top {
   position: relative;
   width: 100%;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 6 / 5;
   background: #170c35;
   overflow: hidden;
 }
@@ -375,20 +375,20 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   position: absolute;
   left: 0;
   right: 0;
-  top: -8%;
+  top: -18%;
   width: 100%;
-  height: 145%;
+  height: 175%;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center 14%;
   opacity: 1;
 }
-/* Figma “top of info box”: transparent wash over the art, solid indigo by ~38%. */
+/* Figma “top of info box”: transparent overlay on the art, indigo by ~38%. */
 .vicky-info-top::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(178deg, rgba(23, 12, 53, 0) 20%, #170c35 38%);
+  background: linear-gradient(178deg, rgba(23, 12, 53, 0.1) 0%, rgba(23, 12, 53, 0) 14%, rgba(23, 12, 53, 0) 20%, #170c35 38%);
 }
 .vicky-info-body { padding: 20px 20px 20px; }
 .vicky-info-art { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; }
