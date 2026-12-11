@@ -343,8 +343,26 @@ function mapShot() {
   if (F.way === 'hunt') return 'assets/map-hunt.png';
   return 'assets/map-walk.png';
 }
+function arrivalBlock() {
+  return `<div class="arrival"><div class="burst" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--r:${i * 30}deg"></i>`).join('')}</div><p>${esc(proof('You have arrived at the start of the story, at the first chapter.'))}</p><button type="button" class="btn primary start-adventure" data-act="beginAdventure">Start Adventure</button></div>`;
+}
+function outsideStart() {
+  if (F.navPhase === 'arrived') return `<div class="page headout-page">${arrivalBlock()}</div>`;
+  if (F.navPhase === 'away') {
+    return `<div class="page headout-page"><div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b></div><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><button type="button" class="btn primary" data-act="atStart">I'm at the start location</button></div>`;
+  }
+  const maps = `<div class="headout-apps"><button type="button" data-act="mapsGo"><img src="assets/headout/apple_maps.png" alt=""><span>Apple Maps</span></button><button type="button" data-act="mapsGo"><img src="assets/headout/google_maps.png" alt=""><span>Google Maps</span></button></div>`;
+  return `<div class="page headout-page"><div class="headout-card"><div class="headout-head"><img class="headout-elf" src="assets/headout/elf.png" alt=""><b>Before you head out</b><button type="button" class="headout-close" data-act="headClose" aria-label="Close">×</button></div><img class="headout-art" src="assets/headout/before_you_head_out.png" alt=""><p><b>Step 1.</b> Grab some headphones and stay hydrated!</p><img class="headout-art" src="assets/headout/navigation_app.png" alt=""><p><b>Step 2.</b> Once you reach your starting location <b>come back</b> to <b>Story City App!</b></p></div><div class="headout-nav"><b>Choose your Navigation App</b><p>We recommend <b>Google Maps</b> for Accuracy!</p>${maps}</div></div>`;
+}
 function mapPage() {
-  return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${mapShot()}" alt="Unified map"><button type="button" class="shot-hit" data-act="chapterMapBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button></div></div></div>`;
+  const nav = F.navPhase;
+  const action = nav === 'guide'
+    ? `<button type="button" class="btn primary start-nav" data-act="navStart">${esc(proof('Start navigation'))}</button>`
+    : nav === 'going'
+      ? `<button type="button" class="btn primary start-nav" data-act="navStop">${esc(proof('Stop navigation'))}</button>`
+      : '';
+  const arrived = nav === 'arrived' ? arrivalBlock() : '';
+  return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="${mapShot()}" alt="Unified map"><button type="button" class="shot-hit" data-act="chapterMapBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button></div></div>${action}${arrived}</div>`;
 }
 function vickyHeadOut(s) {
   if (!F.routePicked) {
@@ -437,21 +455,31 @@ function restoreStart() {
 function openStartPoint() {
   rememberStart();
   F.headOutDone = false;
-  F.headOut = true;
   F.startPoint = true;
-  F.sheet = true;
-  F.step = 3;
-  F.chapter = false;
-  F.chapterMap = false;
   F.loading = false;
   F.storyNext = '';
-  if (F.routePicked && S.startNav === 'in') {
-    F.headOutDone = true;
+  F.navPhase = 'guide';
+  if (!F.routePicked) {
     F.headOut = false;
-    F.sheet = false;
+    F.sheet = true;
+    F.step = 3;
+    F.chapter = false;
+    F.chapterMap = false;
+    return;
+  }
+  F.routeNote = true;
+  F.sheet = false;
+  if (S.startNav === 'in') {
+    F.headOut = false;
     F.chapter = true;
     F.chapterMap = true;
+    F.navPhase = 'guide';
+    return;
   }
+  F.headOut = true;
+  F.chapter = false;
+  F.chapterMap = false;
+  F.navPhase = '';
 }
 let loadTimer = 0;
 let snackTimer = 0;
@@ -461,11 +489,15 @@ function vickyStarted() {
   clearTimeout(loadTimer);
   clearTimeout(snackTimer);
   if (F.routePicked && !F.headOutDone && (S.headOut === 'on' || F.forceStart)) {
+    F.routeNote = true;
+    F.loading = false;
+    F.storyNext = '';
+    F.sheet = false;
     if (S.startNav === 'in') {
-      F.headOutDone = true; F.headOut = false; F.sheet = false; F.chapter = true; F.chapterMap = true; F.loading = false; F.storyNext = '';
+      F.headOut = false; F.chapter = true; F.chapterMap = true; F.navPhase = 'guide';
       return;
     }
-    F.headOut = true; F.startPoint = true; F.sheet = true; F.step = 3; F.chapter = false; F.loading = false;
+    F.headOut = true; F.startPoint = true; F.chapter = false; F.chapterMap = false; F.navPhase = '';
     return;
   }
   F.chapter = true; F.sheet = false; F.headOut = false;
@@ -534,6 +566,7 @@ function page(s) {
       const routeLine = F.routeName || (F.way === 'route' || F.routePicked ? 'This route is selected' : '');
       return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.id)}.jpg" alt=""><div class="load-foot"><p class="load-mode"><span class="load-mode-mark" style="color:${COL[F.way]}">${ic(F.way)}</span><span>${esc(mode.name)}</span></p>${routeLine ? `<p>${esc(F.routeName ? routeLine : proof(routeLine))}</p>` : ''}<p class="load-units">${esc(proof(loadUnits(s)))}</p><p>${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
     }
+    if (F.headOut) return outsideStart();
     if (F.chapterMap) {
       return mapPage();
     }
@@ -568,14 +601,14 @@ function done(s) {
 function render() {
   if (isVicky() && S.startNav === 'in' && F.routePicked && F.sheet && F.step === 3) {
     F.sheet = false; F.headOut = false; F.chapter = true; F.chapterMap = true; F.storyNext = '';
+    if (!F.navPhase) F.navPhase = 'guide';
   }
   const s = story();
   const keep = $('#sheet')?.scrollTop || 0;
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
   $('#phone').classList.toggle('look-app', appLook());
-  const snackName = F.routeName || 'This route is selected';
-  const snackMeta = [F.routeAway ? `${F.routeAway} to start` : '', F.routeTime || ''].filter(Boolean).join(' · ');
-  const snack = isVicky() && F.routeNote && F.chapter && !F.chapterMap && !F.loading && !F.storyNext ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span><b>${esc(F.routeName ? snackName : proof(snackName))}</b>${snackMeta ? `<small>${esc(snackMeta)}</small>` : ''}</span></div>` : '';
+  const snackName = F.routeName || '';
+  const snack = isVicky() && F.routeNote && !F.loading && !F.storyNext && (F.chapterMap || F.headOut || F.chapter) ? `<div class="route-snack" role="status"><span class="route-snack-icon">${ic('route')}</span><span><b>${esc(proof('Route selected'))}</b>${snackName ? `<small>${esc(snackName)}</small>` : ''}</span></div>` : '';
   $('#phone').innerHTML = `${page(s)}${F.sheet ? sheet(s) : ''}${snack}${F.done && (!isVicky() || S.summary === 'on') ? done(s) : ''}${F.tip ? `<div class="tip" id="tip" role="status"><b>${esc(F.tip.title)}</b>${esc(F.tip.text)}</div>` : ''}${F.info ? `<div class="vicky-info" id="vickyInfo"><button type="button" class="vicky-info-back" data-act="closeinfo" aria-label="Close"></button><div class="vicky-info-card" role="dialog" aria-modal="true" aria-labelledby="vickyInfoTitle"><span class="vicky-info-art" style="color:${F.info.color}">${ic(F.info.art)}</span><h2 id="vickyInfoTitle">${esc(F.info.title)}</h2>${F.info.approved ? `<p class="vicky-info-approved">${esc(F.info.approved)}</p>` : ''}<p>${esc(F.info.text)}</p><button type="button" class="btn primary" data-act="closeinfo">Got It</button></div></div>` : ''}`;
   if (snack) clearTimeout(snackTimer);
   const sh = $('#sheet');
@@ -616,8 +649,8 @@ const acts = {
     if (sc) sc.scrollTop = v === 'episodes' || v === 'season' ? sc.scrollHeight : 0;
   },
   chapterBack() { F.chapter = false; F.chapterMap = false; F.storyNext = ''; },
-  openChapterMap() { F.chapterMap = true; F.chapter = true; F.sheet = false; },
-  chapterMapBack() { F.chapterMap = false; F.chapter = true; },
+  openChapterMap() { F.chapterMap = true; F.chapter = true; F.sheet = false; F.navPhase = ''; },
+  chapterMapBack() { F.chapterMap = false; F.chapter = true; F.navPhase = ''; },
   chapterNext() {
     F.routeNote = false;
     if (isVicky()) { F.chapterMap = true; F.chapter = true; return; }
@@ -640,6 +673,12 @@ const acts = {
   len(v) { F.len = v; },
   vstep(v) { const n = Number(v); if (n === 2 && !F.picked) return; F.step = n === 2 ? 2 : 1; F.sheet = true; },
   headGo() { F.headOutDone = true; F.headOut = false; F.startPoint = false; F.forceStart = false; vickyStarted(); },
+  navStart() { F.navPhase = 'going'; },
+  navStop() { F.navPhase = 'arrived'; },
+  mapsGo() { F.navPhase = 'away'; },
+  atStart() { F.navPhase = 'arrived'; },
+  beginAdventure() { F.headOutDone = true; F.headOut = false; F.navPhase = ''; F.chapterMap = false; F.chapter = true; F.routeNote = false; F.sheet = false; },
+  headClose() { F.headOut = false; F.navPhase = ''; F.chapter = false; F.chapterMap = false; F.sheet = false; },
   needRoute() { vickyRoute(story(), { start: '1' }); },
   startJump() { openStartPoint(); },
   view(v) {
@@ -819,8 +858,7 @@ function setState(k, v) {
   history.replaceState(null, '', u.href);
   if (['cards', 'size', 'timeLook', 'into', 'face', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
     if (k === 'cards') S.cardsPicked = true;
-    if (k === 'startLook') S.startNav = 'out';
-    if (k === 'startNav' || k === 'startLook') openStartPoint();
+    if (k === 'startNav') openStartPoint();
     render();
     return;
   }
