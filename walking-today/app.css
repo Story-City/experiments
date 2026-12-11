@@ -440,6 +440,10 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .sheet.vicky .vicky-body:has(.vicky-grid.is-squares) {
   overflow: hidden;
 }
+/* True 1:1 tiles should not leave a hollow band above Start — body hugs the grid. */
+.sheet.vicky .vicky-body:has(.vicky-grid.is-squares.is-shape-sq) {
+  flex: 0 1 auto;
+}
 .sheet.vicky .vicky-grid.is-squares {
   flex: 1;
   min-height: 0;
@@ -447,8 +451,9 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
 }
-/* True squares: sized by column width, packed tight at the top — no hollow stretch. */
+/* True squares: sized by column width, packed tight — no hollow stretch. */
 .sheet.vicky .vicky-grid.is-squares.is-shape-sq {
+  flex: 0 0 auto;
   grid-template-rows: none;
   grid-auto-rows: auto;
   align-content: start;
