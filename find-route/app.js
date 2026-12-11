@@ -1568,6 +1568,7 @@ const stayQ = new URLSearchParams(location.search);
 const stayOnMap = stayQ.get('from') === 'walking-today' && stayQ.get('v') === '11' && stayQ.get('startNav') !== 'out';
 let stayNav = null;
 let stayWalk = 0;
+let viewAnim = 0;
 
 function stayGuide() {
   let el = $('stayGuide');
@@ -1576,8 +1577,96 @@ function stayGuide() {
   return $('stayGuide');
 }
 
+function navLegBounds(route, w, h) {
+  const you = route?.you || [48, 64];
+  const start = route?.stops?.[0] || you;
+  const xs = [you[0], start[0]].map((p) => (p / 100) * w);
+  const ys = [you[1], start[1]].map((p) => (p / 100) * h);
+  const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const spanX = Math.max(Math.max(...xs) - Math.min(...xs), w * 0.38);
+  const spanY = Math.max(Math.max(...ys) - Math.min(...ys), h * 0.32);
+  return {
+    minX: midX - spanX / 2,
+    maxX: midX + spanX / 2,
+    minY: midY - spanY / 2,
+    maxY: midY + spanY / 2,
+  };
+}
+
+function viewForBounds(b, extraTop = 0) {
+  const map = $('map');
+  const w = map.clientWidth;
+  const h = map.clientHeight;
+  if (!w || !h) return { ...view };
+  const dock = document.querySelector('.dock')?.offsetHeight || 0;
+  const padX = 40;
+  const padY = 44;
+  const top = padY + extraTop;
+  const bottom = h - dock - padY;
+  const availH = Math.max(80, bottom - top);
+  const z = Math.min(
+    Z_MAX,
+    Math.max(
+      Z_MIN,
+      Math.min((w - padX * 2) / Math.max(48, b.maxX - b.minX), availH / Math.max(48, b.maxY - b.minY)),
+    ),
+  );
+  return {
+    z,
+    x: w / 2 - ((b.minX + b.maxX) / 2) * z,
+    y: (top + bottom) / 2 - ((b.minY + b.maxY) / 2) * z,
+  };
+}
+
+function animateViewTo(target, ms = 900) {
+  const token = ++viewAnim;
+  const from = { x: view.x, y: view.y, z: view.z };
+  const t0 = performance.now();
+  const tick = (now) => {
+    if (token !== viewAnim) return;
+    const u = Math.min(1, (now - t0) / ms);
+    const e = 1 - (1 - u) ** 3;
+    view.x = from.x + (target.x - from.x) * e;
+    view.y = from.y + (target.y - from.y) * e;
+    view.z = from.z + (target.z - from.z) * e;
+    applyView();
+    if (u < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function zoomOntoNav(route) {
+  const map = $('map');
+  const w = map.clientWidth;
+  const h = map.clientHeight;
+  if (!w || !h || !route) return;
+  const target = viewForBounds(navLegBounds(route, w, h), 56);
+  target.z = Math.min(Math.max(target.z, view.z * 1.15), 1.85);
+  animateViewTo(target, 980);
+}
+
+function zoomOntoStart(route) {
+  const map = $('map');
+  const w = map.clientWidth;
+  const h = map.clientHeight;
+  const start = route?.stops?.[0];
+  if (!w || !h || !start) return;
+  const cx = (start[0] / 100) * w;
+  const cy = (start[1] / 100) * h;
+  const target = viewForBounds({
+    minX: cx - w * 0.18,
+    maxX: cx + w * 0.18,
+    minY: cy - h * 0.16,
+    maxY: cy + h * 0.16,
+  }, 72);
+  target.z = Math.min(target.z, Z_MAX * 0.82);
+  animateViewTo(target, 760);
+}
+
 function clearStayWalk() {
   stayWalk += 1;
+  viewAnim += 1;
   const guide = $('stayGuide');
   if (guide) guide.classList.remove('is-on', 'is-draw');
   const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
@@ -1631,6 +1720,8 @@ function beginStayNav(cardEl, picked, btn) {
   btn.textContent = 'Cancel';
   btn.classList.add('is-cancel', 'is-on');
   btn.dataset.act = 'stopNav';
+  const route = ROUTES.find((r) => r.id === stayNav.id) || picked || active;
+  zoomOntoNav(route);
   showNavBanner();
   walkStayToStart();
 }
@@ -1660,6 +1751,16 @@ function stopStayNav() {
   clearStayWalk();
   const btn = stayNav.btn;
   stayNav = null;
+  if (active) animateViewTo((() => {
+    const before = { x: view.x, y: view.y, z: view.z };
+    frameRoute(active);
+    const after = { x: view.x, y: view.y, z: view.z };
+    view.x = before.x;
+    view.y = before.y;
+    view.z = before.z;
+    applyView();
+    return after;
+  })(), 720);
   if (!btn) return;
   btn.textContent = stayUseLabel();
   btn.classList.remove('is-cancel');
@@ -1671,6 +1772,8 @@ function showStayArrival() {
   stayWalk += 1;
   hideNavBanner();
   placeStartRing();
+  const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
+  zoomOntoStart(route);
   if ($('phone').querySelector('.stay-arrive')) return;
   $('phone').insertAdjacentHTML('beforeend', '<div class="stay-arrive" role="status"><div class="likes-haze" aria-hidden="true"></div><div class="likes-shine" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure" data-act="beginStay">Start Adventure</button><p class="arrive-walk">[keep walking inside the circle]</p></div>');
 }
@@ -1845,5 +1948,5 @@ if (stayOnMap && stayQ.get('nav') === '1') {
 }
 requestAnimationFrame(fogLoop);
 window.addEventListener('resize', () => frameRoute(active));
-const fitWatch = new ResizeObserver(() => frameRoute(active));
+const fitWatch = new ResizeObserver(() => { if (!stayNav) frameRoute(active); });
 fitWatch.observe($('map'));
