@@ -25,16 +25,21 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     <section class="gh-block is-victoria" id="vickyTools" hidden>
       <h2 class="gh-title">Victoria’s debug</h2>
       <div class="gh-set">
+        <p class="gh-group">Loading or Portal</p>
+        <p class="gh-sub">Either / or — tap to preview. Start Adventure uses the same choice.</p>
+        <div class="gh-pick" role="group" aria-label="Loading or Portal">
+          <button type="button" data-set="into" data-v="load">Loading</button>
+          <button type="button" data-set="into" data-v="portal">Portal</button>
+        </div>
+      </div>
+      <div class="gh-set">
         <p class="gh-group">View</p>
         <div class="gh-pick is-3" role="group" aria-label="View">
           <button type="button" data-view="modes">Modes</button>
           <button type="button" data-view="time">Time</button>
           <button type="button" data-view="start">Start</button>
           <button type="button" data-view="chapter">Chapter</button>
-          <button type="button" data-view="map">Map</button>
           <button type="button" data-view="snack">Snack</button>
-          <button type="button" data-view="load">Loading</button>
-          <button type="button" data-view="portal">Portal</button>
         </div>
       </div>
       <div class="gh-set">
@@ -178,12 +183,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set">
         <p class="gh-group">After start</p>
-        <p class="gh-sub">What plays when Start Adventure is tapped</p>
-        <div class="gh-pick is-2" role="group" aria-label="Into the story">
+        <p class="gh-sub">Other into options (not Loading / Portal)</p>
+        <div class="gh-pick" role="group" aria-label="Other after start">
           <button type="button" data-set="into" data-v="check">Check</button>
           <button type="button" data-set="into" data-v="snack">Snack</button>
-          <button type="button" data-set="into" data-v="load">Loading</button>
-          <button type="button" data-set="into" data-v="portal">Portal</button>
         </div>
       </div>
     </section>

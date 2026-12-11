@@ -533,12 +533,16 @@ function openStartPoint() {
 }
 let loadTimer = 0;
 let snackTimer = 0;
+let loadTimer = 0;
+let snackTimer = 0;
 let portalRevealTimer = 0;
 let portalAnim = null;
+let portalWasRevealed = false;
 const PORTAL_OPEN_SPEED = 0.85;
 const PORTAL_FIRST_OPEN_END_FRAME = 61;
 const PORTAL_AUTO_REVEAL_MS = 1600;
 const PORTAL_HOLD_MS = 4200;
+const LOAD_HOLD_MS = 3500;
 const PORTAL_ASSET = {
   lottie: '../approved-ui/ports/portal/welcome_hook_reveal_first.json',
   prop: '../approved-ui/ports/sprites/summons-prop.png',
@@ -548,17 +552,50 @@ const PORTAL_ASSET = {
 function intoLoading() {
   return S.into === 'check' || S.into === 'load' || S.into === 'portal';
 }
+function writeInto(kind) {
+  S.into = kind;
+  const u = new URL(location.href);
+  u.searchParams.set('into', kind);
+  history.replaceState(null, '', u.href);
+}
+function pinIntoPreview(kind) {
+  writeInto(kind);
+  F.done = false;
+  F.storyNext = '';
+  F.info = null;
+  F.sheet = false;
+  F.headOut = false;
+  F.navPhase = '';
+  F.chapter = true;
+  F.chapterMap = false;
+  F.routeNote = false;
+  F.intoHold = true;
+  clearTimeout(loadTimer);
+  loadTimer = 0;
+  F.loading = true;
+  portalWasRevealed = false;
+  destroyPortal();
+  render();
+}
 function startIntoLoading() {
+  F.intoHold = false;
   clearTimeout(loadTimer);
   clearTimeout(portalRevealTimer);
+  portalWasRevealed = false;
   destroyPortal();
   if (!intoLoading()) {
     F.loading = false;
     return;
   }
   F.loading = true;
-  const hold = S.into === 'portal' ? PORTAL_HOLD_MS : 3500;
-  loadTimer = setTimeout(() => { F.loading = false; destroyPortal(); render(); }, hold);
+  const hold = S.into === 'portal' ? PORTAL_HOLD_MS : LOAD_HOLD_MS;
+  loadTimer = setTimeout(() => {
+    if (F.intoHold) return;
+    F.loading = false;
+    portalWasRevealed = false;
+    destroyPortal();
+    render();
+  }, hold);
 }
 function destroyPortal() {
   clearTimeout(portalRevealTimer);
@@ -589,6 +626,7 @@ function mountAdventurePortal() {
   if (!lottieHost || !prop || !character) return;
   prop.src = PORTAL_ASSET.prop;
   character.src = PORTAL_ASSET.character;
+  // Energy circle loops frames 0→61. Reveal is layered character opacity, not Lottie playback.
   portalAnim = window.lottie.loadAnimation({
     container: lottieHost,
     renderer: 'svg',
@@ -605,10 +643,14 @@ function mountAdventurePortal() {
   });
   const reveal = () => {
     clearTimeout(portalRevealTimer);
+    portalRevealTimer = 0;
+    portalWasRevealed = true;
     host.classList.add('is-revealed');
   };
   hit?.addEventListener('click', reveal);
-  portalRevealTimer = setTimeout(reveal, PORTAL_AUTO_REVEAL_MS);
+  if (portalWasRevealed) host.classList.add('is-revealed');
+  // Preview stays idle until tap. Adventure flow auto-reveals, then holds until the timer ends.
+  if (!F.intoHold && !portalWasRevealed) portalRevealTimer = setTimeout(reveal, PORTAL_AUTO_REVEAL_MS);
 }
 function vickyStarted() {
   F.done = false;
@@ -682,12 +724,6 @@ function page(s) {
       ? `<button type="button" class="shot-hit" data-act="heroMap" aria-label="Previous" style="left:4%;top:45.5%;width:14%;height:8%"></button><button type="button" class="shot-hit" data-act="heroMap" aria-label="Next" style="left:82%;top:45.5%;width:14%;height:8%"></button>`
       : '';
     const backHit = `<button type="button" class="shot-hit" data-act="storyBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button>`;
-    if (F.storyNext) return mapPage();
-    if (F.storyNext === 'path') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-path.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="pathPick" aria-label="Enter the Whispering Woods" style="left:9%;top:42.9%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Explore the Temple of Echoes" style="left:9%;top:56.6%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Visit the Merchant's Quarter" style="left:9%;top:70.4%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="new chapter connection" style="left:9%;top:84.1%;width:82%;height:9%"></button></div></div></div>`;
-    if (F.storyNext === 'adventure') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-adventure.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="stepCount" aria-label="Adventure via step count" style="left:8%;top:87.4%;width:40%;height:4.4%"></button><button type="button" class="shot-hit" data-act="cityRoute" aria-label="Adventure via city route" style="left:50%;top:87.4%;width:42%;height:4.4%"></button></div></div></div>`;
-    if (F.storyNext === 'route') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-near.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="routeCard" aria-label="Route" style="left:4%;top:70%;width:92%;height:24%"></button></div></div></div>`;
-    if (F.storyNext === 'place') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-place.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="placeRoute" aria-label="Place This Adventure in Your City!" style="left:8%;top:88.5%;width:84%;height:6%"></button></div></div></div>`;
-    if (F.storyNext === 'pin') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-pin.jpg" alt="${esc(s.title)}">${backHit}</div></div></div>`;
     if (F.loading && S.into === 'check') return `<div class="page load-check"><div><div class="spinner"></div><p>${esc(F.way === 'route' ? 'Cooking up your route…' : F.way === 'hunt' ? 'Looking for something near you…' : 'Getting your story ready…')}</p></div></div>`;
     if (F.loading && S.into === 'portal') {
       return `<div class="page load-portal"><div class="portal-host" id="adventurePortal"><div class="portal-stage"><div class="portal-lottie" aria-hidden="true"></div><img class="portal-prop" alt="" decoding="async"><img class="portal-character" alt="" decoding="async"><button type="button" class="portal-hit" aria-label="Reveal portal"></button></div></div></div>`;
@@ -697,6 +733,12 @@ function page(s) {
       const routeLine = F.routeName || (F.way === 'route' || F.routePicked ? 'This route is selected' : '');
       return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.id)}.jpg" alt=""><div class="load-foot"><p class="load-mode"><span class="load-mode-mark" style="color:${COL[F.way]}">${ic(F.way)}</span><span>${esc(mode.name)}</span></p>${routeLine ? `<p>${esc(F.routeName ? routeLine : proof(routeLine))}</p>` : ''}<p class="load-units">${esc(proof(loadUnits(s)))}</p><p>${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
     }
+    if (F.storyNext === 'path') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-path.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="pathPick" aria-label="Enter the Whispering Woods" style="left:9%;top:42.9%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Explore the Temple of Echoes" style="left:9%;top:56.6%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="Visit the Merchant's Quarter" style="left:9%;top:70.4%;width:82%;height:9%"></button><button type="button" class="shot-hit" data-act="pathPick" aria-label="new chapter connection" style="left:9%;top:84.1%;width:82%;height:9%"></button></div></div></div>`;
+    if (F.storyNext === 'adventure') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/chapter-adventure.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="stepCount" aria-label="Adventure via step count" style="left:8%;top:87.4%;width:40%;height:4.4%"></button><button type="button" class="shot-hit" data-act="cityRoute" aria-label="Adventure via city route" style="left:50%;top:87.4%;width:42%;height:4.4%"></button></div></div></div>`;
+    if (F.storyNext === 'route') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-near.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="routeCard" aria-label="Route" style="left:4%;top:70%;width:92%;height:24%"></button></div></div></div>`;
+    if (F.storyNext === 'place') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-place.jpg" alt="${esc(s.title)}">${backHit}<button type="button" class="shot-hit" data-act="placeRoute" aria-label="Place This Adventure in Your City!" style="left:8%;top:88.5%;width:84%;height:6%"></button></div></div></div>`;
+    if (F.storyNext === 'pin') return `<div class="page shot"><div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/route-pin.jpg" alt="${esc(s.title)}">${backHit}</div></div></div>`;
+    if (F.storyNext) return mapPage();
     if (F.headOut) return outsideStart();
     if (F.chapterMap) {
       return mapPage();
@@ -832,23 +874,13 @@ const acts = {
     F.done = false;
     F.storyNext = '';
     F.info = null;
-    if (v === 'modes') { F.chapter = false; F.loading = false; F.sheet = true; F.step = 1; F.headOut = false; return; }
-    if (v === 'time') { F.chapter = false; F.loading = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; return; }
-    if (v === 'start') { openStartPoint(); return; }
-    if (v === 'chapter') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; return; }
-    if (v === 'map') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = true; F.storyNext = ''; return; }
-    if (v === 'snack') { F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
-    if (v === 'load') {
-      if (S.into === 'portal') setState('into', 'load');
-      F.sheet = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.routeNote = false;
-      startIntoLoading();
-      return;
-    }
-    if (v === 'portal') {
-      if (S.into !== 'portal') setState('into', 'portal');
-      F.sheet = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.routeNote = false;
-      startIntoLoading();
-    }
+    if (v === 'modes') { F.intoHold = false; F.chapter = false; F.loading = false; F.sheet = true; F.step = 1; F.headOut = false; return; }
+    if (v === 'time') { F.intoHold = false; F.chapter = false; F.loading = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; return; }
+    if (v === 'start') { F.intoHold = false; F.loading = false; openStartPoint(); return; }
+    if (v === 'chapter') { F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; return; }
+    if (v === 'snack') { F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
+    if (v === 'load') { pinIntoPreview('load'); return; }
+    if (v === 'portal') { pinIntoPreview('portal'); }
   },
   time(v) { F.time = Number(v); },
   less() { step(-1); },
@@ -1034,6 +1066,16 @@ function setState(k, v) {
   history.replaceState(null, '', u.href);
   if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'startLook', 'startNav', 'sheetLook', 'titleAlign'].includes(k)) {
     if (k === 'cards') S.cardsPicked = true;
+    if (k === 'into' && (v === 'load' || v === 'portal')) {
+      pinIntoPreview(v);
+      return;
+    }
+    if (k === 'into') {
+      F.intoHold = false;
+      F.loading = false;
+      portalWasRevealed = false;
+      destroyPortal();
+    }
     if (k === 'startNav') {
       if (S.v === 11 && !F.routePicked && !F.startPoint && !F.headOut && !F.chapter) { rememberStart(); render(); return; }
       openStartPoint();
