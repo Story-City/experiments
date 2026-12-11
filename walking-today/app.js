@@ -1077,14 +1077,14 @@ function setState(k, v) {
   F.animate = true;
   render();
 }
-$('#rail').addEventListener('input', (e) => {
+function onLookInput(e) {
   if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale, #sheetHubH')) publishLook();
   if (e.target.closest('#monoOpacity')) publishMonoOp();
-});
-$('#rail').addEventListener('change', (e) => {
-  if (e.target.closest('#accentColor, #accentAlpha, #radialColor, #radialAmount, #radialImpact, #btnRadius, #spaceScale, #sheetHubH')) publishLook();
-  if (e.target.closest('#monoOpacity')) publishMonoOp();
-});
+}
+$('#rail').addEventListener('input', onLookInput);
+$('#rail').addEventListener('change', onLookInput);
+$('#designRail')?.addEventListener('input', onLookInput);
+$('#designRail')?.addEventListener('change', onLookInput);
 function showAccent() {
   const accentColor = $('#accentColor');
   if (accentColor && accentColor.value.toLowerCase() === '#009eff' && accentColor.dataset.picked !== '1') accentColor.value = '#00c2ff';
