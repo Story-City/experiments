@@ -1,0 +1,49 @@
+/* Summons hunt map, reused from first-story-flow. Gem confirm and publish sit on this map. */
+body[data-story="summons"] .phone {
+  background: #1a1240;
+}
+.rtop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.map { position: absolute; inset: 0; }
+.mapsvg { width: 100%; height: 100%; display: block; }
+.ground { fill: #1d1445; }
+.blk { fill: #261b55; }
+.park { fill: #1f3a3a; }
+.road { fill: none; stroke: #3a2f66; stroke-width: 16; stroke-linecap: round; }
+.sonar { fill: rgba(179, 107, 255, .08); stroke: #b36bff; stroke-width: 1.5; animation: sonar 2.4s infinite; transform-origin: 205px 360px; }
+.sonar.s2 { animation-delay: 1.2s; }
+@keyframes sonar { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+.halo { fill: rgba(0, 158, 255, .2); }
+.dotme { fill: #009EFF; stroke: #fff; stroke-width: 3; }
+.modes { position: absolute; top: 78px; left: 16px; right: 16px; display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(7, 8, 15, .55); }
+.mode { flex: 1; height: 30px; border-radius: 12px; font: 700 15px 'Barlow', system-ui, sans-serif; color: #b2b5b4; }
+.mode.on.m-hunt { background: #b36bff; color: #fff; }
+.mode.soon { opacity: .5; }
+.sprite-tip-wrap {
+  --tip-char-w: 168px;
+  --tip-char-h: 151px;
+  --tip-overhang: 14px;
+  --tip-radius: 28px;
+  --tip-border: 2px;
+  --tip-edge: #009EFF;
+  --tip-fill: #170c35;
+}
+.hunt-tip { bottom: 220px; z-index: 4; }
+.save-tip { top: auto; bottom: 24px; z-index: 70; }
+.save-tip[hidden] { display: none; }
+.msheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 18px 20px 22px; border-radius: 24px 24px 0 0; background: #241b46; border-top: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 -6px 20px rgba(0, 0, 0, .5); }
+.msheet h2 { margin: 0; font: 700 22px/26px 'Barlow', system-ui, sans-serif; }
+.msheet .sub { margin: 6px 0 0; font: 400 14px/18px 'Barlow', system-ui, sans-serif; color: #b9b2d9; }
+.btn.hunt { display: flex; width: 100%; align-items: center; justify-content: center; margin-top: 12px; padding: 13px 24px; border-radius: 12px; background: #b36bff; font: 700 18px/22px 'Darker Grotesque', system-ui, sans-serif; color: #fff; }
+.cam-standin { position: absolute; inset: 0; background: #111 center / cover no-repeat url('assets/find-a.jpg'); }
+.gtb-cam { z-index: 40; }
+.gtb-cam-back svg { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.gtb-btn { width: 100%; }
+.saved-pill { position: absolute; left: 24px; right: 24px; bottom: 360px; z-index: 8; }
+.saved-pill[hidden] { display: none; }
+.phone.is-publishing .hunt-tip,
+.phone.is-publishing .msheet { visibility: hidden; }

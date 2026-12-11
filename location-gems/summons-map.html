@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Summons · save the gem from the map photo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700&family=Darker+Grotesque:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=179">
+<link rel="stylesheet" href="../shared/gem-tabbar/tabbar.css?v=17">
+<link rel="stylesheet" href="summons.css?v=179">
+<link rel="stylesheet" href="../approved-ui/ports/sprites.css?v=30">
+<link rel="stylesheet" href="summons-map.css?v=179">
+</head>
+<body class="is-victoria-create is-v5" data-story="summons">
+  <header>
+    <h1>Summons · map photo debug</h1>
+    <p class="lede">On the Summons map, take the hiding-spot photo. The gem flow opens on that map.</p>
+  </header>
+  <div class="stage">
+    <main class="phone" id="phone" aria-label="Summons hunt map">
+      <div class="rtop">
+        <span></span>
+        <div class="rt"><b>The Summons</b><small>Find somewhere to hide</small></div>
+        <span></span>
+      </div>
+      <div class="map m-hunt" id="map" aria-hidden="true">
+        <svg class="mapsvg" viewBox="0 0 400 660" preserveAspectRatio="xMidYMid slice">
+          <rect width="400" height="660" class="ground"/>
+          <rect x="140" y="140" width="130" height="140" rx="10" class="park"/>
+          <rect x="310" y="330" width="100" height="150" rx="10" class="park"/>
+          <rect x="10" y="10" width="90" height="90" rx="8" class="blk"/>
+          <rect x="140" y="10" width="130" height="110" rx="8" class="blk"/>
+          <rect x="310" y="10" width="90" height="270" rx="8" class="blk"/>
+          <rect x="10" y="140" width="90" height="140" rx="8" class="blk"/>
+          <rect x="10" y="320" width="90" height="180" rx="8" class="blk"/>
+          <rect x="140" y="320" width="130" height="180" rx="8" class="blk"/>
+          <rect x="10" y="540" width="90" height="120" rx="8" class="blk"/>
+          <rect x="140" y="540" width="130" height="120" rx="8" class="blk"/>
+          <rect x="310" y="500" width="90" height="160" rx="8" class="blk"/>
+          <path d="M-20 520H420M-20 300H420M120 -20V700M290 -20V700M-20 120L180 40M200 700L420 560" class="road"/>
+          <circle cx="205" cy="360" r="150" class="sonar"/>
+          <circle cx="205" cy="360" r="90" class="sonar s2"/>
+          <g class="me" transform="translate(205 360)"><circle r="22" class="halo"/><circle r="8" class="dotme"/></g>
+        </svg>
+        <div class="modes" role="tablist" aria-label="Map mode">
+          <button type="button" role="tab" class="mode m-steps" aria-selected="false">Steps</button>
+          <button type="button" role="tab" class="mode m-path soon" aria-selected="false" aria-disabled="true">Path</button>
+          <button type="button" role="tab" class="mode m-hunt on" aria-selected="true">Hunt</button>
+        </div>
+      </div>
+      <div class="sprite-tip-wrap is-on hunt-tip" id="huntTip">
+        <button type="button" class="sprite-tip-box">No steps to count this time. Search near you for a quiet spot to look at the letter, then tap the camera button to show me with a photo.</button>
+        <img class="sprite-tip-char" src="../approved-ui/ports/sprites/summons-character.png" alt="" decoding="async">
+      </div>
+      <div class="msheet" id="huntSheet">
+        <h2>Find somewhere to hide</h2>
+        <p class="sub">Point your camera at it and tap the button.</p>
+        <button type="button" class="btn hunt" id="takePhoto">Take a photo</button>
+      </div>
+
+      <div class="gtb-cam" id="camera" hidden>
+        <div class="cam-standin" id="camStandin"></div>
+        <button type="button" class="gtb-cam-back" id="cameraClose" aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+        </button>
+        <div class="gtb-cam-bar" id="cameraTakeBar">
+          <span class="gtb-cam-spacer" aria-hidden="true"></span>
+          <button type="button" class="gtb-cam-shutter" id="shutter" aria-label="Take photo"></button>
+          <span class="gtb-cam-spacer"></span>
+        </div>
+        <div class="gtb-cam-confirm" id="cameraConfirm" hidden>
+          <div class="gtb-cam-shot">
+            <img class="gtb-cam-shot-photo" id="cameraShot" src="assets/find-a.jpg" alt="">
+          </div>
+          <div class="gtb-cam-actions">
+            <button type="button" class="gtb-btn gtb-btn-primary" id="cameraUse">Use photo</button>
+            <button type="button" class="gtb-btn gtb-btn-outline" id="cameraRetake">Retake</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sprite-tip-wrap is-on save-tip" id="saveTip" hidden>
+        <button type="button" class="sprite-tip-box">Save Gem to My Map</button>
+        <img class="sprite-tip-char" src="../approved-ui/ports/sprites/summons-character.png" alt="" decoding="async">
+      </div>
+
+      <div class="publish-sheet" id="publishSheet" hidden aria-hidden="true">
+        <button type="button" class="publish-sheet-scrim" id="publishSheetScrim" aria-label="Back"></button>
+        <div class="publish-sheet-stack">
+          <div class="publish-sheet-card" role="dialog" aria-labelledby="publishCatPrompt" aria-modal="true">
+            <div class="publish-photo">
+              <img class="publish-photo-img" id="publishPhoto" src="assets/find-a.jpg" alt="">
+              <p class="publish-photo-address" aria-label="Address">
+                <span class="publish-photo-pin" aria-hidden="true"></span>
+                <span>[your location]</span>
+              </p>
+            </div>
+            <div class="publish-step" id="publishStepCats">
+              <p class="publish-cat-prompt" id="publishCatPrompt">[what best describes your jam]</p>
+              <div class="publish-cat-grid" id="publishCatGrid" role="listbox" aria-label="Jam categories"></div>
+            </div>
+            <div class="publish-step publish-step-words" id="publishStepWords" hidden>
+              <div class="publish-fields">
+                <div class="publish-field">
+                  <div class="publish-field-head">
+                    <p class="side-label" id="publishTitleLabel">Name it</p>
+                    <span class="publish-char" id="publishTitleCount" aria-live="polite"></span>
+                  </div>
+                  <input class="note-input" id="publishTitle" type="text" maxlength="40" placeholder="e.g. The hydrant who cried" autocomplete="off" aria-label="Title">
+                </div>
+                <div class="publish-field">
+                  <div class="publish-field-head">
+                    <p class="side-label" id="publishWriteLabel">What makes this spot special?</p>
+                    <span class="publish-char" id="publishNoteCount" aria-live="polite"></span>
+                  </div>
+                  <textarea class="note-input note-area" id="publishNote" maxlength="160" rows="2" placeholder="It looks like it’s crying. Every single day." autocomplete="off" aria-label="A few words"></textarea>
+                </div>
+              </div>
+              <div class="side-actions">
+                <button type="button" class="confirm-pill" id="publishNext">Save Gem to My Map</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pill saved-pill" id="savedPill" hidden></div>
+    </main>
+  </div>
+  <script src="summons-map.js?v=179"></script>
+</body>
+</html>
