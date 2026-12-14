@@ -283,7 +283,17 @@ function parsed() {
   return docs.map((d) => { try { return { ...JSON.parse(d.text), id: d.id, uid: d.uid }; } catch (e) { return null; } }).filter(Boolean);
 }
 const presets = () => parsed().filter((p) => p.kind === 'preset' && !p.deleted).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-const stars = () => parsed().filter((p) => p.kind === 'star');
+// One star per person per option: if the same star was saved more than once, the newest copy speaks for all of them.
+const stars = () => {
+  const latest = new Map();
+  for (const p of parsed()) {
+    if (p.kind !== 'star') continue;
+    const k = `${isMine(p) ? 'me' : p.uid}|${p.key}`;
+    const had = latest.get(k);
+    if (!had || (p.ts || 0) > (had.ts || 0) || ((p.ts || 0) === (had.ts || 0) && isLocalId(had.id) && !isLocalId(p.id))) latest.set(k, p);
+  }
+  return [...latest.values()];
+};
 
 async function addDoc(obj, name) {
   const text = JSON.stringify(obj);
@@ -391,6 +401,7 @@ async function restoreSettings() {
   if (base) await apply(base);
 }
 
+let pushing = false;
 // Live hub used to wipe local stars on connect. Merge remote with local, then push pending rows up.
 async function adoptRemoteDocs(list) {
   const pending = readLocal().filter((d) => isLocalId(d.id));
@@ -400,15 +411,23 @@ async function adoptRemoteDocs(list) {
   docs = [...byId.values()];
   writeLocal();
   draw();
-  if (!db || !pending.length) return;
-  for (const d of pending) {
-    try {
-      const obj = JSON.parse(d.text);
-      await db.add(d.text, obj.by || myName());
-      docs = docs.filter((x) => x.id !== d.id);
-      writeLocal();
-    } catch (e) { /* keep local mirror until it lands */ }
-  }
+  // Every save to the hub calls this again, so only one run may send the waiting rows: otherwise each row is sent many times over.
+  if (!db || !pending.length || pushing) return;
+  pushing = true;
+  try {
+    for (const d of pending) {
+      try {
+        const obj = JSON.parse(d.text);
+        const saved = obj.kind === 'star' && list.some((r) => {
+          if (r.uid !== db.uid) return false;
+          try { const o = JSON.parse(r.text); return o.kind === 'star' && o.key === obj.key && (o.ts || 0) >= (obj.ts || 0); } catch (e) { return false; }
+        });
+        if (!saved) await db.add(d.text, obj.by || myName());
+        docs = docs.filter((x) => x.id !== d.id);
+        writeLocal();
+      } catch (e) { /* keep local mirror until it lands */ }
+    }
+  } finally { pushing = false; }
 }
 
 // starred options go first in their group (CSS order in grid/flex groups, so the page's DOM is untouched)

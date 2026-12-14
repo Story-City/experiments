@@ -54,7 +54,8 @@ function start() {
   let best = null; let bestScore = 0;
   versions.forEach((v) => { const s = score(v, here); if (s > bestScore) { best = v; bestScore = s; } });
   const asked = here.searchParams.get(PARAM);
-  if (!asked || versions.some((v) => v.id === asked)) {
+  // An experiment whose own version links use ?edition= (Find a Route) owns it: leave the address alone there.
+  if (!ownedKeys.has(PARAM) && (!asked || versions.some((v) => v.id === asked))) {
     const want = best && best.id !== defaultId ? best.id : null;
     if (want !== asked) {
       if (want) here.searchParams.set(PARAM, want); else here.searchParams.delete(PARAM);

@@ -344,7 +344,8 @@ function setEdition(next) {
   const url = new URL(location.href);
   if (next === 'v1' || next === 'v2' || next === 'v3') url.searchParams.set('edition', next);
   else url.searchParams.delete('edition');
-  url.searchParams.set('v', CACHE_BUST);
+  // Opened from How are you walking today?, v is that experiment's version: keep it so the way back still works.
+  if (url.searchParams.get('from') !== 'walking-today') url.searchParams.set('v', CACHE_BUST);
   location.assign(url.pathname + url.search + url.hash);
 }
 
@@ -500,6 +501,8 @@ const dbg = {
 Object.assign(dbg, window.FR_EDITION_LOOK?.[readEdition()] || {});
 
 const view = { x: 0, y: 0, z: 1 };
+// The zoom the walker chose with + / − or the wheel. Kept when they move to another route; Whole route clears it.
+let userZ = null;
 let active = ROUTES[0];
 let drawn = { main: [], fork: null, pins: [] };
 const fogLayer = document.createElement('canvas');
@@ -1289,6 +1292,7 @@ function zoomAt(clientX, clientY, nextZ) {
   view.x = px - wx * view.z;
   view.y = py - wy * view.z;
   applyView();
+  userZ = view.z;
 }
 
 function routeBounds(route, w, h, useDrawn) {
@@ -1326,7 +1330,7 @@ function frameRoute(route) {
   const z = dbg.mapZoom === 'each'
     ? fitZ(own)
     : Math.min(...[...visibleRoutes(), ...(onePlace() ? SAMPLE_ROUTES : [])].map((r) => fitZ(whole(r))));
-  view.z = Math.min(Z_MAX, Math.max(Z_MIN, z));
+  view.z = Math.min(Z_MAX, Math.max(Z_MIN, userZ ?? z));
   view.x = w / 2 - ((own.minX + own.maxX) / 2) * view.z;
   view.y = (top + bottom) / 2 - ((own.minY + own.maxY) / 2) * view.z;
   applyView();
@@ -1517,6 +1521,7 @@ function pick(attrName, key) {
         paintCardNav();
         return;
       }
+      if (key === 'mapZoom') userZ = null;
       const refit = key === 'mapZoom' || key === 'stops' || key === 'area' || key === 'areaCorners' || key === 'outlineDetail' || key === 'fork' || key === 'you';
       show(ROUTES.find((r) => r.id === id) || active, refit);
     });
@@ -2229,7 +2234,7 @@ for (const b of document.querySelectorAll('[data-zoom]')) {
     const cy = rect.top + rect.height / 2;
     if (b.dataset.zoom === 'in') zoomAt(cx, cy, view.z * 1.25);
     if (b.dataset.zoom === 'out') zoomAt(cx, cy, view.z / 1.25);
-    if (b.dataset.zoom === 'fit') frameRoute(active);
+    if (b.dataset.zoom === 'fit') { userZ = null; frameRoute(active); }
   });
 }
 
@@ -2275,6 +2280,7 @@ const storyFromLink = new URLSearchParams(location.search).get('story') || '';
 storyPick.value = STORIES.some((st) => st.id === storyFromLink) ? storyFromLink : '';
 useStory(storyPick.value);
 storyPick.addEventListener('change', () => {
+  userZ = null;
   useStory(storyPick.value);
   const url = new URL(location.href);
   if (dbg.story) url.searchParams.set('story', dbg.story); else url.searchParams.delete('story');

@@ -348,11 +348,12 @@ body.is-v1 .edition-pill {
   z-index: 21;
   margin: 0;
   padding: 8px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
-  background: #2a2f5c;
+  /* Same surface, edge and corners as the route cards (.card), so the tip and the cards read as one family. */
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  background: var(--surface);
   color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   text-align: center;
   cursor: pointer;
 }
@@ -362,6 +363,7 @@ body.is-v1 .edition-pill {
   font-size: 15px;
   font-weight: 600;
   line-height: 21px;
+  text-wrap: balance;
 }
 .accent-pick {
   display: flex;
