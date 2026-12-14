@@ -11,7 +11,7 @@ const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
 const GHOST_FOG_CLEAR = 0.45;
 const OVERLAP_SHIFT = 0.45;
-const CACHE_BUST = '60';
+const CACHE_BUST = '61';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -118,6 +118,7 @@ const ROUTES = [
     seed: 11,
     rated: true,
     away: '11 min',
+    by: 'drive',
     time: '41 min',
     you: [30, 84],
     stops: [[34, 72], [46, 62], [40, 50], [54, 40]],
@@ -129,6 +130,7 @@ const ROUTES = [
     seed: 29,
     rated: false,
     away: '4 min',
+    by: 'walk',
     time: '32 min',
     you: [48, 64],
     stops: [[52, 58], [64, 46], [58, 30], [44, 38]],
@@ -140,6 +142,7 @@ const ROUTES = [
     seed: 47,
     rated: false,
     away: '9 min',
+    by: 'walk',
     time: '38 min',
     you: [16, 78],
     stops: [[20, 70], [32, 62], [26, 50], [34, 46], [40, 42]],
@@ -151,6 +154,7 @@ const ROUTES = [
     seed: 63,
     rated: false,
     away: '7 min',
+    by: 'walk',
     time: '35 min',
     you: [40, 80],
     stops: [[44, 70], [54, 60], [48, 48], [60, 40]],
@@ -491,7 +495,7 @@ const dbg = {
   landmarkWords: 'landmarks',
   travel: 'on',
   walkTime: 'range',
-  timeChips: 'plain',
+  timeChips: 'chips',
   chipCaps: 'normal',
   manyLocations: false,
   fillOpacity: 61,
@@ -1148,8 +1152,9 @@ function card(route) {
   const awayText = `${route.away} ${dbg.copy === 'melissa' ? 'away' : 'to start'}`;
   const chipsOn = dbg.timeChips === 'chips';
   const chip = (html) => (chipsOn ? `<span class="time-chip">${html}</span>` : html);
+  const getThere = route.by === 'drive' ? CAR : WALK;
   const travel = dbg.travel === 'on'
-    ? `<p class="travel${chipsOn ? ' is-chips' : ''}${chipsOn && dbg.chipCaps === 'caps' ? ' is-caps' : ''}${chipsOn && dbg.chipAlign === 'text' ? ' is-text-lined' : ''}">${chip(`<span class="${awayCls}">${chipsOn ? '' : CAR}${awayText}</span>`)}${chip(`<span class="${timeCls}">${chipsOn ? '' : WALK}${walkLabel(route.time)}</span>`)}</p>`
+    ? `<p class="travel${chipsOn ? ' is-chips' : ''}${chipsOn && dbg.chipCaps === 'caps' ? ' is-caps' : ''}${chipsOn && dbg.chipAlign === 'text' ? ' is-text-lined' : ''}">${chip(`<span class="${awayCls}">${getThere}${awayText}</span>`)}${chip(`<span class="${timeCls}">${walkLabel(route.time)}</span>`)}</p>`
     : '';
   const oneLiner = (route.key === 'match' || route.key === 'balanced' || route.key === 'balance' || dbg.copy === 'melissa' || onePlace()) && mark.desc ? mark.desc : words.desc;
   const desc = dbg.cardDesc === 'on' ? `<p class="desc">${oneLiner}</p>` : '';
