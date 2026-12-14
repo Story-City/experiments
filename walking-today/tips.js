@@ -104,10 +104,19 @@ function show(m) {
   showing = m;
   const idle = m.seen && !m.seen.when();
   tipBox.innerHTML = '';
-  const add = (cls, label, text) => { const p = document.createElement('p'); if (cls) p.className = cls; if (label) { const b = document.createElement('b'); b.textContent = label; p.append(b, ' '); } p.append(text); tipBox.append(p); };
+  const NB = '\u00a0';
+  const whole = (t) => t.replace(/ › /g, `${NB}›${NB}`).replace(/Mono or Both/g, `Mono${NB}or${NB}Both`).replace(/Training hub/g, `Training${NB}hub`);
+  const add = (cls, label, text, steps) => {
+    const p = document.createElement('p'); if (cls) p.className = cls;
+    if (label) { const b = document.createElement('b'); b.textContent = label; p.append(b, steps ? '' : ' '); }
+    // each step of a path gets its own line, and a step never breaks in the middle
+    if (steps) text.split(', ').forEach((step) => { const d = document.createElement('span'); d.className = 'wt-tip-step'; d.textContent = whole(step); p.append(d); });
+    else p.append(whole(text));
+    tipBox.append(p);
+  };
   add('', '', m.what);
   add('wt-tip-where', 'Where:', m.where);
-  if (idle) add('wt-tip-idle', 'Nothing changes right now.', m.seen.how);
+  if (idle) add('wt-tip-idle', 'Nothing changes right now.', m.seen.how, true);
   tipBox.hidden = false;
   place(m.el);
 }

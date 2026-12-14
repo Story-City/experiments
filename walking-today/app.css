@@ -1422,3 +1422,4 @@ body.is-vicky .gh-workspace {
 .wt-tip p:last-child { margin: 0; }
 .wt-tip-where { color: #b9b2d9; }
 .wt-tip-idle { color: #f2c230; }
+.wt-tip-idle b, .wt-tip-step { display: block; }
