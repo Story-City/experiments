@@ -2,7 +2,8 @@
 const { LOOKS } = await import(`../fog-mode/fog-looks.js${window.CACHE_V || ''}`);
 const { STORIES } = await import(`./stories.js${window.CACHE_V || ''}`);
 
-const Z_MIN = 1;
+const MAP_PHOTO_SCALE = 3.4;
+const Z_MIN = 1 / MAP_PHOTO_SCALE;
 const Z_MAX = 3.35;
 const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
@@ -1169,22 +1170,21 @@ function settle() {
   if (route && route !== active) show(route, true);
 }
 
-const MAP_OVERSCAN = 0.28;
+const PHOTO_EXTRA = (MAP_PHOTO_SCALE - 1) / 2;
 function clampView() {
   const map = $('map');
   const w = map.clientWidth;
   const h = map.clientHeight;
   if (!w || !h) return;
   view.z = Math.min(Z_MAX, Math.max(Z_MIN, view.z));
-  // Overscan + oversized .map-photo: Whole route / pan still move without empty phone gaps.
-  const slackX = w * MAP_OVERSCAN * Math.max(1, view.z);
-  const slackY = h * MAP_OVERSCAN * Math.max(1, view.z);
-  const minX = w - w * view.z - slackX;
-  const maxX = slackX;
-  const minY = h - h * view.z - slackY;
-  const maxY = slackY;
-  view.x = Math.min(maxX, Math.max(minX, view.x));
-  view.y = Math.min(maxY, Math.max(minY, view.y));
+  // Pan only as far as the oversized .map-photo still covers the phone, at any zoom.
+  const clampAxis = (pos, size) => {
+    const min = size - (1 + PHOTO_EXTRA) * size * view.z;
+    const max = PHOTO_EXTRA * size * view.z;
+    return min > max ? (min + max) / 2 : Math.min(max, Math.max(min, pos));
+  };
+  view.x = clampAxis(view.x, w);
+  view.y = clampAxis(view.y, h);
 }
 
 function applyView() {
@@ -1232,24 +1232,16 @@ function frameRoute(route) {
   const top = padY;
   const bottom = h - dock - padY;
   const availH = Math.max(80, bottom - top);
-  // Fit to stops and you, not the full fog outline, so the map photo can fill the phone
-  // instead of shrinking into a floating rectangle with empty gaps.
   const fitZ = (b) => Math.min(
     (w - padX * 2) / Math.max(48, b.maxX - b.minX),
     availH / Math.max(48, b.maxY - b.minY),
   );
-  const coreBounds = (r) => {
-    const pts = [...(r.stops || []), r.you].filter(Boolean);
-    const xs = pts.map((p) => (p[0] / 100) * w);
-    const ys = pts.map((p) => (p[1] / 100) * h);
-    return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
-  };
-  const own = coreBounds(route);
+  const whole = (r) => routeBounds(r, w, h, false);
+  const own = whole(route);
   const z = dbg.mapZoom === 'each'
     ? fitZ(own)
-    : Math.min(...[...visibleRoutes(), ...(onePlace() ? SAMPLE_ROUTES : [])].map((r) => fitZ(coreBounds(r))));
-  // Keep the map filling the phone, but stay a touch above fill so pan / Whole route still have room.
-  view.z = Math.min(Z_MAX, Math.max(Math.max(Z_MIN, 1.12), z));
+    : Math.min(...[...visibleRoutes(), ...(onePlace() ? SAMPLE_ROUTES : [])].map((r) => fitZ(whole(r))));
+  view.z = Math.min(Z_MAX, Math.max(Z_MIN, z));
   view.x = w / 2 - ((own.minX + own.maxX) / 2) * view.z;
   view.y = (top + bottom) / 2 - ((own.minY + own.maxY) / 2) * view.z;
   applyView();
