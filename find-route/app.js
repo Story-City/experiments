@@ -12,7 +12,7 @@ const SOFT_EDGE_FOG = 0.06;
 const GHOST_FOG_CLEAR = 0.45;
 const OVERLAP_SHIFT = 0.45;
 const HAPPY_MEDIUM_COLOR = '#d4c2ff';
-const CACHE_BUST = '62';
+const CACHE_BUST = '63';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -352,25 +352,17 @@ function setEdition(next) {
   location.assign(url.pathname + url.search + url.hash);
 }
 
-const WALK_RANGES = [
-  { upTo: 30, label: '15–30 min' },
-  { upTo: 45, label: '30–45 min' },
-  { upTo: 60, label: '45–60 min' },
-  { upTo: 90, label: '1–1½ hr' },
-  { upTo: 120, label: '1½–2 hr' },
-];
-const WALK_RANGE_LONG = '2 hr+';
+const WALK_WINDOW_MINS = 15;
 
-function storyTime() {
-  const story = STORIES.find((st) => st.id === dbg.story);
-  return story ? story.time.replace(/ an episode$/, '') : null;
+function walkWindow(m) {
+  const start = Math.floor(m / WALK_WINDOW_MINS) * WALK_WINDOW_MINS;
+  return start === 0 ? `Under ${WALK_WINDOW_MINS} min` : `${start}–${start + WALK_WINDOW_MINS} min`;
 }
 
 function walkLabel(time) {
   if (dbg.walkTime !== 'range') return time;
-  if (storyTime()) return storyTime();
-  const m = mins(time);
-  return (WALK_RANGES.find((r) => m < r.upTo) || { label: WALK_RANGE_LONG }).label;
+  const story = STORIES.find((st) => st.id === dbg.story);
+  return walkWindow(story ? story.mins : mins(time));
 }
 
 function mins(label) {
@@ -466,7 +458,7 @@ const dbg = {
   sketchWobble: 'sketchy',
   mapZoom: 'same',
   markTone: 'white',
-  chipAlign: 'edge',
+  chipAlign: 'text',
   story: '',
   fill: 'fog',
   look: 'stars',
