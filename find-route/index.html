@@ -19,6 +19,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   <div class="top-bar" data-settings-kit>
     <div class="edition-switch" data-sk-skip role="group" aria-label="Version">
       <button type="button" class="edition-link" id="linkFinal" data-edition="final" aria-pressed="true">Final</button>
+      <button type="button" class="edition-link" id="linkV3" data-edition="v3" aria-pressed="false">V3</button>
       <button type="button" class="edition-link" id="linkV2" data-edition="v2" aria-pressed="false">V2</button>
       <button type="button" class="edition-link" id="linkV1" data-edition="v1" aria-pressed="false">V1</button>
     </div>
@@ -260,6 +261,27 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-map-zoom="each" aria-pressed="false">Zoom to each</button>
         </div>
         <p class="gh-note">Same zoom fits the largest route, so you can compare sizes as you switch.</p>
+        <h3 class="rail-sub">Other routes</h3>
+        <div class="gh-pick is-3" role="group" aria-label="Other routes">
+          <button type="button" data-other-routes="faint" aria-pressed="false">Faint</button>
+          <button type="button" data-other-routes="colour" aria-pressed="false">Card colours</button>
+          <button type="button" data-other-routes="off" aria-pressed="true">Off</button>
+        </div>
+        <p class="gh-note">Shows the other cards' areas faintly, so zooming out compares them. Tap one to jump to its card.</p>
+        <h3 class="rail-sub">Area colour</h3>
+        <div class="gh-pick" role="group" aria-label="Area colour">
+          <button type="button" data-area-tint="fill" aria-pressed="true">Fill colour</button>
+          <button type="button" data-area-tint="card" aria-pressed="false">Card colour</button>
+        </div>
+        <p class="gh-note">Card colour tints the selected area to match its card: mint for Convenient, blue for Our Pick.</p>
+        <div class="v3-only">
+          <h3 class="rail-sub">Overlap test</h3>
+          <div class="gh-pick" role="group" aria-label="Overlap test">
+            <button type="button" data-overlap="off" aria-pressed="true">Off</button>
+            <button type="button" data-overlap="on" aria-pressed="false">Overlap 2 routes</button>
+          </div>
+          <p class="gh-note">Moves the second card's route so it overlaps the first. Pretend placement, to see how overlaps look.</p>
+        </div>
         <h3 class="rail-sub">Stops</h3>
         <div class="gh-pick" role="group" aria-label="Stops">
           <button type="button" data-stops="dots" aria-pressed="true">Little dots</button>
@@ -365,6 +387,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-fill="wash" aria-pressed="false">Solid fill</button>
           <button type="button" data-fill="both" aria-pressed="false">Hatch and wash</button>
           <button type="button" data-fill="fog" aria-pressed="true">Fog</button>
+          <button type="button" data-fill="window" aria-pressed="false">Window</button>
           <button type="button" data-fill="off" aria-pressed="false">Fill off</button>
         </div>
         <label class="accent-pick is-rail" title="How strong the fill or fog is">
@@ -422,8 +445,30 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     <button type="button" class="rail-tab" id="railTab" aria-pressed="true">Notes</button>
   </div>
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<script>
+window.FR_EDITION_LOOK = {
+  v3: { fill: 'window', outline: 'off', otherRoutes: 'colour', areaTint: 'card', fillOpacity: 55, edgeSoft: 60 },
+};
+// Stars and saved links are shared by every version, so the controls a version sets itself are kept out of them.
+(() => {
+  const look = window.FR_EDITION_LOOK[new URLSearchParams(location.search).get('edition')];
+  if (!look) return;
+  const attrs = { fill: 'data-fill', outline: 'data-outline', otherRoutes: 'data-other-routes', areaTint: 'data-area-tint' };
+  for (const [key, value] of Object.entries(look)) {
+    if (attrs[key]) {
+      for (const b of document.querySelectorAll(`[${attrs[key]}]`)) {
+        b.setAttribute('aria-pressed', String(b.getAttribute(attrs[key]) === value));
+        b.parentElement.setAttribute('data-sk-skip', '');
+      }
+    } else if (document.getElementById(key)) {
+      document.getElementById(key).value = value;
+      document.getElementById(key).setAttribute('data-sk-skip', '');
+    }
+  }
+})();
+</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "nav-close", "versions": [{"id": "nav-close", "label": "Closer nav", "note": "V52: arrive without story cover; pulsing Start Adventure; portal hides chapter until late crossfade.", "url": "?v=52"}, {"id": "final", "label": "Final", "note": "Black thin outline, Starry void 61%, Under name one-liner, filled flags, walk/car travel.", "url": "?v=47"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=52&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=52&edition=v1"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "nav-close", "versions": [{"id": "nav-close", "label": "Closer nav", "note": "V52: arrive without story cover; pulsing Start Adventure; portal hides chapter until late crossfade.", "url": "?v=52"}, {"id": "final", "label": "Final", "note": "Black thin outline, Starry void 61%, Under name one-liner, filled flags, walk/car travel.", "url": "?v=47"}, {"id": "v3", "label": "V3", "note": "Meeting Dec 14: every route shown, coloured per card; area is a soft clear window, map dimmed outside. Overlap test in the rail.", "url": "?v=57&edition=v3"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=52&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=52&edition=v1"}]};</script>
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&presets=off&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->

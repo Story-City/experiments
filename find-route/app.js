@@ -9,13 +9,16 @@ const MANY_LOCATIONS_COUNT = 15;
 const ENDING_CAP = 5;
 const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
-const CACHE_BUST = '56';
+const GHOST_FOG_CLEAR = 0.45;
+const OVERLAP_SHIFT = 0.45;
+const CACHE_BUST = '57';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
   const e = new URLSearchParams(location.search).get('edition');
   if (e === 'v1') return 'v1';
   if (e === 'v2') return 'v2';
+  if (e === 'v3') return 'v3';
   return 'final';
 }
 
@@ -283,6 +286,7 @@ function useStory(id) {
     }
   });
   if (!story?.onePlace) fitRoutesToMap();
+  if (!story?.onePlace && dbg.overlap === 'on') overlapFirstTwo();
   document.querySelector('.head h1').textContent = story?.onePlace ? story.onePlace.heading : 'Find a route near you';
   const stats = document.getElementById('storyStats');
   if (stats) {
@@ -290,6 +294,20 @@ function useStory(id) {
       ? `${story.badge} · ${story.onePlace ? 'played at one place' : `${story.stops} ${story.stops === 1 ? 'stop' : 'stops'}`} · ${story.endings} ${story.endings === 1 ? 'ending' : 'endings'} · ${story.time} · ${story.onePlace ? 'no route' : `stops up to ${story.km} km apart in a straight line`}${story.guess ? ' (some numbers estimated)' : ''}`
       : 'Hand-drawn sample routes, all 30–45 min.';
   }
+}
+
+function overlapFirstTwo() {
+  const [a, b] = visibleRoutes();
+  if (!a || !b) return;
+  const centre = (pts) => [pts.reduce((t, p) => t + p[0], 0) / pts.length, pts.reduce((t, p) => t + p[1], 0) / pts.length];
+  const xs = a.stops.map((p) => p[0]);
+  const [ax, ay] = centre(a.stops);
+  const [bx, by] = centre(b.stops);
+  const dx = ax + (Math.max(...xs) - Math.min(...xs)) * OVERLAP_SHIFT - bx;
+  const dy = ay - by;
+  const move = (p) => { p[0] += dx; p[1] += dy; };
+  b.stops.forEach(move);
+  routeForks(b).forEach(move);
 }
 
 function onePlace() {
@@ -309,8 +327,9 @@ function syncEditionChrome() {
   document.body.classList.toggle('is-final', edition === 'final');
   document.body.classList.toggle('is-v1', edition === 'v1');
   document.body.classList.toggle('is-v2', edition === 'v2');
+  document.body.classList.toggle('is-v3', edition === 'v3');
   const pill = $('editionPill');
-  if (pill) pill.textContent = edition === 'final' ? 'Final' : edition === 'v2' ? 'V2' : 'V1';
+  if (pill) pill.textContent = edition === 'final' ? 'Final' : edition.toUpperCase();
   const railTab = $('railTab');
   if (railTab) railTab.textContent = edition === 'final' ? 'Notes' : 'Debug';
   for (const b of document.querySelectorAll('[data-edition]')) {
@@ -322,7 +341,7 @@ function syncEditionChrome() {
 
 function setEdition(next) {
   const url = new URL(location.href);
-  if (next === 'v1' || next === 'v2') url.searchParams.set('edition', next);
+  if (next === 'v1' || next === 'v2' || next === 'v3') url.searchParams.set('edition', next);
   else url.searchParams.delete('edition');
   url.searchParams.set('v', CACHE_BUST);
   location.assign(url.pathname + url.search + url.hash);
@@ -478,9 +497,14 @@ const dbg = {
   fillOpacity: 61,
   edgeHatch: 0,
   edgeSoft: 0,
+  otherRoutes: 'off',
+  areaTint: 'fill',
+  overlap: 'off',
   outlineOpacity: 76,
   outlineWidth: 1.8,
 };
+
+Object.assign(dbg, window.FR_EDITION_LOOK?.[readEdition()] || {});
 
 const view = { x: 0, y: 0, z: 1 };
 let active = ROUTES[0];
@@ -545,11 +569,11 @@ function attr(pts) {
 }
 
 function usesFog() {
-  return dbg.area !== 'off' && (dbg.fill === 'fog' || dbg.outline === 'fog');
+  return dbg.area !== 'off' && (dbg.fill === 'fog' || dbg.fill === 'window' || dbg.outline === 'fog');
 }
 
 function usesWash() {
-  return dbg.fill === 'wash' || dbg.fill === 'both';
+  return dbg.fill === 'wash' || dbg.fill === 'both' || dbg.fill === 'window';
 }
 
 function usesHatch() {
@@ -603,7 +627,7 @@ function applyLook() {
   route.style.setProperty('--outline-a', String(dbg.outlineOpacity / 100));
   route.style.setProperty('--outline-w', String(dbg.outlineWidth));
   route.style.setProperty('--outline-c', dbg.outlineColor || '#ffffff');
-  route.style.setProperty('--fill-c', dbg.fillColor || '#ffffff');
+  route.style.setProperty('--fill-c', dbg.areaTint === 'card' && active ? markFor(active).color : (dbg.fillColor || '#ffffff'));
   for (const b of document.querySelectorAll('[data-fill-hex]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-fill-hex') === dbg.fillColor));
   for (const b of document.querySelectorAll('[data-fog-tint]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-fog-tint') === dbg.fogTint));
   if ($('fillColor').value !== dbg.fillColor) $('fillColor').value = dbg.fillColor;
@@ -939,7 +963,8 @@ function show(route, fit = true) {
     for (const fork of forks) parts.push(`<polyline class="band" points="${attr(fork)}"${soft}></polyline>`);
   }
   if (ring && usesWash()) {
-    parts.push(`<polygon class="area-fill" points="${attr(ring)}"${soft}></polygon>`);
+    const windowCls = dbg.fill === 'window' ? ' is-window' : '';
+    parts.push(`<polygon class="area-fill${windowCls}" points="${attr(ring)}"${soft}></polygon>`);
   }
   if (ring && usesHatch()) {
     const edge = usesEdgeHatch() ? ' is-edge' : '';
@@ -964,6 +989,11 @@ function show(route, fit = true) {
       parts.push(`<polyline class="area-line is-sketch" points="${attr(rough)} ${rough[0][0]},${rough[0][1]}"></polyline>`);
     }
   }
+  const ghosts = otherRouteShapes(route);
+  parts.unshift(...ghosts.map((g) => {
+    const pts = attr(g.ring);
+    return `<g class="area-ghost" data-ghost="${g.id}" style="--ghost-c:${g.color}"><polygon class="ghost-fill" points="${pts}"></polygon><polyline class="ghost-line" points="${pts} ${g.ring[0][0]},${g.ring[0][1]}"></polyline></g>`;
+  }));
   const areaTipRing = ring || (dbg.area !== 'off' ? softenAreaCorners(hull(areaPts), dbg.areaCorners) : null);
   if (areaTipRing && areaTipRing.length >= 3 && dbg.tips) {
     parts.push(`<polygon class="area-hit" data-tip="area" points="${attr(areaTipRing)}"></polygon>`);
@@ -984,6 +1014,7 @@ function show(route, fit = true) {
     pins: markers.map((m) => [m.x, m.y]),
     markers,
     ring,
+    ghosts,
     area: dbg.area,
     away: showAwayLink ? { you: youPt, start: startPt, label: route.away } : null,
   };
@@ -991,7 +1022,7 @@ function show(route, fit = true) {
   $('pins').classList.toggle('is-tips', dbg.tips);
   $('route').classList.toggle('is-tips', dbg.tips);
   $('map').classList.toggle('is-tips', dbg.tips);
-  $('pins').innerHTML = markers.map((m) => {
+  $('pins').innerHTML = ghosts.map((g) => `<span class="ghost-start" style="left:${g.start[0]}%;top:${g.start[1]}%;--ghost-c:${g.color}"></span>`).join('') + markers.map((m) => {
     const usePin = dbg.stops === 'pins' || m.role === 'start' || m.role === 'end';
     if (!usePin) return `<span class="dot" style="left:${m.x}%;top:${m.y}%"></span>`;
     const kind = m.role === 'start' ? 'is-start' : m.role === 'end' ? 'is-end' : 'is-mid';
@@ -1011,6 +1042,29 @@ function show(route, fit = true) {
   $('fog').hidden = !usesFog();
   if (fit) frameRoute(route);
   paintFog(performance.now());
+}
+
+function otherRouteShapes(route) {
+  if (dbg.otherRoutes === 'off' || dbg.area === 'off') return [];
+  return visibleRoutes().filter((r) => r !== route).map((r) => {
+    const pts = r.stops.slice();
+    if (dbg.fork) pts.push(...routeForks(r));
+    return {
+      id: r.id,
+      ring: softenAreaCorners(looseRing(pts, r.seed), dbg.areaCorners),
+      start: r.stops[0],
+      color: dbg.otherRoutes === 'colour' ? markFor(r).color : (dbg.fillColor || '#ffffff'),
+    };
+  });
+}
+
+function ghostAt(x, y) {
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (el.closest('[data-tip], .pin, .card, .dock')) return null;
+    const g = el.closest('[data-ghost]');
+    if (g) return g.dataset.ghost;
+  }
+  return null;
 }
 
 function paintAwayOverlay() {
@@ -1266,11 +1320,17 @@ function paintFog(now) {
   }
   canvas.hidden = false;
   const world = $('world');
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const outside = dbg.fill === 'window';
+  const dpr = outside ? 1 : Math.min(2, window.devicePixelRatio || 1);
   const w = Math.max(1, world.clientWidth);
   const h = Math.max(1, world.clientHeight);
-  const pw = Math.round(w * dpr);
-  const ph = Math.round(h * dpr);
+  const span = outside ? MAP_PHOTO_SCALE : 1;
+  const ox = outside ? PHOTO_EXTRA * w * dpr : 0;
+  const oy = outside ? PHOTO_EXTRA * h * dpr : 0;
+  canvas.style.inset = outside ? `-${PHOTO_EXTRA * 100}%` : '';
+  canvas.style.width = canvas.style.height = outside ? `${span * 100}%` : '';
+  const pw = Math.round(w * dpr * span);
+  const ph = Math.round(h * dpr * span);
   if (canvas.width !== pw || canvas.height !== ph) {
     canvas.width = pw;
     canvas.height = ph;
@@ -1299,13 +1359,14 @@ function paintFog(now) {
     fogSource = fogTinted;
   }
 
-  if (fogMask.width !== pw) {
+  if (fogMask.width !== pw || fogMask.height !== ph) {
     fogMask.width = pw;
     fogMask.height = ph;
   }
   const mp = fogMask.getContext('2d');
-  mp.setTransform(dpr, 0, 0, dpr, 0, 0);
-  mp.clearRect(0, 0, w, h);
+  mp.setTransform(1, 0, 0, 1, 0, 0);
+  mp.clearRect(0, 0, pw, ph);
+  mp.setTransform(dpr, 0, 0, dpr, ox, oy);
   const edgeOnly = dbg.outline === 'fog' && dbg.fill !== 'fog';
   mp.filter = dbg.edgeSoft > 0 ? `blur(${(dbg.edgeSoft / 100) * Math.min(w, h) * SOFT_EDGE_FOG}px)` : 'none';
   if (drawn.area === 'tight' || !drawn.ring) {
@@ -1331,15 +1392,31 @@ function paintFog(now) {
       mp.fill();
     }
   }
+  if (drawn.ghosts?.length) {
+    mp.globalAlpha = GHOST_FOG_CLEAR;
+    mp.fillStyle = '#fff';
+    for (const g of drawn.ghosts) {
+      mp.beginPath();
+      g.ring.forEach(([x, y], i) => (i ? mp.lineTo((x / 100) * w, (y / 100) * h) : mp.moveTo((x / 100) * w, (y / 100) * h)));
+      mp.closePath();
+      mp.fill();
+    }
+    mp.globalAlpha = 1;
+  }
   mp.filter = 'none';
 
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pw, ph);
   ctx.globalAlpha = dbg.fillOpacity / 100;
-  ctx.drawImage(fogSource, 0, 0, pw, ph);
+  const tw = w * dpr;
+  const th = h * dpr;
+  const reach = Math.ceil(PHOTO_EXTRA * (span > 1 ? 1 : 0));
+  for (let i = -reach; i <= reach; i += 1) {
+    for (let j = -reach; j <= reach; j += 1) ctx.drawImage(fogSource, ox + i * tw, oy + j * th, tw, th);
+  }
   ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'destination-in';
+  ctx.globalCompositeOperation = dbg.fill === 'window' ? 'destination-out' : 'destination-in';
   ctx.drawImage(fogMask, 0, 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'source-over';
@@ -1367,6 +1444,11 @@ function pick(attrName, key) {
         show(visibleRoutes()[0], true);
         return;
       }
+      if (key === 'overlap') {
+        useStory(dbg.story);
+        show(ROUTES.find((r) => r.id === id) || visibleRoutes()[0], true);
+        return;
+      }
       const cardKeys = key === 'copy' || key === 'infoMode' || key === 'tipChrome' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'descAlign' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel' || key === 'walkTime' || key === 'timeChips' || key === 'chipCaps' || key === 'chipAlign';
       if (cardKeys) {
         if (key === 'infoMode') closeInfo();
@@ -1389,6 +1471,9 @@ pick('data-area-corners', 'areaCorners');
 pick('data-outline-detail', 'outlineDetail');
 pick('data-sketch-wobble', 'sketchWobble');
 pick('data-map-zoom', 'mapZoom');
+pick('data-other-routes', 'otherRoutes');
+pick('data-area-tint', 'areaTint');
+pick('data-overlap', 'overlap');
 
 const FOLD_KEY = 'find-route:folded';
 function readFolded() {
@@ -2062,7 +2147,11 @@ map.addEventListener('pointerup', (e) => {
   map.classList.remove('is-drag');
   if (!mapDragged) {
     const tip = tipFromEvent(e);
-    if (tip) openMapTip(tip.dataset.tip);
+    const ghost = tip ? null : ghostAt(e.clientX, e.clientY);
+    if (ghost) {
+      if (tipIsOpen()) closeMapTip();
+      scrollToIndex(cardNodes().findIndex((n) => n.dataset.id === ghost));
+    } else if (tip) openMapTip(tip.dataset.tip);
     else if (tipIsOpen() && !tipJustOpened) closeMapTip();
   }
   mapDragged = false;

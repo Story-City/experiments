@@ -178,6 +178,27 @@ body.is-v1 .edition-pill {
   vector-effect: non-scaling-stroke;
 }
 .area-hit { fill: transparent; stroke: none; pointer-events: auto; cursor: pointer; }
+.area-fill.is-window { fill-opacity: 0.16; }
+.area-ghost { pointer-events: auto; cursor: pointer; }
+.ghost-fill { fill: var(--ghost-c, #fff); fill-opacity: 0.14; stroke: none; }
+.ghost-line {
+  fill: none;
+  stroke: var(--ghost-c, #fff);
+  stroke-opacity: 0.5;
+  stroke-width: calc(1.2 * var(--unscale, 1));
+  stroke-dasharray: calc(2 * var(--unscale, 1)) calc(2.5 * var(--unscale, 1));
+}
+.ghost-start {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--ghost-c, #fff);
+  opacity: 0.7;
+  box-shadow: 0 0 0 2px rgba(23, 12, 53, 0.55);
+  transform: scale(var(--unscale, 1));
+}
 .area-line {
   fill: none;
   stroke: var(--outline-c, #fff);
@@ -1042,6 +1063,8 @@ html.is-embed .top-bar { display: none; }
 .pin.is-place.is-other { opacity: .55; transform: scale(.8); }
 .hatch-stroke { stroke: var(--fill-c, #fff); }
 body.is-v2 .v1-only { display: none !important; }
+body.is-v3 .v1-only { display: none !important; }
+body:not(.is-v3) .v3-only { display: none !important; }
 body.is-final .v1-only { display: none !important; }
 body.is-final .lab-only { display: none !important; }
 body:not(.is-final) .final-only { display: none !important; }
