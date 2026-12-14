@@ -50,6 +50,23 @@ export const W = {
     placeTiles: { a: { there: 'Original Route' }, b: { there: 'Original', door: 'Local' } },
     there: (s) => ({ name: 'Original Route', line: `The real stops in ${s.city}, where the story is set. The start is ${s.away} from you.` }),
     virtual: (s) => ({ name: 'Virtual Walk', line: `Walk anywhere and picture ${s.city}. The story plays as if you’re there.` }),
+    // Why the recommended way is the pick (rail: Reason under the recommended way). Draft lines, modelled on Starting a Story's.
+    why: {
+      any: 'This story fits any walk.',
+      hunts: 'Its photo hunts work best on a route.',
+      places: (s) => `Its puzzles need real places: ${s.needs}.`,
+      place: (s) => (s.passport ? `This story is set in ${s.place}.` : `This story happens at ${s.place}.`),
+      closest: 'The closest fit for where you are today.',
+    },
+    // The words under each way, as the older Starting a Story mockup had them (rail: Words under each way, B).
+    oldLines: {
+      door: () => 'Walk anywhere. The circle shrinks as you go.',
+      route: () => 'Follow the map to a place nearby.',
+      hunt: () => 'Find the thing and snap a photo.',
+      tread: () => 'Walk in place. Your steps still count.',
+      there: (s) => `Go to ${s.place} to play.`,
+      virtual: (s) => `Walk anywhere. Watch ${s.city} go by.`,
+    },
     unlock: 'How chapters unlock',
     unlockNames: { door: 'Steps', hunt: 'Hunt' },
     steps: (n) => `about ${n} steps`,

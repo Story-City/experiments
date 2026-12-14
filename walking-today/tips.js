@@ -22,34 +22,34 @@ const SEEN = {
 
 // [where to look, heading text, what it changes, where you see it, SEEN key]
 const TIPS = [
-  ['#vickyTools', 'Loading or Portal', 'What plays after Start Adventure. Loading is a full-screen loading card with the story cover. Portal is the blue portal wipe into the chapter. Pressing either one previews it.', 'Any screen: it plays over whatever is showing.'],
-  ['#vickyTools', 'Portal transition', 'How the portal fades into the chapter. Soft veil is closest to the app’s timing. Long dissolve is slower and lighter. Early peek shows the chapter a moment sooner.', 'Loading or Portal › Portal', 'portal'],
-  ['#vickyTools', 'Start navigation', 'How you get to the starting point once a route is chosen. In the app keeps you on the Find a Route map. Out of the app shows the Before you head out card, which sends you to a maps app.', 'After a route is chosen.'],
-  ['#vickyTools', 'View', 'Jumps the phone straight to a screen, so you don’t have to tap through. Modes is step 1 of the sheet. Time is step 2, and needs a mode picked first. Start is the starting-point step. Chapter is the first chapter. Snack is the chapter with the route note. Route map isn’t built yet.', 'Any screen.'],
+  ['#vickyTools', 'Loading or Portal', 'What plays after Start Adventure. Pressing either one previews it.', 'Any screen: it plays over whatever is showing.'],
+  ['#vickyTools', 'Portal transition', 'How the portal fades into the chapter.', 'Loading or Portal › Portal', 'portal'],
+  ['#vickyTools', 'Start navigation', 'How you get to the starting point once a route is chosen.', 'After a route is chosen.'],
+  ['#vickyTools', 'View', 'Jumps the phone straight to a screen, so you don’t have to tap through.', 'Any screen.'],
   ['#vickyTools', 'Cards', 'The mode cards on step 1 of the sheet (Walk, Route, Hunt, Treadmill). Each heading below has its own description.', 'View › Modes', 'modes'],
-  ['#vickyTools', 'Layout', 'How the mode cards are arranged. Squares is a 2 × 2 grid. Rows is one full-width row per mode, with its explanation beside the picture.', 'View › Modes', 'modes'],
-  ['#vickyTools', 'Shape', 'Square makes each card a true 1:1. Rectangle is the taller tile that fills the sheet.', 'Layout › Squares', 'squares'],
-  ['#vickyTools', 'Size', 'Makes the mode cards and the time choices smaller or larger than Current.', 'Layout › Squares, Rows with Art › Icons, and View › Time', 'size'],
-  ['#vickyTools', 'Spacing', 'The gap between the mode cards: Tight, Normal or Loose.', 'Layout › Squares', 'squares'],
-  ['#vickyTools', 'Face', 'What a card says. Current shows the mode’s name (and its one-line explanation on icon cards). Title shows the name only, and the explanation appears on the card you pick. Flip turns the picked card over to show the explanation. Rows always show it.', 'Layout › Squares', 'squares'],
-  ['#vickyTools', 'Art', 'What is pictured on each card. Mono is the one-colour character picture. Icons is the small mode icon. Both shows the picture with the icon on top. It also sets the picture at the top of the info box.', 'View › Modes', 'modes'],
-  ['#vickyTools', 'Mono crop', 'How tightly the picture is cropped inside its card: Filled, Zoomed in or Zoomed out.', 'Art › Mono or Both', 'mono'],
-  ['#vickyTools', 'Face focus', 'Which part of the picture the crop centres on. Faces keeps the face in frame. Upper shows head and shoulders. Scene shows more of the background.', 'Layout › Rows with Art › Mono or Both', 'rowsMono'],
-  ['#vickyTools', 'Speech wash', 'How far the dark fade behind the words reaches across the picture, so the words stay readable: Soft, Mid or Deep.', 'Layout › Rows with Art › Mono or Both', 'rowsMono'],
-  ['#vickyTools', 'Selected look', 'How the picked card, and the recommended one, is marked. Glow is a coloured glow. Line is a crisp outline. Tint is a light wash of the mode’s colour.', 'Art › Mono or Both', 'mono'],
+  ['#vickyTools', 'Layout', 'How the mode cards are arranged.', 'View › Modes', 'modes'],
+  ['#vickyTools', 'Shape', 'The shape of each mode card.', 'Layout › Squares', 'squares'],
+  ['#vickyTools', 'Size', 'How big the mode cards and the time choices are.', 'Layout › Squares, Rows with Art › Icons, and View › Time', 'size'],
+  ['#vickyTools', 'Spacing', 'The gap between the mode cards.', 'Layout › Squares', 'squares'],
+  ['#vickyTools', 'Face', 'What a card says.', 'Layout › Squares', 'squares'],
+  ['#vickyTools', 'Art', 'What is pictured on each card, and at the top of the info box.', 'View › Modes', 'modes'],
+  ['#vickyTools', 'Mono crop', 'How tightly the picture is cropped inside its card.', 'Art › Mono or Both', 'mono'],
+  ['#vickyTools', 'Face focus', 'Which part of the picture the crop centres on.', 'Layout › Rows with Art › Mono or Both', 'rowsMono'],
+  ['#vickyTools', 'Speech wash', 'How far the dark fade behind the words reaches across the picture, so the words stay readable.', 'Layout › Rows with Art › Mono or Both', 'rowsMono'],
+  ['#vickyTools', 'Selected look', 'How the picked card, and the recommended one, is marked.', 'Art › Mono or Both', 'mono'],
   ['#vickyTools', 'Mono opacity', 'How solid the pictures look, on the cards and at the top of the info box.', 'Art › Mono or Both', 'mono'],
   ['#vickyTools', 'Sheet', 'The sheet itself, and which steps and extras it has. Each heading below has its own description.', 'Any step of the sheet', 'sheet'],
-  ['#vickyTools', 'Look', 'Current is the plain sheet. Training hub restyles it like the app’s training hub slide-out: taller, a glowing top edge and a centred title.', 'Any step of the sheet', 'sheet'],
+  ['#vickyTools', 'Look', 'The style of the sheet.', 'Any step of the sheet', 'sheet'],
   ['#vickyTools', 'Hub height', 'How tall the Training hub sheet sits on the screen.', 'Sheet › Look › Training hub', 'hub'],
-  ['#vickyTools', 'Title', 'Where the sheet’s question sits: Current, Left or Center.', 'Any step of the sheet', 'sheet'],
+  ['#vickyTools', 'Title', 'Where the sheet’s question sits.', 'Any step of the sheet', 'sheet'],
   ['#vickyTools', 'Summary', 'On: after you start, a summary screen lists what you chose. Off: it goes straight on.', 'After Start, not on the sheet.'],
   ['#vickyTools', 'Time step', 'On: after you pick a mode, a second step asks how much time you have. Off: the sheet is one step.', 'The sheet’s step dots, and what Next does.'],
   ['#vickyTools', 'Explanation', 'On: the mode you picked gets a box under the cards with its name and explanation.', 'View › Modes, with a mode picked', 'modes'],
   ['#vickyTools', 'Start banner', 'The “You’re navigating to the starting point” banner on the map.', 'Start navigation › In the app, while heading to the start'],
   ['#vickyTools', 'Head out', 'On: once a route is chosen, you’re taken to the starting point before the story begins. Off: the story starts right away.', 'After a route is chosen.'],
-  ['#vickyTools', 'Time', 'How the three time choices look on step 2. Rows is one full-width row each. The other two are tiles that lead with the name, or with the time.', 'View › Time', 'time'],
-  ['#vickyTools', 'Start point', 'Go to start jumps to the starting-point step, as if a route had just been chosen.', 'Any screen.'],
-  ['#vickyTools', 'After start', 'Two older choices for what happens after Start, instead of Loading or Portal. Check shows a short spinner. Snack goes to the chapter with a small note about your route.', 'After Start.'],
+  ['#vickyTools', 'Time', 'How the three time choices look on step 2.', 'View › Time', 'time'],
+  ['#vickyTools', 'Start point', 'The step that takes you to the story’s starting point.', 'Any screen.'],
+  ['#vickyTools', 'After start', 'Two older choices for what happens after Start, instead of Loading or Portal.', 'After Start.'],
   ['#designRail', 'Accent', 'The accent colour on buttons, step dots and glows. The slider beside it sets how strong it is. Gradients keep their shape.', 'Everywhere on the phone in V10 to V12.'],
   ['#designRail', 'Radial', 'The second colour that washes across the main button, and how much of it there is.', 'The main button.'],
   ['#designRail', 'Radial impact', 'How strongly that second colour shows through.', 'The main button.'],
@@ -59,6 +59,62 @@ const TIPS = [
   ['#designRail', 'Select & drag', 'On: clicking the phone selects a piece instead of pressing it, and you can drag it. Click again to go deeper, Shift adds more. Turn it off to use the phone normally.', 'The phone. While it is on, buttons on the phone don’t press.'],
   ['#designRail', 'Size', 'Makes the selected piece bigger or smaller.', 'Select & drag › On, with a piece selected'],
 ];
+
+// One line per option, shown when you hover the option itself. Keys: set=value, view:name, or the button's id.
+const OPTS = {
+  'into=load': 'A full-screen loading card with the story cover.',
+  'into=portal': 'The blue portal wipe into the chapter.',
+  'portalFx=soft': 'The last screen stays under a soft indigo veil. Closest to the app’s timing.',
+  'portalFx=long': 'A slower, lighter fade.',
+  'portalFx=early': 'Shows the chapter a moment sooner.',
+  'startNav=in': 'Stays in the app, on the Find a Route map.',
+  'startNav=out': 'Shows the Before you head out card, which sends you to a maps app.',
+  'view:modes': 'Step 1 of the sheet: the mode cards.',
+  'view:time': 'Step 2: how much time you have. Needs a mode picked first.',
+  'view:start': 'The starting-point step.',
+  'view:chapter': 'The first chapter.',
+  'view:snack': 'The chapter, with the route note.',
+  'view:routemap': 'Not built yet.',
+  'cards=a': 'A 2 × 2 grid.',
+  'cards=d': 'One full-width row per mode, with its explanation beside the picture.',
+  'shape=sq': 'A true square.',
+  'shape=rect': 'A taller tile that fills the sheet.',
+  'size=a': 'The standard size.',
+  'size=b': 'A step smaller.',
+  'size=c': 'A step larger.',
+  'gap=tight': 'Cards close together.',
+  'gap=norm': 'The standard gap.',
+  'gap=loose': 'More room between cards.',
+  'face=a': 'The mode’s name. Icon cards also show its one-line explanation.',
+  'face=b': 'The name only. The explanation appears on the card you pick.',
+  'face=c': 'The picked card turns over to show the explanation.',
+  'cardArt=mono': 'The one-colour character picture.',
+  'cardArt=icons': 'The small mode icon.',
+  'cardArt=both': 'The picture, with the icon on top.',
+  'monoFit=fill': 'The picture fills the card.',
+  'monoFit=in': 'Closer in on the character.',
+  'monoFit=out': 'Further out, with more of the scene.',
+  'monoFocus=face': 'Keeps the face in frame.',
+  'monoFocus=upper': 'Head and shoulders.',
+  'monoFocus=scene': 'More of the background.',
+  'monoWash=soft': 'The shortest fade.',
+  'monoWash=mid': 'A medium fade.',
+  'monoWash=deep': 'The longest fade.',
+  'cardOn=glow': 'A coloured glow.',
+  'cardOn=line': 'A crisp outline.',
+  'cardOn=tint': 'A light wash of the mode’s colour.',
+  'sheetLook=current': 'The plain sheet.',
+  'sheetLook=hub': 'Styled like the app’s training hub slide-out: taller, a glowing top edge and a centred title.',
+  'titleAlign=current': 'Follows the sheet’s look.',
+  'titleAlign=left': 'Left-aligned.',
+  'titleAlign=center': 'Centred.',
+  'timeLook=b': 'One full-width row each.',
+  'timeLook=a': 'Tiles that lead with the name.',
+  'timeLook=c': 'Tiles that lead with the time.',
+  'into=check': 'A short spinner.',
+  'into=snack': 'Goes to the chapter, with a small note about your route.',
+  startJump: 'Jumps to the starting-point step, as if a route had just been chosen.',
+};
 
 const HEADINGS = '.gh-group, .gh-sub, .tool-title, .tool-toggle > span, .accent-pick > span:first-child';
 const tipBox = document.createElement('div');
@@ -83,11 +139,25 @@ for (const [scope, text, what, where, seen] of TIPS) {
   marked.push({ el, ctl, what, where, seen: seen ? SEEN[seen] : null });
 }
 
+// options: each takes its heading's "can it change anything right now" check
+const options = [];
+for (const btn of document.querySelectorAll('#vickyTools .gh-pick button')) {
+  const key = btn.dataset.set ? `${btn.dataset.set}=${btn.dataset.v}` : btn.dataset.view ? `view:${btn.dataset.view}` : btn.id;
+  if (!OPTS[key]) continue;
+  let h = btn.closest('.gh-pick').previousElementSibling;
+  while (h && !h.classList.contains('has-tip')) h = h.previousElementSibling;
+  const of = marked.find((m) => m.el === h);
+  // a group heading with its choices straight under it dims them too
+  if (of && !of.ctl) of.ctl = btn.closest('.gh-pick');
+  btn.setAttribute('aria-describedby', 'wtTip');
+  options.push({ el: btn, what: OPTS[key], seen: of ? of.seen : null });
+}
+
 const title = document.querySelector('#vickyTools > .gh-title');
 if (title && marked.length) {
   const hint = document.createElement('p');
   hint.className = 'gh-sub wt-tip-hint';
-  hint.textContent = 'Hover a heading to see what it changes. Dimmed choices don’t change the screen showing now.';
+  hint.textContent = 'Hover a heading or an option to see what it does. Dimmed choices don’t change the screen showing now.';
   title.after(hint);
 }
 
@@ -115,12 +185,18 @@ function show(m) {
     tipBox.append(p);
   };
   add('', '', m.what);
-  add('wt-tip-where', 'Where:', m.where);
+  if (m.where) add('wt-tip-where', 'Where:', m.where);
   if (idle) add('wt-tip-idle', 'Nothing changes right now.', m.seen.how, true);
   tipBox.hidden = false;
   place(m.el);
 }
 function hide() { showing = null; tipBox.hidden = true; }
+for (const m of options) {
+  m.el.addEventListener('mouseenter', () => show(m));
+  m.el.addEventListener('mouseleave', hide);
+  m.el.addEventListener('focus', () => show(m));
+  m.el.addEventListener('blur', hide);
+}
 for (const m of marked) {
   m.el.addEventListener('mouseenter', () => show(m));
   m.el.addEventListener('mouseleave', hide);

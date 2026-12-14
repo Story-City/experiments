@@ -17,12 +17,13 @@ export const VERSIONS = [
   { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. In-app start nav stays on Find a Route (same map).' },
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
+  { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. So far: the mode cards stay put when the pulsing Start Adventure button appears. V10 to V12 stay as Victoria left them.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
 const MELISSA = 9;
 // V11/V12 named the same-map nav; every Victoria sheet (V10+) uses it when Start is “In the app”.
-const SAME_MAP_VS = new Set([10, 11, 12]);
+const SAME_MAP_VS = new Set([10, 11, 12, 13]);
 const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 // Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
@@ -62,6 +63,8 @@ const S = {
   near: Q.get('near') === 'far' ? 'far' : 'near',
   look: Q.get('look') === 'brand' ? 'brand' : 'app',
   orig: Q.get('orig') === 'a' ? 'a' : 'b',
+  why: Q.get('why') === 'on' ? 'on' : 'off',
+  lines: Q.get('lines') === 'b' ? 'b' : 'a',
   lengthStep: Q.get('lengthStep') === 'off' ? 'off' : 'on',
   summary: Q.get('summary') === 'on' ? 'on' : 'off',
   explain: Q.get('explain') === 'on' ? 'on' : 'off',
@@ -220,7 +223,20 @@ function mixSub(s, way, L) {
   return bits.join(' · ');
 }
 // what V9 calls a way for this story: the real place is named by its city, and a Passport story's walk is a virtual one
-const mixWay = (s, way) => (way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
+const mixWayNow = (s, way) => (way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
+// rail: Words under each way. B swaps in the older mockup's line; the names stay.
+const mixWay = (s, way) => {
+  const m = mixWayNow(s, way);
+  if (S.v !== 9 || S.lines !== 'b' || !m) return m;
+  const old = W.mix.oldLines[way === 'door' && s.passport ? 'virtual' : way];
+  return old ? { ...m, line: old(s) } : m;
+};
+// rail: Reason under the recommended way. Only the recommended way has one.
+function reasonFor(s, way) {
+  if (S.v !== 9 || S.why !== 'on' || tagFor(s, way) !== 'best') return '';
+  const Y = W.mix.why;
+  return way !== s.best ? Y.closest : s.place ? Y.place(s) : s.needs ? Y.places(s) : s.camera ? Y.hunts : Y.any;
+}
 const mixOut = (s, way, L) => `<div class="len-out" id="lenOut" aria-live="polite"><b>${esc(rangeOf(L))}</b><span>${esc(mixSub(s, way, L))}</span></div>`;
 function mixChoices(s, way) {
   const Ls = LENS.map((k) => lenOf(s, way, k)), live = Ls.filter((L) => !L.missing);
@@ -328,7 +344,7 @@ const bodies = {
     const picked = (id) => way === id || (inC && id === 'door' && way === 'hunt');
     const tiles = `<div class="tiles" role="radiogroup" aria-label="${esc(W.kicker)}" style="--n:${Math.max(3, tilesOf.length)}">${tilesOf.map((w) => (w.on ? `<button class="tile" role="radio" aria-checked="${picked(w.id)}" style="--wc:${COL[picked(w.id) ? way : w.id]}" data-act="way" data-v="${w.to || w.id}">${ic(w.id)}<b>${esc(label(w.id))}</b></button>` : `<button class="tile off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(S.off === 'tap' ? w.id : 'lock')}<b>${esc(label(w.id))}</b></button>`)).join('')}</div>`;
     const sw = inC && hunt && (way === 'door' || way === 'hunt') ? `<div class="unlock" role="group" aria-label="${esc(W.mix.unlock)}">${[door, hunt].map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${way === w.id}">${ic(w.id)}${esc(W.mix.unlockNames[w.id])}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic('lock')}${esc(W.mix.unlockNames[w.id])}</button>`)).join('')}</div>` : '';
-    const detail = `<div class="detail mix" style="--wc:${COL[way]}"><b>${esc(m.name)}</b>${tag ? `<span class="tag">${esc(W.tags[tag])}</span>` : ''}<small>${esc(m.line)}</small>${sw}</div>`;
+    const detail = `<div class="detail mix" style="--wc:${COL[way]}"><b>${esc(m.name)}</b>${tag ? `<span class="tag">${esc(W.tags[tag])}</span>` : ''}<small>${esc(m.line)}</small>${reasonFor(s, way) ? `<small class="because">${esc(reasonFor(s, way))}</small>` : ''}${sw}</div>`;
     const len = lensFor(s, way).length ? `<div class="mixlen">${mixChoices(s, way)}</div>` : '';
     return `${head(s)}${tiles}${detail}<div class="sum">${mixOut(s, way, L)}${split(L, true)}</div>${len}${goBtn(s, way === 'route' ? W.goRoute : '')}${lockline()}`;
   },
@@ -839,6 +855,7 @@ function render() {
   const keep = $('#sheet')?.scrollTop || 0;
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
   $('#phone').classList.toggle('look-app', appLook());
+  $('#phone').classList.toggle('v13', S.v === 13);
   const snackName = F.routeName || '';
   const snack = '';
     const infoTop = F.info?.img

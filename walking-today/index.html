@@ -207,6 +207,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" class="is-victoria" data-set="v" data-v="10">V10</button>
         <button type="button" class="is-victoria" data-set="v" data-v="11">V11</button>
         <button type="button" class="is-victoria" data-set="v" data-v="12">V12</button>
+        <button type="button" data-set="v" data-v="13">V13</button><span aria-hidden="true"></span><span aria-hidden="true"></span>
         <button type="button" data-set="v" data-v="1">V1</button><button type="button" data-set="v" data-v="2">V2</button><button type="button" data-set="v" data-v="3">V3</button>
         <button type="button" data-set="v" data-v="4">V4</button><button type="button" data-set="v" data-v="5">V5</button><button type="button" data-set="v" data-v="6">V6</button>
         <button type="button" data-set="v" data-v="7">V7</button><button type="button" data-set="v" data-v="8">V8</button><button type="button" data-set="v" data-v="9">V9</button>
@@ -252,6 +253,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <div class="gh-pick is-1" role="group" aria-label="Real-place tiles">
         <button type="button" data-set="orig" data-v="a">A · Original Route · From Here</button>
         <button type="button" data-set="orig" data-v="b">B · Original · Local</button>
+      </div>
+      <p class="gh-note">Words under each way (V9). B is the wording from the older Starting a Story mockup:</p>
+      <div class="gh-pick" role="group" aria-label="Words under each way">
+        <button type="button" data-set="lines" data-v="a">A · Current</button><button type="button" data-set="lines" data-v="b">B · Older mockup</button>
+      </div>
+      <p class="gh-note">Reason under the recommended way (V9). It sits with the “Best for this story” tag:</p>
+      <div class="gh-pick" role="group" aria-label="Reason under the recommended way">
+        <button type="button" data-set="why" data-v="off">A · Tag only</button><button type="button" data-set="why" data-v="on">B · Tag and reason</button>
       </div>
     </section>
     <section class="gh-block" data-melissa>
@@ -351,7 +360,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   {"id": "v9", "label": "V9", "note": "Melissa’s mix (Dec 9 review): way tiles, details below, one time range, three lengths. In the app’s look; Look in the panel switches to the brand refresh. Try A, B, C for which ways show.", "url": "?v=9"},
   {"id": "v10", "label": "V10", "note": "Victoria: mode squares, then how much time you have today. Left alignment and square size are in the debug.", "url": "?v=10"},
   {"id": "v11", "label": "V11", "note": "Same map: after a route is chosen, navigation stays on Find a Route and only the button changes to Cancel.", "url": "?v=11"},
-  {"id": "v12", "label": "V12", "note": "Closer nav: the same map flow as V11, zoomed in much closer on the way to the start.", "url": "?v=12"}
+  {"id": "v12", "label": "V12", "note": "Closer nav: the same map flow as V11, zoomed in much closer on the way to the start.", "url": "?v=12"},
+  {"id": "v13", "label": "V13", "note": "Melissa, Dec 14: V12 plus her changes after Brett’s review. The mode cards stay put when the pulsing Start Adventure button appears.", "url": "?v=13"}
 ], "defaultId": "v9"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
