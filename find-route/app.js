@@ -11,7 +11,8 @@ const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
 const GHOST_FOG_CLEAR = 0.45;
 const OVERLAP_SHIFT = 0.45;
-const CACHE_BUST = '61';
+const HAPPY_MEDIUM_COLOR = '#d4c2ff';
+const CACHE_BUST = '62';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -838,7 +839,7 @@ function markFor(route) {
   if (dbg.copy === 'melissa' && !route.melissaBase) {
     const words = COPY.melissa[route.key];
     const base = route.key === 'balanced'
-      ? { color: '#d4c2ff', icon: I_SCALE, kind: 'stroke' }
+      ? { color: HAPPY_MEDIUM_COLOR, icon: I_SCALE, kind: 'stroke' }
       : markFor({ ...route, melissaBase: true });
     return { ...base, label: words.title, desc: words.desc };
   }
@@ -864,7 +865,7 @@ function markFor(route) {
   if (route.key === 'balanced' || route.key === 'balance') {
     const words = COPY[dbg.copy]?.balanced || COPY.mine.balanced;
     return {
-      color: '#f5c44a',
+      color: HAPPY_MEDIUM_COLOR,
       icon: I_SCALE,
       kind: 'stroke',
       label: writing ? '[say happy medium]' : 'Happy medium',
