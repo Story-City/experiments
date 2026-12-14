@@ -1074,3 +1074,16 @@ body:not(.is-final) .final-only { display: none !important; }
 .final-notes li + li { margin-top: 8px; }
 .final-lock strong,
 .final-notes strong { color: #fff; font-weight: 800; }
+
+/* Go to the start (V13 of How are you walking today?): the map stays in view while the walker gets to the start, then they say they are there. */
+.go-start { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+.go-start .likes-haze { position: absolute; inset: 0; background: radial-gradient(90% 30% at 50% 6%, rgba(0, 158, 255, 0.18), transparent 68%), linear-gradient(180deg, rgba(8, 3, 22, 0.98) 0%, rgba(10, 5, 28, 0.97) 9%, rgba(12, 6, 32, 0.86) 17%, rgba(18, 10, 42, 0.4) 27%, rgba(11, 5, 28, 0) 38%); }
+.go-start-title { margin: 0; color: #fff; font-size: 20px; line-height: 1.1; font-weight: 900; letter-spacing: -0.01em; text-wrap: balance; }
+.go-start-sub { margin: 4px 0 0; color: #b9e5ff; font-size: 13px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.go-start-here { min-height: 44px; padding: 0 28px; border: 0; border-radius: 999px; color: #fff; font: inherit; font-size: 16px; font-weight: 800; pointer-events: auto; cursor: pointer; background: linear-gradient(90deg, #0259a1, #009eff); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 8px 22px rgba(8, 3, 22, 0.4); }
+.go-start.is-banner .go-start-copy { position: absolute; left: 16px; right: 16px; top: 26px; text-align: center; text-shadow: 0 2px 12px rgba(8, 3, 22, 0.9); }
+.go-start.is-banner .go-start-here { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.go-start.is-card .go-start-card { position: absolute; left: 12px; right: 12px; bottom: 14px; padding: 16px 16px 10px; border-radius: 22px; text-align: center; pointer-events: auto; background: rgba(36, 27, 70, 0.97); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 -8px 30px rgba(8, 3, 22, 0.5); }
+.go-start.is-card .go-start-here { display: block; width: 100%; margin-top: 12px; }
+.go-start-cancel { display: block; width: 100%; min-height: 34px; margin-top: 4px; border: 0; background: none; color: #b9e5ff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.dock.is-go-start { visibility: hidden; }

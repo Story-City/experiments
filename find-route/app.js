@@ -1750,6 +1750,8 @@ const stayNavV = stayQ.get('v') || '';
 // Victoria’s walking-today sheets (V10+) keep nav on this map for both In the app and Out of the app.
 const stayOnMap = stayQ.get('from') === 'walking-today' && Number(stayNavV) >= 10;
 const stayOutApp = stayOnMap && stayQ.get('startNav') === 'out';
+// V13 of How are you walking today?: ask the walker to get to the start and say when they are there ('b' banner, 'c' card).
+const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].includes(stayQ.get('goStart')) ? stayQ.get('goStart') : '';
 let stayNav = null;
 let stayWalk = 0;
 let viewAnim = 0;
@@ -1918,8 +1920,45 @@ function beginStayNav(cardEl, picked, btn) {
     syncOutBackDebug(true);
     return;
   }
+  if (stayGoStart) { showGoStart(route); return; }
   showNavBanner();
   walkStayToStart();
+}
+
+function showGoStart(route) {
+  hideGoStart();
+  const from = route?.you || [48, 64];
+  const to = route?.stops?.[0] || from;
+  const guide = stayGuide();
+  guide.classList.add('is-on');
+  guide.classList.remove('is-draw');
+  void guide.offsetWidth;
+  guide.classList.add('is-draw');
+  $('stayGuideLine').setAttribute('d', `M${from[0]} ${from[1]} L${to[0]} ${to[1]}`);
+  const away = stayNav?.away ? `${stayNav.away} away. ` : '';
+  const copy = `<p class="go-start-title">[Go to the start of your route.]</p><p class="go-start-sub">[${away}Keep going until you are right at the pin.]</p>`;
+  const here = '<button type="button" class="go-start-here" data-act="goStartHere">I’m at the Start</button>';
+  const html = stayGoStart === 'c'
+    ? `<div class="go-start is-card" role="status"><div class="go-start-card">${copy}${here}<button type="button" class="go-start-cancel" data-act="goStartCancel">Cancel</button></div></div>`
+    : `<div class="go-start is-banner" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="go-start-copy">${copy}</div>${here}</div>`;
+  $('phone').insertAdjacentHTML('beforeend', html);
+  document.querySelector('.dock')?.classList.toggle('is-go-start', stayGoStart === 'c');
+}
+
+function hideGoStart() {
+  $('phone').querySelector('.go-start')?.remove();
+  document.querySelector('.dock')?.classList.remove('is-go-start');
+}
+
+function goStartHere() {
+  const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
+  const start = route?.stops?.[0];
+  if (start && $('you')) {
+    $('you').style.left = `${start[0]}%`;
+    $('you').style.top = `${start[1]}%`;
+  }
+  $('stayGuide')?.classList.remove('is-on', 'is-draw');
+  showStayArrival();
 }
 
 const STAY_APP_HTML = `<div class="card-apps" role="group" aria-label="Choose your navigation app">
@@ -2022,6 +2061,7 @@ function placeStartRing() {
 
 function stopStayNav() {
   if (!stayNav) return;
+  hideGoStart();
   restoreStayCardApps();
   hideStayHeadOut(true);
   syncOutBackDebug(false);
@@ -2050,6 +2090,7 @@ function stopStayNav() {
 
 function showStayArrival() {
   stayWalk += 1;
+  hideGoStart();
   restoreStayCardApps();
   hideStayHeadOut(true);
   syncOutBackDebug(false);
@@ -2093,6 +2134,8 @@ function pickStayMaps(which) {
 
 $('phone').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="beginStay"]')) { finishStayNav(); return; }
+  if (e.target.closest('[data-act="goStartHere"]')) { goStartHere(); return; }
+  if (e.target.closest('[data-act="goStartCancel"]')) { stopStayNav(); return; }
   const maps = e.target.closest('[data-act="outMaps"]');
   if (maps) { pickStayMaps(maps.dataset.v || 'google'); return; }
   if (e.target.closest('[data-act="headDismiss"]')) {

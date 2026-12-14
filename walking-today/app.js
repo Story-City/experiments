@@ -17,7 +17,7 @@ export const VERSIONS = [
   { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. In-app start nav stays on Find a Route (same map).' },
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
-  { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. So far: the mode cards stay put when the pulsing Start Adventure button appears. V10 to V12 stay as Victoria left them.' },
+  { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. So far: the mode cards stay put when the pulsing Start Adventure button appears, and after a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
@@ -72,6 +72,7 @@ const S = {
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
   startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (ASKED_V >= 10 ? 'in' : 'out'),
   navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
+  goStart: ['a', 'b', 'c'].includes(Q.get('goStart')) ? Q.get('goStart') : (ASKED_V === 13 ? 'b' : 'a'),
   // Victoria: Portal wipe is the default after Start Adventure; Loading stays on the either/or toggle.
   into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
   // Portal crossfade variants — Soft matches UnlockModeWelcome dissolve + wipe timings.
@@ -530,7 +531,7 @@ function vickyAfterMode(s, chosen, again) {
   acts.go();
 }
 function vickyRoute(s, extra) {
-  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, into: S.into, ...(extra || {}) });
+  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, into: S.into, ...(S.v === 13 ? { goStart: S.goStart } : {}), ...(extra || {}) });
   sessionStorage.setItem('wt-into', S.into);
   location.href = `../find-route/?${q}`;
 }
@@ -1111,6 +1112,7 @@ function rail() {
   if (design) design.hidden = !isVicky();
   document.body.classList.toggle('is-vicky', isVicky());
   document.querySelectorAll('[data-melissa]').forEach((el) => { el.hidden = isVicky(); });
+  document.querySelectorAll('[data-v13]').forEach((el) => { el.hidden = S.v !== 13; });
   const navBanner = $('#navBannerSwitch');
   if (navBanner) {
     const on = S.navBanner === 'on';
@@ -1154,7 +1156,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'sheetLook', 'titleAlign', 'portalFx'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx'].includes(k)) {
     if (k === 'portalFx') {
       S.portalFx = v;
       const u = new URL(location.href);

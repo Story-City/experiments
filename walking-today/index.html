@@ -49,6 +49,15 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="startNav" data-v="out">Out of the app</button>
         </div>
       </div>
+      <div class="gh-set" data-v13 hidden>
+        <p class="gh-group">Go to the start (V13)</p>
+        <p class="gh-sub">What the map shows once a route is chosen and you still have to get to its start. Start navigation must be In the app.</p>
+        <div class="gh-pick is-3" role="group" aria-label="Go to the start">
+          <button type="button" data-set="goStart" data-v="a">A · V12</button>
+          <button type="button" data-set="goStart" data-v="b">B · Banner</button>
+          <button type="button" data-set="goStart" data-v="c">C · Card</button>
+        </div>
+      </div>
       <div class="gh-set">
         <p class="gh-group">View</p>
         <div class="gh-pick is-3" role="group" aria-label="View">
@@ -361,7 +370,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   {"id": "v10", "label": "V10", "note": "Victoria: mode squares, then how much time you have today. Left alignment and square size are in the debug.", "url": "?v=10"},
   {"id": "v11", "label": "V11", "note": "Same map: after a route is chosen, navigation stays on Find a Route and only the button changes to Cancel.", "url": "?v=11"},
   {"id": "v12", "label": "V12", "note": "Closer nav: the same map flow as V11, zoomed in much closer on the way to the start.", "url": "?v=12"},
-  {"id": "v13", "label": "V13", "note": "Melissa, Dec 14: V12 plus her changes after Brett’s review. The mode cards stay put when the pulsing Start Adventure button appears.", "url": "?v=13"}
+  {"id": "v13", "label": "V13", "note": "Melissa, Dec 14: V12 plus her changes after Brett’s review. The mode cards stay put when the pulsing Start Adventure button appears, and the map asks you to go to the start and say when you’re there.", "url": "?v=13"}
 ], "defaultId": "v9"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
