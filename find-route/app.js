@@ -12,7 +12,7 @@ const SOFT_EDGE_FOG = 0.06;
 const GHOST_FOG_CLEAR = 0.45;
 const OVERLAP_SHIFT = 0.45;
 const HAPPY_MEDIUM_COLOR = '#d4c2ff';
-const CACHE_BUST = '63';
+const CACHE_BUST = '64';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -457,7 +457,7 @@ const dbg = {
   outlineDetail: 'more',
   sketchWobble: 'sketchy',
   mapZoom: 'same',
-  markTone: 'white',
+  markTone: 'starlight',
   chipAlign: 'text',
   story: '',
   fill: 'fog',
@@ -469,23 +469,23 @@ const dbg = {
   you: 'drawn',
   awayLink: true,
   tips: true,
-  tipChrome: 'snack',
+  tipChrome: 'character',
   fork: true,
   endPin: 'flagFilled',
-  copy: 'mine',
-  ourPick: 'yes',
+  copy: 'melissa',
+  ourPick: 'no',
   infoMode: 'sheet',
   customCard: true,
   certIcon: 'badge',
-  nearIcon: 'distance',
+  nearIcon: 'ripple',
   cardMark: 'row',
   cardWash: 'soft',
   cardOrder: 'markFirst',
   cardDesc: 'on',
   descAlign: 'name',
   cardPad: 'roomy',
-  landmarkIcon: 'landmark',
-  landmarkWords: 'landmarks',
+  landmarkIcon: 'pins',
+  landmarkWords: 'stops',
   travel: 'on',
   walkTime: 'range',
   timeChips: 'chips',

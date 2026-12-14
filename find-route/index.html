@@ -146,13 +146,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="gh-note">Snack sits a little above the cards so they stay visible. Sheet still uses the card’s chosen icon.</p>
         <div class="gh-toggle"><span>Custom route card</span><button type="button" class="gh-switch" id="dbgCustom" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <div class="gh-pick is-3" role="group" aria-label="Card words">
-          <button type="button" data-copy="mine" aria-pressed="true">For me</button>
+          <button type="button" data-copy="mine" aria-pressed="false">For me</button>
           <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
-          <button type="button" data-copy="melissa" aria-pressed="false">Melissa</button>
+          <button type="button" data-copy="melissa" aria-pressed="true">Melissa</button>
         </div>
         <div class="gh-pick" role="group" aria-label="Our Pick route">
-          <button type="button" data-our-pick="yes" aria-pressed="true">Our Pick nearby</button>
-          <button type="button" data-our-pick="no" aria-pressed="false">No Our Pick</button>
+          <button type="button" data-our-pick="yes" aria-pressed="false">Our Pick nearby</button>
+          <button type="button" data-our-pick="no" aria-pressed="true">No Our Pick</button>
         </div>
         <div class="gh-toggle"><span>Many locations (15)</span><button type="button" class="gh-switch" id="dbgManyLoc" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
         <p class="gh-note">Many locations drops about 15 mid stops (full set on Best landmarks) so you can preview a busy placement.</p>
@@ -217,24 +217,24 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
         <h3 class="rail-sub">Convenient for you</h3>
         <div class="gh-pick" role="group" aria-label="Convenient icon">
-          <button type="button" data-near-icon="distance" aria-pressed="true">Two pins</button>
+          <button type="button" data-near-icon="distance" aria-pressed="false">Two pins</button>
           <button type="button" data-near-icon="route" aria-pressed="false">Route</button>
           <button type="button" data-near-icon="near" aria-pressed="false">Close ends</button>
           <button type="button" data-near-icon="nearme" aria-pressed="false">Near me</button>
-          <button type="button" data-near-icon="ripple" aria-pressed="false">Pin ripple</button>
+          <button type="button" data-near-icon="ripple" aria-pressed="true">Pin ripple</button>
         </div>
         <h3 class="rail-sub">Best landmarks</h3>
         <div class="gh-pick" role="group" aria-label="Landmarks icon">
-          <button type="button" data-landmark-icon="landmark" aria-pressed="true">Landmark</button>
-          <button type="button" data-landmark-icon="pins" aria-pressed="false">Many pins</button>
+          <button type="button" data-landmark-icon="landmark" aria-pressed="false">Landmark</button>
+          <button type="button" data-landmark-icon="pins" aria-pressed="true">Many pins</button>
           <button type="button" data-landmark-icon="pin" aria-pressed="false">One pin</button>
           <button type="button" data-landmark-icon="pinned" aria-pressed="false">Pinned</button>
           <button type="button" data-landmark-icon="flag" aria-pressed="false">Flag</button>
         </div>
         <div class="gh-pick" role="group" aria-label="Landmarks words">
-          <button type="button" data-landmark-words="landmarks" aria-pressed="true">Best landmarks</button>
+          <button type="button" data-landmark-words="landmarks" aria-pressed="false">Best landmarks</button>
           <button type="button" data-landmark-words="places" aria-pressed="false">Best places</button>
-          <button type="button" data-landmark-words="stops" aria-pressed="false">Best stops</button>
+          <button type="button" data-landmark-words="stops" aria-pressed="true">Best stops</button>
           <button type="button" data-landmark-words="short" aria-pressed="false">Landmarks</button>
         </div>
       </section>
@@ -242,8 +242,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Onboarding tips</button></h2>
         <div class="gh-toggle"><span>Tap start, end, or shaded area</span><button type="button" class="gh-switch" id="dbgTips" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <div class="gh-pick" role="group" aria-label="Tip chrome">
-          <button type="button" data-tip-chrome="snack" aria-pressed="true">App map snack</button>
-          <button type="button" data-tip-chrome="character" aria-pressed="false">Character tip</button>
+          <button type="button" data-tip-chrome="snack" aria-pressed="false">App map snack</button>
+          <button type="button" data-tip-chrome="character" aria-pressed="true">Character tip</button>
         </div>
         <p class="gh-note">App map snack is the small MapSnackbar from the app. Tap start, end, or the shaded area. No invented selection chrome.</p>
       </section>
@@ -251,8 +251,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Map marks</button></h2>
         <h3 class="rail-sub">Colour</h3>
         <div class="gh-pick" role="group" aria-label="Outline and dots colour">
-          <button type="button" data-mark-tone="white" aria-pressed="true">White</button>
-          <button type="button" data-mark-tone="starlight" aria-pressed="false">Starlight</button>
+          <button type="button" data-mark-tone="white" aria-pressed="false">White</button>
+          <button type="button" data-mark-tone="starlight" aria-pressed="true">Starlight</button>
         </div>
         <p class="gh-note">Sets the area outline and the little dots together. Starlight is #FBF7FF from the gem palette.</p>
         <h3 class="rail-sub">Map zoom</h3>
