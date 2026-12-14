@@ -1,4 +1,4 @@
-/* Story City night palette for the experiment viewer, so it matches the homepage (index.html keeps
+/* Story City night palette for the experiment viewer (and the older pages that used theme.css: dragon-name, audio-paragraph-viewer), so it matches the homepage (index.html keeps
    its own copy of these colours inline; change both together). Loaded after theme.css, before
    view.css. The light/dark switch in theme.css no longer applies here: the viewer is always night. */
 :root, :root:not([x]) {

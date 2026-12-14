@@ -1,9 +1,8 @@
 :root{
-  --good:var(--green-600);
-  --bad:var(--rose-600);
+  --good:var(--green-300);
+  --bad:var(--rose-300);
   --slot-h:48px;
 }
-@media (prefers-color-scheme:dark){:root{--good:var(--green-300);--bad:var(--rose-300)}}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
