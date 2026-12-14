@@ -11,7 +11,7 @@ const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
 const GHOST_FOG_CLEAR = 0.45;
 const OVERLAP_SHIFT = 0.45;
-const CACHE_BUST = '57';
+const CACHE_BUST = '58';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -992,7 +992,7 @@ function show(route, fit = true) {
   const ghosts = otherRouteShapes(route);
   parts.unshift(...ghosts.map((g) => {
     const pts = attr(g.ring);
-    return `<g class="area-ghost" data-ghost="${g.id}" style="--ghost-c:${g.color}"><polygon class="ghost-fill" points="${pts}"></polygon><polyline class="ghost-line" points="${pts} ${g.ring[0][0]},${g.ring[0][1]}"></polyline></g>`;
+    return `<polygon class="area-ghost" data-ghost="${g.id}" style="--ghost-c:${g.color}" points="${pts}"${soft}></polygon>`;
   }));
   const areaTipRing = ring || (dbg.area !== 'off' ? softenAreaCorners(hull(areaPts), dbg.areaCorners) : null);
   if (areaTipRing && areaTipRing.length >= 3 && dbg.tips) {
@@ -1055,16 +1055,42 @@ function otherRouteShapes(route) {
       start: r.stops[0],
       color: dbg.otherRoutes === 'colour' ? markFor(r).color : (dbg.fillColor || '#ffffff'),
     };
+  }).map((g) => ({ ...g, size: ringSize(g.ring) })).sort((a, b) => b.size - a.size);
+}
+
+function ringSize(ring) {
+  let twice = 0;
+  ring.forEach(([x1, y1], i) => {
+    const [x2, y2] = ring[(i + 1) % ring.length];
+    twice += x1 * y2 - x2 * y1;
   });
+  return Math.abs(twice) / 2;
+}
+
+function inRing([px, py], ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
 }
 
 function ghostAt(x, y) {
-  for (const el of document.elementsFromPoint(x, y)) {
-    if (el.closest('[data-tip], .pin, .card, .dock')) return null;
-    const g = el.closest('[data-ghost]');
-    if (g) return g.dataset.ghost;
-  }
-  return null;
+  if (!drawn.ghosts?.length) return null;
+  if (document.elementsFromPoint(x, y).some((el) => el.closest('.pin, .card, .dock, .zoom, .card-nav, #mapTip, #mapSnack'))) return null;
+  const box = $('world').getBoundingClientRect();
+  const pt = [((x - box.left) / box.width) * 100, ((y - box.top) / box.height) * 100];
+  const under = drawn.ghosts.filter((g) => inRing(pt, g.ring));
+  if (drawn.ring && inRing(pt, drawn.ring)) under.push({ id: null, size: ringSize(drawn.ring) });
+  if (!under.length) return null;
+  return under.reduce((a, b) => (b.size < a.size ? b : a)).id;
+}
+
+function selectGhost(id) {
+  if (tipIsOpen()) closeMapTip();
+  scrollToIndex(cardNodes().findIndex((n) => n.dataset.id === id));
 }
 
 function paintAwayOverlay() {
@@ -1610,6 +1636,8 @@ function onTipActivate(e) {
   if (!tip) return;
   e.preventDefault();
   e.stopPropagation();
+  const ghost = tip.dataset.tip === 'area' ? ghostAt(e.clientX, e.clientY) : null;
+  if (ghost) { selectGhost(ghost); return; }
   openMapTip(tip.dataset.tip);
 }
 
@@ -2148,10 +2176,8 @@ map.addEventListener('pointerup', (e) => {
   if (!mapDragged) {
     const tip = tipFromEvent(e);
     const ghost = tip ? null : ghostAt(e.clientX, e.clientY);
-    if (ghost) {
-      if (tipIsOpen()) closeMapTip();
-      scrollToIndex(cardNodes().findIndex((n) => n.dataset.id === ghost));
-    } else if (tip) openMapTip(tip.dataset.tip);
+    if (ghost) selectGhost(ghost);
+    else if (tip) openMapTip(tip.dataset.tip);
     else if (tipIsOpen() && !tipJustOpened) closeMapTip();
   }
   mapDragged = false;
