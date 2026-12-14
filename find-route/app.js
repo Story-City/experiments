@@ -12,7 +12,7 @@ const SOFT_EDGE_FOG = 0.06;
 const GHOST_FOG_CLEAR = 0.45;
 const OVERLAP_SHIFT = 0.45;
 const HAPPY_MEDIUM_COLOR = '#d4c2ff';
-const CACHE_BUST = '64';
+const CACHE_BUST = '65';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -97,11 +97,7 @@ COPY.melissa = {
     desc: '[say this walk has the best places]',
     info: '[explain this walk picks the best places, even if the start is a little further]',
   },
-  balanced: {
-    title: 'Balanced',
-    desc: '[say this walk is a bit of both]',
-    info: '[explain this walk is not quite as close and not quite the best places, a happy medium]',
-  },
+  balanced: COPY.mine.balance,
 };
 for (const set of ['mine', 'writing']) {
   COPY[set].balanced = COPY[set].balance;
