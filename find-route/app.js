@@ -11,7 +11,7 @@ const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
 const GHOST_FOG_CLEAR = 0.45;
 const OVERLAP_SHIFT = 0.45;
-const CACHE_BUST = '59';
+const CACHE_BUST = '60';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -975,26 +975,12 @@ function show(route, fit = true) {
     parts.push(`<polygon class="area-hatch${edge}" points="${attr(ring)}"></polygon>`);
     parts.push(`<polygon class="area-hatch is-cross${edge}" points="${attr(ring)}"></polygon>`);
   }
-  const tickAmount = dbg.edgeHatch > 0 ? dbg.edgeHatch : usesEdgeHatch() ? EDGE_HATCH_TODAY : 0;
-  if (ring && tickAmount > 0) {
-    for (const t of edgeTicks(ring, route.seed, tickAmount)) {
-      parts.push(`<line class="area-tick" x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" style="--tick-w:${t.w.toFixed(2)};--tick-op:${t.op.toFixed(2)}"></line>`);
-    }
-  }
-  if (ring && dbg.outline !== 'off' && dbg.outline !== 'fog') {
-    const cls = dbg.outline === 'dotted' ? ' is-dotted' : dbg.outline === 'sketch' ? ' is-sketch' : '';
-    const closed = `${attr(ring)} ${ring[0][0]},${ring[0][1]}`;
-    parts.push(`<polyline class="area-line${cls}" points="${closed}"></polyline>`);
-    if (dbg.outline === 'sketch') {
-      const rough = softenAreaCorners(jitterRing(rawRing, route.seed), dbg.areaCorners);
-      parts.push(`<polyline class="area-line is-sketch" points="${attr(rough)} ${rough[0][0]},${rough[0][1]}"></polyline>`);
-    }
-  }
+  if (ring) parts.push(...edgeParts(rawRing, ring, route.seed));
   const ghosts = otherRouteShapes(route);
   parts.unshift(...ghosts.map((g) => {
     const pts = attr(g.ring);
-    const line = dbg.outline !== 'off' && dbg.outline !== 'fog' ? ' has-line' : '';
-    return `<polygon class="area-ghost${line}" data-ghost="${g.id}" style="--ghost-c:${g.color}" points="${pts}"${soft}></polygon>`;
+    const fill = usesWash() ? `<polygon class="area-fill" points="${pts}"${soft}></polygon>` : `<polygon class="ghost-hit" points="${pts}"></polygon>`;
+    return `<g class="area-ghost" data-ghost="${g.id}" style="--outline-c:${g.color};--fill-c:${g.color}">${fill}${edgeParts(g.rawRing, g.ring, g.seed).join('')}</g>`;
   }));
   const areaTipRing = ring || (dbg.area !== 'off' ? softenAreaCorners(hull(areaPts), dbg.areaCorners) : null);
   if (areaTipRing && areaTipRing.length >= 3 && dbg.tips) {
@@ -1017,6 +1003,7 @@ function show(route, fit = true) {
     markers,
     ring,
     ghosts,
+    color: markFor(route).color,
     area: dbg.area,
     away: showAwayLink ? { you: youPt, start: startPt, label: route.away } : null,
   };
@@ -1046,14 +1033,36 @@ function show(route, fit = true) {
   paintFog(performance.now());
 }
 
+function edgeParts(rawRing, ring, seed) {
+  const out = [];
+  const tickAmount = dbg.edgeHatch > 0 ? dbg.edgeHatch : usesEdgeHatch() ? EDGE_HATCH_TODAY : 0;
+  if (tickAmount > 0) {
+    for (const t of edgeTicks(ring, seed, tickAmount)) {
+      out.push(`<line class="area-tick" x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" style="--tick-w:${t.w.toFixed(2)};--tick-op:${t.op.toFixed(2)}"></line>`);
+    }
+  }
+  if (dbg.outline !== 'off' && dbg.outline !== 'fog') {
+    const cls = dbg.outline === 'dotted' ? ' is-dotted' : dbg.outline === 'sketch' ? ' is-sketch' : '';
+    out.push(`<polyline class="area-line${cls}" points="${attr(ring)} ${ring[0][0]},${ring[0][1]}"></polyline>`);
+    if (dbg.outline === 'sketch') {
+      const rough = softenAreaCorners(jitterRing(rawRing, seed), dbg.areaCorners);
+      out.push(`<polyline class="area-line is-sketch" points="${attr(rough)} ${rough[0][0]},${rough[0][1]}"></polyline>`);
+    }
+  }
+  return out;
+}
+
 function otherRouteShapes(route) {
   if (dbg.otherRoutes === 'off' || dbg.area === 'off') return [];
   return visibleRoutes().filter((r) => r !== route).map((r) => {
     const pts = r.stops.slice();
     if (dbg.fork) pts.push(...routeForks(r));
+    const rawRing = looseRing(pts, r.seed);
     return {
       id: r.id,
-      ring: softenAreaCorners(looseRing(pts, r.seed), dbg.areaCorners),
+      seed: r.seed,
+      rawRing,
+      ring: softenAreaCorners(rawRing, dbg.areaCorners),
       start: r.stops[0],
       color: dbg.otherRoutes === 'colour' ? markFor(r).color : (dbg.fillColor || '#ffffff'),
     };
@@ -1340,6 +1349,44 @@ function stamp(ctx, x, y, r) {
   ctx.fill();
 }
 
+function tintFog(target, color) {
+  target.width = 390;
+  target.height = 640;
+  const tp = target.getContext('2d');
+  tp.drawImage(fogLayer, 0, 0);
+  tp.globalCompositeOperation = 'multiply';
+  tp.fillStyle = color;
+  tp.fillRect(0, 0, 390, 640);
+  tp.globalCompositeOperation = 'destination-in';
+  tp.drawImage(fogLayer, 0, 0);
+  tp.globalCompositeOperation = 'source-over';
+  return target;
+}
+
+const cardFogs = new Map();
+function paintCardFog(canvas, w, h, dpr) {
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const shapes = [
+    ...(drawn.ghosts || []).map((g) => ({ ring: g.ring, color: g.color, alpha: GHOST_FOG_CLEAR })),
+    { ring: drawn.ring, color: drawn.color, alpha: 1 },
+  ];
+  for (const shape of shapes) {
+    if (!cardFogs.has(shape.color)) cardFogs.set(shape.color, document.createElement('canvas'));
+    const tinted = tintFog(cardFogs.get(shape.color), shape.color);
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.beginPath();
+    shape.ring.forEach(([x, y], i) => (i ? ctx.lineTo((x / 100) * w, (y / 100) * h) : ctx.moveTo((x / 100) * w, (y / 100) * h)));
+    ctx.closePath();
+    ctx.clip();
+    ctx.globalAlpha = (dbg.fillOpacity / 100) * shape.alpha;
+    ctx.drawImage(tinted, 0, 0, w, h);
+    ctx.restore();
+  }
+}
+
 function paintFog(now) {
   const canvas = $('fog');
   if (!usesFog()) {
@@ -1372,19 +1419,10 @@ function paintFog(now) {
   lp.setTransform(1, 0, 0, 1, 0, 0);
   lp.clearRect(0, 0, 390, 640);
   look.paint(lp, (now - t0) / 1000, [390 * 0.5, 640 * 0.55]);
-  let fogSource = fogLayer;
-  if (dbg.fogTint !== 'none') {
-    fogTinted.width = 390;
-    fogTinted.height = 640;
-    const tp = fogTinted.getContext('2d');
-    tp.drawImage(fogLayer, 0, 0);
-    tp.globalCompositeOperation = 'multiply';
-    tp.fillStyle = dbg.fogTint;
-    tp.fillRect(0, 0, 390, 640);
-    tp.globalCompositeOperation = 'destination-in';
-    tp.drawImage(fogLayer, 0, 0);
-    tp.globalCompositeOperation = 'source-over';
-    fogSource = fogTinted;
+  const fogSource = dbg.fogTint !== 'none' ? tintFog(fogTinted, dbg.fogTint) : fogLayer;
+  if (dbg.areaTint === 'card' && dbg.fill === 'fog' && drawn.ring && drawn.area !== 'tight') {
+    paintCardFog(canvas, w, h, dpr);
+    return;
   }
 
   if (fogMask.width !== pw || fogMask.height !== ph) {
