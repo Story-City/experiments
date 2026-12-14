@@ -8,12 +8,14 @@
 // Restoring clicks them or fires their input event, so the page's own handlers do the work.
 // Add data-sk-skip to anything in the rail that is not a setting (version pickers, action buttons).
 // Options: &presets=off keeps stars and the link but hides presets (for pages with their own).
+// &restore=stars opens with only the starred defaults, ignoring the link and this browser's last session.
 // On the live site presets and stars save for the team in the hub database (slug kit:<slug>);
 // anywhere else they stay in this browser, so local tests never write to the hub.
 
 const ARGS = new URL(import.meta.url).searchParams;
 const SLUG = ARGS.get('slug') || location.pathname.split('/').filter(Boolean).slice(-1)[0] || 'page';
 const PRESETS_ON = ARGS.get('presets') !== 'off';
+const STARS_ONLY = ARGS.get('restore') === 'stars';
 const DB_SLUG = `kit:${SLUG}`;
 const LOCAL_KEY = `sk:${SLUG}`;
 const LAST_KEY = `sk:last:${SLUG}`;
@@ -376,8 +378,8 @@ async function applyStarredDefaults() {
 }
 
 async function restoreSettings() {
-  const fromLink = readLink();
-  const last = readLast();
+  const fromLink = STARS_ONLY ? null : readLink();
+  const last = STARS_ONLY ? null : readLast();
   const hasLast = last && (last.on?.length || Object.keys(last.v || {}).length);
   // Link or last session first, then starred favorites always override those keys so ★ is the default display.
   let base = fromLink ? { on: [...(fromLink.on || [])], v: { ...(fromLink.v || {}) } }

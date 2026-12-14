@@ -471,7 +471,17 @@ window.FR_EDITION_LOOK = {
 </script>
 <!-- shared version switcher (shared/versions/dock.js) -->
 <script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "nav-close", "versions": [{"id": "nav-close", "label": "Closer nav", "note": "V52: arrive without story cover; pulsing Start Adventure; portal hides chapter until late crossfade.", "url": "?v=52"}, {"id": "final", "label": "Final", "note": "Black thin outline, Starry void 61%, Under name one-liner, filled flags, walk/car travel.", "url": "?v=47"}, {"id": "v3", "label": "V3", "note": "Final's look, coloured per card: each area's outline and fog take its card colour, and the other routes show fainter in the same style. Overlap test in the rail.", "url": "?v=60&edition=v3"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=52&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=52&edition=v1"}]};</script>
-<script type="module" src="../shared/settings-kit/kit.js?slug=find-route&presets=off&v=9"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const edition = q.get('edition');
+  const locked = !q.has('embed') && (!edition || edition === 'v3');
+  const kit = document.createElement('script');
+  kit.type = 'module';
+  kit.src = `../shared/settings-kit/kit.js?slug=find-route&presets=off${locked ? '&restore=stars' : ''}&v=10`;
+  document.body.appendChild(kit);
+})();
+</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 <script src="../shared/figma-light-studio/auto.js?slug=find-route&v=1"></script>
