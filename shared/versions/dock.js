@@ -77,6 +77,18 @@ function start() {
 .scd-head h2{margin:0;font-size:17px;font-weight:800;letter-spacing:.01em;color:#fff}
 .scd-x{width:30px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font:700 16px/1 system-ui,sans-serif;cursor:pointer}
 .scd-hint{margin:10px 2px 0;color:rgba(255,255,255,.5);font-size:12px;font-weight:600;line-height:1.35}
+html.scd-push{margin-right:min(300px,86vw)!important}
+@media (max-width:719px){
+html.scd-push{margin-right:0!important}
+.scd-win{bottom:auto;left:0;width:auto;padding:8px 48px 8px 10px;border-left:0;border-bottom:1px solid rgba(167,139,250,.35);box-shadow:0 12px 32px rgba(0,0,0,.45);transform:translateY(-105%);overflow:hidden}
+.scd-win .scd-head{position:absolute;top:8px;right:8px;margin:0}
+.scd-win .scd-head h2,.scd-win .scd-hint,.scd-win .scv-note,.scd-win .scv-new,.scd-win .scv-status{display:none}
+.scd-win .scd-x{height:34px;width:34px}
+.scd-win .scv-list{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.scd-win .scv-list::-webkit-scrollbar{display:none}
+.scd-win .scv-row{display:block;flex:none;padding:0;background:none;box-shadow:none}
+.scd-win .scv-pick{width:46px;height:34px}
+}
 @media (prefers-reduced-motion:reduce){.scd-win,.scd-win.is-open{transition:none}}`;
   const tab = document.createElement('button');
   tab.type = 'button';
@@ -95,10 +107,28 @@ function start() {
   document.head.append(css, style);
   document.body.append(tab, win);
 
-  function toggle(open) {
+  // Open, the drawer sits beside the page (the page narrows) so it never covers the mockup; on a narrow screen it is a
+  // slim strip of version chips along the top. It stays open across the reload that picking a version causes.
+  const openKey = 'scd-open:' + cfg.slug;
+  // in the strip, keep the chip of the version that's showing in the middle
+  function centre() {
+    const on = win.querySelector('.scv-row.is-on');
+    if (!on || !win.classList.contains('is-open') || !matchMedia('(max-width:719px)').matches) return;
+    const list = on.parentElement;
+    list.scrollLeft = on.offsetLeft - list.offsetLeft - (list.clientWidth - on.offsetWidth) / 2;
+  }
+  css.addEventListener('load', centre);
+  function toggle(open, quiet) {
     win.classList.toggle('is-open', open);
+    // narrowing the page must not shove it off the left edge (a layout that can't get narrower); then the drawer overlaps instead
+    const root = document.documentElement;
+    const leftEdge = () => Math.min(0, ...[...document.body.querySelectorAll('*')].filter((e) => !win.contains(e) && e !== tab).map((e) => { const r = e.getBoundingClientRect(); return r.width && r.height ? r.left : 0; }));
+    root.classList.remove('scd-push');
+    if (open) { const before = leftEdge(); root.classList.add('scd-push'); if (leftEdge() < before - 1) root.classList.remove('scd-push'); }
     tab.setAttribute('aria-expanded', String(open));
-    if (open) win.querySelector('.scd-x').focus();
+    try { if (open) sessionStorage.setItem(openKey, '1'); else sessionStorage.removeItem(openKey); } catch (e) { /* private window */ }
+    if (open && !quiet) win.querySelector('.scd-x').focus();
+    centre();
   }
   ['pointerdown', 'touchstart'].forEach((t) => tab.addEventListener(t, (e) => e.stopPropagation()));
   tab.addEventListener('click', (e) => { e.stopPropagation(); toggle(!win.classList.contains('is-open')); });
@@ -137,6 +167,9 @@ function start() {
   }
 
   mountVersions({ el: win.querySelector('.scd-body'), slug: cfg.slug, versions, defaultId, onPick: show, now: cfg.now || undefined });
+  let wasOpen = false;
+  try { wasOpen = sessionStorage.getItem(openKey) === '1'; } catch (e) { wasOpen = false; }
+  if (wasOpen) toggle(true, true);
 }
 
 if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
