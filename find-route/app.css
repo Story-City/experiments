@@ -178,8 +178,15 @@ body.is-v1 .edition-pill {
   vector-effect: non-scaling-stroke;
 }
 .area-hit { fill: transparent; stroke: none; pointer-events: auto; cursor: pointer; }
-.area-fill.is-window { fill-opacity: 0.16; }
-.area-ghost { fill: var(--ghost-c, #fff); fill-opacity: 0.2; stroke: none; pointer-events: auto; cursor: pointer; }
+.area-fill.is-window { fill-opacity: 0.2; }
+.area-ghost { fill: var(--ghost-c, #fff); fill-opacity: 0.14; stroke: none; pointer-events: auto; cursor: pointer; }
+.area-ghost.has-line {
+  stroke: var(--ghost-c, #fff);
+  stroke-opacity: calc(var(--outline-a) * 0.6);
+  stroke-width: calc(var(--outline-w) * 0.8 * var(--unscale, 1));
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
 .ghost-start {
   position: absolute;
   width: 10px;

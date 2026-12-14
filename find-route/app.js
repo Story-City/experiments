@@ -11,7 +11,7 @@ const SOFT_EDGE_SVG = 0.06;
 const SOFT_EDGE_FOG = 0.06;
 const GHOST_FOG_CLEAR = 0.45;
 const OVERLAP_SHIFT = 0.45;
-const CACHE_BUST = '58';
+const CACHE_BUST = '59';
 
 function readEdition() {
   // Bare URL / missing edition = Final (locked starred look). Lab compares: edition=v2 or edition=v1.
@@ -626,8 +626,9 @@ function applyLook() {
   route.style.setProperty('--fill-a', String(dbg.fillOpacity / 100));
   route.style.setProperty('--outline-a', String(dbg.outlineOpacity / 100));
   route.style.setProperty('--outline-w', String(dbg.outlineWidth));
-  route.style.setProperty('--outline-c', dbg.outlineColor || '#ffffff');
-  route.style.setProperty('--fill-c', dbg.areaTint === 'card' && active ? markFor(active).color : (dbg.fillColor || '#ffffff'));
+  const fillC = dbg.areaTint === 'card' && active ? markFor(active).color : (dbg.fillColor || '#ffffff');
+  route.style.setProperty('--outline-c', dbg.outlineColor === 'match' ? fillC : (dbg.outlineColor || '#ffffff'));
+  route.style.setProperty('--fill-c', fillC);
   for (const b of document.querySelectorAll('[data-fill-hex]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-fill-hex') === dbg.fillColor));
   for (const b of document.querySelectorAll('[data-fog-tint]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-fog-tint') === dbg.fogTint));
   if ($('fillColor').value !== dbg.fillColor) $('fillColor').value = dbg.fillColor;
@@ -646,8 +647,8 @@ function applyLook() {
   }
   const outlineColor = $('outlineColor');
   const outlineColorValue = $('outlineColorValue');
-  if (outlineColor && outlineColor.value !== dbg.outlineColor) outlineColor.value = dbg.outlineColor;
-  if (outlineColorValue) outlineColorValue.textContent = dbg.outlineColor;
+  if (outlineColor && dbg.outlineColor !== 'match' && outlineColor.value !== dbg.outlineColor) outlineColor.value = dbg.outlineColor;
+  if (outlineColorValue) outlineColorValue.textContent = dbg.outlineColor === 'match' ? 'Matches fill' : dbg.outlineColor;
 }
 
 let tipJustOpened = false;
@@ -992,7 +993,8 @@ function show(route, fit = true) {
   const ghosts = otherRouteShapes(route);
   parts.unshift(...ghosts.map((g) => {
     const pts = attr(g.ring);
-    return `<polygon class="area-ghost" data-ghost="${g.id}" style="--ghost-c:${g.color}" points="${pts}"${soft}></polygon>`;
+    const line = dbg.outline !== 'off' && dbg.outline !== 'fog' ? ' has-line' : '';
+    return `<polygon class="area-ghost${line}" data-ghost="${g.id}" style="--ghost-c:${g.color}" points="${pts}"${soft}></polygon>`;
   }));
   const areaTipRing = ring || (dbg.area !== 'off' ? softenAreaCorners(hull(areaPts), dbg.areaCorners) : null);
   if (areaTipRing && areaTipRing.length >= 3 && dbg.tips) {
@@ -1587,7 +1589,10 @@ $('outlineColor').addEventListener('input', () => {
 
 pick('data-mark-tone', 'markTone');
 for (const b of document.querySelectorAll('[data-mark-tone]')) {
-  b.addEventListener('click', () => setOutlineColor(MARK_TONES[b.getAttribute('data-mark-tone')]));
+  b.addEventListener('click', () => {
+    if (dbg.outlineColor === 'match') { applyLook(); show(active, false); return; }
+    setOutlineColor(MARK_TONES[b.getAttribute('data-mark-tone')]);
+  });
 }
 
 for (const b of document.querySelectorAll('[data-outline-hex]')) {

@@ -359,6 +359,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <span class="tool-value" id="outlineColorValue">#000000</span>
         </label>
         <div class="gh-pick" role="group" aria-label="Outline colour shortcuts">
+          <button type="button" data-outline-hex="match" aria-pressed="false">Match fill</button>
           <button type="button" data-outline-hex="#ffffff" aria-pressed="false">White</button>
           <button type="button" data-outline-hex="#fbf7ff" aria-pressed="false">Starlight</button>
           <button type="button" data-outline-hex="#000000" aria-pressed="true">Black</button>
@@ -447,13 +448,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <script>
 window.FR_EDITION_LOOK = {
-  v3: { fill: 'window', outline: 'off', otherRoutes: 'colour', areaTint: 'card', fillOpacity: 55, edgeSoft: 60 },
+  v3: { fill: 'window', outline: 'solid', outlineColor: 'match', otherRoutes: 'colour', areaTint: 'card', fillOpacity: 55, edgeSoft: 0, outlineOpacity: 50, outlineWidth: 1.8 },
 };
 // Stars and saved links are shared by every version, so the controls a version sets itself are kept out of them.
 (() => {
   const look = window.FR_EDITION_LOOK[new URLSearchParams(location.search).get('edition')];
   if (!look) return;
-  const attrs = { fill: 'data-fill', outline: 'data-outline', otherRoutes: 'data-other-routes', areaTint: 'data-area-tint' };
+  const attrs = { fill: 'data-fill', outline: 'data-outline', outlineColor: 'data-outline-hex', otherRoutes: 'data-other-routes', areaTint: 'data-area-tint' };
   for (const [key, value] of Object.entries(look)) {
     if (attrs[key]) {
       for (const b of document.querySelectorAll(`[${attrs[key]}]`)) {
@@ -465,10 +466,11 @@ window.FR_EDITION_LOOK = {
       document.getElementById(key).setAttribute('data-sk-skip', '');
     }
   }
+  if (look.outlineColor) document.getElementById('outlineColor')?.setAttribute('data-sk-skip', '');
 })();
 </script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "nav-close", "versions": [{"id": "nav-close", "label": "Closer nav", "note": "V52: arrive without story cover; pulsing Start Adventure; portal hides chapter until late crossfade.", "url": "?v=52"}, {"id": "final", "label": "Final", "note": "Black thin outline, Starry void 61%, Under name one-liner, filled flags, walk/car travel.", "url": "?v=47"}, {"id": "v3", "label": "V3", "note": "Meeting Dec 14: every route shown, coloured per card; area is a soft clear window, map dimmed outside. Overlap test in the rail.", "url": "?v=58&edition=v3"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=52&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=52&edition=v1"}]};</script>
+<script>window.SC_VERSIONS = {"slug": "find-route", "defaultId": "nav-close", "versions": [{"id": "nav-close", "label": "Closer nav", "note": "V52: arrive without story cover; pulsing Start Adventure; portal hides chapter until late crossfade.", "url": "?v=52"}, {"id": "final", "label": "Final", "note": "Black thin outline, Starry void 61%, Under name one-liner, filled flags, walk/car travel.", "url": "?v=47"}, {"id": "v3", "label": "V3", "note": "Meeting Dec 14: every route shown, coloured per card; area is a clear window with an outline close to its fill colour, map dimmed outside. Overlap test in the rail.", "url": "?v=59&edition=v3"}, {"id": "v2", "label": "V2", "note": "Lab: Convenient · Best landmarks · Happy medium with full debug rail.", "url": "?v=52&edition=v2"}, {"id": "v1", "label": "V1", "note": "Lab: Story City · Convenient · Best landmarks with full debug rail.", "url": "?v=52&edition=v1"}]};</script>
 <script type="module" src="../shared/settings-kit/kit.js?slug=find-route&presets=off&v=9"></script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
