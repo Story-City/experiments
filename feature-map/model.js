@@ -208,7 +208,7 @@ const TASK_HOME = {
   989: 'lib-covers', 1367: 'base-brand', 1910: 'base-brand',
   // Moved Dec 9 after reading each task's description, plus tasks new since Dec 7.
   2013: 'ftue-summons', 2015: 'ftue-summons', 2204: 'ftue-flow', 2208: 'ftue-tips', 1835: 'ftue-knight',
-  2198: 'you-tab', 2199: 'lib-choose', 2205: 'lib-covers', 2161: 'lib-covers', 2210: 'lib-route', 2211: 'lib-route',
+  2198: 'you-tab', 2199: 'lib-choose', 2205: 'lib-covers', 2161: 'lib-covers', 2210: 'lib-route', 2211: 'lib-route', 2232: 'lib-route', 2233: 'lib-route', 2235: 'fog-map',
   2191: 'gem-create', 2202: 'read-narr', 2153: 'whim-walks', 2214: 'puz-answer',
 };
 
