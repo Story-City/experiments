@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Badge timing options</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏅</text></svg>">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+document.write(`<link rel="stylesheet" href="theme.css${CACHE_V}"><link rel="stylesheet" href="app.css${CACHE_V}"><link rel="stylesheet" href="video.css${CACHE_V}"><link rel="stylesheet" href="badge.css${CACHE_V}">`);
+</script>
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"></div>
+
+<div class="stage">
+  <aside class="info">
+    <h1>When a badge shows up in the thread</h1>
+    <p class="intro">Pick a reply to enter the next chapter, then tap the thread for each message. Switch option with the ⇄ tab on the right edge.</p>
+    <dl class="state" aria-live="polite">
+      <div><dt>Chapter</dt><dd id="stChapter"></dd></div>
+      <div><dt>Thread</dt><dd id="stThread"></dd></div>
+      <div><dt>Badge</dt><dd id="stBadge"></dd></div>
+      <div><dt>Shown big</dt><dd id="stShown"></dd></div>
+    </dl>
+    <p class="note"><b>When it appears:</b> <span id="whenNote"></span></p>
+    <p class="note cases"><b>Ending vs mid-story:</b> every COPY/WRITE badge sits on one of its 8 endings. "Mid-story badge" shows the same timing on a chapter that carries on.</p>
+  </aside>
+
+  <div class="phone" id="phone">
+    <header class="bar glass">
+      <a class="icon-btn" href="./" aria-label="Back to the chat chapter"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div class="contact">
+        <div class="avatar-wrap"><img class="avatar" src="img/quillbus.jpg" alt=""></div>
+        <div class="who"><div class="name">Quillbus Aldersley</div><div class="status" id="headStatus">Society for Art Demarcation</div></div>
+      </div>
+    </header>
+    <main class="thread" id="thread" aria-live="polite"></main>
+    <section class="badge-modal" id="badgeModal" hidden>
+      <div class="glass badge-card" role="dialog" aria-labelledby="badgeName">
+        <img class="badge-art" id="badgeArt" src="" alt="">
+        <span class="badge-kicker">Badge earned</span>
+        <b class="badge-name" id="badgeName"></b>
+        <button class="pill-btn badge-ok" id="badgeOk">OK</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nav class="picker glass" id="picker">
+  <p class="desc" id="optDesc"></p>
+  <p class="switch">Switch option: the ⇄ tab on the right edge of the screen.</p>
+  <div class="tools">
+    <button class="pill-btn" id="restartBtn">Restart</button>
+    <button class="pill-btn" id="midBtn" aria-pressed="false">Mid-story badge</button>
+  </div>
+</nav>
+
+<script type="module">await import(`./badge.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "chat-chapter-badge", "versions": [{"id": "b0", "label": "B0", "note": "A mock-up of today: the badge pops up as soon as you enter the chapter, over the first message, and the thread waits behind it.", "url": "?opt=B0"}, {"id": "b1", "label": "B1", "note": "The badge waits until the chapter's last message is in, then pops up. Replies or the end of the story come after OK.", "url": "?opt=B1"}, {"id": "b2", "label": "B2", "note": "The badge waits until the last message, then arrives as a glowing badge message in the thread. A tap opens it big; replies show at the same time.", "url": "?opt=B2"}], "defaultId": "b1"};</script>
+<script type="module" src="../shared/versions/dock.js?v=2"></script>
+<!-- /shared version switcher -->
+</body>
+</html>

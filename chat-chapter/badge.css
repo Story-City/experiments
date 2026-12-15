@@ -1,0 +1,64 @@
+.thread { position: relative; }
+
+.badge-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--scrim-heavy);
+  animation: fade 0.25s ease-out both;
+}
+.badge-modal[hidden] { display: none; }
+.badge-card {
+  width: 250px;
+  padding: 22px 18px 16px;
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  animation: pop 0.35s ease-out both;
+}
+.badge-art {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--badge-ring);
+  box-shadow: 0 0 0 6px var(--badge-glow), 0 12px 30px var(--glass-shade);
+}
+.badge-kicker { margin-top: 8px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.badge-name { font-size: 20px; }
+.badge-ok { margin-top: 10px; width: 100%; background: var(--accent); }
+
+.badge-msg {
+  align-self: center;
+  margin: 12px 0 6px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  border-color: var(--badge-ring);
+  animation: pop 0.35s ease-out both, badge-pulse 1.6s ease-in-out 0.35s infinite;
+}
+.badge-msg.opened { animation: none; }
+.badge-msg img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--badge-ring); }
+.badge-msg span { display: flex; flex-direction: column; font-size: 12px; color: var(--text-muted); text-align: left; }
+.badge-msg b { font-size: 15px; color: var(--text); }
+@keyframes badge-pulse {
+  50% { box-shadow: 0 0 0 6px var(--badge-glow), 0 10px 30px var(--glass-shade); }
+}
+
+.thread .choices { align-self: stretch; margin-top: 10px; }
+
+.celebration .earned { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; font-size: 13px; color: var(--text); }
+.celebration .earned img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--badge-ring); }
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-modal, .badge-card, .badge-msg { animation: none; }
+}

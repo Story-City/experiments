@@ -50,4 +50,6 @@
   --glow-fill: rgba(106, 180, 255, 0.3);
   --fail-text: var(--target-orange);
   --video-ground: var(--night-900);
+  --badge-ring: var(--sunflower-400);
+  --badge-glow: rgba(242, 194, 48, 0.4);
 }
