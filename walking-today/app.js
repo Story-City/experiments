@@ -17,7 +17,7 @@ export const VERSIONS = [
   { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. In-app start nav stays on Find a Route (same map).' },
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
-  { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. The way cards are pictures that turn over to show their description (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
+  { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. Tap a way card and its name and description rise over the picture (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
@@ -86,8 +86,10 @@ const S = {
   timeLook: ['a', 'b', 'c', 'd'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V === 13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : (ASKED_V === 13 ? 'c' : 'a'),
   // V13 (Melissa, Dec 15): how a picture card turns over, what a second tap does, what the sheet opens on, how the steps show.
-  flip: ['a', 'b', 'c'].includes(Q.get('flip')) ? Q.get('flip') : 'a',
-  flipBack: Q.get('flipBack') === 'b' ? 'b' : 'a',
+  // Melissa picked C (Rise) on Dec 15. A and B stay in the rail to compare.
+  flip: ['a', 'b', 'c'].includes(Q.get('flip')) ? Q.get('flip') : 'c',
+  // Melissa's picks, Dec 15: tapping the open card again closes it (B); the sheet opens on all pictures (A).
+  flipBack: Q.get('flipBack') === 'a' ? 'a' : 'b',
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
   pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V === 13 ? 'b' : 'a'),
   treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
