@@ -42,3 +42,12 @@
   --scrim: rgba(7, 8, 15, 0.32);
   --scrim-heavy: rgba(7, 8, 15, 0.82);
 }
+
+:root {
+  --glow-core: var(--ios-blue-300);
+  --glow-ring: rgba(106, 180, 255, 0.7);
+  --glow-fade: rgba(106, 180, 255, 0);
+  --glow-fill: rgba(106, 180, 255, 0.3);
+  --fail-text: var(--target-orange);
+  --video-ground: var(--night-900);
+}

@@ -774,6 +774,21 @@
     "jira": null
   },
   {
+    "slug": "chat-chapter-video",
+    "path": "chat-chapter/video.html",
+    "area": "reading",
+    "title": "Chat chapter: how a video arrives",
+    "what": "Four ways a video can arrive in the text-message thread, against a mock-up of how the app does it today (O0): O1 stop, glow, tap; O2 autoplay muted; O3 autoplay with sound; O4 fullscreen takeover. Each handles a reader who scrolled up, a tap during playback, and a video that will not load.",
+    "author": "brett",
+    "authorName": "Brett",
+    "date": "2026-12",
+    "archived": false,
+    "notionPageId": null,
+    "jira": "SC-3599",
+    "draft": true,
+    "reviewer": "Brett"
+  },
+  {
     "slug": "remixer",
     "path": "remixer/",
     "area": "puzzles",

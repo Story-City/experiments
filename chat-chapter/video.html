@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video arrival options</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+document.write(`<link rel="stylesheet" href="theme.css${CACHE_V}"><link rel="stylesheet" href="app.css${CACHE_V}"><link rel="stylesheet" href="video.css${CACHE_V}">`);
+</script>
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"></div>
+
+<div class="stage">
+  <aside class="info">
+    <h1>How a video arrives in the thread</h1>
+    <p class="intro">Watch the video message arrive, then switch option with the ⇄ tab on the right edge (or open video.html?opt=O0 to O4). Browsers only allow sound after a tap on the page, so tap Restart once first.</p>
+    <dl class="state" aria-live="polite">
+      <div><dt>Thread</dt><dd id="stThread"></dd></div>
+      <div><dt>Video</dt><dd id="stVideo"></dd></div>
+      <div><dt>Audio message</dt><dd id="stAudio"></dd></div>
+      <div><dt>Reader</dt><dd id="stReader"></dd></div>
+    </dl>
+    <p class="note"><b>A tap while it plays:</b> <span id="tapNote"></span></p>
+    <p class="note"><b>The audio message:</b> <span id="audioNote"></span></p>
+    <p class="note cases"><b>If the reader has scrolled up:</b> the thread never moves. A "New video" pill takes them down, and nothing plays until the video is on screen.</p>
+    <p class="note cases"><b>If the video will not load:</b> the thread carries on after a short wait.</p>
+  </aside>
+
+  <div class="phone" id="phone">
+    <header class="bar glass">
+      <a class="icon-btn" href="./" aria-label="Back to the chat chapter"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div class="contact">
+        <div class="avatar-wrap"><img class="avatar" src="img/quillbus.jpg" alt=""></div>
+        <div class="who"><div class="name">Quillbus Aldersley</div><div class="status" id="headStatus">Society for Art Demarcation</div></div>
+      </div>
+    </header>
+    <main class="thread" id="thread" aria-live="polite"></main>
+    <button class="pill-btn glass new-pill" id="newPill" hidden>New video ↓</button>
+    <section class="fs" id="fs" hidden></section>
+  </div>
+</div>
+
+<nav class="picker glass" id="picker">
+  <p class="desc" id="optDesc"></p>
+  <div class="tools">
+    <button class="pill-btn" id="restartBtn">Restart</button>
+    <button class="pill-btn" id="audioBtn" aria-pressed="true">Audio message</button>
+    <button class="pill-btn" id="scrollBtn" aria-pressed="false">Scroll up first</button>
+    <button class="pill-btn" id="failBtn" aria-pressed="false">Video fails</button>
+  </div>
+</nav>
+
+<script type="module">await import(`./video.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "chat-chapter-video", "versions": [{"id": "o0", "label": "O0", "note": "A mock-up of today, not a capture: a small player lands as a normal message and never plays itself. Play is in the thread, a button goes fullscreen, the story keeps going.", "url": "?opt=O0"}, {"id": "o1", "label": "O1", "note": "The thread stops at the video, which glows and waits. A tap plays it in the bubble with sound; the next message comes when it ends.", "url": "?opt=O1"}, {"id": "o2", "label": "O2", "note": "Plays by itself in the bubble, muted, once it is on screen. The thread waits for the end. A tap turns sound on.", "url": "?opt=O2"}, {"id": "o3", "label": "O3", "note": "Plays by itself with sound once it is on screen. The audio message is lowered while it plays. The thread waits.", "url": "?opt=O3"}, {"id": "o4", "label": "O4", "note": "The video fills the phone when it arrives and drops back to the thread when it ends.", "url": "?opt=O4"}], "defaultId": "o0"};</script>
+<script type="module" src="../shared/versions/dock.js?v=2"></script>
+<!-- /shared version switcher -->
+</body>
+</html>
