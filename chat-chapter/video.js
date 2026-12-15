@@ -54,8 +54,15 @@ const OPTIONS = {
     tap: 'Skips to the end and back to the thread.',
     audio: 'Paused while the video is up, then it picks up again.',
   },
+  O5: {
+    name: 'Glow, tap, fullscreen',
+    desc: 'Brett’s pick: the thread stops at the video, which glows and waits. A tap opens it fullscreen with sound, then it drops back to the thread.',
+    tap: 'Skips to the end and back to the thread.',
+    audio: 'Paused while the video is up, then it picks up again.',
+  },
 };
 const OPT_IDS = Object.keys(OPTIONS);
+const GLOWS = ['O1', 'O5'];
 
 const HISTORY = [
   ['them', 'Quillbus here. Are you at the vault yet?'],
@@ -94,7 +101,7 @@ const flags = { scroll: false, fail: false };
 const audio = { el: new Audio('media/voice.mp3'), on: true, claim: null, why: '', ctx: null, gain: null };
 audio.el.loop = true;
 
-let opt = 'O0';
+let opt = 'O5';
 let run = null;
 let unseen = 0;
 let lastSide = null;
@@ -310,7 +317,7 @@ function makeInline(r, fail) {
   bubble.className = 'glass bubble media vbub';
   bubble.dataset.opt = opt;
   bubble.dataset.phase = 'idle';
-  if (opt === 'O1' && !fail) bubble.classList.add('glow');
+  if (GLOWS.includes(opt) && !fail) bubble.classList.add('glow');
   const video = buildVideo(fail);
   const wrap = document.createElement('div');
   wrap.className = 'vwrap';
@@ -332,7 +339,7 @@ function makeInline(r, fail) {
     progress(p) { bar.style.width = `${p * 100}%`; },
     onTap: null,
   };
-  m.set('idle', opt === 'O1' ? 'Tap to play' : '');
+  m.set('idle', GLOWS.includes(opt) ? 'Tap to play' : '');
   m.visible = new Promise((res) => { m.resolveVisible = res; });
   wrap.addEventListener('click', (e) => m.onTap?.(e));
   const io = new IntersectionObserver(([entry]) => {
@@ -445,10 +452,14 @@ async function videoBeat(r) {
   let target = m;
   let sound = true;
   let policy = 'pause';
-  if (opt === 'O1') {
+  if (GLOWS.includes(opt)) {
     await r.race(new Promise((res) => { m.onTap = res; }));
     m.onTap = null;
     m.bubble.classList.remove('glow');
+    if (opt === 'O5') {
+      m.set('idle', 'Playing fullscreen');
+      target = makeFsTarget();
+    }
   } else {
     await r.race(m.visible);
     if (opt === 'O2') sound = false;
@@ -460,7 +471,7 @@ async function videoBeat(r) {
   }
   setState({ pending: null });
   const result = await playOne(r, target, { sound, policy });
-  if (opt === 'O4') await hideFs();
+  if (opt === 'O4' || opt === 'O5') await hideFs();
   m.set(result === 'failed' ? 'failed' : 'ended', result === 'failed' ? '' : 'Watched');
   setState({ video: finishedState(result) });
   if (result === 'failed') await r.sleep(FAIL_WAIT_MS);
@@ -556,13 +567,48 @@ async function runScript(r) {
     }
   }
   setState({ thread: 'finished' });
+  showEnd();
 }
 
 async function tapNext(r) {
+  const hint = document.createElement('div');
+  hint.className = 'glass system hint';
+  hint.textContent = 'Tap the thread for the next message';
+  appendBlock(hint);
   setState({ thread: 'waiting for a tap on the thread' });
   await r.race(new Promise((res) => { gate = res; }));
   gate = null;
+  hint.remove();
   setState({ thread: 'advancing' });
+}
+
+function appendBlock(el) {
+  const wasAtBottom = atBottom();
+  thread.append(el);
+  lastSide = null;
+  lastRow = null;
+  if (wasAtBottom) thread.scrollTop = thread.scrollHeight;
+  render();
+}
+
+function showEnd() {
+  const next = OPT_IDS[(OPT_IDS.indexOf(opt) + 1) % OPT_IDS.length];
+  const card = document.createElement('div');
+  card.className = 'glass endcard';
+  card.innerHTML = `
+    <b>End of this option</b>
+    <span>${opt} ${OPTIONS[opt].name}</span>
+    <div class="endbtns">
+      <button class="pill-btn" data-act="restart">Restart ${opt}</button>
+      <button class="pill-btn next" data-act="next">Next option: ${next} ${OPTIONS[next].name}</button>
+    </div>`;
+  card.querySelector('[data-act="restart"]').addEventListener('click', restart);
+  card.querySelector('[data-act="next"]').addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('opt', next);
+    location.assign(url);
+  });
+  appendBlock(card);
 }
 thread.addEventListener('click', (e) => {
   if (e.target.closest('.vwrap, .voice')) return;
@@ -628,6 +674,6 @@ const barObserver = new ResizeObserver(() => {
 barObserver.observe($('picker'));
 
 const wanted = (new URLSearchParams(location.search).get('opt') || '').toUpperCase();
-setOpt(OPT_IDS.includes(wanted) ? wanted : 'O0');
+setOpt(OPT_IDS.includes(wanted) ? wanted : 'O5');
 
 window.sampler = { S, audio, flags };
