@@ -16,7 +16,7 @@ document.write(`<link rel="stylesheet" href="theme.css${CACHE_V}"><link rel="sty
 <div class="stage">
   <aside class="info">
     <h1>When a badge shows up in the thread</h1>
-    <p class="intro">Pick a reply to enter the next chapter, then tap the thread for each message. Switch option with the ⇄ tab on the right edge.</p>
+    <p class="intro">Pick a reply to enter the next chapter. Messages arrive on their own, paced as in the app; a tap on the thread skips ahead. Switch option with the ⇄ tab on the right edge.</p>
     <dl class="state" aria-live="polite">
       <div><dt>Chapter</dt><dd id="stChapter"></dd></div>
       <div><dt>Thread</dt><dd id="stThread"></dd></div>
@@ -24,7 +24,7 @@ document.write(`<link rel="stylesheet" href="theme.css${CACHE_V}"><link rel="sty
       <div><dt>Shown big</dt><dd id="stShown"></dd></div>
     </dl>
     <p class="note"><b>When it appears:</b> <span id="whenNote"></span></p>
-    <p class="note cases"><b>Ending vs mid-story:</b> every COPY/WRITE badge sits on one of its 8 endings. "Mid-story badge" shows the same timing on a chapter that carries on.</p>
+    <p class="note cases"><b>Ending vs mid-story:</b> the page opens on a chapter that carries on. "Ending chapter" switches to one of COPY/WRITE's 8 endings, where every one of its badges sits.</p>
   </aside>
 
   <div class="phone" id="phone">
@@ -52,13 +52,13 @@ document.write(`<link rel="stylesheet" href="theme.css${CACHE_V}"><link rel="sty
   <p class="switch">Switch option: the ⇄ tab on the right edge of the screen.</p>
   <div class="tools">
     <button class="pill-btn" id="restartBtn">Restart</button>
-    <button class="pill-btn" id="midBtn" aria-pressed="false">Mid-story badge</button>
+    <button class="pill-btn" id="midBtn" aria-pressed="false">Ending chapter</button>
   </div>
 </nav>
 
 <script type="module">await import(`./badge.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "chat-chapter-badge", "versions": [{"id": "b0", "label": "B0", "note": "A mock-up of today: the badge pops up as soon as you enter the chapter, over the first message, and the thread waits behind it.", "url": "?opt=B0"}, {"id": "b1", "label": "B1", "note": "The badge waits until the chapter's last message is in, then pops up. Replies or the end of the story come after OK.", "url": "?opt=B1"}, {"id": "b2", "label": "B2", "note": "The badge waits until the last message, then arrives as a glowing badge message in the thread. A tap opens it big; replies show at the same time.", "url": "?opt=B2"}], "defaultId": "b1"};</script>
+<script>window.SC_VERSIONS = {"slug": "chat-chapter-badge", "versions": [{"id": "b0", "label": "B0", "note": "A mock-up of today: the badge pops up as soon as you enter the chapter, over the first message, and the thread waits behind it.", "url": "?opt=B0"}, {"id": "b1", "label": "B1", "note": "The badge waits until the chapter's last message is in, then pops up. Replies or the end of the story come after OK.", "url": "?opt=B1"}, {"id": "b2", "label": "B2", "note": "Brett’s pick: the badge waits until the last message, then a glowing Chapter complete message carries it in the thread. A tap opens it big; replies show at the same time.", "url": "?opt=B2"}], "defaultId": "b2"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 </body>

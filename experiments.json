@@ -793,7 +793,7 @@
     "path": "chat-chapter/badge.html",
     "area": "reading",
     "title": "Chat chapter: when a badge shows up",
-    "what": "Three timings for a badge earned on entering a chat chapter, on an ending or mid-story: B0 today, it pops up over the first message; B1 it waits for the chapter's last message, then pops up; B2 it waits, then arrives as a glowing badge message in the thread.",
+    "what": "Three timings for a badge earned on entering a chat chapter, on an ending or mid-story: B0 today, it pops up over the first message; B1 it waits for the chapter's last message, then pops up; B2 (Brett’s pick) it waits, then a glowing Chapter complete message carries it in the thread. Messages pace themselves as in the app.",
     "author": "brett",
     "authorName": "Brett",
     "date": "2026-12",

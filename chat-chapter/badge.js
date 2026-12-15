@@ -3,7 +3,11 @@ const thread = $('thread');
 const headStatus = $('headStatus');
 const modal = $('badgeModal');
 
-const TYPING_MS = 800;
+const TYPING_MS = 600;
+const BEAT_DELAY_MS = 350;
+const WORDS_PER_MINUTE = 300;
+const MS_PER_MINUTE = 60000;
+const MAX_READING_MS = 4000;
 const ME_MS = 400;
 const SERVER_MS = 700;
 const AVATAR = 'img/quillbus.jpg';
@@ -21,9 +25,9 @@ const OPTIONS = {
     when: 'After the last message of the chapter, before the replies.',
   },
   B2: {
-    name: 'Hold, then badge message',
-    desc: 'The badge waits until the last message, then arrives in the thread as a glowing badge message. A tap opens it big. Replies show at the same time.',
-    when: 'After the last message, as a message of its own. Nothing blocks the reader.',
+    name: 'Hold, then Chapter complete',
+    desc: 'The badge waits until the last message, then a glowing Chapter complete message carries it in the thread. A tap opens it big. Replies show at the same time.',
+    when: 'After the last message, inside a Chapter complete message. Nothing blocks the reader.',
   },
 };
 const OPT_IDS = Object.keys(OPTIONS);
@@ -65,13 +69,12 @@ const SCENES = {
 
 const S = { chapter: 'previous chapter', thread: 'waiting for your reply', badge: 'not earned', shown: 0 };
 let opt = 'B1';
-let mid = false;
+let mid = true;
 let run = null;
 let gate = null;
 let modalClosed = null;
 let lastSide = null;
 let lastRow = null;
-let hinted = false;
 
 class Cancelled extends Error {}
 
@@ -97,7 +100,7 @@ function render() {
   $('stThread').textContent = S.thread;
   $('stBadge').textContent = S.badge;
   $('stShown').textContent = S.shown === 1 ? 'once' : `${S.shown} times`;
-  $('midBtn').setAttribute('aria-pressed', String(mid));
+  $('midBtn').setAttribute('aria-pressed', String(!mid));
 }
 
 function setState(patch) {
@@ -177,6 +180,18 @@ async function clear(r, label) {
   setState({ thread: before });
 }
 
+function readingMs(text) {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.min((words / WORDS_PER_MINUTE) * MS_PER_MINUTE, MAX_READING_MS);
+}
+
+function skippable(r, ms) {
+  return r.race(new Promise((res) => {
+    const t = setTimeout(() => { gate = null; res(); }, ms);
+    gate = () => { clearTimeout(t); gate = null; res(); };
+  }));
+}
+
 async function typing(r) {
   const b = document.createElement('div');
   b.className = 'glass bubble typing-bubble';
@@ -184,26 +199,17 @@ async function typing(r) {
   const row = addRow('them', b, { typing: true });
   headStatus.textContent = 'typing…';
   headStatus.classList.add('typing');
-  await r.sleep(TYPING_MS);
+  await skippable(r, TYPING_MS);
   await clear(r, 'typing paused');
   row.restore();
   headStatus.textContent = STATUS;
   headStatus.classList.remove('typing');
 }
 
-async function tapNext(r) {
-  let hint = null;
-  if (!hinted) {
-    hint = document.createElement('div');
-    hint.className = 'glass system hint';
-    hint.textContent = 'Tap the thread for the next message';
-    appendBlock(hint);
-    hinted = true;
-  }
-  setState({ thread: 'waiting for a tap' });
-  await r.race(new Promise((res) => { gate = res; }));
-  gate = null;
-  hint?.remove();
+async function readingPause(r, text) {
+  setState({ thread: 'reading pause (a tap skips it)' });
+  await skippable(r, Math.max(readingMs(text), BEAT_DELAY_MS));
+  await clear(r, 'reading pause');
   setState({ thread: 'playing' });
 }
 
@@ -220,6 +226,7 @@ function chips(r, labels) {
       b.addEventListener('click', () => { wrap.remove(); res(label); });
       wrap.append(b);
     });
+    thread.scrollTop = thread.scrollHeight;
   }));
 }
 
@@ -227,7 +234,7 @@ function badgeMessage() {
   const { badge } = scene();
   const el = document.createElement('button');
   el.className = 'glass badge-msg';
-  el.innerHTML = `<img src="${badge.art}" alt=""><span>Badge earned<b>${badge.name}</b></span>`;
+  el.innerHTML = `<img src="${badge.art}" alt=""><span>Chapter complete<b>${badge.name}</b><i>Badge earned</i></span>`;
   el.addEventListener('click', () => {
     el.classList.add('opened');
     showModal();
@@ -269,11 +276,11 @@ async function runScript(r) {
   }).catch(() => {});
 
   for (let i = 0; i < sc.beats.length; i++) {
-    if (i > 0) await tapNext(r);
+    if (i > 0) await readingPause(r, sc.beats[i - 1]);
     await typing(r);
     addRow('them', textBubble(sc.beats[i]));
   }
-  await clear(r, 'last message in');
+  await readingPause(r, sc.beats[sc.beats.length - 1]);
 
   if (opt === 'B1') {
     setState({ thread: 'held by the badge (chapter finished)' });
@@ -313,7 +320,6 @@ function restart() {
   thread.innerHTML = '';
   lastRow = null;
   lastSide = null;
-  hinted = false;
   headStatus.textContent = STATUS;
   headStatus.classList.remove('typing');
   Object.assign(S, { chapter: 'previous chapter', thread: 'waiting for your reply', badge: 'not earned', shown: 0 });
@@ -328,8 +334,8 @@ function setOpt(id) {
   opt = id;
   const url = new URL(location.href);
   url.searchParams.set('opt', id);
-  if (mid) url.searchParams.set('scene', 'mid');
-  else url.searchParams.delete('scene');
+  if (mid) url.searchParams.delete('scene');
+  else url.searchParams.set('scene', 'ending');
   history.replaceState(null, '', url);
   const o = OPTIONS[id];
   $('optDesc').textContent = `${id} ${o.name}: ${o.desc}`;
@@ -349,8 +355,8 @@ const barObserver = new ResizeObserver(() => {
 barObserver.observe($('picker'));
 
 const params = new URLSearchParams(location.search);
-mid = params.get('scene') === 'mid';
+mid = params.get('scene') !== 'ending';
 const wanted = (params.get('opt') || '').toUpperCase();
-setOpt(OPT_IDS.includes(wanted) ? wanted : 'B1');
+setOpt(OPT_IDS.includes(wanted) ? wanted : 'B2');
 
 window.sampler = { S };
