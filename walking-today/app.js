@@ -17,7 +17,7 @@ export const VERSIONS = [
   { n: 10, name: 'Victoria', note: 'Her sheet: mode squares, then how much time you have today. In-app start nav stays on Find a Route (same map).' },
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
-  { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. So far: the mode cards stay put when the pulsing Start Adventure button appears, and after a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
+  { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. The way cards are pictures that turn over to show their description (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = VERSIONS.length;
@@ -83,8 +83,14 @@ const S = {
   // Default Rectangle = today’s tall 2×2 tiles; Square is a true 1:1.
   shape: Q.get('shape') === 'sq' ? 'sq' : 'rect',
   gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : 'norm',
-  timeLook: ['a', 'b', 'c'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V >= 10 ? 'b' : 'a'),
-  face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : 'a',
+  timeLook: ['a', 'b', 'c', 'd'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V === 13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
+  face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : (ASKED_V === 13 ? 'c' : 'a'),
+  // V13 (Melissa, Dec 15): how a picture card turns over, what a second tap does, what the sheet opens on, how the steps show.
+  flip: ['a', 'b', 'c'].includes(Q.get('flip')) ? Q.get('flip') : 'a',
+  flipBack: Q.get('flipBack') === 'b' ? 'b' : 'a',
+  flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
+  pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V === 13 ? 'b' : 'a'),
+  treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
   monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
   // Face frame / wash / select — Rows mono variants, all switchable in debug.
@@ -157,6 +163,11 @@ function mk(s, lo, hi, kmh, exact) {
   const wm = (k) => k / kmh * 60;
   return { exact, km: [lo, hi], walkMin: (wm(lo) + wm(hi)) / 2, storyMin: s.storyMin, total: [r5(wm(lo) + s.storyMin), r5(wm(hi) + s.storyMin)], steps: [r100(lo * STEPS_KM), r100(hi * STEPS_KM)] };
 }
+// V13 treadmill page: the app's own limits (useWalkMapTreadmill on feature/SC-3737-treadmill-mode). Kept in tenths of a mph.
+const MPH10_MIN = 20, MPH10_MAX = 40, MPH10_DEFAULT = 30, KM_PER_MILE = 1.60934;
+let treadMph10 = MPH10_DEFAULT;
+const treadKmh = () => (S.v === 13 ? treadMph10 / 10 * KM_PER_MILE : TREAD_KMH);
+const treadSpeedTxt = () => (S.treadUnit === 'kmh' ? `${(treadMph10 / 10 * KM_PER_MILE).toFixed(1)} km/h` : `${(treadMph10 / 10).toFixed(1)} mph`);
 // The honest length of one sitting. Steps and treadmill are exact (we count them); a route is a range the engine aims for.
 export function lenOf(s, way, key = F.len, k) {
   if (s.sit || !way) return { exact: true, km: [0, 0], walkMin: 0, storyMin: s.storyMin, total: [r5(s.storyMin), r5(s.storyMin)], steps: [0, 0] };
@@ -165,7 +176,7 @@ export function lenOf(s, way, key = F.len, k) {
   if (way === 'route') return { ...mk(s, ...PACKS[key], KMH, false), missing: !s.packs.includes(key) };
   const f = k ?? KF[key];
   const km = s.legs * LEG_M * f / 1000;
-  return { ...mk(s, km, km, way === 'tread' ? TREAD_KMH : KMH, true), legM: Math.round(LEG_M * f / 10) * 10 };
+  return { ...mk(s, km, km, way === 'tread' ? treadKmh() : KMH, true), legM: Math.round(LEG_M * f / 10) * 10 };
 }
 const span = (a, b, f = (x) => x) => (a === b ? f(a) : `${f(a)}–${f(b)}`);
 export const totalTxt = (L) => (L.total[0] === L.total[1] ? `About ${fmtMins(L.total[0])}` : L.total[1] < 60 ? `About ${L.total[0]}–${L.total[1]} min` : `About ${fmtMins(L.total[0])} to ${fmtMins(L.total[1])}`);
@@ -359,7 +370,7 @@ const bodies = {
   },
   11(s) { return bodies[10](s); },
   12(s) { return bodies[10](s); },
-  13(s) { return bodies[10](s); },
+  13(s) { return F.step === 't' ? m13Tread(s) : bodies[10](s); },
   14(s) { return bodies[10](s); },
   15(s) { return bodies[10](s); },
 };
@@ -367,10 +378,28 @@ function vickyLayout() {
   return S.cards === 'd' ? 'left' : 'squares';
 }
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
+// V13: the steps of the sheet in order. Treadmill adds its speed page between the way and the time.
+function m13Steps(s) {
+  const steps = [1];
+  if (F.picked && F.way === 'tread') steps.push('t');
+  if (S.lengthStep === 'on' && (!F.picked || lensFor(s, F.way).length)) steps.push(2);
+  return steps;
+}
+function m13Pips(s) {
+  const steps = m13Steps(s);
+  if (steps.length < 2) return '';
+  const at = Math.max(0, steps.indexOf(F.step));
+  return `<span class="m13-pips is-${S.pips}" role="group" aria-label="Step ${at + 1} of ${steps.length}">${steps.map((st, i) => `<button type="button" class="${i === at ? 'is-now' : i < at ? 'is-done' : ''}" data-act="vstep" data-v="${st}" aria-label="Step ${i + 1} of ${steps.length}" ${i > at && !(F.picked && F.way) ? 'disabled' : ''}></button>`).join('')}</span>`;
+}
 function vickyHead(s) {
+  if (S.v === 13 && S.pips !== 'a') {
+    const title13 = F.step === 't' ? W.tread.title : F.step === 2 ? 'How much time do you have today?' : W.kicker;
+    const note13 = F.step === 't' ? W.tread.body : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
+    return `<div class="grab"></div>${S.pips === 'b' ? m13Pips(s) : ''}<div class="vicky-top"><h3 class="ask">${esc(proof(title13))}</h3></div>${note13 ? `<p class="vicky-time-note">${esc(proof(note13))}</p>` : ''}`;
+  }
   const two = S.lengthStep === 'on';
   const n = F.step === 2 ? 2 : 1;
-  const title = n === 2 ? 'How much time do you have today?' : W.kicker;
+  const title = F.step === 't' ? W.tread.title : n === 2 ? 'How much time do you have today?' : W.kicker;
   const total = 2;
   const dots = two ? `<span class="vicky-count${n >= 2 ? ' is-second' : ''}" role="group" aria-label="${n} of ${total}"><i class="vicky-step-line" aria-hidden="true"><i class="vicky-step-fill"></i></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of ${total}"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of ${total}" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : '';
   // Time note sits under the title (not down in the body gap).
@@ -433,7 +462,8 @@ function vickyHeadOut(s) {
 function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
   const m = nameOf(w.on ? id : w.id);
-  const info = `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
+  // V13: no info button on the Title and Flip faces. The description shows on the card when you tap it.
+  const info = S.v === 13 && S.face !== 'a' ? '' : `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
   const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
   // Art debug: mono picture, icons only, or both (mono + left mode icon).
   const wantMono = isVicky() && (S.cardArt === 'mono' || S.cardArt === 'both') && !!MONO_ART[id];
@@ -459,6 +489,11 @@ function vickySquare(s, w, label, nameOf) {
   const titleBit = S.cardArt === 'both' && mono
     ? `${iconMark}<span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span>`
     : `<span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span>`;
+  if (S.v === 13 && mono && S.face === 'c' && !rowLayout) {
+    // V13: the whole card turns over. Front is the picture and the name; back is the name and its description.
+    const turn = F.flipIn === id ? ' is-turning-in' : F.flipOut === id ? ' is-turning-out' : '';
+    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></span></button></div>`;
+  }
   let face;
   if (mono && S.face === 'c' && !rowLayout) {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front">${S.cardArt === 'both' ? iconMark : ''}<span class="vicky-copy"><b>${esc(label(w.id))}</b></span></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
@@ -506,7 +541,8 @@ function vickyModes(s) {
   ].filter(Boolean).join(' ');
   const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
-  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}"${gridStyle} role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div><div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
+  const under = S.v === 13 && S.pips === 'c' ? m13Pips(s) : '';
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}"${gridStyle} role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div>${under}<div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
 }
 function vickyLength(s) {
   const way = F.way;
@@ -517,13 +553,29 @@ function vickyLength(s) {
     const L = Ls[i];
     return L.missing ? W.packMissing : same ? W.mix.stepsShort(n0(L.steps[0])) : rangeOf(L);
   };
-  const times = S.timeLook === 'b'
+  const rows13 = `<div class="m13-times" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button type="button" class="m13-time${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><span class="m13-time-copy"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div>`;
+  const times = S.timeLook === 'd' && S.v === 13 ? rows13 : S.timeLook === 'b' || S.timeLook === 'd'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
     : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`;
   const startCta = F.way && F.way !== 'route';
-  return `${vickyHead(s)}<div class="vicky-body">${times}</div><button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="go">${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body">${times}</div>${S.v === 13 && S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="go">${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+}
+// V13 placeholders for the three lengths: a trail that gets longer. Drawn here as icons until Victoria makes the real pictures.
+const trailArt = (d, fx, fy) => `<svg viewBox="0 0 64 64"><path class="trail" d="${d}"/><circle class="from" cx="${d.match(/M(\d+) (\d+)/)[1]}" cy="${d.match(/M(\d+) (\d+)/)[2]}" r="3.2"/><path class="pole" d="M${fx} ${fy}v-13"/><path class="flag" d="M${fx} ${fy - 13}l10 3.5-10 3.5z"/></svg>`;
+const TRAIL_ART = {
+  short: trailArt('M16 48 Q32 48 40 36', 40, 36),
+  written: trailArt('M12 50 Q30 54 30 40 T46 30', 46, 30),
+  long: trailArt('M10 52 C28 58 34 46 24 40 S26 26 40 30 S50 24 52 22', 52, 22),
+};
+const TRI = (up) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${up ? 'M5 24L16 7l11 17z' : 'M5 8l11 17L27 8z'}"/></svg>`;
+// V13: the treadmill page. Its one option is the app's: belt speed, with the time it gives.
+function m13Tread(s) {
+  const L = lenOf(s, 'tread');
+  const [num, unit] = treadSpeedTxt().split(' ');
+  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${TRI(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${TRI(true)}</button></div><p class="m13-estimate">${esc(proof(W.tread.estimate(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
+  if (S.v === 13 && F.way === 'tread' && F.step === 1) { F.step = 't'; return; }
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
   if (S.ways === 'c' && chosen === 'door' && hunt?.on && !again) { F.step = 1; return; }
   const lens = lensFor(s, F.way);
@@ -780,6 +832,11 @@ function fits(s, way) {
 }
 
 // ------------------------------------------------------------------ the phone
+// V13, On open › B: the sheet opens with the recommended way already turned over and chosen.
+function m13Open() {
+  const best = S.v === 13 && S.flipOpen === 'b' && S.face === 'c' ? bestWay(story()) : null;
+  if (best) { F.way = best; F.picked = true; }
+}
 function reset(keepSheet) {
   const s = story();
   const way = defaultWay(s);
@@ -846,7 +903,7 @@ function page(s) {
 }
 function sheet(s) {
   const body = s.sit ? `${head(s, false)}${sitBody(s)}` : !F.way ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
-  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
+  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${S.v === 13 && (F.step === 2 || F.step === 't') ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
 }
 function done(s) {
   const L = S.v === 1 && (F.way === 'door' || F.way === 'tread') ? lenOf(s, F.way, null, F.k) : lenOf(s, F.way);
@@ -884,6 +941,7 @@ function render() {
   // the cards open on the chosen way; after that the swipe position is the player's
   if (dk) dk.scrollLeft = hadDeck || !on ? deck : on.offsetLeft - dk.offsetLeft - (dk.clientWidth - on.offsetWidth) / 2;
   F.animate = false;
+  F.flipIn = null; F.flipOut = null;
   rail();
   publishLook();
   if (F.loading && S.into === 'portal') mountAdventurePortal();
@@ -897,6 +955,11 @@ function step(dir) {
 const acts = {
   way(v) {
     const again = F.picked && F.way === v;
+    if (S.v === 13 && S.face === 'c') {
+      // V13 flip: the card you tap turns over and the one that was turned goes back.
+      if (again && S.flipBack === 'b') { F.picked = false; F.flipOut = v; return; }
+      if (!again) { F.flipOut = F.picked ? F.way : null; F.flipIn = v; }
+    }
     F.way = v; F.picked = true;
     const ok = lensFor(story(), v);
     if (ok.length && !ok.includes(F.len)) F.len = ok.includes('written') ? 'written' : ok[0];
@@ -941,7 +1004,14 @@ const acts = {
   routeCard() { F.storyNext = 'place'; },
   placeRoute() { F.storyNext = 'pin'; },
   len(v) { F.len = v; },
-  vstep(v) { const n = Number(v); if (n === 2 && !F.picked) return; F.step = n === 2 ? 2 : 1; F.sheet = true; },
+  vstep(v) {
+    const to = v === 't' ? 't' : Number(v) === 2 ? 2 : 1;
+    if (to !== 1 && !F.picked) return;
+    if (to === 't' && !(S.v === 13 && F.way === 'tread')) return;
+    F.step = to; F.sheet = true;
+  },
+  mph(v) { treadMph10 = Math.min(MPH10_MAX, Math.max(MPH10_MIN, treadMph10 + (v === 'up' ? 1 : -1))); },
+  treadNext() { if (S.lengthStep === 'on' && lensFor(story(), 'tread').length) F.step = 2; else acts.go(); },
   headGo() { F.headOutDone = true; F.headOut = false; F.startPoint = false; F.forceStart = false; vickyStarted(); },
   navStart() { F.navPhase = 'going'; },
   navStop() { F.navPhase = 'guide'; },
@@ -966,7 +1036,7 @@ const acts = {
     F.done = false;
     F.storyNext = '';
     F.info = null;
-    if (v === 'modes') { F.intoHold = false; F.chapter = false; F.loading = false; F.portalPending = false; F.sheet = true; F.step = 1; F.headOut = false; destroyPortal(); return; }
+    if (v === 'modes') { F.intoHold = false; F.chapter = false; F.loading = false; F.portalPending = false; F.sheet = true; F.step = 1; F.headOut = false; destroyPortal(); m13Open(); return; }
     if (v === 'time') { F.intoHold = false; F.chapter = false; F.loading = false; F.portalPending = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; destroyPortal(); return; }
     if (v === 'start') { F.intoHold = false; F.loading = false; F.portalPending = false; destroyPortal(); openStartPoint(); return; }
     if (v === 'chapter') { F.intoHold = false; F.sheet = false; F.loading = false; F.portalPending = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; destroyPortal(); return; }
@@ -986,7 +1056,7 @@ const acts = {
   foldOff() { F.foldOff = !F.foldOff; },
   remember() { F.remember = !F.remember; },
   tip(v) { const s = story(), w = waysOf(s).find((x) => x.id === v); F.tip = { title: `${(S.v === 9 || isVicky() ? mixWay(s, v) : W.ways[v]).name}: ${['rural', 'far'].includes(w.why) ? W.offTitleRural.toLowerCase() : W.offTitle.toLowerCase()}`, text: W.off[w.why].more(s) }; },
-  sheet() { F.chapter = false; F.sheet = true; F.animate = true; F.taps = 1; if (isVicky()) { F.step = 1; F.picked = false; } },
+  sheet() { F.chapter = false; F.sheet = true; F.animate = true; F.taps = 1; if (isVicky()) { F.step = 1; F.picked = false; m13Open(); } },
   change() { F.sheet = true; F.animate = true; },
   close() { F.sheet = false; if (S.v !== 8) F.taps = 0; },
   go() {
@@ -1170,7 +1240,8 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k)) {
+    if (k === 'flipOpen') { F.picked = false; m13Open(); }
     if (k === 'portalFx') {
       S.portalFx = v;
       const u = new URL(location.href);

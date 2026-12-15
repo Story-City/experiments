@@ -51,6 +51,42 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         </div>
       </div>
       <div class="gh-set" data-v13 hidden>
+        <p class="gh-group">Card flip (V13)</p>
+        <p class="gh-sub">Cards › Face › Flip. What turning a card over looks like.</p>
+        <div class="gh-pick is-1" role="group" aria-label="Flip look">
+          <button type="button" data-set="flip" data-v="a">A · Turn over</button>
+          <button type="button" data-set="flip" data-v="b">B · Turn over, art behind</button>
+          <button type="button" data-set="flip" data-v="c">C · Rise, no turn</button>
+        </div>
+        <p class="gh-sub">Tap the turned card again</p>
+        <div class="gh-pick is-1" role="group" aria-label="Tap again">
+          <button type="button" data-set="flipBack" data-v="a">A · Stays turned</button>
+          <button type="button" data-set="flipBack" data-v="b">B · Turns back</button>
+        </div>
+        <p class="gh-sub">When the sheet opens</p>
+        <div class="gh-pick is-1" role="group" aria-label="On open">
+          <button type="button" data-set="flipOpen" data-v="a">A · All pictures</button>
+          <button type="button" data-set="flipOpen" data-v="b">B · Best one turned</button>
+        </div>
+      </div>
+      <div class="gh-set" data-v13 hidden>
+        <p class="gh-group">Steps (V13)</p>
+        <p class="gh-sub">How the sheet shows which step you are on.</p>
+        <div class="gh-pick is-1" role="group" aria-label="Steps">
+          <button type="button" data-set="pips" data-v="a">A · Line and dots (V12)</button>
+          <button type="button" data-set="pips" data-v="b">B · Pips, top right</button>
+          <button type="button" data-set="pips" data-v="c">C · Pips, under the cards</button>
+        </div>
+      </div>
+      <div class="gh-set" data-v13 hidden>
+        <p class="gh-group">Treadmill speed (V13)</p>
+        <p class="gh-sub">Pick Treadmill, then Next. The app shows km/h or mph from the phone’s own setting.</p>
+        <div class="gh-pick" role="group" aria-label="Treadmill unit">
+          <button type="button" data-set="treadUnit" data-v="kmh">km/h</button>
+          <button type="button" data-set="treadUnit" data-v="mph">mph</button>
+        </div>
+      </div>
+      <div class="gh-set" data-v13 hidden>
         <p class="gh-group">Go to the start (V13)</p>
         <p class="gh-sub">What the map shows once a route is chosen and you still have to get to its start. Start navigation must be In the app.</p>
         <div class="gh-pick is-3" role="group" aria-label="Go to the start">
@@ -193,6 +229,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="timeLook" data-v="b">Rows</button>
           <button type="button" data-set="timeLook" data-v="a">Name, then time</button>
           <button type="button" data-set="timeLook" data-v="c">Time, then name</button>
+          <button type="button" data-set="timeLook" data-v="d">Rows with art (V13)</button>
         </div>
       </div>
       <div class="gh-set">
@@ -371,7 +408,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   {"id": "v10", "label": "V10", "note": "Victoria: mode squares, then how much time you have today. Left alignment and square size are in the debug.", "url": "?v=10"},
   {"id": "v11", "label": "V11", "note": "Same map: after a route is chosen, navigation stays on Find a Route and only the button changes to Cancel.", "url": "?v=11"},
   {"id": "v12", "label": "V12", "note": "Closer nav: the same map flow as V11, zoomed in much closer on the way to the start.", "url": "?v=12"},
-  {"id": "v13", "label": "V13", "note": "Melissa, Dec 14: V12 plus her changes after Brett’s review. The mode cards stay put when the pulsing Start Adventure button appears, and the map asks you to go to the start and say when you’re there.", "url": "?v=13"}
+  {"id": "v13", "label": "V13", "note": "Melissa, Dec 14: V12 plus her changes. Picture cards that turn over, pips for the steps, a three-row time page, a treadmill speed page, and the map asks you to go to the start.", "url": "?v=13"}
 ], "defaultId": "v9"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->

@@ -95,6 +95,13 @@ export const W = {
   go: (s) => (s.episodes ? 'Start Episode 1' : 'Start Chapter 1'),
   goRoute: 'Find My Route',
   lock: 'Switch modes anytime. Your steps always count.',
+  // V13 treadmill page. The words are the app's own (reader.walk.treadmill on feature/SC-3737-treadmill-mode).
+  tread: {
+    title: 'Set treadmill speed',
+    body: 'Match the belt you’re walking. We’ll time this chapter from your pace.',
+    estimate: (mins, speed) => `~${mins} min at ${speed}`,
+    iconLabel: 'Treadmill speed', up: 'Increase speed', down: 'Decrease speed',
+  },
   otherWays: (n) => `Other ways (${n})`,
   fewer: 'Fewer options',
   timeFirst: 'How long have you got?',

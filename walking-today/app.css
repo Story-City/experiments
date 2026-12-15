@@ -1430,3 +1430,129 @@ body.is-vicky .gh-workspace {
 
 /* V13: the sheet's main button keeps one height in every state, so the cards above it don't move when it turns into the pulsing Start Adventure. */
 .phone.v13 .sheet.vicky #go { min-height: 54px; }
+
+/* ============================================================
+   V13 (Melissa, Dec 15). Everything below applies to V13 only.
+   ============================================================ */
+/* Type: four sizes on the sheet. Title 26, names and numbers 18, reading text 15, small print 13. */
+.phone.v13 .sheet.vicky h3.ask { font-size: 26px; line-height: 1.08; text-wrap: balance; }
+.phone.v13 .sheet.vicky .vicky-time-note { font-size: 15px; font-weight: 600; line-height: 1.3; text-wrap: balance; margin-bottom: 14px; }
+.phone.v13 .sheet.vicky .lockline { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.phone.v13 .sheet.vicky #go { font-size: 18px; font-weight: 800; }
+
+/* Start Adventure pulses in place: it used to grow 8% wide and touch the sheet's edges. */
+.phone.v13 .start-adventure.is-pulse { animation-name: startPulse13; }
+@keyframes startPulse13 {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent, #00c2ff) 45%, transparent), 0 0 22px color-mix(in srgb, var(--accent, #00c2ff) 65%, transparent), 0 10px 28px rgba(8, 3, 22, 0.35); }
+  50% { transform: scale(1.02); box-shadow: 0 0 0 7px transparent, 0 0 34px color-mix(in srgb, var(--accent, #00c2ff) 90%, transparent), 0 12px 32px rgba(8, 3, 22, 0.4); }
+}
+
+/* Steps as pips. B sits at the sheet's top right corner; C sits centred under the content. */
+.m13-pips { display: flex; align-items: center; gap: 6px; }
+.m13-pips.is-b { position: absolute; top: 16px; right: 20px; z-index: 3; }
+.m13-pips.is-c { justify-content: center; margin-top: 12px; flex: none; }
+.m13-pips button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.28); position: relative; }
+.m13-pips button::after { content: ''; position: absolute; inset: -9px -3px; }
+.m13-pips button.is-done { background: rgba(255, 255, 255, 0.6); }
+.m13-pips button.is-now { width: 18px; border-radius: 99px; background: var(--accent, #009eff); box-shadow: 0 0 8px color-mix(in srgb, var(--accent, #009eff) 60%, transparent); }
+.m13-pips button:disabled { opacity: 0.6; }
+
+/* Picture cards that turn over. The card has no frame of its own: each side carries it, so the frame turns too. */
+.phone.v13 .sheet.vicky .vicky-grid .vicky-sq.is-mono.m13,
+.phone.v13 .sheet.vicky .vicky-grid .vicky-sq.is-mono.m13.is-on,
+.phone.v13 .sheet.vicky .vicky-grid .vicky-sq.is-mono.m13.is-best {
+  overflow: visible; background: none; border: 0; box-shadow: none; perspective: 900px;
+}
+.phone.v13 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-pick { position: relative; display: block; width: 100%; height: 100%; min-height: 0; padding: 0; border-radius: 14px; }
+.m13-turn { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.m13-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  padding: 14px; border-radius: 14px; overflow: hidden; text-align: left;
+  border: 1px solid color-mix(in srgb, var(--cat-fill, #3ddc84) 38%, rgba(255, 255, 255, 0.14));
+  background: #170c35;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.phone.v13 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face b { position: relative; z-index: 2; font: 800 18px/1.15 var(--f-body); color: #fff; }
+.phone.v13 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face small { position: relative; z-index: 2; margin-top: 6px; font: 600 15px/1.25 var(--f-body); color: rgba(255, 255, 255, 0.9); text-wrap: balance; }
+.m13-back {
+  transform: rotateY(180deg); justify-content: center;
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 60%, rgba(255, 255, 255, 0.2));
+  background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 34%, #170c35), color-mix(in srgb, var(--cat-fill, #3ddc84) 12%, #170c35));
+}
+.vicky-sq.m13.is-on .m13-turn { transform: rotateY(180deg); }
+.vicky-sq.m13.is-turning-in .m13-turn { animation: m13In 560ms cubic-bezier(0.3, 0.85, 0.3, 1.12) both; }
+.vicky-sq.m13.is-turning-out .m13-turn { animation: m13Out 420ms ease both; }
+@keyframes m13In { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+@keyframes m13Out { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
+/* Recommended keeps its ring and tag on both sides. Chosen is the turned card, never a ring. */
+.vicky-sq.m13.is-best .m13-face {
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 80%, #fff);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--cat-fill, #3ddc84) 42%, transparent);
+}
+.vicky-sq.m13 .m13-back .vicky-rec-tag { top: 8px; left: 8px; }
+/* B: the picture stays, ghosted, behind the words. */
+.vicky-sq.m13.is-flip-b .m13-back { background: #170c35; }
+.phone.v13 .sheet.vicky .vicky-grid .vicky-sq.m13.is-flip-b .m13-back .vicky-mono-img { opacity: 0.26; filter: saturate(0.7); }
+.vicky-sq.m13.is-flip-b .m13-back::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 30%, transparent), rgba(23, 12, 53, 0.72)); }
+/* C: no turn. The picture dims and the words rise over it. */
+.vicky-sq.m13.is-flip-c .m13-turn { transform: none; animation: none; }
+.vicky-sq.m13.is-flip-c .m13-back { transform: none; opacity: 0; backface-visibility: visible; -webkit-backface-visibility: visible; background: linear-gradient(180deg, rgba(23, 12, 53, 0.78), color-mix(in srgb, var(--cat-fill, #3ddc84) 26%, #170c35)); }
+.vicky-sq.m13.is-flip-c .m13-back { justify-content: flex-end; }
+.vicky-sq.m13.is-flip-c.is-on .m13-back { opacity: 1; }
+.vicky-sq.m13.is-flip-c.is-on .m13-front b { opacity: 0; }
+.vicky-sq.m13.is-flip-c.is-turning-in .m13-back { animation: m13Rise 340ms ease-out both; }
+.vicky-sq.m13.is-flip-c.is-turning-out .m13-back { animation: m13Sink 260ms ease-in both; }
+@keyframes m13Rise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes m13Sink { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 10px; } }
+/* Title face in V13: same type as the flip, and no ring for chosen (the description appearing says it). Only Recommended has a ring. */
+.phone.v13 .sheet.vicky .vicky-grid .vicky-sq.is-mono.is-on:not(.is-best):not(.m13) {
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 42%, rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat-fill, #3ddc84) 18%, transparent);
+}
+.phone.v13 .sheet.vicky .vicky-grid.is-squares .vicky-sq.is-mono.is-on:not(.m13) .vicky-mono-img { opacity: 0.38; }
+.phone.v13 .sheet.vicky .vicky-grid.is-squares .vicky-sq.is-mono .vicky-copy b { font-size: 18px; }
+.phone.v13 .sheet.vicky .vicky-grid.is-squares .vicky-sq.is-mono .vicky-copy small { font-size: 15px; line-height: 1.25; }
+
+/* Time and treadmill pages: the sheet is only as tall as what is on it. */
+.phone.v13 .sheet.vicky.is-m13-short { height: auto; min-height: 0; max-height: 78%; }
+.phone.v13 .sheet.vicky.is-m13-short .vicky-body { flex: none; overflow: visible; }
+.phone.v13 .sheet.vicky.is-m13-short #go { margin-top: 16px; }
+
+/* How much time: three rows, each with a small picture. */
+.m13-times { display: flex; flex-direction: column; gap: 10px; }
+.m13-time {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 8px 16px 8px 8px;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); background: #170c35; color: #fff; text-align: left;
+}
+.m13-time-art { flex: none; width: 60px; height: 60px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 26%, #170c35), color-mix(in srgb, var(--cat-fill, #3ddc84) 8%, #170c35)); }
+.m13-time-art svg { width: 56px; height: 56px; display: block; fill: none; stroke: var(--cat-fill, #3ddc84); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.m13-time-art .trail { stroke-dasharray: 1 7; opacity: 0.95; }
+.m13-time-art .from { fill: #fff; stroke: none; }
+.m13-time-art .pole { stroke: #fff; stroke-width: 2.4; }
+.m13-time-art .flag { fill: var(--cat-fill, #3ddc84); stroke: none; }
+.m13-time-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.m13-time-copy b { font: 800 18px/1.15 var(--f-body); }
+.m13-time-copy span { font: 600 15px/1.2 var(--f-body); color: rgba(255, 255, 255, 0.72); }
+.m13-time-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.34); position: relative; }
+.m13-time.is-on { border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 80%, #fff); background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 20%, #170c35), #170c35); box-shadow: 0 0 14px color-mix(in srgb, var(--cat-fill, #3ddc84) 30%, transparent); }
+.m13-time.is-on .m13-time-mark { border-color: var(--cat-fill, #3ddc84); }
+.m13-time.is-on .m13-time-mark::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--cat-fill, #3ddc84); }
+.m13-time:disabled { opacity: 0.45; border-style: dashed; }
+.m13-time:active { transform: scale(0.985); }
+
+/* Treadmill: the app's one option, belt speed, and the time it gives. */
+.m13-tread { align-items: stretch; }
+.m13-speed {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 112px; padding: 16px 18px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--cat-fill, #00c9b1) 40%, rgba(255, 255, 255, 0.14)); background: #170c35;
+}
+.m13-speed-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; opacity: 0.2; pointer-events: none; }
+.m13-speed button { position: relative; flex: none; width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--cat-fill, #00c9b1) 55%, rgba(255, 255, 255, 0.2)); background: rgba(23, 12, 53, 0.82); display: grid; place-items: center; }
+.m13-speed button svg { width: 26px; height: 26px; fill: none; stroke: var(--cat-fill, #00c9b1); stroke-width: 3; stroke-linejoin: round; }
+.m13-speed button:disabled { opacity: 0.35; }
+.m13-speed button:active { transform: scale(0.94); }
+.m13-speed output { position: relative; display: flex; align-items: baseline; gap: 6px; color: #fff; }
+.m13-speed output b { font: 800 44px/1 var(--f-head, var(--f-body)); font-variant-numeric: tabular-nums; }
+.m13-speed output span { font: 700 18px/1 var(--f-body); color: rgba(255, 255, 255, 0.78); }
+.m13-estimate { margin: 12px 0 0; text-align: center; font: 600 15px/1.3 var(--f-body); color: rgba(255, 255, 255, 0.82); }
