@@ -1,4 +1,4 @@
-// Every word on the phone for "How are you walking today?". Edit here; app.js holds no copy.
+// Every word on the phone for Starting a Story. Edit here; app.js holds no copy.
 export const W = {
   kicker: 'How are you walking today?',
   hook: {

@@ -1,4 +1,4 @@
-// "How are you walking today?" — nine versions of the start sheet, on real stories.
+// Starting a Story (was "How are you walking today?") — versions of the start sheet, on real stories.
 // State rides in the address (?v= &story= &place= &off= &who= &names= &ways= &steps= &spots= &near=) so a link reopens the same view.
 const CV = window.CACHE_V || '';
 const { W } = await import(`./words.js${CV}`);
@@ -76,7 +76,7 @@ const S = {
   // Victoria: Portal wipe is the default after Start Adventure; Loading stays on the either/or toggle.
   into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
   // Portal crossfade variants — Soft matches UnlockModeWelcome dissolve + wipe timings.
-  portalFx: ['soft', 'long', 'early'].includes(Q.get('portalFx')) ? Q.get('portalFx') : 'soft',
+  portalFx: ['soft', 'long', 'early', 'after'].includes(Q.get('portalFx')) ? Q.get('portalFx') : 'soft',
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (SAME_MAP_VS.has(ASKED_V) ? 'a' : (ASKED_V >= 11 ? 'd' : 'a')),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
@@ -591,6 +591,8 @@ const PORTAL_FX = {
   soft: { veil: 0.4, dissolveMs: 2000, fadeStartMs: 1560, fadeOutMs: 520, peekMs: 0, speed: 0.62 },
   long: { veil: 0.28, dissolveMs: 2600, fadeStartMs: 1800, fadeOutMs: 720, peekMs: 0, speed: 0.55 },
   early: { veil: 0.52, dissolveMs: 1800, fadeStartMs: 1400, fadeOutMs: 560, peekMs: 240, speed: 0.62 },
+  // Melissa, Dec 14: none of the story shows until the portal has cleared. The old screen goes dark under the portal first.
+  after: { veil: 1, dissolveMs: 700, fadeStartMs: 1560, fadeOutMs: 520, peekMs: 0, speed: 0.62, after: true },
 };
 function portalFx() {
   return PORTAL_FX[S.portalFx] || PORTAL_FX.soft;
@@ -662,7 +664,7 @@ function startIntoLoading() {
   F.portalPending = true;
   F.loading = true;
   const fx = portalFx();
-  const hold = S.into === 'portal' ? Math.max(PORTAL_HOLD_MS, fx.fadeStartMs + fx.fadeOutMs + 400) : LOAD_HOLD_MS;
+  const hold = S.into === 'portal' ? Math.max(PORTAL_HOLD_MS, fx.fadeStartMs + fx.fadeOutMs + (fx.after ? fx.dissolveMs : 0) + 400) : LOAD_HOLD_MS;
   loadTimer = setTimeout(() => {
     if (F.intoHold) return;
     if (S.into === 'portal') finishPortalToChapter();
@@ -697,7 +699,7 @@ function mountAdventurePortal() {
     chapter.style.setProperty('--portal-dissolve-ms', `${fx.dissolveMs}ms`);
   }
   // App: destination soft-dissolves in behind the wipe for ~2s from the start.
-  portalPeekTimer = window.setTimeout(() => chapter?.classList.add('is-in'), fx.peekMs);
+  if (!fx.after) portalPeekTimer = window.setTimeout(() => chapter?.classList.add('is-in'), fx.peekMs);
   portalAnim = window.lottie.loadAnimation({
     container: lottieHost,
     renderer: 'svg',
@@ -713,7 +715,19 @@ function mountAdventurePortal() {
       svg.style.overflow = 'visible';
     }
   });
+  let wiped = false;
   const fadeWipe = () => {
+    if (fx.after) {
+      if (wiped) return;
+      wiped = true;
+      host.classList.add('is-fading');
+      portalPeekTimer = window.setTimeout(() => {
+        chapter?.classList.add('is-in');
+        if (F.intoHold) return;
+        portalRevealTimer = window.setTimeout(() => { if (!F.intoHold) finishPortalToChapter(); }, fx.dissolveMs);
+      }, fx.fadeOutMs);
+      return;
+    }
     host.classList.add('is-fading');
     $('portalStack')?.classList.add('is-clearing');
     if (F.intoHold) return;

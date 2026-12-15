@@ -275,7 +275,8 @@ const MY_UID = 'me';
 const myUid = () => (db ? db.uid : MY_UID);
 const readLocal = () => { try { return JSON.parse(lsGet(LOCAL_KEY) || '[]'); } catch (e) { return []; } };
 const writeLocal = () => lsSet(LOCAL_KEY, JSON.stringify(docs));
-const isLocalId = (id) => String(id || '').startsWith('l');
+// A row not yet sent to the hub is `l` + the time it was made. Hub ids are random letters and can also start with "l", so the digits matter: without them a saved row looks unsent and is sent again by every browser.
+const isLocalId = (id) => /^l\d{10,}$/.test(String(id || ''));
 const readLast = () => { try { return JSON.parse(lsGet(LAST_KEY) || 'null'); } catch (e) { return null; } };
 const saveLast = () => lsSet(LAST_KEY, JSON.stringify(snapshot()));
 
@@ -283,16 +284,29 @@ function parsed() {
   return docs.map((d) => { try { return { ...JSON.parse(d.text), id: d.id, uid: d.uid }; } catch (e) { return null; } }).filter(Boolean);
 }
 const presets = () => parsed().filter((p) => p.kind === 'preset' && !p.deleted).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-// One star per person per option: if the same star was saved more than once, the newest copy speaks for all of them.
+// One star per person per option, and copies of one star count once.
+// A copy is the same option starred at the same instant under another sign-in (the Dec 14 re-send bug made hundreds).
+// If anyone holding a copy has changed that star since, the copies are out of date and are dropped.
 const stars = () => {
-  const latest = new Map();
-  for (const p of parsed()) {
-    if (p.kind !== 'star') continue;
-    const k = `${isMine(p) ? 'me' : p.uid}|${p.key}`;
-    const had = latest.get(k);
-    if (!had || (p.ts || 0) > (had.ts || 0) || ((p.ts || 0) === (had.ts || 0) && isLocalId(had.id) && !isLocalId(p.id))) latest.set(k, p);
+  const who = (p) => (isMine(p) ? 'me' : p.uid);
+  const rows = parsed().filter((p) => p.kind === 'star');
+  const newest = new Map();
+  for (const p of rows) {
+    const k = `${who(p)}|${p.key}`;
+    if ((p.ts || 0) >= (newest.get(k) ?? -1)) newest.set(k, p.ts || 0);
   }
-  return [...latest.values()];
+  const groups = new Map();
+  for (const p of rows) {
+    const k = `${p.key}|${p.ts || 0}`;
+    groups.set(k, [...(groups.get(k) || []), p]);
+  }
+  const out = [];
+  for (const g of groups.values()) {
+    if (g.some((p) => newest.get(`${who(p)}|${p.key}`) > (p.ts || 0))) continue;
+    const rank = (p) => (isMine(p) ? 2 : 0) + (isLocalId(p.id) ? 0 : 1);
+    out.push(g.reduce((best, p) => (rank(p) > rank(best) ? p : best)));
+  }
+  return out;
 };
 
 async function addDoc(obj, name) {
@@ -404,7 +418,8 @@ async function restoreSettings() {
 let pushing = false;
 // Live hub used to wipe local stars on connect. Merge remote with local, then push pending rows up.
 async function adoptRemoteDocs(list) {
-  const pending = readLocal().filter((d) => isLocalId(d.id));
+  const remoteIds = new Set(list.map((d) => d.id));
+  const pending = readLocal().filter((d) => isLocalId(d.id) && !remoteIds.has(d.id));
   const byId = new Map();
   for (const d of [...readLocal(), ...docs, ...list]) byId.set(d.id, d);
   for (const d of list) byId.set(d.id, d);

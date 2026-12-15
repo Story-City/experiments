@@ -68,6 +68,7 @@ const OPTS = {
   'portalFx=soft': 'The last screen stays under a soft indigo veil. Closest to the app’s timing.',
   'portalFx=long': 'A slower, lighter fade.',
   'portalFx=early': 'Shows the chapter a moment sooner.',
+  'portalFx=after': 'None of the story shows until the portal has cleared. The old screen fades to dark first.',
   'startNav=in': 'Stays in the app, on the Find a Route map.',
   'goStart=a': 'Your dot walks to the start by itself, then Start Adventure appears.',
   'goStart=b': 'A line at the top asks you to go to the start, with an I’m at the Start button under it.',

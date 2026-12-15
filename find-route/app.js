@@ -344,7 +344,7 @@ function setEdition(next) {
   const url = new URL(location.href);
   if (next === 'v1' || next === 'v2' || next === 'v3') url.searchParams.set('edition', next);
   else url.searchParams.delete('edition');
-  // Opened from How are you walking today?, v is that experiment's version: keep it so the way back still works.
+  // Opened from Starting a Story (walking-today), v is that experiment's version: keep it so the way back still works.
   if (url.searchParams.get('from') !== 'walking-today') url.searchParams.set('v', CACHE_BUST);
   location.assign(url.pathname + url.search + url.hash);
 }
@@ -1744,7 +1744,7 @@ const stayNavV = stayQ.get('v') || '';
 // Victoria’s walking-today sheets (V10+) keep nav on this map for both In the app and Out of the app.
 const stayOnMap = stayQ.get('from') === 'walking-today' && Number(stayNavV) >= 10;
 const stayOutApp = stayOnMap && stayQ.get('startNav') === 'out';
-// V13 of How are you walking today?: ask the walker to get to the start and say when they are there ('b' banner, 'c' card).
+// V13 of Starting a Story (walking-today): ask the walker to get to the start and say when they are there ('b' banner, 'c' card).
 const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].includes(stayQ.get('goStart')) ? stayQ.get('goStart') : '';
 let stayNav = null;
 let stayWalk = 0;
