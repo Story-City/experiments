@@ -72,7 +72,7 @@
     "author": "melissa",
     "authorName": "Melissa",
     "date": "2026-11",
-    "archived": false,
+    "archived": true,
     "notionPageId": null,
     "jira": null,
     "now": true,
