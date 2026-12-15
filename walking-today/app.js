@@ -569,12 +569,13 @@ const TRAIL_ART = {
   written: trailArt('M12 50 Q30 54 30 40 T46 30', 46, 30),
   long: trailArt('M10 52 C28 58 34 46 24 40 S26 26 40 30 S50 24 52 22', 52, 22),
 };
-const TRI = (up) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${up ? 'M5 24L16 7l11 17z' : 'M5 8l11 17L27 8z'}"/></svg>`;
+// Minus and plus, Melissa's pick (Dec 15); the app's own stepper uses triangles.
+const STEP_ICON = (up) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${up ? 'M6 16h20M16 6v20' : 'M6 16h20'}"/></svg>`;
 // V13: the treadmill page. Its one option is the app's: belt speed, with the time it gives.
 function m13Tread(s) {
   const L = lenOf(s, 'tread');
   const [num, unit] = treadSpeedTxt().split(' ');
-  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${TRI(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${TRI(true)}</button></div><p class="m13-estimate">${esc(proof(W.tread.estimate(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div><p class="m13-estimate">${esc(proof(W.tread.estimate(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button><p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   if (S.v === 13 && F.way === 'tread' && F.step === 1) { F.step = 't'; return; }
