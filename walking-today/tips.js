@@ -17,7 +17,7 @@ const SEEN = {
   sheet: { when: () => !!document.querySelector('#phone #sheet'), how: 'View › Modes' },
   hub: { when: () => !!document.querySelector('#phone #sheet.is-hub'), how: 'View › Modes, Sheet › Look › Training hub' },
   portal: { when: () => pressed('into', 'portal'), how: 'Loading or Portal › Portal' },
-  time: { when: () => !!document.querySelector('#phone .vicky-bubbles, #phone .vicky-times'), how: 'View › Modes › any card, View › Time (Time step on)' },
+  time: { when: () => !!document.querySelector('#phone .vicky-bubbles, #phone .vicky-times, #phone .m13-times, #phone .m13-tcards'), how: 'View › Modes › any card, View › Time (Time step on)' },
 };
 
 // [where to look, heading text, what it changes, where you see it, SEEN key]
