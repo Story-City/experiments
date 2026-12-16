@@ -576,7 +576,9 @@ function vickyLength(s) {
   return `${vickyHead(s)}<div class="vicky-body">${times}</div>${M13() && S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="go">${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 // V13 placeholders for the three lengths: a trail that gets longer. Drawn here as icons until Victoria makes the real pictures.
-const trailArt = (d, fx, fy) => `<svg viewBox="0 0 64 64"><path class="trail" d="${d}"/><circle class="from" cx="${d.match(/M(\d+) (\d+)/)[1]}" cy="${d.match(/M(\d+) (\d+)/)[2]}" r="3.2"/><path class="pole" d="M${fx} ${fy}v-13"/><path class="flag" d="M${fx} ${fy - 13}l10 3.5-10 3.5z"/></svg>`;
+// The flag from Find a Route's finish pin, so the time pictures end where a route ends.
+const FINISH_FLAG = 'M4 4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528z';
+const trailArt = (d, fx, fy) => `<svg viewBox="0 0 64 64"><path class="trail" d="${d}"/><circle class="from" cx="${d.match(/M(\d+) (\d+)/)[1]}" cy="${d.match(/M(\d+) (\d+)/)[2]}" r="3.2"/><g transform="translate(${fx - 2.8} ${fy - 15.4}) scale(.7)"><path class="flag" d="${FINISH_FLAG}"/><path class="pole" vector-effect="non-scaling-stroke" d="M4 22V4"/></g></svg>`;
 const TRAIL_ART = {
   short: trailArt('M16 48 Q32 48 40 36', 40, 36),
   written: trailArt('M12 50 Q30 54 30 40 T46 30', 46, 30),
@@ -1219,6 +1221,9 @@ function rail() {
   document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(String(S[b.dataset.set]) === b.dataset.v)));
   const tools = $('#vickyTools');
   if (tools) tools.hidden = !isVicky();
+  const panel = $('#rail'), ver = $('#versionBlock'), jump = $('#jumpTo');
+  if (jump) jump.hidden = !isVicky();
+  if (panel && ver && jump && (panel.firstElementChild !== ver || ver.nextElementSibling !== jump)) panel.prepend(ver, jump);
   const design = $('#designRail');
   if (design) design.hidden = !isVicky();
   document.body.classList.toggle('is-vicky', isVicky());

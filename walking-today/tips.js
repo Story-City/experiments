@@ -9,17 +9,17 @@ const monoArt = () => pressed('cardArt', 'mono') || pressed('cardArt', 'both');
 
 // when: is the thing this choice changes on the phone right now?  how: what to do when it isn't.
 const SEEN = {
-  modes: { when: () => !!grid(), how: 'View › Modes' },
-  squares: { when: () => gridIs('is-squares'), how: 'View › Modes › Layout › Squares' },
-  size: { when: () => gridIs('is-squares') || (gridIs('is-left') && !monoArt()) || !!document.querySelector('#phone .vicky-bubbles, #phone .vicky-times'), how: 'View › Modes › Layout › Squares, or View › Time' },
-  mono: { when: () => !!grid() && monoArt(), how: 'View › Modes › Art › Mono or Both' },
-  rowsMono: { when: () => gridIs('is-left') && monoArt(), how: 'View › Modes, Layout › Rows, Art › Mono or Both' },
-  sheet: { when: () => !!document.querySelector('#phone #sheet'), how: 'View › Modes' },
-  hub: { when: () => !!document.querySelector('#phone #sheet.is-hub'), how: 'View › Modes, Sheet › Look › Training hub' },
+  modes: { when: () => !!grid(), how: 'Jump to › Modes' },
+  squares: { when: () => gridIs('is-squares'), how: 'Jump to › Modes › Layout › Squares' },
+  size: { when: () => gridIs('is-squares') || (gridIs('is-left') && !monoArt()) || !!document.querySelector('#phone .vicky-bubbles, #phone .vicky-times'), how: 'Jump to › Modes › Layout › Squares, or Jump to › Time' },
+  mono: { when: () => !!grid() && monoArt(), how: 'Jump to › Modes › Art › Mono or Both' },
+  rowsMono: { when: () => gridIs('is-left') && monoArt(), how: 'Jump to › Modes, Layout › Rows, Art › Mono or Both' },
+  sheet: { when: () => !!document.querySelector('#phone #sheet'), how: 'Jump to › Modes' },
+  hub: { when: () => !!document.querySelector('#phone #sheet.is-hub'), how: 'Jump to › Modes, Sheet › Look › Training hub' },
   portal: { when: () => pressed('into', 'portal') && !document.querySelector('#phone #sheet'), how: 'Loading or Portal › Portal, then close the sheet or press Start Adventure' },
   afterStart: { when: () => !document.querySelector('#phone #sheet'), how: 'Close the sheet, or press Start Adventure' },
-  speed: { when: () => !!document.querySelector('#phone .m13-speed'), how: 'View › Modes › Treadmill › Next (V13)' },
-  time: { when: () => !!document.querySelector('#phone .vicky-bubbles, #phone .vicky-times, #phone .m13-times, #phone .m13-tcards'), how: 'View › Modes › any card, View › Time (Time step on)' },
+  speed: { when: () => !!document.querySelector('#phone .m13-speed'), how: 'Jump to › Modes › Treadmill › Next (V13)' },
+  time: { when: () => !!document.querySelector('#phone .vicky-bubbles, #phone .vicky-times, #phone .m13-times, #phone .m13-tcards'), how: 'Jump to › Modes › any card, Jump to › Time (Time step on)' },
 };
 
 // [where to look, heading text, what it changes, where you see it, SEEN key]
@@ -27,18 +27,18 @@ const TIPS = [
   ['#vickyTools', 'Loading or Portal', 'What plays after Start Adventure. Pressing either one previews it.', 'After Start Adventure: it plays over whatever is showing. Hidden while the sheet is open.', 'afterStart'],
   ['#vickyTools', 'Portal transition', 'How the portal fades into the chapter.', 'Loading or Portal › Portal', 'portal'],
   ['#vickyTools', 'Start navigation', 'How you get to the starting point once a route is chosen.', 'After a route is chosen.', 'afterStart'],
-  ['#vickyTools', 'Card flip (V13)', 'How a picture card turns over to show its description, and what a second tap does.', 'View › Modes, with Cards › Face › Flip', 'modes'],
-  ['#vickyTools', 'Steps (V13)', 'How the sheet shows which step you are on.', 'View › Modes or View › Time', 'sheet'],
-  ['#vickyTools', 'Treadmill speed (V13)', 'The unit on the treadmill speed page.', 'View › Modes › Treadmill › Next', 'speed'],
+  ['#vickyTools', 'Card flip (V13)', 'How a picture card turns over to show its description, and what a second tap does.', 'Jump to › Modes, with Cards › Face › Flip', 'modes'],
+  ['#vickyTools', 'Steps (V13)', 'How the sheet shows which step you are on.', 'Jump to › Modes or Jump to › Time', 'sheet'],
+  ['#vickyTools', 'Treadmill speed (V13)', 'The unit on the treadmill speed page.', 'Jump to › Modes › Treadmill › Next', 'speed'],
   ['#vickyTools', 'Go to the start (V13)', 'What the map shows while you still have to get to the start.', 'On the route map, after Use This Route', 'afterStart'],
-  ['#vickyTools', 'View', 'Jumps the phone straight to a screen, so you don’t have to tap through.', 'Any screen.'],
-  ['#vickyTools', 'Cards', 'The mode cards on step 1 of the sheet (Walk, Route, Hunt, Treadmill). Each heading below has its own description.', 'View › Modes', 'modes'],
-  ['#vickyTools', 'Layout', 'How the mode cards are arranged.', 'View › Modes', 'modes'],
+  ['#rail', 'Jump to', 'Jumps the phone straight to a screen, so you don’t have to tap through.', 'Any screen.'],
+  ['#vickyTools', 'Cards', 'The mode cards on step 1 of the sheet (Walk, Route, Hunt, Treadmill). Each heading below has its own description.', 'Jump to › Modes', 'modes'],
+  ['#vickyTools', 'Layout', 'How the mode cards are arranged.', 'Jump to › Modes', 'modes'],
   ['#vickyTools', 'Shape', 'The shape of each mode card.', 'Layout › Squares', 'squares'],
-  ['#vickyTools', 'Size', 'How big the mode cards and the time choices are.', 'Layout › Squares, Rows with Art › Icons, and View › Time', 'size'],
+  ['#vickyTools', 'Size', 'How big the mode cards and the time choices are.', 'Layout › Squares, Rows with Art › Icons, and Jump to › Time', 'size'],
   ['#vickyTools', 'Spacing', 'The gap between the mode cards.', 'Layout › Squares', 'squares'],
   ['#vickyTools', 'Face', 'What a card says.', 'Layout › Squares', 'squares'],
-  ['#vickyTools', 'Art', 'What is pictured on each card, and at the top of the info box.', 'View › Modes', 'modes'],
+  ['#vickyTools', 'Art', 'What is pictured on each card, and at the top of the info box.', 'Jump to › Modes', 'modes'],
   ['#vickyTools', 'Mono crop', 'How tightly the picture is cropped inside its card.', 'Art › Mono or Both', 'mono'],
   ['#vickyTools', 'Face focus', 'Which part of the picture the crop centres on.', 'Layout › Rows with Art › Mono or Both', 'rowsMono'],
   ['#vickyTools', 'Speech wash', 'How far the dark fade behind the words reaches across the picture, so the words stay readable.', 'Layout › Rows with Art › Mono or Both', 'rowsMono'],
@@ -50,10 +50,10 @@ const TIPS = [
   ['#vickyTools', 'Title', 'Where the sheet’s question sits.', 'Any step of the sheet', 'sheet'],
   ['#vickyTools', 'Summary', 'On: after you start, a summary screen lists what you chose. Off: it goes straight on.', 'After Start, not on the sheet.'],
   ['#vickyTools', 'Time step', 'On: after you pick a mode, a second step asks how much time you have. Off: the sheet is one step.', 'The sheet’s step dots, and what Next does.'],
-  ['#vickyTools', 'Explanation', 'On: the mode you picked gets a box under the cards with its name and explanation.', 'View › Modes, with a mode picked', 'modes'],
+  ['#vickyTools', 'Explanation', 'On: the mode you picked gets a box under the cards with its name and explanation.', 'Jump to › Modes, with a mode picked', 'modes'],
   ['#vickyTools', 'Start banner', 'The “You’re navigating to the starting point” banner on the map.', 'Start navigation › In the app, while heading to the start'],
   ['#vickyTools', 'Head out', 'On: once a route is chosen, you’re taken to the starting point before the story begins. Off: the story starts right away.', 'After a route is chosen.'],
-  ['#vickyTools', 'Time', 'How the three time choices look on step 2.', 'View › Time', 'time'],
+  ['#vickyTools', 'Time', 'How the three time choices look on step 2.', 'Jump to › Time', 'time'],
   ['#vickyTools', 'Start point', 'The step that takes you to the story’s starting point.', 'After Start, not on the sheet.', 'afterStart'],
   ['#vickyTools', 'After start', 'Two older choices for what happens after Start, instead of Loading or Portal.', 'After Start.', 'afterStart'],
   ['#designRail', 'Accent', 'The accent colour on buttons, step dots and glows. The slider beside it sets how strong it is. Gradients keep their shape.', 'Everywhere on the phone in V10 to V12.'],
@@ -140,7 +140,7 @@ const OPTS = {
   startJump: 'Jumps to the starting-point step, as if a route had just been chosen.',
 };
 
-const HEADINGS = '.gh-group, .gh-sub, .tool-title, .tool-toggle > span, .accent-pick > span:first-child';
+const HEADINGS = '#jumpTo .gh-title, .gh-group, .gh-sub, .tool-title, .tool-toggle > span, .accent-pick > span:first-child';
 const tipBox = document.createElement('div');
 tipBox.className = 'wt-tip';
 tipBox.id = 'wtTip';
