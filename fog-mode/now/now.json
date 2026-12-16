@@ -1,0 +1,16 @@
+{
+  "title": "The map, in the app today",
+  "app": "test build (feature/dev, Dec 4)",
+  "captured": "2026-12-04",
+  "note": "No fog: the chapter map shows the streets in full. New player, not signed in, on the test server. The red badge at the top right is debug-only.",
+  "screens": [
+    {
+      "src": "07-map-walk-circle.jpg",
+      "caption": "Walk mode map"
+    },
+    {
+      "src": "25-map-path-drop-spot.jpg",
+      "caption": "Path mode map"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "title": "The first story, in the app today",
+  "app": "test build (feature/dev, Dec 4)",
+  "captured": "2026-12-04",
+  "note": "Welcome, then sign-up or skip, then The Summons sample: chats from an unknown number, a walk circle, a hunt photo, the colour letter puzzle, then the drop-spot code. No 'How do you walk?' question. New player, not signed in, on the test server. The red badge at the top right is debug-only. The walking steps were skipped with the test build's skip button, and the simulator has no camera, so photo steps show black.",
+  "screens": [
+    {
+      "src": "01-welcome.jpg",
+      "caption": "Welcome"
+    },
+    {
+      "src": "02-sign-up.jpg",
+      "caption": "Sign up or skip"
+    },
+    {
+      "src": "03-sample-portal.jpg",
+      "caption": "The Summons starts"
+    },
+    {
+      "src": "04-sample-choice.jpg",
+      "caption": "First choice"
+    },
+    {
+      "src": "05-sample-chat.jpg",
+      "caption": "Unknown number chats"
+    },
+    {
+      "src": "07-map-walk-circle.jpg",
+      "caption": "Walk about 80 steps"
+    },
+    {
+      "src": "08-chapter-unlocked.jpg",
+      "caption": "Chapter unlocked"
+    },
+    {
+      "src": "11-map-hunt-camera.jpg",
+      "caption": "Hunt: find something and photograph it"
+    },
+    {
+      "src": "13-photo-review.jpg",
+      "caption": "Photo review"
+    },
+    {
+      "src": "15-chat-save-gem.jpg",
+      "caption": "Save it as a gem"
+    },
+    {
+      "src": "17-sign-up-sheet-in-chat.jpg",
+      "caption": "Sign-up sheet inside the chat"
+    },
+    {
+      "src": "18-chat-encrypted-letter.jpg",
+      "caption": "The encrypted letter"
+    },
+    {
+      "src": "19-colour-puzzle.jpg",
+      "caption": "Colour puzzle"
+    },
+    {
+      "src": "22-puzzle-solved.jpg",
+      "caption": "Solved"
+    },
+    {
+      "src": "25-map-path-drop-spot.jpg",
+      "caption": "Path to the drop spot"
+    },
+    {
+      "src": "27-keypad-enter-code.jpg",
+      "caption": "Enter the code"
+    },
+    {
+      "src": "28-drop-spot-opens.jpg",
+      "caption": "The drop spot opens"
+    }
+  ]
+}

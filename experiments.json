@@ -191,6 +191,7 @@
   },
   {
     "slug": "gem-pins",
+    "now": true,
     "path": "gem-pins/?v=125&edition=v5",
     "area": "gems",
     "frame": "wide",
@@ -220,6 +221,7 @@
   },
   {
     "slug": "first-story-flow",
+    "now": true,
     "path": "first-story-flow/",
     "area": "first",
     "title": "First story flow",
@@ -411,6 +413,7 @@
   },
   {
     "slug": "armchair-preview",
+    "now": true,
     "path": "armchair-preview/",
     "area": "first",
     "title": "Armchair preview: try it from your couch",
@@ -451,6 +454,7 @@
   },
   {
     "slug": "fog-mode",
+    "now": true,
     "path": "fog-mode/",
     "area": "map",
     "tabs": [
@@ -552,6 +556,7 @@
   },
   {
     "slug": "code-entry",
+    "now": true,
     "path": "code-entry/",
     "area": "puzzles",
     "title": "Code Entry",
@@ -695,6 +700,7 @@
   },
   {
     "slug": "decryptor",
+    "now": true,
     "path": "decryptor/",
     "area": "puzzles",
     "title": "The Decryptor",
@@ -723,6 +729,7 @@
   },
   {
     "slug": "map-modes",
+    "now": true,
     "path": "map-modes/",
     "area": "map",
     "title": "Map modes",
@@ -736,6 +743,7 @@
   },
   {
     "slug": "first-steps-summons",
+    "now": true,
     "path": "first-steps/",
     "area": "first",
     "title": "First steps",

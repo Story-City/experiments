@@ -1,0 +1,20 @@
+{
+  "title": "Code entry, in the app today",
+  "app": "test build (feature/dev, Dec 4)",
+  "captured": "2026-12-04",
+  "note": "The end of The Summons: a chat gives the code and a numbers keypad takes it. New player, not signed in, on the test server. The red badge at the top right is debug-only.",
+  "screens": [
+    {
+      "src": "26-chat-drop-spot-code.jpg",
+      "caption": "The chat with the code"
+    },
+    {
+      "src": "27-keypad-enter-code.jpg",
+      "caption": "Numbers keypad"
+    },
+    {
+      "src": "28-drop-spot-opens.jpg",
+      "caption": "The drop spot opens"
+    }
+  ]
+}

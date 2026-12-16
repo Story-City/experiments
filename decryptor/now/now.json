@@ -1,0 +1,32 @@
+{
+  "title": "The encrypted letter, in the app today",
+  "app": "test build (feature/dev, Dec 4)",
+  "captured": "2026-12-04",
+  "note": "Photograph colours to clear the letter. The simulator has no camera, so the photos are black. New player, not signed in, on the test server. The red badge at the top right is debug-only.",
+  "screens": [
+    {
+      "src": "18-chat-encrypted-letter.jpg",
+      "caption": "The letter arrives"
+    },
+    {
+      "src": "19-colour-puzzle.jpg",
+      "caption": "Colour puzzle"
+    },
+    {
+      "src": "20-colour-camera.jpg",
+      "caption": "Colour camera"
+    },
+    {
+      "src": "21-colour-puzzle-one-done.jpg",
+      "caption": "One colour done"
+    },
+    {
+      "src": "22-puzzle-solved.jpg",
+      "caption": "Solved"
+    },
+    {
+      "src": "23-chat-letter-decrypted.jpg",
+      "caption": "Letter decrypted"
+    }
+  ]
+}

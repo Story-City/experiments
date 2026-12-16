@@ -1,0 +1,28 @@
+{
+  "title": "Trying it at home, in the app today",
+  "app": "test build (feature/dev, Dec 4)",
+  "captured": "2026-12-04",
+  "note": "There's no at-home preview: the sample asks you to walk (about 80 steps) and to photograph something. The paywall after the sample isn't shown here: it needs a payments key this local build doesn't have. New player, not signed in, on the test server. The red badge at the top right is debug-only.",
+  "screens": [
+    {
+      "src": "01-welcome.jpg",
+      "caption": "Welcome"
+    },
+    {
+      "src": "03-sample-portal.jpg",
+      "caption": "The Summons starts"
+    },
+    {
+      "src": "05-sample-chat.jpg",
+      "caption": "Unknown number chats"
+    },
+    {
+      "src": "07-map-walk-circle.jpg",
+      "caption": "First ask: walk about 80 steps"
+    },
+    {
+      "src": "11-map-hunt-camera.jpg",
+      "caption": "Then: photograph something nearby"
+    }
+  ]
+}

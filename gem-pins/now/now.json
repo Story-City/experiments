@@ -1,0 +1,16 @@
+{
+  "title": "Gems, in the app today",
+  "app": "test build (feature/dev, Dec 4)",
+  "captured": "2026-12-04",
+  "note": "In the first story a gem is saved from the chat. These captures don't show gem pins on a map; the signed-in home map hasn't been captured yet. New player, not signed in, on the test server. The red badge at the top right is debug-only.",
+  "screens": [
+    {
+      "src": "15-chat-save-gem.jpg",
+      "caption": "Save it as a gem"
+    },
+    {
+      "src": "16-chat-gem-saved-register.jpg",
+      "caption": "Gem saved, with a sign-up pitch"
+    }
+  ]
+}
