@@ -1063,7 +1063,7 @@ const acts = {
     F.storyNext = '';
     F.info = null;
     if (v === 'modes') { F.intoHold = false; F.chapter = false; F.loading = false; F.portalPending = false; F.sheet = true; F.step = 1; F.headOut = false; destroyPortal(); m13Open(); return; }
-    if (v === 'time') { F.intoHold = false; F.chapter = false; F.loading = false; F.portalPending = false; F.sheet = true; F.step = F.picked ? 2 : 1; F.headOut = false; destroyPortal(); return; }
+    if (v === 'time') { F.intoHold = false; F.chapter = false; F.loading = false; F.portalPending = false; F.sheet = true; if (!F.picked || !F.way) { F.way = bestWay(story()); F.picked = true; } F.step = 2; F.headOut = false; destroyPortal(); return; }
     if (v === 'start') { F.intoHold = false; F.loading = false; F.portalPending = false; destroyPortal(); openStartPoint(); return; }
     if (v === 'chapter') { F.intoHold = false; F.sheet = false; F.loading = false; F.portalPending = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = false; destroyPortal(); return; }
     if (v === 'snack') { F.intoHold = false; F.sheet = false; F.loading = false; F.headOut = false; F.navPhase = ''; F.chapter = true; F.chapterMap = false; F.routeNote = true; F.routePicked = true; return; }
