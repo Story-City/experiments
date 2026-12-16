@@ -374,6 +374,7 @@ body.is-settings-hidden .settings-eye .eye-shut { display: block; }
   gap: 10px;
   transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
 }
+.debug-rail > .sc-scope-all { align-self: flex-start; margin: 0; }
 .debug-rail .tool-block {
   display: flex;
   flex-direction: column;

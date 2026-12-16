@@ -31,6 +31,7 @@ body.tt-open .tt-panel { transform: none; visibility: visible; }
 .tt-seg .tt-chip { border: 0; height: calc(var(--tt-h) - 4px); }
 .tt-panel :is(button, input):focus-visible, .tt-picker :is(button, input):focus-visible { outline: none; box-shadow: var(--tt-ring, 0 0 0 1px #c49bff); }
 .tt-roles { display: grid; gap: 6px; }
+.tt-roles > .sc-scope-all { justify-self: start; margin: 0 0 2px; }
 .tt-role { border: 1px solid #46337e; border-radius: 14px; background: rgba(42, 22, 88, .45); }
 .tt-role.open { border-color: #c49bff; box-shadow: 0 0 14px rgba(196, 155, 255, .18); }
 .tt-head { width: 100%; min-height: 34px; display: grid; grid-template-columns: minmax(0, 1fr) auto 12px; gap: 8px; align-items: center; background: none; border: 0; padding: 8px 12px; text-align: left; border-radius: 14px; }

@@ -110,6 +110,16 @@ function readRules() {
 let RULES = [];
 let PICK_PARTS = [];
 
+const STATE_PSEUDO = /:(hover|focus-visible|focus-within|focus|active|visited)\b/g;
+export function roleOnPhone(id) {
+  const phone = $(PHONE);
+  return RULES.some((e) => e.role === id && e.parts.some((p) => {
+    try {
+      return [...document.querySelectorAll(p.replace(STATE_PSEUDO, ''))].some((el) => phone.contains(el) && el.getClientRects().length > 0);
+    } catch { return false; }
+  }));
+}
+
 // ---------- Overrides ----------
 const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 const same = (a, b) => a.weight === b.weight && a.size === b.size && a.lh === b.lh && a.ls === b.ls && a.case === b.case && a.phoneFont === b.phoneFont;

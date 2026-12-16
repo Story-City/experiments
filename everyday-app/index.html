@@ -13,7 +13,7 @@
 <script>
 window.CACHE_V = '?v=' + Date.now();
 document.write(`<link rel="stylesheet" href="app.css${CACHE_V}"><link rel="stylesheet" href="tune.css${CACHE_V}">`);
-{ const MODULES = ['app', 'core', 'words', 'ui', 'maps', 'fog', 'fog-looks', 'terrain', 'gems', 'gems-tab', 'problems', 'screens-story', 'screens-tabs', 'stories', 'treadmill-dock', 'tune', 'tune-data', 'you-gallery', 'compare-bridge'];
+{ const MODULES = ['app', 'core', 'words', 'ui', 'maps', 'fog', 'fog-looks', 'terrain', 'gems', 'gems-tab', 'problems', 'screens-story', 'screens-tabs', 'stories', 'treadmill-dock', 'tune', 'tune-data', 'you-gallery', 'compare-bridge', 'tool-scope'];
 const map = { imports: {} };
 MODULES.forEach((m) => { map.imports[new URL(`${m}.js`, location.href).href] = new URL(`${m}.js${CACHE_V}`, location.href).href; });
 document.write(`<script type="importmap">${JSON.stringify(map)}<\/script>`); }
@@ -37,5 +37,6 @@ document.write(`<script type="importmap">${JSON.stringify(map)}<\/script>`); }
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 <script src="../shared/figma-light-studio/auto.js?slug=everyday-app&v=1"></script>
+<script type="module">import('./tool-scope.js');</script>
 </body>
 </html>
