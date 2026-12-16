@@ -360,7 +360,7 @@ const bodies = {
     const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
     const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
     const pt = s.city ? W.mix.placeTiles[S.orig] : {};
-    const label = (id) => (id === 'door' ? pt.door || W.mix.doorTile[S.ways] : id === 'there' && s.city ? pt.there : W.ways[id].short);
+    const label = (id) => (id === 'door' ? pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]) : id === 'there' && s.city ? pt.there : W.ways[id].short);
     const picked = (id) => way === id || (inC && id === 'door' && way === 'hunt');
     const tiles = `<div class="tiles" role="radiogroup" aria-label="${esc(W.kicker)}" style="--n:${Math.max(3, tilesOf.length)}">${tilesOf.map((w) => (w.on ? `<button class="tile" role="radio" aria-checked="${picked(w.id)}" style="--wc:${COL[picked(w.id) ? way : w.id]}" data-act="way" data-v="${w.to || w.id}">${ic(w.id)}<b>${esc(label(w.id))}</b></button>` : `<button class="tile off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(S.off === 'tap' ? w.id : 'lock')}<b>${esc(label(w.id))}</b></button>`)).join('')}</div>`;
     const sw = inC && hunt && (way === 'door' || way === 'hunt') ? `<div class="unlock" role="group" aria-label="${esc(W.mix.unlock)}">${[door, hunt].map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${way === w.id}">${ic(w.id)}${esc(W.mix.unlockNames[w.id])}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic('lock')}${esc(W.mix.unlockNames[w.id])}</button>`)).join('')}</div>` : '';
@@ -524,7 +524,7 @@ function vickyModes(s) {
   const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
   const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
   const pt = s.city ? W.mix.placeTiles[S.orig] : {};
-  const label = (id) => (id === 'door' ? pt.door || W.mix.doorTile[S.ways] : id === 'there' && s.city ? pt.there : W.ways[id].short);
+  const label = (id) => (id === 'door' ? pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]) : id === 'there' && s.city ? pt.there : W.ways[id].short);
   const nameOf = (id) => mixWay(s, id);
   const squares = tilesOf.map((w) => vickySquare(s, w, label, nameOf)).join('');
   const off = tilesOf.filter((w) => !w.on);
@@ -1192,9 +1192,7 @@ function publishLook() {
   root.setProperty('--glass-fill', '#160D34');
   root.setProperty('--sheet-hub-h', `${hubH}%`);
   root.setProperty('--accent', accent);
-  // V15's button is Starlight whatever the panel's colour tools say.
   document.querySelectorAll('.sheet.vicky .btn.primary').forEach((btn) => {
-    if (V15()) { btn.style.removeProperty('background-image'); btn.style.removeProperty('color'); btn.style.borderRadius = 'var(--btn-radius, 999px)'; return; }
     btn.style.backgroundImage = `var(--btn-radial-wash), linear-gradient(90deg, var(--accent-deep), var(--accent))`;
     btn.style.borderRadius = 'var(--btn-radius, 999px)';
     btn.style.color = '#fff';

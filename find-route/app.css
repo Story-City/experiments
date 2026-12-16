@@ -1090,11 +1090,3 @@ body:not(.is-final) .final-only { display: none !important; }
 .go-start-cancel { display: block; width: 100%; min-height: 34px; margin-top: 4px; border: 0; background: none; color: #b9e5ff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .dock.is-go-start { visibility: hidden; }
 
-/* Starting a Story V15: the main button is Starlight with Midnight text, not a mode colour. */
-.stay-arrive .start-adventure.is-starlight { background: #fbf7ff; color: #1a0b3d; box-shadow: 0 0 16px rgba(196, 155, 255, 0.35); }
-.stay-arrive .start-adventure.is-starlight.is-pulse { animation: starlightPulse 1.55s ease-in-out infinite; }
-@keyframes starlightPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 247, 255, 0.4), 0 0 16px rgba(196, 155, 255, 0.35); }
-  50% { box-shadow: 0 0 0 6px rgba(251, 247, 255, 0), 0 0 28px rgba(196, 155, 255, 0.6); }
-}
-@media (prefers-reduced-motion: reduce) { .stay-arrive .start-adventure.is-starlight.is-pulse { animation: none; } }
