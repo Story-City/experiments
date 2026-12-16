@@ -1,6 +1,6 @@
 // Hover descriptions for the headings in Victoria's debug and the design tools.
 // Each says what the choice changes and where on the phone you see it. A choice that can't change
-// anything on the screen showing right now is dimmed, and its description says how to get to where it does.
+// anything on the screen showing right now is hidden ("Show all" brings it back, dimmed, and its description says how to get to where it does).
 
 const grid = () => document.querySelector('#phone .vicky-grid');
 const gridIs = (c) => !!grid() && grid().classList.contains(c);
@@ -175,12 +175,23 @@ for (const btn of document.querySelectorAll('#vickyTools .gh-pick button')) {
   options.push({ el: btn, what: OPTS[key], seen: of ? of.seen : null });
 }
 
+const SHOW_ALL_KEY = 'wt-show-all-tools';
+let showAll = false;
+try { showAll = localStorage.getItem(SHOW_ALL_KEY) === '1'; } catch (e) { /* private window */ }
+const allBtn = document.createElement('button');
+allBtn.type = 'button';
+allBtn.className = 'wt-all';
+allBtn.addEventListener('click', () => {
+  showAll = !showAll;
+  try { localStorage.setItem(SHOW_ALL_KEY, showAll ? '1' : '0'); } catch (e) { /* private window */ }
+  queue();
+});
 const title = document.querySelector('#vickyTools > .gh-title');
 if (title && marked.length) {
   const hint = document.createElement('p');
   hint.className = 'gh-sub wt-tip-hint';
-  hint.textContent = 'Hover a heading or an option to see what it does. Dimmed choices don’t change the screen showing now.';
-  title.after(hint);
+  hint.textContent = 'Only the choices that change the screen showing now are listed. Hover one to see what it does.';
+  title.after(hint, allBtn);
 }
 
 let showing = null;
@@ -236,16 +247,31 @@ addEventListener('scroll', () => {
 }, true);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
 
-// Dim what can't change anything on the screen showing now; refresh whenever the phone or the panel changes.
+// Hide what can't change anything on the screen showing now (dimmed instead with "Show all");
+// refresh whenever the phone or the panel changes.
 let queued = false;
 function refresh() {
   queued = false;
+  let hidden = 0;
   for (const m of marked) {
     const idle = !!m.seen && !m.seen.when();
-    (m.ctl && m.ctl.contains(m.el) ? m.ctl : m.el).classList.toggle('is-idle', idle);
-    if (m.ctl && !m.ctl.contains(m.el)) m.ctl.classList.toggle('is-idle', idle);
+    if (idle) hidden++;
+    const parts = m.ctl && !m.ctl.contains(m.el) ? [m.el, m.ctl] : [m.ctl && m.ctl.contains(m.el) ? m.ctl : m.el];
+    for (const p of parts) {
+      p.classList.toggle('is-idle', idle && showAll);
+      p.classList.toggle('is-off', idle && !showAll);
+    }
   }
-  if (showing) show(showing);
+  // a card whose every heading is hidden goes too, so no empty box is left behind
+  for (const set of document.querySelectorAll('#vickyTools .gh-set')) {
+    const inSet = marked.filter((m) => set.contains(m.el));
+    set.classList.toggle('is-off', !showAll && inSet.length > 0 && inSet.every((m) => m.seen && !m.seen.when()));
+  }
+  allBtn.hidden = !hidden;
+  allBtn.textContent = showAll ? 'Only this screen' : `Show all (${hidden} hidden)`;
+  allBtn.setAttribute('aria-pressed', String(showAll));
+  if (showing && showing.el.closest('.is-off')) hide();
+  else if (showing) show(showing);
 }
 const queue = () => { if (!queued) { queued = true; requestAnimationFrame(refresh); } };
 const phone = document.getElementById('phone');
