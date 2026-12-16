@@ -1745,7 +1745,7 @@ const stayNavV = stayQ.get('v') || '';
 const stayOnMap = stayQ.get('from') === 'walking-today' && Number(stayNavV) >= 10;
 const stayOutApp = stayOnMap && stayQ.get('startNav') === 'out';
 // V13 of Starting a Story (walking-today): ask the walker to get to the start and say when they are there ('b' banner, 'c' card).
-const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].includes(stayQ.get('goStart')) ? stayQ.get('goStart') : '';
+const stayGoStart = stayOnMap && !stayOutApp && ['13', '15'].includes(stayNavV) && ['b', 'c'].includes(stayQ.get('goStart')) ? stayQ.get('goStart') : '';
 let stayNav = null;
 let stayWalk = 0;
 let viewAnim = 0;
@@ -2094,7 +2094,9 @@ function showStayArrival() {
   zoomOntoStart(route);
   if ($('phone').querySelector('.stay-arrive')) return;
   // No story cover card on arrive — copy + pulsing Start Adventure only over the map.
-  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure is-pulse" data-act="beginStay">Start Adventure</button><p class="arrive-walk">[keep walking inside the circle]</p></div>`);
+  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure is-pulse${stayNavV === '15' ? ' is-starlight' : ''}" data-act="beginStay">Start Adventure</button>${stayNavV === '15' ? '' : '<p class="arrive-walk">[keep walking inside the circle]</p>'}</div>`);
+  // V15: on arrival the "min away" line to the start is over, so it goes.
+  if (stayNavV === '15') $('awayLink').style.display = 'none';
 }
 
 function finishStayNav() {

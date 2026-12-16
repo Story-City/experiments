@@ -18,12 +18,17 @@ export const VERSIONS = [
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
   { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. Tap a way card and its name and description rise over the picture (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
+  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review applied: a way is already picked (your last one, or the recommended one), Back on every later step, Next from the start, a Starlight button, the recommended tag only (no second outline), and spacing, line heights and weights brought onto one scale.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
-const LAST = VERSIONS.length;
+const LAST = 13;
 const MELISSA = 9;
+// V15 behaves as V13 everywhere, plus its own changes.
+const M13 = () => S.v === 13 || S.v === 15;
+const V15 = () => S.v === 15;
+const LAST_WAY_KEY = 'wt-v15-last-way';
 // V11/V12 named the same-map nav; every Victoria sheet (V10+) uses it when Start is “In the app”.
-const SAME_MAP_VS = new Set([10, 11, 12, 13]);
+const SAME_MAP_VS = new Set([10, 11, 12, 13, 15]);
 const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 // Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
@@ -50,6 +55,7 @@ const USUAL = { way: 'door', len: 'written' };
 
 const Q = new URLSearchParams(location.search);
 const ASKED_V = Number(Q.get('v')) || MELISSA;
+const ASKED_V13 = ASKED_V === 13 || ASKED_V === 15;
 const S = {
   v: SAME_MAP_VS.has(ASKED_V) ? ASKED_V : ASKED_V >= 10 ? 10 : Math.min(LAST, Math.max(1, ASKED_V)),
   story: byId[Q.get('story')] ? Q.get('story') : 'incident',
@@ -72,7 +78,7 @@ const S = {
   startLook: ['a', 'b', 'c', 'd'].includes(Q.get('startLook')) ? Q.get('startLook') : 'a',
   startNav: Q.get('startNav') === 'in' ? 'in' : Q.get('startNav') === 'out' ? 'out' : (ASKED_V >= 10 ? 'in' : 'out'),
   navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
-  goStart: ['a', 'b', 'c'].includes(Q.get('goStart')) ? Q.get('goStart') : (ASKED_V === 13 ? 'b' : 'a'),
+  goStart: ['a', 'b', 'c'].includes(Q.get('goStart')) ? Q.get('goStart') : (ASKED_V13 ? 'b' : 'a'),
   // Victoria: Portal wipe is the default after Start Adventure; Loading stays on the either/or toggle.
   into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
   // Portal crossfade variants — Soft matches UnlockModeWelcome dissolve + wipe timings.
@@ -83,15 +89,15 @@ const S = {
   // Default Rectangle = today’s tall 2×2 tiles; Square is a true 1:1.
   shape: Q.get('shape') === 'sq' ? 'sq' : 'rect',
   gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : 'norm',
-  timeLook: ['a', 'b', 'c', 'd', 'e'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V === 13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
-  face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : (ASKED_V === 13 ? 'c' : 'a'),
+  timeLook: ['a', 'b', 'c', 'd', 'e'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
+  face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : (ASKED_V13 ? 'c' : 'a'),
   // V13 (Melissa, Dec 15): how a picture card turns over, what a second tap does, what the sheet opens on, how the steps show.
   // Melissa picked C (Rise) on Dec 15. A and B stay in the rail to compare.
   flip: ['a', 'b', 'c'].includes(Q.get('flip')) ? Q.get('flip') : 'c',
   // Melissa's picks, Dec 15: tapping the open card again closes it (B); the sheet opens on all pictures (A).
   flipBack: Q.get('flipBack') === 'a' ? 'a' : 'b',
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
-  pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V === 13 ? 'b' : 'a'),
+  pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V13 ? 'b' : 'a'),
   treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
   monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
@@ -168,7 +174,7 @@ function mk(s, lo, hi, kmh, exact) {
 // V13 treadmill page: the app's own limits (useWalkMapTreadmill on feature/SC-3737-treadmill-mode). Kept in tenths of a mph.
 const MPH10_MIN = 20, MPH10_MAX = 40, MPH10_DEFAULT = 30, KM_PER_MILE = 1.60934;
 let treadMph10 = MPH10_DEFAULT;
-const treadKmh = () => (S.v === 13 ? treadMph10 / 10 * KM_PER_MILE : TREAD_KMH);
+const treadKmh = () => (M13() ? treadMph10 / 10 * KM_PER_MILE : TREAD_KMH);
 const treadSpeedTxt = () => (S.treadUnit === 'kmh' ? `${(treadMph10 / 10 * KM_PER_MILE).toFixed(1)} km/h` : `${(treadMph10 / 10).toFixed(1)} mph`);
 // The honest length of one sitting. Steps and treadmill are exact (we count them); a route is a range the engine aims for.
 export function lenOf(s, way, key = F.len, k) {
@@ -374,7 +380,7 @@ const bodies = {
   12(s) { return bodies[10](s); },
   13(s) { return F.step === 't' ? m13Tread(s) : bodies[10](s); },
   14(s) { return bodies[10](s); },
-  15(s) { return bodies[10](s); },
+  15(s) { return bodies[13](s); },
 };
 function vickyLayout() {
   return S.cards === 'd' ? 'left' : 'squares';
@@ -393,11 +399,16 @@ function m13Pips(s) {
   const at = Math.max(0, steps.indexOf(F.step));
   return `<span class="m13-pips is-${S.pips}" role="group" aria-label="Step ${at + 1} of ${steps.length}">${steps.map((st, i) => `<button type="button" class="${i === at ? 'is-now' : i < at ? 'is-done' : ''}" data-act="vstep" data-v="${st}" aria-label="Step ${i + 1} of ${steps.length}" ${i > at && !(F.picked && F.way) ? 'disabled' : ''}></button>`).join('')}</span>`;
 }
+function v15Back(s) {
+  const steps = m13Steps(s), at = steps.indexOf(F.step);
+  return V15() && at > 0 ? `<button type="button" class="v15-back" data-act="vstep" data-v="${steps[at - 1]}" aria-label="Back">${ic('chev')}</button>` : '';
+}
 function vickyHead(s) {
-  if (S.v === 13 && S.pips !== 'a') {
+  const back = v15Back(s);
+  if (M13() && S.pips !== 'a') {
     const title13 = F.step === 't' ? W.tread.title : F.step === 2 ? 'How much time do you have today?' : W.kicker;
     const note13 = F.step === 't' ? W.tread.body : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
-    return `<div class="grab"></div>${S.pips === 'b' ? m13Pips(s) : ''}<div class="vicky-top"><h3 class="ask">${esc(proof(title13))}</h3></div>${note13 ? `<p class="vicky-time-note">${esc(proof(note13))}</p>` : ''}`;
+    return `<div class="grab"></div>${S.pips === 'b' ? m13Pips(s) : ''}<div class="vicky-top">${back}<h3 class="ask">${esc(proof(title13))}</h3></div>${note13 ? `<p class="vicky-time-note">${esc(proof(note13))}</p>` : ''}`;
   }
   const two = S.lengthStep === 'on';
   const n = F.step === 2 ? 2 : 1;
@@ -406,7 +417,7 @@ function vickyHead(s) {
   const dots = two ? `<span class="vicky-count${n >= 2 ? ' is-second' : ''}" role="group" aria-label="${n} of ${total}"><i class="vicky-step-line" aria-hidden="true"><i class="vicky-step-fill"></i></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of ${total}"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of ${total}" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : '';
   // Time note sits under the title (not down in the body gap).
   const timeNote = n === 2 ? `<p class="vicky-time-note">${esc(proof('You don’t need to finish the whole story today. You can split it up and come back to finish it.'))}</p>` : '';
-  return `<div class="grab"></div><div class="vicky-top"><h3 class="ask">${esc(proof(title))}</h3>${dots}</div>${timeNote}`;
+  return `<div class="grab"></div><div class="vicky-top">${back}<h3 class="ask">${esc(proof(title))}</h3>${dots}</div>${timeNote}`;
 }
 function startRouteLine() {
   return F.routeName ? `<p class="headout-route">${esc(F.routeName)}</p>` : '';
@@ -465,7 +476,7 @@ function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
   const m = nameOf(w.on ? id : w.id);
   // V13: no info button on the Title and Flip faces. The description shows on the card when you tap it.
-  const info = S.v === 13 && S.face !== 'a' ? '' : `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
+  const info = M13() && S.face !== 'a' ? '' : `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
   const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
   // Art debug: mono picture, icons only, or both (mono + left mode icon).
   const wantMono = isVicky() && (S.cardArt === 'mono' || S.cardArt === 'both') && !!MONO_ART[id];
@@ -491,7 +502,7 @@ function vickySquare(s, w, label, nameOf) {
   const titleBit = S.cardArt === 'both' && mono
     ? `${iconMark}<span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span>`
     : `<span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span>`;
-  if (S.v === 13 && mono && S.face === 'c' && !rowLayout) {
+  if (M13() && mono && S.face === 'c' && !rowLayout) {
     // V13: the whole card turns over. Front is the picture and the name; back is the name and its description.
     const turn = F.flipIn === id ? ' is-turning-in' : F.flipOut === id ? ' is-turning-out' : '';
     return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></span></button></div>`;
@@ -526,7 +537,7 @@ function vickyModes(s) {
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const startCta = ready && !nextLen && F.way && F.way !== 'route';
-  const confirmLabel = nextLen ? 'Next' : ready && F.way === 'route' ? W.goRoute : startCta ? 'Start Adventure' : W.go(s);
+  const confirmLabel = nextLen || (V15() && !ready) ? 'Next' : ready && F.way === 'route' ? W.goRoute : startCta ? 'Start Adventure' : W.go(s);
   const confirm = `<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(confirmLabel))}</button>`;
   const gridCls = [
     `is-${vickyLayout()}`,
@@ -543,7 +554,7 @@ function vickyModes(s) {
   ].filter(Boolean).join(' ');
   const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
-  const under = S.v === 13 && S.pips === 'c' ? m13Pips(s) : '';
+  const under = M13() && S.pips === 'c' ? m13Pips(s) : '';
   return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}"${gridStyle} role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div>${under}<div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
 }
 function vickyLength(s) {
@@ -557,12 +568,12 @@ function vickyLength(s) {
   };
   const rows13 = `<div class="m13-times" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button type="button" class="m13-time${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><span class="m13-time-copy"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div>`;
   const cards13 = `<div class="m13-tcards" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button type="button" class="m13-tcard${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`;
-  const v13Times = S.v === 13 && (S.timeLook === 'd' ? rows13 : S.timeLook === 'e' ? cards13 : '');
+  const v13Times = M13() && (S.timeLook === 'd' ? rows13 : S.timeLook === 'e' ? cards13 : '');
   const times = v13Times || (S.timeLook === 'b' || S.timeLook === 'd' || S.timeLook === 'e'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
     : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`);
   const startCta = F.way && F.way !== 'route';
-  return `${vickyHead(s)}<div class="vicky-body">${times}</div>${S.v === 13 && S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="go">${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body">${times}</div>${M13() && S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="go">${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 // V13 placeholders for the three lengths: a trail that gets longer. Drawn here as icons until Victoria makes the real pictures.
 const trailArt = (d, fx, fy) => `<svg viewBox="0 0 64 64"><path class="trail" d="${d}"/><circle class="from" cx="${d.match(/M(\d+) (\d+)/)[1]}" cy="${d.match(/M(\d+) (\d+)/)[2]}" r="3.2"/><path class="pole" d="M${fx} ${fy}v-13"/><path class="flag" d="M${fx} ${fy - 13}l10 3.5-10 3.5z"/></svg>`;
@@ -577,10 +588,10 @@ const STEP_ICON = (up) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="
 function m13Tread(s) {
   const L = lenOf(s, 'tread');
   const [num, unit] = treadSpeedTxt().split(' ');
-  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div><p class="m13-estimate">${esc(proof(W.tread.estimate(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button><p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div><p class="m13-estimate">${esc(proof((V15() ? W.tread.estimate15 : W.tread.estimate)(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button><p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
-  if (S.v === 13 && F.way === 'tread' && F.step === 1) { F.step = 't'; return; }
+  if (M13() && F.way === 'tread' && F.step === 1) { F.step = 't'; return; }
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
   if (S.ways === 'c' && chosen === 'door' && hunt?.on && !again) { F.step = 1; return; }
   const lens = lensFor(s, F.way);
@@ -588,7 +599,7 @@ function vickyAfterMode(s, chosen, again) {
   acts.go();
 }
 function vickyRoute(s, extra) {
-  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, into: S.into, ...(S.v === 13 ? { goStart: S.goStart } : {}), ...(extra || {}) });
+  const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, into: S.into, ...(M13() ? { goStart: S.goStart } : {}), ...(extra || {}) });
   sessionStorage.setItem('wt-into', S.into);
   location.href = `../find-route/?${q}`;
 }
@@ -680,7 +691,7 @@ function pinIntoPreview(kind) {
   render();
 }
 function chapterShotBody(s) {
-  return `<div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:76%"></button><button type="button" class="chapter-map" data-act="openChapterMap" aria-label="Open Map"><svg viewBox="0 0 21 22" aria-hidden="true"><path d="M8.91362 5.57345C8.91362 6.13345 8.77788 6.64678 8.55163 7.20678C8.09914 8.32678 7.42041 9.35345 6.74168 10.3334C6.19869 11.0801 5.61046 11.8268 5.02222 12.5734C4.75073 12.9468 4.29824 12.9468 4.02675 12.5734C2.89553 11.2201 1.8548 9.86678 0.995073 8.28011C0.678331 7.67345 0.361589 7.06678 0.225843 6.41345C-0.000401609 5.48012 0.135345 4.59345 0.497336 3.70678C1.13082 2.30678 2.17154 1.42012 3.61951 1.09345C5.06747 0.766782 6.42494 1.14012 7.51091 2.16678C8.41589 3.10012 8.86838 4.22012 8.91362 5.57345ZM6.33444 5.62011C6.33444 4.59345 5.61046 3.66012 4.47924 3.61345C3.48376 3.61345 2.57878 4.40678 2.53353 5.57345C2.48829 6.60011 3.34801 7.53345 4.43399 7.53345C5.42946 7.58011 6.28919 6.78678 6.33444 5.62011Z" fill="#CCD2E3"/><path d="M1.94586 12.2003C2.30785 12.6203 2.62459 12.9936 2.94134 13.4136C3.75581 14.3936 5.11328 14.3936 5.92776 13.4136C6.87799 12.2936 7.78296 11.1269 8.55219 9.86693C8.73319 9.58693 8.86894 9.30693 9.00468 9.07359C9.04993 8.98026 9.14043 8.93359 9.23093 8.93359C11.0861 8.93359 12.9413 8.93359 14.7965 8.93359C15.1585 8.93359 15.3848 9.12026 15.4753 9.40026C15.5658 9.68026 15.43 9.96026 15.1585 10.1936C13.6201 11.3136 12.0816 12.3869 10.5431 13.5069C7.55672 15.6536 4.52505 17.8003 1.53862 19.9469C1.49337 19.9936 1.44812 20.0403 1.40287 20.0403C1.17663 20.1336 0.905136 20.1336 0.678892 19.9936C0.452648 19.8069 0.36215 19.5269 0.452648 19.2469C0.633643 18.2669 0.859888 17.3336 1.04088 16.3536C1.31238 15.0469 1.62912 13.6936 1.90061 12.3869C1.94586 12.3403 1.94586 12.2469 1.94586 12.2003Z" fill="#CCD2E3"/><path d="M9.90878 21.9999C7.60109 21.9999 5.24814 21.9999 2.94045 21.9999C2.53321 21.7199 2.26172 21.3465C2.26172 21.0665 2.39747 20.8799 2.57846 20.7399C3.84543 19.8532 5.06715 18.9665 6.33412 18.0332C7.0581 17.5198 7.78208 17.0065 8.46081 16.4932C8.77756 16.2598 9.0943 16.2132 9.45629 16.3998C12.0355 17.8465 14.6599 19.2465 17.2391 20.6465C17.5558 20.8332 17.6916 21.1132 17.6463 21.3932C17.5558 21.7199 17.3296 21.9065 16.9224 21.9065C14.5694 21.9999 12.2617 21.9999 9.90878 21.9999Z" fill="#CCD2E3"/><path d="M19.9989 19.6199C19.9989 20.0866 19.5464 20.4132 19.1844 20.2732C19.1392 20.2732 19.0487 20.2266 19.0034 20.1799C16.4695 18.7799 13.8903 17.3799 11.3563 15.9799C11.2659 15.9332 11.1754 15.8866 11.0849 15.8399C10.6776 15.5599 10.6324 15.0466 11.0396 14.7666C11.2658 14.5799 11.5373 14.3932 11.7636 14.2532C13.5283 12.9932 15.293 11.7332 17.103 10.4732C17.6007 10.1466 18.0532 10.3332 18.1889 10.8932C18.8224 13.7399 19.4106 16.5866 20.0441 19.4332C19.9536 19.5266 19.9536 19.5732 19.9989 19.6199Z" fill="#CCD2E3"/></svg></button></div></div>`;
+  return `<div class="shot-scroll"><div class="shot-frame"><img class="shot-img" src="now/2.jpg" alt="${esc(s.title)}"><button type="button" class="shot-hit" data-act="chapterBack" aria-label="${esc(W.page.back)}" style="left:3%;top:4%;width:12%;height:7%"></button><button type="button" class="shot-hit" data-act="chapterNext" aria-label="Continue the story" style="left:0;top:12%;width:100%;height:76%"></button><button type="button" class="chapter-map" data-act="openChapterMap" aria-label="Open Map"><svg viewBox="0 0 21 22" aria-hidden="true"><path d="M8.91362 5.57345C8.91362 6.13345 8.77788 6.64678 8.55163 7.20678C8.09914 8.32678 7.42041 9.35345 6.74168 10.3334C6.19869 11.0801 5.61046 11.8268 5.02222 12.5734C4.75073 12.9468 4.29824 12.9468 4.02675 12.5734C2.89553 11.2201 1.8548 9.86678 0.995073 8.28011C0.678331 7.67345 0.361589 7.06678 0.225843 6.41345C-0.000401609 5.48012 0.135345 4.59345 0.497336 3.70678C1.13082 2.30678 2.17154 1.42012 3.61951 1.09345C5.06747 0.766782 6.42494 1.14012 7.51091 2.16678C8.41589 3.10012 8.86838 4.22012 8.91362 5.57345ZM6.33444 5.62011C6.33444 4.59345 5.61046 3.66012 4.47924 3.61345C3.48376 3.61345 2.57878 4.40678 2.53353 5.57345C2.48829 6.60011 3.34801 7.53345 4.43399 7.53345C5.42946 7.58011 6.28919 6.78678 6.33444 5.62011Z" fill="#CCD2E3"/><path d="M1.94586 12.2003C2.30785 12.6203 2.62459 12.9936 2.94134 13.4136C3.75581 14.3936 5.11328 14.3936 5.92776 13.4136C6.87799 12.2936 7.78296 11.1269 8.55219 9.86693C8.73319 9.58693 8.86894 9.30693 9.00468 9.07359C9.04993 8.98026 9.14043 8.93359 9.23093 8.93359C11.0861 8.93359 12.9413 8.93359 14.7965 8.93359C15.1585 8.93359 15.3848 9.12026 15.4753 9.40026C15.5658 9.68026 15.43 9.96026 15.1585 10.1936C13.6201 11.3136 12.0816 12.3869 10.5431 13.5069C7.55672 15.6536 4.52505 17.8003 1.53862 19.9469C1.49337 19.9936 1.44812 20.0403 1.40287 20.0403C1.17663 20.1336 0.905136 20.1336 0.678892 19.9936C0.452648 19.8069 0.36215 19.5269 0.452648 19.2469C0.633643 18.2669 0.859888 17.3336 1.04088 16.3536C1.31238 15.0469 1.62912 13.6936 1.90061 12.3869C1.94586 12.3403 1.94586 12.2469 1.94586 12.2003Z" fill="#CCD2E3"/><path d="M9.90878 21.9999C7.60109 21.9999 5.24814 21.9999 2.94045 21.9999C2.53321 21.9999 2.26172 21.7199 2.26172 21.3465C2.26172 21.0665 2.39747 20.8799 2.57846 20.7399C3.84543 19.8532 5.06715 18.9665 6.33412 18.0332C7.0581 17.5198 7.78208 17.0065 8.46081 16.4932C8.77756 16.2598 9.0943 16.2132 9.45629 16.3998C12.0355 17.8465 14.6599 19.2465 17.2391 20.6465C17.5558 20.8332 17.6916 21.1132 17.6463 21.3932C17.5558 21.7199 17.3296 21.9065 16.9224 21.9065C14.5694 21.9999 12.2617 21.9999 9.90878 21.9999Z" fill="#CCD2E3"/><path d="M19.9989 19.6199C19.9989 20.0866 19.5464 20.4132 19.1844 20.2732C19.1392 20.2732 19.0487 20.2266 19.0034 20.1799C16.4695 18.7799 13.8903 17.3799 11.3563 15.9799C11.2659 15.9332 11.1754 15.8866 11.0849 15.8399C10.6776 15.5599 10.6324 15.0466 11.0396 14.7666C11.2658 14.5799 11.5373 14.3932 11.7636 14.2532C13.5283 12.9932 15.293 11.7332 17.103 10.4732C17.6007 10.1466 18.0532 10.3332 18.1889 10.8932C18.8224 13.7399 19.4106 16.5866 20.0441 19.4332C19.9536 19.5266 19.9536 19.5732 19.9989 19.6199Z" fill="#CCD2E3"/></svg></button></div></div>`;
 }
 /** Overlay on top of the real previous page (sheet / arrive / cover) — app UnlockModeWelcome pattern. */
 function portalOverlayHtml(s) {
@@ -839,9 +850,16 @@ function fits(s, way) {
 // ------------------------------------------------------------------ the phone
 // V13, On open › B: the sheet opens with the recommended way already turned over and chosen.
 function m13Open() {
-  const best = S.v === 13 && S.flipOpen === 'b' && S.face === 'c' ? bestWay(story()) : null;
+  if (V15()) {
+    const s = story(), last = localStorage.getItem(LAST_WAY_KEY);
+    const way = onWays(s).includes(last) ? last : bestWay(s);
+    if (way) { F.way = way; F.picked = true; }
+    return;
+  }
+  const best = M13() && S.flipOpen === 'b' && S.face === 'c' ? bestWay(story()) : null;
   if (best) { F.way = best; F.picked = true; }
 }
+function rememberWay() { if (V15() && F.way) localStorage.setItem(LAST_WAY_KEY, F.way); }
 function reset(keepSheet) {
   const s = story();
   const way = defaultWay(s);
@@ -908,7 +926,7 @@ function page(s) {
 }
 function sheet(s) {
   const body = s.sit ? `${head(s, false)}${sitBody(s)}` : !F.way ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
-  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${S.v === 13 && (F.step === 2 || F.step === 't') ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
+  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${M13() && (F.step === 2 || F.step === 't') ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
 }
 function done(s) {
   const L = S.v === 1 && (F.way === 'door' || F.way === 'tread') ? lenOf(s, F.way, null, F.k) : lenOf(s, F.way);
@@ -932,7 +950,8 @@ function render() {
   const keep = $('#sheet')?.scrollTop || 0;
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
   $('#phone').classList.toggle('look-app', appLook());
-  $('#phone').classList.toggle('v13', S.v === 13);
+  $('#phone').classList.toggle('v13', M13());
+  $('#phone').classList.toggle('v15', V15());
   const snackName = F.routeName || '';
   const snack = '';
     const infoTop = F.info?.img
@@ -960,16 +979,16 @@ function step(dir) {
 const acts = {
   way(v) {
     const again = F.picked && F.way === v;
-    if (S.v === 13 && S.face === 'c') {
+    if (M13() && S.face === 'c') {
       // V13 flip: the card you tap turns over and the one that was turned goes back.
-      if (again && S.flipBack === 'b') { F.picked = false; F.flipOut = v; return; }
+      if (again && S.flipBack === 'b' && !V15()) { F.picked = false; F.flipOut = v; return; }
       if (!again) { F.flipOut = F.picked ? F.way : null; F.flipIn = v; }
     }
     F.way = v; F.picked = true;
     const ok = lensFor(story(), v);
     if (ok.length && !ok.includes(F.len)) F.len = ok.includes('written') ? 'written' : ok[0];
   },
-  confirm() { if (isVicky() && F.picked && F.way) vickyAfterMode(story(), F.way, true); },
+  confirm() { if (isVicky() && F.picked && F.way) { rememberWay(); vickyAfterMode(story(), F.way, true); } },
   wayinfo(v) {
     const s = story();
     const m = mixWay(s, v);
@@ -1012,7 +1031,7 @@ const acts = {
   vstep(v) {
     const to = v === 't' ? 't' : Number(v) === 2 ? 2 : 1;
     if (to !== 1 && !F.picked) return;
-    if (to === 't' && !(S.v === 13 && F.way === 'tread')) return;
+    if (to === 't' && !(M13() && F.way === 'tread')) return;
     F.step = to; F.sheet = true;
   },
   mph(v) { treadMph10 = Math.min(MPH10_MAX, Math.max(MPH10_MIN, treadMph10 + (v === 'up' ? 1 : -1))); },
@@ -1065,6 +1084,7 @@ const acts = {
   change() { F.sheet = true; F.animate = true; },
   close() { F.sheet = false; if (S.v !== 8) F.taps = 0; },
   go() {
+    rememberWay();
     if ((S.v === 9 || isVicky()) && F.way) lastPick = { way: F.way, len: F.len };
     if (isVicky() && F.way === 'route') { vickyRoute(story()); return; }
     if (isVicky() && F.way && F.way !== 'route') { vickyStarted(story()); return; }
@@ -1170,7 +1190,9 @@ function publishLook() {
   root.setProperty('--glass-fill', '#160D34');
   root.setProperty('--sheet-hub-h', `${hubH}%`);
   root.setProperty('--accent', accent);
+  // V15's button is Starlight whatever the panel's colour tools say.
   document.querySelectorAll('.sheet.vicky .btn.primary').forEach((btn) => {
+    if (V15()) { btn.style.removeProperty('background-image'); btn.style.removeProperty('color'); btn.style.borderRadius = 'var(--btn-radius, 999px)'; return; }
     btn.style.backgroundImage = `var(--btn-radial-wash), linear-gradient(90deg, var(--accent-deep), var(--accent))`;
     btn.style.borderRadius = 'var(--btn-radius, 999px)';
     btn.style.color = '#fff';
@@ -1201,7 +1223,7 @@ function rail() {
   if (design) design.hidden = !isVicky();
   document.body.classList.toggle('is-vicky', isVicky());
   document.querySelectorAll('[data-melissa]').forEach((el) => { el.hidden = isVicky(); });
-  document.querySelectorAll('[data-v13]').forEach((el) => { el.hidden = S.v !== 13; });
+  document.querySelectorAll('[data-v13]').forEach((el) => { el.hidden = !M13(); });
   const navBanner = $('#navBannerSwitch');
   if (navBanner) {
     const on = S.navBanner === 'on';
@@ -1232,7 +1254,7 @@ function rail() {
     sum.setAttribute('aria-checked', String(on));
     sum.classList.toggle('is-on', on);
   }
-  const V = VERSIONS[S.v - 1];
+  const V = VERSIONS.find((x) => x.n === S.v);
   $('#vnote').innerHTML = `<b>V${V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
   $('#truth').innerHTML = truth();
   $('#taps').textContent = F.done ? W.done.taps(F.taps) : `${F.taps} so far`;
