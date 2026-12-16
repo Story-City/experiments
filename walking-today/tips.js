@@ -86,6 +86,7 @@ const OPTS = {
   'treadUnit=kmh': 'Speed in km/h, as a phone set to metric shows it.',
   'treadUnit=mph': 'Speed in mph, from 2.0 to 4.0.',
   'timeLook=d': 'Three rows, each with a small picture, the time and the name. The sheet shrinks to fit.',
+  'timeLook=e': 'Three cards side by side: picture on top, then the time and the name.',
   'goStart=a': 'Your dot walks to the start by itself, then Start Adventure appears.',
   'goStart=b': 'A line at the top asks you to go to the start, with an I’m at the Start button under it.',
   'goStart=c': 'A card at the bottom asks you to go to the start. It replaces the route cards.',

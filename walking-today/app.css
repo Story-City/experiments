@@ -1539,6 +1539,19 @@ body.is-vicky .gh-workspace {
 .m13-time.is-on .m13-time-mark::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--cat-fill, #3ddc84); }
 .m13-time:disabled { opacity: 0.45; border-style: dashed; }
 .m13-time:active { transform: scale(0.985); }
+/* Time › Three cards (V13): the same three choices side by side. */
+.m13-tcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.m13-tcard {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 6px 12px; text-align: center; color: #fff;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(23, 12, 53, 0.72);
+}
+.m13-tcard .m13-time-art { width: 100%; height: 76px; margin-bottom: 8px; }
+.m13-tcard .m13-time-art svg { width: 68px; height: 68px; }
+.m13-tcard b { font: 800 18px/1.15 var(--f-body); white-space: nowrap; }
+.m13-tcard > span:last-child { font: 600 13px/1.2 var(--f-body); color: rgba(255, 255, 255, 0.72); white-space: nowrap; }
+.m13-tcard.is-on { border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 80%, #fff); background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 20%, #170c35), #170c35); box-shadow: 0 0 14px color-mix(in srgb, var(--cat-fill, #3ddc84) 30%, transparent); }
+.m13-tcard:disabled { opacity: 0.45; border-style: dashed; }
+.m13-tcard:active { transform: scale(0.985); }
 
 /* Treadmill: the app's one option, belt speed, and the time it gives. */
 .m13-tread { align-items: stretch; }

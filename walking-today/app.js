@@ -83,7 +83,7 @@ const S = {
   // Default Rectangle = today’s tall 2×2 tiles; Square is a true 1:1.
   shape: Q.get('shape') === 'sq' ? 'sq' : 'rect',
   gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : 'norm',
-  timeLook: ['a', 'b', 'c', 'd'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V === 13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
+  timeLook: ['a', 'b', 'c', 'd', 'e'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V === 13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : (ASKED_V === 13 ? 'c' : 'a'),
   // V13 (Melissa, Dec 15): how a picture card turns over, what a second tap does, what the sheet opens on, how the steps show.
   // Melissa picked C (Rise) on Dec 15. A and B stay in the rail to compare.
@@ -556,9 +556,11 @@ function vickyLength(s) {
     return L.missing ? W.packMissing : same ? W.mix.stepsShort(n0(L.steps[0])) : rangeOf(L);
   };
   const rows13 = `<div class="m13-times" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button type="button" class="m13-time${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><span class="m13-time-copy"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div>`;
-  const times = S.timeLook === 'd' && S.v === 13 ? rows13 : S.timeLook === 'b' || S.timeLook === 'd'
+  const cards13 = `<div class="m13-tcards" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button type="button" class="m13-tcard${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`;
+  const v13Times = S.v === 13 && (S.timeLook === 'd' ? rows13 : S.timeLook === 'e' ? cards13 : '');
+  const times = v13Times || (S.timeLook === 'b' || S.timeLook === 'd' || S.timeLook === 'e'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
-    : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`;
+    : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`);
   const startCta = F.way && F.way !== 'route';
   return `${vickyHead(s)}<div class="vicky-body">${times}</div>${S.v === 13 && S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="go">${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
