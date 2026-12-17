@@ -61,6 +61,7 @@ export const W = {
     doorTile: { a: 'From Here', b: 'Walk', c: 'From Here' },
     doorTile15: 'Freeform',
     huntTile15: 'Photo Hunt',
+    routeTile15: 'Pick a Route',
     placeTiles15: { there: 'Original Route', door: 'Virtual Walk' },
     // For a story set in one real place (rail: Real-place tiles): the real route's tile, and the tile for walking it where you are.
     placeTiles: { a: { there: 'Original Route' }, b: { there: 'Original', door: 'Local' } },

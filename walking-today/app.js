@@ -253,10 +253,11 @@ function wayLabel(s, id, pt) {
   if (id === 'door') return pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]);
   if (id === 'there' && s.city) return pt.there;
   if (id === 'hunt' && V15()) return W.mix.huntTile15;
+  if (id === 'route' && V15()) return W.mix.routeTile15;
   return W.ways[id].short;
 }
 const askOf = (s) => (V15() && s.sit ? (S.sitLook === 'wide' ? W.sit.ask15 : W.kickerSit15) : W.kicker);
-const mixWayNow = (s, way) => (way === 'sit' ? (S.sitLook === 'wide' ? { name: W.sit.title15, line: W.sit.line15, short: W.sit.title15, meta: '' } : { name: W.sit.here15, line: W.sit.hereLine15, short: W.sit.here15, meta: '' }) : way === 'find' ? { name: W.sit.find15(placeOf(s)), line: W.sit.findLine15(placeOf(s)), short: W.sit.find15(placeOf(s)), meta: '' } : way === 'hunt' && V15() ? { ...W.ways.hunt, name: W.mix.huntTile15 } : way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
+const mixWayNow = (s, way) => (way === 'sit' ? (S.sitLook === 'wide' ? { name: W.sit.title15, line: W.sit.line15, short: W.sit.title15, meta: '' } : { name: W.sit.here15, line: W.sit.hereLine15, short: W.sit.here15, meta: '' }) : way === 'find' ? { name: W.sit.find15(placeOf(s)), line: W.sit.findLine15(placeOf(s)), short: W.sit.find15(placeOf(s)), meta: '' } : way === 'hunt' && V15() ? { ...W.ways.hunt, name: W.mix.huntTile15 } : way === 'route' && V15() ? { ...W.ways.route, name: W.mix.routeTile15 } : way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
 // rail: Words under each way. B swaps in the older mockup's line; the names stay.
 const mixWay = (s, way) => {
   const m = mixWayNow(s, way);
