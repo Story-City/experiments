@@ -368,7 +368,7 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
 .vicky-info-top {
   position: relative;
   width: 100%;
-  aspect-ratio: 6 / 5;
+  aspect-ratio: 16 / 9;
   background: #170c35;
   overflow: hidden;
 }
@@ -390,8 +390,9 @@ svg.ic { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentC
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(178deg, rgba(23, 12, 53, 0.12) 0%, rgba(23, 12, 53, 0) 16%, rgba(23, 12, 53, 0.35) 48%, #170c35 72%);
+  background: linear-gradient(178deg, rgba(23, 12, 53, 0.12) 0%, rgba(23, 12, 53, 0) 22%, rgba(23, 12, 53, 0.45) 68%, #170c35 88%);
 }
+.vicky-info-card.has-art .vicky-info-body { padding-top: 4px; }
 .vicky-info-body { padding: 20px 20px 20px; }
 .vicky-info-art { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; }
 .vicky-info-art .ic { width: 44px; height: 44px; stroke-width: 1.5; }
