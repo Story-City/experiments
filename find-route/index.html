@@ -136,6 +136,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <li><strong>Zoom.</strong> Same zoom across cards so comparing routes does not reframe the map.</li>
         </ul>
       </section>
+      <section class="gh-block">
+        <h2 class="gh-title">Card gaps</h2>
+        <p class="gh-note">A: gaps on the 4px grid, name to line 4, line to chips 12, chips to button 16 (Melissa, Dec 17). B: Victoria’s original.</p>
+        <div class="gh-pick" role="group" aria-label="Card gaps">
+          <button type="button" data-card-gaps="grid4" aria-pressed="true">A · 4px grid</button>
+          <button type="button" data-card-gaps="victoria" aria-pressed="false">B · Victoria’s</button>
+        </div>
+      </section>
       <section class="gh-block lab-only">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Cards &amp; copy</button></h2>
         <h3 class="rail-sub">Popup &amp; card</h3>
@@ -169,10 +177,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="gh-pick" role="group" aria-label="Card padding">
           <button type="button" data-card-pad="roomy" aria-pressed="true">Roomy pad</button>
           <button type="button" data-card-pad="tight" aria-pressed="false">Tight pad</button>
-        </div>
-        <div class="gh-pick" role="group" aria-label="Card gaps">
-          <button type="button" data-card-gaps="grid4" aria-pressed="true">A · 4px grid</button>
-          <button type="button" data-card-gaps="victoria" aria-pressed="false">B · Victoria’s</button>
         </div>
         <h3 class="rail-sub">Times</h3>
         <div class="gh-pick" role="group" aria-label="Travel row">
