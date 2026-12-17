@@ -22,6 +22,22 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <div class="gh-workspace">
   <div class="phonewrap"><div class="phone" id="phone"></div></div>
   <aside class="gh-rail" id="rail" aria-label="Options">
+    <section class="gh-block" id="storyBlock">
+      <h2 class="gh-title">Story</h2>
+      <p class="gh-note">Real stories. Each one allows different ways to walk.</p>
+      <select class="gh-select" id="storySelect" aria-label="Story">
+        <option value="incident">Tales from the Incident · every way</option>
+        <option value="squeaky">Squeaky · photo hunts</option>
+        <option value="spy">Spy Academy · needs places</option>
+        <option value="coronet">Coronet Caper · one real place</option>
+        <option value="adelaide">Adelaide Time Travel Caper · passport</option>
+        <option value="laundromat">Dictators Laundromat · no walking</option>
+      </select>
+      <p class="gh-note">Pretend the story has no places in it (some Anywhere stories don’t):</p>
+      <div class="gh-pick" role="group" aria-label="Places in the story">
+        <button type="button" data-set="spots" data-v="yes">Things to find</button><button type="button" data-set="spots" data-v="no">Nothing to find</button>
+      </div>
+    </section>
     <section class="gh-block is-victoria" id="vickyTools" hidden>
       <h2 class="gh-title">Victoria’s debug</h2>
       <div class="gh-set">
@@ -76,14 +92,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="gh-pick is-1" role="group" aria-label="On open">
           <button type="button" data-set="flipOpen" data-v="a">A · All pictures</button>
           <button type="button" data-set="flipOpen" data-v="b">B · Best one turned</button>
-        </div>
-      </div>
-      <div class="gh-set" data-v15 hidden>
-        <p class="gh-group">Freeform time colour (V15)</p>
-        <p class="gh-sub">The flags and path on Freeform’s time page. A ties in with the button (Melissa, Dec 16).</p>
-        <div class="gh-pick is-1" role="group" aria-label="Freeform time colour">
-          <button type="button" data-set="freeTint" data-v="blue">A · Blue, like Route</button>
-          <button type="button" data-set="freeTint" data-v="green">B · Green, Freeform’s own</button>
         </div>
       </div>
       <div class="gh-set" data-v13 hidden>
@@ -256,16 +264,17 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     </section>
     <section class="gh-block" id="versionBlock" data-sk-skip>
       <h2 class="gh-title">Version</h2>
-      <div class="gh-pick is-3" role="group" aria-label="Version">
+      <div class="gh-pick is-3" role="group" aria-label="Version" id="vMain">
         <button type="button" class="is-victoria" data-set="v" data-v="10">V10</button>
         <button type="button" class="is-victoria" data-set="v" data-v="11">V11</button>
         <button type="button" class="is-victoria" data-set="v" data-v="12">V12</button>
-        <button type="button" data-set="v" data-v="13">V13</button><button type="button" data-set="v" data-v="15">V15</button><span aria-hidden="true"></span>
+        <button type="button" data-set="v" data-v="13">V13</button><button type="button" data-set="v" data-v="15">V15</button>
         <button type="button" data-set="v" data-v="1">V1</button><button type="button" data-set="v" data-v="2">V2</button><button type="button" data-set="v" data-v="3">V3</button>
         <button type="button" data-set="v" data-v="4">V4</button><button type="button" data-set="v" data-v="5">V5</button><button type="button" data-set="v" data-v="6">V6</button>
         <button type="button" data-set="v" data-v="7">V7</button><button type="button" data-set="v" data-v="8">V8</button><button type="button" data-set="v" data-v="9">V9</button>
       </div>
-      <p class="vnote" id="vnote"></p>
+      <details class="v-arch" id="vArchBox"><summary>Archived <span id="vArchN"></span></summary><div class="gh-pick is-3" role="group" aria-label="Archived versions" id="vArch"></div></details>
+      <p class="gh-note v-tip">Hover a version for its notes. Right-click (or press and hold) to favourite or archive it.</p>
     </section>
     <section class="gh-block" id="jumpTo" data-sk-skip hidden>
       <h2 class="gh-title">Jump to</h2>
@@ -279,22 +288,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <option value="routemap">Route map</option>
       </select>
       <p class="gh-note">Route map = second location navigation on the unified map with the route (not the pin). To be added later.</p>
-    </section>
-    <section class="gh-block">
-      <h2 class="gh-title">Story</h2>
-      <p class="gh-note">Real stories. Each one allows different ways to walk.</p>
-      <div class="gh-pick is-1" role="group" aria-label="Story">
-        <button type="button" data-set="story" data-v="incident">Tales from the Incident · every way</button>
-        <button type="button" data-set="story" data-v="squeaky">Squeaky · photo hunts</button>
-        <button type="button" data-set="story" data-v="spy">Spy Academy · needs places</button>
-        <button type="button" data-set="story" data-v="coronet">Coronet Caper · one real place</button>
-        <button type="button" data-set="story" data-v="adelaide">Adelaide Time Travel Caper · passport</button>
-        <button type="button" data-set="story" data-v="laundromat">Dictators Laundromat · no walking</button>
-      </div>
-      <p class="gh-note">Pretend the story has no places in it (some Anywhere stories don’t):</p>
-      <div class="gh-pick" role="group" aria-label="Places in the story">
-        <button type="button" data-set="spots" data-v="yes">Things to find</button><button type="button" data-set="spots" data-v="no">Nothing to find</button>
-      </div>
     </section>
     <section class="gh-block" data-melissa>
       <h2 class="gh-title">Look</h2>

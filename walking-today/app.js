@@ -18,7 +18,7 @@ export const VERSIONS = [
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
   { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. Tap a way card and its name and description rise over the picture (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
-  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review and Melissa’s changes: the sheet opens on Recommended, turned over; Back on every later step; Next until the last step; Walk is called Freeform; ways and time cards 8, 12 or 16px apart (Spacing: Tight, Normal, Loose; opens on Normal) with double that to the title and button; the time page opens on Three cards; centred titles; bigger small print and treadmill line; Freeform’s time page in green (blue in the panel); the portal opens on After portal; and the first page is already there when the portal clears; a story set in one place (Dictators Laundromat) gets one wide card, already chosen, then Start Adventure.' },
+  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review and Melissa’s changes: the sheet opens on Recommended, turned over; Back on every later step; Next until the last step; Walk is called Freeform; ways and time cards 8, 12 or 16px apart (Spacing: Tight, Normal, Loose; opens on Normal) with double that to the title and button; the time page opens on Three cards; centred titles; bigger small print and treadmill line; Freeform’s time page in green; the portal opens on After portal; and the first page is already there when the portal clears; a story set in one place (Dictators Laundromat) gets one wide card, already chosen, then Start Adventure.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = 13;
@@ -98,7 +98,6 @@ const S = {
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
   pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V13 ? 'b' : 'a'),
   treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
-  freeTint: Q.get('freeTint') === 'blue' ? 'blue' : 'green',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
   monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
   // Face frame / wash / select — Rows mono variants, all switchable in debug.
@@ -580,7 +579,7 @@ function vickyLength(s) {
     const L = Ls[i];
     return L.missing ? W.packMissing : same ? W.mix.stepsShort(n0(L.steps[0])) : rangeOf(L);
   };
-  const timeFill = V15() && way === 'door' && S.freeTint === 'blue' ? COL.route : COL[way];
+  const timeFill = COL[way];
   const rows13 = `<div class="m13-times" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${timeFill}">${LENS.map((k, i) => `<button type="button" class="m13-time${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><span class="m13-time-copy"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div>`;
   const cards13 = `<div class="m13-tcards" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${timeFill}">${LENS.map((k, i) => `<button type="button" class="m13-tcard${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`;
   const v13Times = M13() && (S.timeLook === 'd' ? rows13 : S.timeLook === 'e' ? cards13 : '');
@@ -1250,7 +1249,10 @@ function rail() {
   if (tools) tools.hidden = !isVicky();
   const panel = $('#rail'), ver = $('#versionBlock'), jump = $('#jumpTo');
   if (jump) jump.hidden = !isVicky();
-  if (panel && ver && jump && (panel.firstElementChild !== ver || ver.nextElementSibling !== jump)) panel.prepend(ver, jump);
+  const storyBlock = $('#storyBlock');
+  if (panel && storyBlock && ver && jump && (panel.firstElementChild !== storyBlock || storyBlock.nextElementSibling !== ver || ver.nextElementSibling !== jump)) panel.prepend(storyBlock, ver, jump);
+  const storySelect = $('#storySelect');
+  if (storySelect && storySelect.value !== S.story) storySelect.value = S.story;
   const design = $('#designRail');
   if (design) design.hidden = !isVicky();
   document.body.classList.toggle('is-vicky', isVicky());
@@ -1293,8 +1295,7 @@ function rail() {
     sum.setAttribute('aria-checked', String(on));
     sum.classList.toggle('is-on', on);
   }
-  const V = VERSIONS.find((x) => x.n === S.v);
-  $('#vnote').innerHTML = `<b>V${V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
+
   $('#truth').innerHTML = truth();
   $('#taps').textContent = F.done ? W.done.taps(F.taps) : `${F.taps} so far`;
 }
@@ -1306,7 +1307,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit', 'freeTint'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k)) {
     if (k === 'flipOpen') { F.picked = false; m13Open(); }
     if (k === 'portalFx') {
       S.portalFx = v;
@@ -1348,6 +1349,7 @@ function onLookInput(e) {
 }
 $('#rail').addEventListener('input', onLookInput);
 $('#rail').addEventListener('change', onLookInput);
+$('#storySelect')?.addEventListener('change', (e) => { if (byId[e.target.value] && e.target.value !== S.story) setState('story', e.target.value); });
 $('#jumpSelect')?.addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v) { acts.view(v); render(); } });
 $('#designRail')?.addEventListener('input', onLookInput);
 $('#designRail')?.addEventListener('change', onLookInput);
@@ -1417,6 +1419,115 @@ $('#rail').addEventListener('click', (e) => {
   if (b) setState(b.dataset.set, b.dataset.v);
 });
 
+// Version panel: favourites first, archived ones under the Archived dropdown. Saved per browser.
+const V_PREFS_KEY = 'walking-today:versions';
+const V_ARCHIVED_DEFAULT = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const V_HOLD_MS = 550;
+function vPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(V_PREFS_KEY));
+    if (p && Array.isArray(p.fav) && Array.isArray(p.arch)) return p;
+  } catch {}
+  return { fav: [], arch: [...V_ARCHIVED_DEFAULT] };
+}
+function saveVPrefs(p) {
+  try { localStorage.setItem(V_PREFS_KEY, JSON.stringify(p)); } catch {}
+}
+function layoutVersions() {
+  const main = $('#vMain'), arch = $('#vArch'), box = $('#vArchBox');
+  if (!main || !arch || !box) return;
+  const p = vPrefs();
+  const rank = (b) => (p.fav.includes(Number(b.dataset.v)) ? 0 : 1);
+  const btns = [...document.querySelectorAll('#versionBlock [data-set="v"]')].sort((a, b) => rank(a) - rank(b) || Number(a.dataset.v) - Number(b.dataset.v));
+  btns.forEach((b) => {
+    const n = Number(b.dataset.v);
+    b.classList.toggle('is-fav', p.fav.includes(n));
+    b.setAttribute('aria-haspopup', 'menu');
+    (p.arch.includes(n) ? arch : main).append(b);
+  });
+  $('#vArchN').textContent = `(${arch.children.length})`;
+  box.hidden = !arch.children.length;
+  if (arch.querySelector(`[data-v="${S.v}"]`)) box.open = true;
+}
+
+const vMenu = document.createElement('div');
+vMenu.className = 'v-menu';
+vMenu.setAttribute('role', 'menu');
+vMenu.hidden = true;
+document.body.append(vMenu);
+let vMenuFor = 0;
+function closeVMenu() { vMenu.hidden = true; vMenuFor = 0; }
+function openVMenu(btn, x, y) {
+  hideVTip();
+  const n = Number(btn.dataset.v), p = vPrefs();
+  vMenuFor = n;
+  vMenu.innerHTML = `<p class="v-menu-head">V${n}</p><button type="button" role="menuitem" data-vm="fav">${p.fav.includes(n) ? 'Remove from favourites' : '★ Favourite'}</button><button type="button" role="menuitem" data-vm="arch">${p.arch.includes(n) ? 'Unarchive' : 'Archive'}</button>`;
+  vMenu.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const px = x || r.left, py = y || r.bottom + 4;
+  const w = vMenu.offsetWidth, h = vMenu.offsetHeight;
+  vMenu.style.left = `${Math.max(8, Math.min(px, innerWidth - w - 8))}px`;
+  vMenu.style.top = `${Math.max(8, Math.min(py, innerHeight - h - 8))}px`;
+  vMenu.querySelector('button').focus();
+}
+vMenu.addEventListener('click', (e) => {
+  const item = e.target.closest('[data-vm]');
+  if (!item || !vMenuFor) return;
+  const p = vPrefs(), n = vMenuFor, list = item.dataset.vm === 'fav' ? p.fav : p.arch;
+  const i = list.indexOf(n);
+  if (i >= 0) list.splice(i, 1); else list.push(n);
+  saveVPrefs(p);
+  closeVMenu();
+  layoutVersions();
+});
+document.addEventListener('pointerdown', (e) => { if (!vMenu.hidden && !vMenu.contains(e.target)) closeVMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !vMenu.hidden) closeVMenu(); });
+addEventListener('scroll', closeVMenu, true);
+addEventListener('resize', closeVMenu);
+
+const vTip = document.createElement('div');
+vTip.className = 'v-tip-card';
+vTip.setAttribute('role', 'tooltip');
+vTip.id = 'vTipCard';
+vTip.hidden = true;
+document.body.append(vTip);
+function hideVTip() { vTip.hidden = true; }
+function showVTip(btn) {
+  const V = VERSIONS.find((x) => x.n === Number(btn.dataset.v));
+  if (!V || !vMenu.hidden) return;
+  vTip.innerHTML = `<b>V${V.n} · ${esc(V.name)}.</b> ${esc(V.note)}`;
+  vTip.hidden = false;
+  const block = $('#versionBlock').getBoundingClientRect(), r = btn.getBoundingClientRect();
+  vTip.style.width = `${block.width}px`;
+  vTip.style.left = `${block.left}px`;
+  const below = r.bottom + 8, h = vTip.offsetHeight;
+  vTip.style.top = `${below + h <= innerHeight - 8 ? below : Math.max(8, r.top - h - 8)}px`;
+  btn.setAttribute('aria-describedby', vTip.id);
+}
+
+const vBlock = $('#versionBlock');
+if (vBlock) {
+  let hold = 0, held = false;
+  vBlock.addEventListener('contextmenu', (e) => {
+    const b = e.target.closest('[data-set="v"]');
+    if (!b) return;
+    e.preventDefault();
+    openVMenu(b, e.clientX, e.clientY);
+  });
+  vBlock.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('[data-set="v"]');
+    held = false;
+    if (!b || e.pointerType !== 'touch') return;
+    hold = setTimeout(() => { held = true; openVMenu(b); }, V_HOLD_MS);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => vBlock.addEventListener(t, () => clearTimeout(hold)));
+  vBlock.addEventListener('click', (e) => { if (held) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);
+  vBlock.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-set="v"]'); if (b && e.pointerType === 'mouse') showVTip(b); });
+  vBlock.addEventListener('pointerout', (e) => { if (e.target.closest('[data-set="v"]')) hideVTip(); });
+  vBlock.addEventListener('focusin', (e) => { const b = e.target.closest('[data-set="v"]'); if (b) showVTip(b); });
+  vBlock.addEventListener('focusout', hideVTip);
+}
+
 function fit() {
   const wide = innerWidth > 760;
   const s = Math.min(1, wide ? (innerHeight - 32) / 844 : (innerWidth - 32) / 390);
@@ -1424,6 +1535,7 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
+layoutVersions();
 applyNames();
 reset();
 fromLink();
