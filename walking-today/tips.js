@@ -24,6 +24,7 @@ const SEEN = {
 
 // [where to look, heading text, what it changes, where you see it, SEEN key]
 const TIPS = [
+  ['#vickyTools', 'Info button', 'On: a flipped card shows an info icon for extra information. Tap away to close it. Off: no icon.', 'Jump to › Modes, Face › Flip, then tap a card', 'modes'],
   ['#vickyTools', 'Loading or Portal', 'What plays after Start Adventure. Pressing either one previews it.', 'After Start Adventure: it plays over whatever is showing. Hidden while the sheet is open.', 'afterStart'],
   ['#vickyTools', 'Portal transition', 'How the portal fades into the chapter.', 'Loading or Portal › Portal', 'portal'],
   ['#vickyTools', 'Start navigation', 'How you get to the starting point once a route is chosen.', 'After a route is chosen.', 'afterStart'],

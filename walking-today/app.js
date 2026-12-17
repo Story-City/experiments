@@ -105,6 +105,7 @@ const S = {
   monoFocus: ['face', 'upper', 'scene'].includes(Q.get('monoFocus')) ? Q.get('monoFocus') : 'face',
   monoWash: ['soft', 'mid', 'deep'].includes(Q.get('monoWash')) ? Q.get('monoWash') : 'soft',
   cardOn: ['glow', 'line', 'tint'].includes(Q.get('cardOn')) ? Q.get('cardOn') : 'glow',
+  infoBtn: Q.get('infoBtn') === 'off' ? 'off' : 'on',
   monoOp: Math.min(100, Math.max(40, Number(Q.get('monoOp')) || MONO_OP_DEFAULT)),
   sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
   titleAlign: ['left', 'center'].includes(Q.get('titleAlign')) ? Q.get('titleAlign') : 'current',
@@ -486,7 +487,7 @@ function vickySquare(s, w, label, nameOf) {
   const id = w.to || w.id;
   const m = nameOf(w.on ? id : w.id);
   // V13: no info button on the Title and Flip faces. The description shows on the card when you tap it.
-  const info = M13() && S.face !== 'a' ? '' : `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
+  const info = S.face === 'c' || (M13() && S.face !== 'a') ? '' : `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
   const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
   // Art debug: mono picture, icons only, or both (mono + left mode icon).
   const wantMono = isVicky() && (S.cardArt === 'mono' || S.cardArt === 'both') && !!MONO_ART[id];
@@ -515,15 +516,18 @@ function vickySquare(s, w, label, nameOf) {
   if (M13() && mono && S.face === 'c' && !rowLayout) {
     // V13: the whole card turns over. Front is the picture and the name; back is the name and its description.
     const turn = F.flipIn === id ? ' is-turning-in' : F.flipOut === id ? ' is-turning-out' : '';
-    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></span></button></div>`;
+    const flipInfo = on && S.infoBtn !== 'off' ? `<button type="button" class="info" data-act="wayinfo" data-v="${id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>` : '';
+    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></span></button>${flipInfo}</div>`;
   }
   let face;
   if (mono && S.face === 'c' && !rowLayout) {
-    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front">${S.cardArt === 'both' ? iconMark : ''}<span class="vicky-copy"><b>${esc(label(w.id))}</b></span></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
+    const flipInfo = on && S.infoBtn !== 'off' ? `<button type="button" class="info" data-act="wayinfo" data-v="${id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>` : '';
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front">${S.cardArt === 'both' ? iconMark : ''}<span class="vicky-copy"><b>${esc(label(w.id))}</b></span></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>${flipInfo}`;
   } else if (mono) {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-mono-scrim" aria-hidden="true"></span>${titleBit}</button>`;
   } else if (S.face === 'c' && !rowLayout) {
-    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>`;
+    const flipInfo = on && S.infoBtn !== 'off' ? `<button type="button" class="info" data-act="wayinfo" data-v="${id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>` : '';
+    face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-flip${on ? ' is-flipped' : ''}"><span class="vicky-front"><span class="vicky-art">${ic(id)}</span><b>${esc(label(w.id))}</b></span><span class="vicky-back"><small>${esc(proof(m.line))}</small></span></span></button>${flipInfo}`;
   } else {
     face = `<button type="button" class="vicky-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="vicky-art">${ic(id)}</span><span class="vicky-copy"><b>${esc(label(w.id))}</b>${line}</span></button>`;
   }
@@ -1253,6 +1257,12 @@ function rail() {
   document.querySelectorAll('[data-melissa]').forEach((el) => { el.hidden = isVicky(); });
   document.querySelectorAll('[data-v13]').forEach((el) => { el.hidden = !M13(); });
   document.querySelectorAll('[data-v15]').forEach((el) => { el.hidden = !V15(); });
+  const infoBtn = $('#infoBtnSwitch');
+  if (infoBtn) {
+    const on = S.infoBtn !== 'off';
+    infoBtn.setAttribute('aria-checked', String(on));
+    infoBtn.classList.toggle('is-on', on);
+  }
   const navBanner = $('#navBannerSwitch');
   if (navBanner) {
     const on = S.navBanner === 'on';
@@ -1355,6 +1365,15 @@ setTimeout(showAccent, 1200);
 setTimeout(showAccent, 2000);
 setTimeout(showAccent, 2800);
 $('#rail').addEventListener('click', (e) => {
+  if (e.target.closest('#infoBtnSwitch')) {
+    S.infoBtn = S.infoBtn === 'off' ? 'on' : 'off';
+    const u = new URL(location.href);
+    if (S.infoBtn === 'on') u.searchParams.delete('infoBtn');
+    else u.searchParams.set('infoBtn', 'off');
+    history.replaceState(null, '', u.href);
+    render();
+    return;
+  }
   if (e.target.closest('#navBannerSwitch')) {
     S.navBanner = S.navBanner === 'on' ? 'off' : 'on';
     const u = new URL(location.href);

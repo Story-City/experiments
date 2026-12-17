@@ -25,6 +25,15 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     <section class="gh-block is-victoria" id="vickyTools" hidden>
       <h2 class="gh-title">Victoria’s debug</h2>
       <div class="gh-set">
+        <div class="tool-toggle">
+          <span>Info button</span>
+          <button type="button" class="switch is-on" id="infoBtnSwitch" role="switch" aria-checked="true" aria-label="Info button">
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="gh-sub">On a flipped card only, for extra information. Tap away to close. Starts on.</p>
+      </div>
+      <div class="gh-set">
         <p class="gh-group">Loading or Portal</p>
         <p class="gh-sub">Default is Portal. Tap either to preview; Start Adventure uses the same choice. Preview keeps the sheet open underneath.</p>
         <div class="gh-pick" role="group" aria-label="Loading or Portal">
