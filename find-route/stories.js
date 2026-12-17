@@ -16,8 +16,12 @@ export const STORIES = [
     // Played in place at one laundromat, so there is no route: just where to go.
     onePlace: {
       heading: 'Find a laundromat near you',
-      nearest: { title: 'Nearest laundromat', desc: 'The closest one to you.' },
-      pick: { title: 'Our Pick', desc: 'A laundromat with character, picked by the Story City team.' },
+      desc: {
+        close: 'The closest one to you.',
+        admin: 'A cool, interesting laundromat.',
+        match: 'A cool, interesting laundromat.',
+        balanced: 'A good laundromat, not too far.',
+      },
     },
   },
   { id: 'omicron', title: 'The Omicron', badge: 'Play Anywhere', stops: 8, km: 3.75, time: '60–105 min', mins: 82, endings: 5, guess: true },

@@ -169,7 +169,7 @@ const EDGE_PAD = 8;
 const START_GAP = { close: 3, admin: 9, match: 11, balanced: 7 };
 const TURN = Math.PI / 3;
 
-const PLACE_GAP = { close: 5, admin: 16 };
+const PLACE_GAP = { close: 5, balanced: 10, admin: 16, match: 16 };
 
 function endingCountFor(story) {
   if (!story || story.onePlace) return 1;
@@ -316,7 +316,6 @@ function onePlace() {
 }
 
 function visibleRoutes() {
-  if (onePlace()) return (dbg.ourPick === 'yes' ? ['close', 'admin'] : ['close']).map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
   if (isV2()) return V2_ORDER.map((key) => (key === 'match' && dbg.ourPick === 'yes' ? 'admin' : key)).map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
   if (dbg.copy !== 'melissa') return ROUTES.filter((r) => r.key !== 'balanced');
   const order = MELISSA_ORDER[dbg.ourPick] || MELISSA_ORDER.yes;
@@ -821,11 +820,11 @@ function softenAreaCorners(ring, mode) {
 
 function markFor(route) {
   const place = onePlace();
-  if (place) {
-    const pick = route.key === 'admin';
-    const words = pick ? place.pick : place.nearest;
-    const icon = pick ? (CERT_MARKS[dbg.certIcon] || CERT_MARKS.badge) : (NEAR_MARKS[dbg.nearIcon] || NEAR_MARKS.distance);
-    return { color: pick ? '#009eff' : '#8af0c8', icon: icon.icon, kind: icon.kind, label: words.title, desc: words.desc };
+  // One-place stories (Melissa, Dec 17): the same cards, names, icons and rules as every other story; only the line under the name is about the place.
+  if (place && !route.placeBase) {
+    const base = markFor({ ...route, placeBase: true });
+    const desc = place.desc?.[route.key];
+    return desc ? { ...base, desc } : base;
   }
   const writing = dbg.copy === 'writing';
   if (dbg.copy === 'melissa' && !route.melissaBase) {
