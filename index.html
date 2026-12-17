@@ -84,6 +84,9 @@
   .found-h .n { font-weight: 500; color: var(--lilac); }
   .found-h[hidden], #none-found[hidden] { display: none; }
   body.is-searching #polls-empty, body.is-searching #exp-empty { display: none; }
+  /* a search looks through everything, so the filters rest while it runs */
+  body.is-searching .filters { opacity: .45; }
+  body.is-searching .filters .chip[aria-pressed="true"] { background: var(--surface); border-color: var(--border); font-weight: 500; }
   .search-n { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--lilac); pointer-events: none; }
   mark { background: color-mix(in srgb, var(--glow) 35%, transparent); color: inherit; border-radius: 3px; }
   .chip {
@@ -576,6 +579,8 @@
     else if (sel[f].has(key)) sel[f].delete(key);
     else sel[f].add(key);
     if (sel[f].size === OPTIONS[f].length) sel[f].clear();
+    // picking a filter while searching ends the search, since a search looks through everything
+    qIn.value = '';
     apply();
   }
 
@@ -584,8 +589,8 @@
   let tabNow = 'experiments';
   const pollTab = () => tabNow === 'polls';
   const passes = (li, skip, w = words()) =>
-    FACETS.every(f => f === skip || !sel[f].size || (pollItems.includes(li) && f !== 'author') || sel[f].has(li.dataset[f]))
-    && w.every(x => li.dataset.search.includes(x));
+    w.length ? w.every(x => li.dataset.search.includes(x))
+      : FACETS.every(f => f === skip || !sel[f].size || (pollItems.includes(li) && f !== 'author') || sel[f].has(li.dataset[f]));
   const visible = (list) => list.filter(li => !li.hidden).length;
   const statusLabel = Object.fromEntries(STATES);
 
@@ -633,7 +638,7 @@
     // matches the Status row is hiding, with one tap to show them
     const hint = document.getElementById('more-hint');
     const hiddenBy = sel.status.size && !pollTab() ? expItems.filter(li => li.hidden && passes(li, 'status', w)) : [];
-    hint.hidden = !hiddenBy.length || (!w.length && !sel.author.size && !sel.area.size);
+    hint.hidden = !hiddenBy.length || !!w.length || (!sel.author.size && !sel.area.size);
     if (!hint.hidden) {
       const by = {};
       for (const li of hiddenBy) by[li.dataset.status] = (by[li.dataset.status] || 0) + 1;
