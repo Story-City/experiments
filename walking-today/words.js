@@ -119,6 +119,7 @@ export const W = {
     title: 'Set treadmill speed',
     body: 'Match the belt you’re walking. We’ll time this chapter from your pace.',
     estimate: (mins, speed) => `~${mins} min at ${speed}`,
+    estimateUnder15: (mins) => `≈ ${mins} ${mins === 1 ? 'minute' : 'minutes'}/chapter`,
     estimate15: (mins, speed) => `Roughly ${mins} ${mins === 1 ? 'minute' : 'minutes'} per chapter at ${speed}`,
     later: 'You can change your speed anytime while you walk.',
     iconLabel: 'Treadmill speed', up: 'Increase speed', down: 'Decrease speed',

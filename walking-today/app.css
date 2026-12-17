@@ -1743,3 +1743,17 @@ body.is-vicky .gh-workspace {
   .vicky-sq.v15-off.is-shake { animation: none; }
   .vicky-sq.m13.v15-off .m13-turn, .vicky-sq.m13.v15-off .m13-back { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
+/* V15 option B (Melissa, Dec 17): the chapter time sits under the speed, inside the box. */
+.m13-speed.is-est-under output { flex-direction: column; align-items: center; gap: 4px; }
+.m13-speed.is-est-under .m13-speed-val { display: flex; align-items: baseline; gap: 6px; }
+.m13-speed.is-est-under .m13-speed-est { font: 600 15px/20px var(--f-body); color: rgba(255, 255, 255, 0.78); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Find a Laundromat picture (Melissa, Dec 17): the pin and the girl sit on the card's right-hand third line.
+   The picture is nearly square, so it is enlarged to leave room to slide it right. */
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-img[src*="find-card"] {
+  top: -9.4%; left: -10.4%; width: 185%; height: 141.5%; object-position: 0 50%;
+}
+/* V15 Recommended chip (Melissa, Dec 17): no brackets; the word and the check sit on one centre line.
+   text-box trims the font's ascender and descender space, which otherwise pushes the word below the tick. */
+.phone.v15 .vicky-rec-tag { padding: 4px 8px; gap: 4px; }
+.phone.v15 .vicky-rec-shine { display: block; text-box: trim-both cap alphabetic; line-height: 16px; }
+.phone.v15 .vicky-rec-tag .ic { display: block; margin-left: -1px; }

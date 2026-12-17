@@ -100,6 +100,7 @@ const S = {
   flipBack: Q.get('flipBack') === 'a' ? 'a' : 'b',
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
   sitLook: Q.get('sitLook') === 'wide' ? 'wide' : 'two',
+  treadEst: Q.get('treadEst') === 'under' ? 'under' : 'below',
   pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V13 ? 'b' : 'a'),
   treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
@@ -510,7 +511,7 @@ function vickySquare(s, w, label, nameOf) {
   const mono = wantMono;
   const monoImg = mono ? `<img class="vicky-mono-img" src="${cardMono(id)}" alt="" decoding="async">` : '';
   const iconMark = showIcon ? `<span class="vicky-art">${ic(!w.on && S.off !== 'tap' ? 'lock' : id)}</span>` : '';
-  const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(proof('Recommended'))}</span></span>` : '';
+  const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(W.recTag15 || 'Recommended')}</span></span>` : '';
   const bothCls = S.cardArt === 'both' && mono ? ' is-both' : '';
   if (!w.on && V15() && M13()) {
     const told = F.told === w.id;
@@ -633,7 +634,13 @@ const STEP_ICON = (up) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="
 function m13Tread(s) {
   const L = lenOf(s, 'tread');
   const [num, unit] = treadSpeedTxt().split(' ');
-  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div><p class="m13-estimate">${esc(proof((V15() ? W.tread.estimate15 : W.tread.estimate)(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}${treadSpeedLast() ? `<button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button>` : `<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button>`}<p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
+  const mins = Math.max(1, Math.round(L.walkMin));
+  const under = V15() && S.treadEst === 'under';
+  const speedOut = under
+    ? `<output aria-live="polite"><div class="m13-speed-val"><b>${esc(num)}</b><span>${esc(unit)}</span></div><small class="m13-speed-est">${esc(proof(W.tread.estimateUnder15(mins)))}</small></output>`
+    : `<output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output>`;
+  const estLine = under ? '' : `<p class="m13-estimate">${esc(proof((V15() ? W.tread.estimate15 : W.tread.estimate)(mins, treadSpeedTxt())))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed${under ? ' is-est-under' : ''}" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button>${speedOut}<button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div>${estLine}</div>${S.pips === 'c' ? m13Pips(s) : ''}${treadSpeedLast() ? `<button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button>` : `<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button>`}<p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   if (F.way === 'find') { vickyRoute(s); return; }
