@@ -43,9 +43,10 @@ const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
 const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF', sit: '#2F8BFF', find: '#2F8BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
-const MONO_ASSET_V = '20';
+const MONO_ASSET_V = '21';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
-const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png'), find: monoSrc('route-card.png') };
+const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png'), find: monoSrc('find-card.png') };
+const cardMono = (id) => (id === 'sit' && S.sitLook !== 'wide' ? monoSrc('home-card.png') : MONO_ART[id]);
 // Info dialog tops: same mode monos, cropped + indigo wash like Figma “top of info box”.
 const INFO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('info-hunt.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png'), find: monoSrc('route.png') };
 const MONO_OP_DEFAULT = 82;
@@ -502,7 +503,7 @@ function vickySquare(s, w, label, nameOf) {
   const wantMono = isVicky() && (S.cardArt === 'mono' || S.cardArt === 'both') && !!MONO_ART[id];
   const showIcon = S.cardArt === 'icons' || S.cardArt === 'both' || !wantMono;
   const mono = wantMono;
-  const monoImg = mono ? `<img class="vicky-mono-img" src="${MONO_ART[id]}" alt="" decoding="async">` : '';
+  const monoImg = mono ? `<img class="vicky-mono-img" src="${cardMono(id)}" alt="" decoding="async">` : '';
   const iconMark = showIcon ? `<span class="vicky-art">${ic(!w.on && S.off !== 'tap' ? 'lock' : id)}</span>` : '';
   const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(proof('Recommended'))}</span></span>` : '';
   const bothCls = S.cardArt === 'both' && mono ? ' is-both' : '';
