@@ -32,8 +32,8 @@ const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 // Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
 const COLS = {
-  brand: { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF' },
-  app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF' },
+  brand: { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF', sit: '#FFB547' },
+  app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF', sit: '#FFB547' },
 };
 const isVicky = () => S.v >= 10;
 // Proper flow: stay on Find a Route (Use This Route → Cancel → arrive → Start Adventure). Never the stub Navigate page.
@@ -41,13 +41,13 @@ const sameMapNav = () => isVicky();
 const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // App map-mode accents (ScriptedFtue MAP_MODE_COLORS): Walk greener, Route pin blue, Hunt purple.
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
-const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF' };
+const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF', sit: '#FFB547' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
 const MONO_ASSET_V = '19';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
-const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png') };
+const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png') };
 // Info dialog tops: same mode monos, cropped + indigo wash like Figma “top of info box”.
-const INFO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('info-hunt.png'), tread: monoSrc('tread.png') };
+const INFO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('info-hunt.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png') };
 const MONO_OP_DEFAULT = 82;
 const proof = (t) => (isVicky() ? `[${t}]` : t);
 const USUAL = { way: 'door', len: 'written' };
@@ -134,14 +134,14 @@ const P = {
   book: '<path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 21H20"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
 };
-const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[k === 'sit' ? 'book' : k]}</svg>`;
 
 // ------------------------------------------------------------------ what's possible for this story, here
 const story = () => byId[S.story];
 // V9 can also offer Hunt, the map's third mode (rail: Ways on the sheet, B and C). You find each thing yourself, so it works wherever the story isn't tied to one place.
 const withHunt = () => (S.v === 9 || isVicky()) && S.ways !== 'a';
 function waysOf(s) {
-  if (s.sit) return [];
+  if (s.sit) return V15() ? [{ id: 'sit', on: true }] : [];
   const hunt = (on, why) => (withHunt() ? [{ id: 'hunt', on, why }] : []);
   if (s.place) {
     // V9: the real place is only offered when you're near it (rail: You), and a Passport story can be walked from anywhere, pretending
@@ -165,7 +165,7 @@ const usualFits = (s) => !!usual() && onWays(s).includes(usual().way);
 function bestWay(s) { const on = onWays(s); return on.includes(s.best) ? s.best : on[0] || null; }
 function defaultWay(s) { return usualFits(s) ? usual().way : bestWay(s); }
 function tagFor(s, id) { return usualFits(s) && id === usual().way ? ((S.v === 9 || isVicky()) ? 'last' : 'usual') : !usualFits(s) && id === bestWay(s) && onWays(s).length > 1 ? 'best' : ''; }
-const lensFor = (s, way) => (way === 'there' || way === 'hunt' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
+const lensFor = (s, way) => (way === 'there' || way === 'hunt' || way === 'sit' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
 
 function mk(s, lo, hi, kmh, exact) {
   const wm = (k) => k / kmh * 60;
@@ -225,12 +225,6 @@ function nothing(s) {
 function sitBody(s) {
   return `<div class="oneway">${ic('book')}<span><b>${esc(W.sit.title)}</b><small>${esc(W.sit.line)}</small></span></div>${lenOut(s, lenOf(s, null))}${goBtn(s)}`;
 }
-// V15: a story set in one place gets one wide card, already chosen.
-const SIT_COL = '#FFB547';
-const SIT_ART = monoSrc('sit-card.png');
-function v15Sit(s) {
-  return `${vickyHead(s)}<div class="vicky-body"><div class="v15-sit" role="radiogroup" aria-label="${esc(W.kicker)}" style="--cat-fill:${SIT_COL}"><button type="button" class="v15-sit-card is-on" role="radio" aria-checked="true"><img class="v15-sit-img" src="${SIT_ART}" alt=""><span class="v15-sit-copy"><b>${esc(proof(W.sit.title15))}</b><span>${esc(proof(W.sit.line15))}</span></span></button></div></div><button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button><p class="lockline">${esc(proof(W.sit.time15(s.storyMin)))}</p>`;
-}
 const lenOut = (s, L) => `<div class="len-out" id="lenOut" aria-live="polite"><b>${esc(totalTxt(L))}</b><span>${esc(subTxt(s, L))}</span></div>`;
 function split(L, plain) {
   const all = L.walkMin + L.storyMin || 1;
@@ -249,7 +243,7 @@ function mixSub(s, way, L) {
   return bits.join(' · ');
 }
 // what V9 calls a way for this story: the real place is named by its city, and a Passport story's walk is a virtual one
-const mixWayNow = (s, way) => (way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
+const mixWayNow = (s, way) => (way === 'sit' ? { name: W.sit.title15, line: W.sit.line15, short: W.sit.title15, meta: '' } : way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
 // rail: Words under each way. B swaps in the older mockup's line; the names stay.
 const mixWay = (s, way) => {
   const m = mixWayNow(s, way);
@@ -537,7 +531,7 @@ function vickyModes(s) {
   const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
   const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
   const pt = s.city ? W.mix.placeTiles[S.orig] : {};
-  const label = (id) => (id === 'door' ? pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]) : id === 'there' && s.city ? pt.there : W.ways[id].short);
+  const label = (id) => (id === 'sit' ? W.sit.title15 : id === 'door' ? pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]) : id === 'there' && s.city ? pt.there : W.ways[id].short);
   const nameOf = (id) => mixWay(s, id);
   const squares = tilesOf.map((w) => vickySquare(s, w, label, nameOf)).join('');
   const off = tilesOf.filter((w) => !w.on);
@@ -564,6 +558,7 @@ function vickyModes(s) {
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-focus-${S.monoFocus}` : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-wash-${S.monoWash}` : '',
     `is-onlook-${S.cardOn}`,
+    s.sit ? 'is-sit' : '',
   ].filter(Boolean).join(' ');
   const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
@@ -955,7 +950,7 @@ function page(s) {
   return `<div class="page"><button class="back" aria-label="${esc(W.page.back)}" tabindex="-1">${ic('back')}</button><img class="cover" src="covers/${s.id}.jpg" alt=""><h1>${esc(s.title)}</h1><p class="by">${esc(W.page.by(s))}</p><div class="grow"></div>${pick}<button class="btn primary" id="pageGo" data-act="${S.v === 8 && (F.way || s.sit) ? 'go' : 'sheet'}">${esc(F.way === 'route' && S.v === 8 ? W.goRoute : W.go(s))}</button>${S.v === 8 && F.way ? lockline() : ''}</div>`;
 }
 function sheet(s) {
-  const body = s.sit ? (V15() ? v15Sit(s) : `${head(s, false)}${sitBody(s)}`) : !F.way ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
+  const body = s.sit && !V15() ? `${head(s, false)}${sitBody(s)}` : !F.way && !(s.sit && V15()) ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
   return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${M13() && (F.step === 2 || F.step === 't') ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
 }
 function done(s) {

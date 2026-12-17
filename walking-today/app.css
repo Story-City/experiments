@@ -1644,18 +1644,28 @@ body.is-vicky .gh-workspace {
 #jumpTo .gh-select:focus-visible, #storyBlock .gh-select:focus-visible { outline: 2px solid #C49BFF; outline-offset: 2px; }
 #jumpTo .gh-select option, #storyBlock .gh-select option { color: #170c35; }
 
-/* V15: a story set in one place, one landscape card already chosen. */
-.v15-sit-card {
-  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
-  width: 100%; padding: 0 0 14px;
-  border: 1px solid color-mix(in srgb, var(--cat-fill) 78%, #fff); border-radius: 14px;
-  background: #170c35; color: #fff; text-align: left; overflow: hidden;
-  box-shadow: 0 0 20px color-mix(in srgb, var(--cat-fill) 48%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--cat-fill) 28%, transparent);
+/* One place: the same mode card, landscape instead of a tall tile. */
+.sheet.vicky .vicky-grid.is-squares.is-sit {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-content: start;
 }
-.v15-sit-img { display: block; width: 100%; aspect-ratio: 179 / 100; object-fit: cover; pointer-events: none; }
-.v15-sit-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 16px; }
-.v15-sit-copy b { font: 600 18px/20px var(--f-body); }
-.v15-sit-copy span { font: 500 15px/20px var(--f-body); color: rgba(255, 255, 255, .9); text-wrap: balance; }
+.sheet.vicky .vicky-grid.is-squares.is-sit .vicky-sq {
+  aspect-ratio: 179 / 100;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+.sheet.vicky .vicky-grid.is-squares.is-sit.is-mono .vicky-sq.is-mono .vicky-mono-img,
+.sheet.vicky .vicky-grid.is-squares.is-sit.is-mono-in .vicky-sq.is-mono .vicky-mono-img,
+.sheet.vicky .vicky-grid.is-squares.is-sit.is-mono-out .vicky-sq.is-mono .vicky-mono-img {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
 
 /* Version panel: Archived dropdown, favourites, right-click menu, notes on hover. */
 #versionBlock .v-arch { margin-top: 8px; }
