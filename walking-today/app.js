@@ -387,10 +387,13 @@ function vickyLayout() {
 }
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 // V13: the steps of the sheet in order. Treadmill adds its speed page between the way and the time.
+// V15 (Melissa, Dec 16): Treadmill asks the time first and the speed last.
+const treadSpeedLast = () => V15() && F.picked && F.way === 'tread';
 function m13Steps(s) {
   const steps = [1];
-  if (F.picked && F.way === 'tread') steps.push('t');
+  if (F.picked && F.way === 'tread' && !treadSpeedLast()) steps.push('t');
   if (S.lengthStep === 'on' && (!F.picked || lensFor(s, F.way).length)) steps.push(2);
+  if (treadSpeedLast()) steps.push('t');
   return steps;
 }
 function m13Pips(s) {
@@ -573,8 +576,9 @@ function vickyLength(s) {
   const times = v13Times || (S.timeLook === 'b' || S.timeLook === 'd' || S.timeLook === 'e'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
     : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`);
-  const startCta = F.way && F.way !== 'route';
-  return `${vickyHead(s)}<div class="vicky-body">${times}</div>${M13() && S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="go">${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
+  const startCta = F.way && F.way !== 'route' && !treadSpeedLast();
+  const goAct = treadSpeedLast() ? 'data-act="vstep" data-v="t"' : 'data-act="go"';
+  return `${vickyHead(s)}<div class="vicky-body">${times}</div>${M13() && S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" ${goAct}>${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
 // V13 placeholders for the three lengths: a trail that gets longer. Drawn here as icons until Victoria makes the real pictures.
 // The flag from Find a Route's finish pin, so the time pictures end where a route ends.
@@ -591,10 +595,10 @@ const STEP_ICON = (up) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="
 function m13Tread(s) {
   const L = lenOf(s, 'tread');
   const [num, unit] = treadSpeedTxt().split(' ');
-  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div><p class="m13-estimate">${esc(proof((V15() ? W.tread.estimate15 : W.tread.estimate)(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button><p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div><p class="m13-estimate">${esc(proof((V15() ? W.tread.estimate15 : W.tread.estimate)(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}${treadSpeedLast() ? `<button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button>` : `<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button>`}<p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
-  if (M13() && F.way === 'tread' && F.step === 1) { F.step = 't'; return; }
+  if (M13() && F.way === 'tread' && F.step === 1 && !(V15() && S.lengthStep === 'on' && lensFor(s, 'tread').length)) { F.step = 't'; return; }
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
   if (S.ways === 'c' && chosen === 'door' && hunt?.on && !again) { F.step = 1; return; }
   const lens = lensFor(s, F.way);
