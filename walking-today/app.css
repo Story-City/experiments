@@ -1621,6 +1621,7 @@ body.is-vicky .gh-workspace {
 .phone.v15 .m13-tcard > span:last-child { font: 500 15px/20px var(--f-body); }
 .phone.v15 .m13-time-copy span { font: 500 15px/20px var(--f-body); }
 .phone.v15 .m13-times { gap: var(--gap15); }
+.phone.v15 .sheet.vicky .vicky-bubbles[class], .phone.v15 .sheet.vicky .vicky-times[class] { gap: var(--gap15); margin-top: 0; padding-top: 0; }
 
 /* Treadmill speed. */
 .phone.v15 .m13-speed { padding: 16px; }
@@ -1629,3 +1630,13 @@ body.is-vicky .gh-workspace {
 
 /* Small print. */
 .phone.v15 .sheet.vicky .lockline { margin-top: 8px; font: 600 15px/20px var(--f-body); }
+
+/* Jump to dropdown in the rail. */
+#jumpTo .gh-select {
+  width: 100%; min-height: 40px; padding: 8px 40px 8px 16px; border: 0; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;
+  color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+#jumpTo .gh-select:focus-visible { outline: 2px solid #C49BFF; outline-offset: 2px; }
+#jumpTo .gh-select option { color: #170c35; }

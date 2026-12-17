@@ -18,7 +18,7 @@ export const VERSIONS = [
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
   { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. Tap a way card and its name and description rise over the picture (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
-  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review and Melissa’s changes: the sheet opens on Recommended, turned over; Back on every later step; Next until the last step; Walk is called Freeform; cards 8, 12 or 16px apart (Card gap: Tight, Normal, Loose; Tight to start) with double that to the title and button; centred titles; bigger small print and treadmill line; Freeform’s time page in blue (switch in the panel); and the first page is already there when the portal clears.' },
+  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review and Melissa’s changes: the sheet opens on Recommended, turned over; Back on every later step; Next until the last step; Walk is called Freeform; ways and time cards 8, 12 or 16px apart (Spacing: Tight, Normal, Loose; opens on Normal) with double that to the title and button; the time page opens on Three cards; centred titles; bigger small print and treadmill line; Freeform’s time page in green (blue in the panel); the portal opens on After portal; and the first page is already there when the portal clears.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = 13;
@@ -81,14 +81,14 @@ const S = {
   // Victoria: Portal wipe is the default after Start Adventure; Loading stays on the either/or toggle.
   into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
   // Portal crossfade variants — Soft matches UnlockModeWelcome dissolve + wipe timings.
-  portalFx: ['soft', 'long', 'early', 'after'].includes(Q.get('portalFx')) ? Q.get('portalFx') : 'soft',
+  portalFx: ['soft', 'long', 'early', 'after'].includes(Q.get('portalFx')) ? Q.get('portalFx') : (ASKED_V === 15 ? 'after' : 'soft'),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (SAME_MAP_VS.has(ASKED_V) ? 'a' : (ASKED_V >= 11 ? 'd' : 'a')),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
   // Default Rectangle = today’s tall 2×2 tiles; Square is a true 1:1.
   shape: Q.get('shape') === 'sq' ? 'sq' : 'rect',
-  gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : (ASKED_V === 15 ? 'tight' : 'norm'),
-  timeLook: ['a', 'b', 'c', 'd', 'e'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
+  gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : 'norm',
+  timeLook: ['a', 'b', 'c', 'd', 'e'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V === 15 ? 'e' : ASKED_V13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : (ASKED_V13 ? 'c' : 'a'),
   // V13 (Melissa, Dec 15): how a picture card turns over, what a second tap does, what the sheet opens on, how the steps show.
   // Melissa picked C (Rise) on Dec 15. A and B stay in the rail to compare.
@@ -98,7 +98,7 @@ const S = {
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
   pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V13 ? 'b' : 'a'),
   treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
-  freeTint: Q.get('freeTint') === 'green' ? 'green' : 'blue',
+  freeTint: Q.get('freeTint') === 'blue' ? 'blue' : 'green',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
   monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
   // Face frame / wash / select — Rows mono variants, all switchable in debug.
@@ -1331,6 +1331,7 @@ function onLookInput(e) {
 }
 $('#rail').addEventListener('input', onLookInput);
 $('#rail').addEventListener('change', onLookInput);
+$('#jumpSelect')?.addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v) { acts.view(v); render(); } });
 $('#designRail')?.addEventListener('input', onLookInput);
 $('#designRail')?.addEventListener('change', onLookInput);
 function showAccent() {

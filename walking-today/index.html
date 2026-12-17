@@ -260,14 +260,15 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     </section>
     <section class="gh-block" id="jumpTo" data-sk-skip hidden>
       <h2 class="gh-title">Jump to</h2>
-      <div class="gh-pick is-3" role="group" aria-label="Jump to">
-          <button type="button" data-view="modes">Modes</button>
-          <button type="button" data-view="time">Time</button>
-          <button type="button" data-view="start">Start</button>
-          <button type="button" data-view="chapter">Chapter</button>
-          <button type="button" data-view="snack">Snack</button>
-          <button type="button" data-view="routemap">Route map</button>
-      </div>
+      <select class="gh-select" id="jumpSelect" aria-label="Jump to">
+        <option value="" selected>Pick a screen</option>
+        <option value="modes">Modes</option>
+        <option value="time">Time</option>
+        <option value="start">Start</option>
+        <option value="chapter">Chapter</option>
+        <option value="snack">Snack</option>
+        <option value="routemap">Route map</option>
+      </select>
       <p class="gh-note">Route map = second location navigation on the unified map with the route (not the pin). To be added later.</p>
     </section>
     <section class="gh-block">
