@@ -32,8 +32,8 @@ const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 // Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
 const COLS = {
-  brand: { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF', sit: '#FFB547' },
-  app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF', sit: '#FFB547' },
+  brand: { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF', sit: '#5B8CFF' },
+  app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF', sit: '#2F8BFF' },
 };
 const isVicky = () => S.v >= 10;
 // Proper flow: stay on Find a Route (Use This Route → Cancel → arrive → Start Adventure). Never the stub Navigate page.
@@ -41,7 +41,7 @@ const sameMapNav = () => isVicky();
 const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // App map-mode accents (ScriptedFtue MAP_MODE_COLORS): Walk greener, Route pin blue, Hunt purple.
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
-const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF', sit: '#FFB547' };
+const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF', sit: '#2F8BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
 const MONO_ASSET_V = '19';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
@@ -410,13 +410,13 @@ function v15Back(s) {
 function vickyHead(s) {
   const back = v15Back(s);
   if (M13() && S.pips !== 'a') {
-    const title13 = F.step === 't' ? W.tread.title : F.step === 2 ? 'How much time do you have today?' : W.kicker;
+    const title13 = F.step === 't' ? W.tread.title : F.step === 2 ? 'How much time do you have today?' : story().sit ? W.sit.ask15 : W.kicker;
     const note13 = F.step === 't' ? W.tread.body : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
     return `<div class="grab"></div>${S.pips === 'b' ? m13Pips(s) : ''}<div class="vicky-top">${back}<h3 class="ask">${esc(proof(title13))}</h3></div>${note13 ? `<p class="vicky-time-note">${esc(proof(note13))}</p>` : ''}`;
   }
   const two = S.lengthStep === 'on';
   const n = F.step === 2 ? 2 : 1;
-  const title = F.step === 't' ? W.tread.title : n === 2 ? 'How much time do you have today?' : W.kicker;
+  const title = F.step === 't' ? W.tread.title : n === 2 ? 'How much time do you have today?' : story().sit ? W.sit.ask15 : W.kicker;
   const total = 2;
   const dots = two ? `<span class="vicky-count${n >= 2 ? ' is-second' : ''}" role="group" aria-label="${n} of ${total}"><i class="vicky-step-line" aria-hidden="true"><i class="vicky-step-fill"></i></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of ${total}"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of ${total}" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : '';
   // Time note sits under the title (not down in the body gap).
@@ -531,7 +531,7 @@ function vickyModes(s) {
   const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
   const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
   const pt = s.city ? W.mix.placeTiles[S.orig] : {};
-  const label = (id) => (id === 'sit' ? W.sit.title15 : id === 'door' ? pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]) : id === 'there' && s.city ? pt.there : W.ways[id].short);
+  const label = (id) => (id === 'sit' ? proof(W.sit.title15) : id === 'door' ? pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]) : id === 'there' && s.city ? pt.there : W.ways[id].short);
   const nameOf = (id) => mixWay(s, id);
   const squares = tilesOf.map((w) => vickySquare(s, w, label, nameOf)).join('');
   const off = tilesOf.filter((w) => !w.on);
@@ -544,8 +544,9 @@ function vickyModes(s) {
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const startCta = ready && !nextLen && F.way && F.way !== 'route';
-  const confirmLabel = nextLen || (V15() && !ready) ? 'Next' : ready && F.way === 'route' ? W.goRoute : startCta ? 'Start Adventure' : W.go(s);
-  const confirm = `<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(confirmLabel))}</button>`;
+  const sitGo = s.sit && ready;
+  const confirmLabel = nextLen || (V15() && !ready) ? 'Next' : sitGo ? W.sit.go15 : ready && F.way === 'route' ? W.goRoute : startCta ? 'Start Adventure' : W.go(s);
+  const confirm = `<button class="btn primary${startCta && !sitGo ? ' start-adventure is-pulse' : ''}" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(confirmLabel))}</button>`;
   const gridCls = [
     `is-${vickyLayout()}`,
     `is-size-${S.size}`,
@@ -608,6 +609,7 @@ function vickyAfterMode(s, chosen, again) {
   if (S.ways === 'c' && chosen === 'door' && hunt?.on && !again) { F.step = 1; return; }
   const lens = lensFor(s, F.way);
   if (S.lengthStep === 'on' && lens.length) { F.step = 2; return; }
+  if (F.way === 'sit') { F.routePicked = true; F.forceStart = true; vickyStarted(s); return; }
   acts.go();
 }
 function vickyRoute(s, extra) {
@@ -873,6 +875,7 @@ function fits(s, way) {
 // V13, On open › B: the sheet opens with the recommended way already turned over and chosen.
 function m13Open() {
   if (V15()) {
+    if (story().sit) return;
     const best = bestWay(story());
     if (best) { F.way = best; F.picked = true; }
     return;
@@ -951,7 +954,7 @@ function page(s) {
 }
 function sheet(s) {
   const body = s.sit && !V15() ? `${head(s, false)}${sitBody(s)}` : !F.way && !(s.sit && V15()) ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
-  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${M13() && (F.step === 2 || F.step === 't') ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
+  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${(M13() && (F.step === 2 || F.step === 't')) || (V15() && s.sit) ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
 }
 function done(s) {
   const L = S.v === 1 && (F.way === 'door' || F.way === 'tread') ? lenOf(s, F.way, null, F.k) : lenOf(s, F.way);

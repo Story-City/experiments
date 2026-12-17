@@ -1646,6 +1646,7 @@ body.is-vicky .gh-workspace {
 
 /* One place: the same mode card, landscape instead of a tall tile. */
 .sheet.vicky .vicky-grid.is-squares.is-sit {
+  flex: none;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto;
   align-content: start;
