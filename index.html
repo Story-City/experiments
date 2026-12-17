@@ -92,7 +92,7 @@
   @media (min-width: 600px) { body.is-searching #live { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 900px) { body.is-searching #live { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   body.is-searching #live .area:not([hidden]), body.is-searching #live .area ul { display: contents; }
-  .area-row { margin: 12px 0 0; }
+  .area-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
   body.is-searching .filters .chip[aria-pressed="true"] { background: var(--surface); border-color: var(--border); font-weight: 500; }
   .search-n { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--lilac); pointer-events: none; }
   mark { background: color-mix(in srgb, var(--glow) 35%, transparent); color: inherit; border-radius: 3px; }
@@ -358,22 +358,25 @@
   };
   const viewUrl = e => `view.html?e=${encodeURIComponent(e.slug)}`;
 
-  function meta(e) {
-    const p = el('p', 'meta');
-    p.append(el('span', 'by', e.authorName), ` · ${month(e.date)}`);
+  function badges(e) {
+    const out = [];
     const t = tasks[e.slug];
-    if (t?.status) {
-      const s = el('span', 'status', t.status);
-      p.append(' · ', s);
-    }
-    if (e.draft) p.append(' · ', el('span', 'status draft', `Draft · waiting for ${e.reviewer || 'review'}`));
+    if (t?.status) out.push(el('span', 'status', t.status));
+    if (e.draft) out.push(el('span', 'status draft', `Draft · waiting for ${e.reviewer || 'review'}`));
     const st = stageOf(e);
     if (st && st.key !== 'draft') {
       const b = el('span', 'status stage', st.label);
       b.dataset.stage = st.key;
       if (st.blocked) b.dataset.blocked = 'true';
-      p.append(' · ', b);
+      out.push(b);
     }
+    return out;
+  }
+
+  function meta(e, withBadges = true) {
+    const p = el('p', 'meta');
+    p.append(el('span', 'by', e.authorName), ` · ${month(e.date)}`);
+    if (withBadges) for (const b of badges(e)) p.append(' · ', b);
     const count = el('span', 'count');
     count.dataset.slug = e.slug;
     p.append(count);
@@ -509,9 +512,9 @@
       const body = el('div', 'body');
       body.append(el('div', 'name', e.title), el('p', 'what', e.what));
       if (e.live?.note) body.append(el('p', 'live-note', e.live.note));
-      body.append(meta(e));
+      body.append(meta(e, false));
       const areaRow = el('p', 'area-row');
-      areaRow.append(el('span', 'tag', (AREAS.find(([id]) => id === li.dataset.area) || AREAS[AREAS.length - 1])[1]));
+      areaRow.append(el('span', 'tag', (AREAS.find(([id]) => id === li.dataset.area) || AREAS[AREAS.length - 1])[1]), ...badges(e));
       body.append(areaRow);
       if (e.live) a.append(snippet(e.live));
       a.append(body);
