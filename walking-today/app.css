@@ -1578,6 +1578,9 @@ body.is-vicky .gh-workspace {
 /* ---------------------------------------------------------------- V15: the Dec 16 UX review on top of V13.
    Type on one scale (26 title · 18 names · 15 reading · 12 small), line heights on a 4px grid,
    weights 500 reading / 600 names / 700 buttons / 800 title and speed only, spacing on 4 / 8 / 12 / 16 / 24. */
+.phone.v15 { --gap15: 12px; --around15: calc(var(--gap15) * 2); }
+.phone.v15[data-gap="tight"] { --gap15: 8px; }
+.phone.v15[data-gap="loose"] { --gap15: 16px; }
 .phone.v15 .sheet.vicky,
 .phone.v15 .sheet.vicky.is-hub { padding: 16px 24px 24px; }
 /* Rectangles and Rows stretch to fill the sheet, so only sheets without them shrink to fit. */
@@ -1587,7 +1590,7 @@ body.is-vicky .gh-workspace {
 
 /* Title: centred on every step; Back sits at the left edge without pushing it. */
 .phone.v15 .sheet.vicky .vicky-top,
-.phone.v15 .sheet.vicky.is-hub .vicky-top { position: relative; flex-direction: row; align-items: center; justify-content: center; margin: 4px 0 16px; }
+.phone.v15 .sheet.vicky.is-hub .vicky-top { position: relative; flex-direction: row; align-items: center; justify-content: center; margin: 4px 0 var(--around15); }
 .phone.v15 .sheet.vicky .vicky-top:has(.v15-back) { padding: 0 32px; }
 .phone.v15 .sheet.vicky .ask,
 .phone.v15 .sheet.vicky.is-hub .ask,
@@ -1597,11 +1600,11 @@ body.is-vicky .gh-workspace {
 .v15-back svg.ic { width: 24px; height: 24px; stroke-width: 2.4; transform: rotate(180deg); }
 .v15-back:focus-visible { outline: 2px solid #fbf7ff; outline-offset: 2px; border-radius: 8px; }
 .phone.v15 .sheet.vicky .vicky-top:has(+ .vicky-time-note) { margin-bottom: 4px; }
-.phone.v15 .sheet.vicky .vicky-time-note { margin: 0 0 16px; text-align: center; text-wrap: balance; font: 500 15px/20px var(--f-body); }
+.phone.v15 .sheet.vicky .vicky-time-note { margin: 0 0 var(--around15); text-align: center; text-wrap: balance; font: 500 15px/20px var(--f-body); }
 
 /* Way cards: 8px apart, and double that (16px) to the title above and the button below, so the four read as one group. */
-.phone.v15 .sheet.vicky .vicky-grid[class] { gap: 8px; padding-top: 0; }
-.phone.v15 .sheet.vicky #go { margin-top: 16px; }
+.phone.v15 .sheet.vicky .vicky-grid[class] { gap: var(--gap15); padding-top: 0; }
+.phone.v15 .sheet.vicky #go { margin-top: var(--around15); }
 .phone.v15 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face { padding: 16px; }
 .phone.v15 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face b { font: 600 18px/20px var(--f-body); }
 .phone.v15 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face small { margin-top: 4px; font: 500 15px/20px var(--f-body); }
@@ -1611,13 +1614,13 @@ body.is-vicky .gh-workspace {
 .phone.v15 .vicky-rec-shine { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0; }
 
 /* Time step. */
-.phone.v15 .m13-tcards { gap: 8px; }
+.phone.v15 .m13-tcards { gap: var(--gap15); }
 .phone.v15 .m13-tcard { padding: 8px 8px 12px; gap: 4px; }
 .phone.v15 .m13-tcard b,
 .phone.v15 .m13-time-copy b { font: 600 18px/20px var(--f-body); }
 .phone.v15 .m13-tcard > span:last-child { font: 500 15px/20px var(--f-body); }
 .phone.v15 .m13-time-copy span { font: 500 15px/20px var(--f-body); }
-.phone.v15 .m13-times { gap: 8px; }
+.phone.v15 .m13-times { gap: var(--gap15); }
 
 /* Treadmill speed. */
 .phone.v15 .m13-speed { padding: 16px; }
