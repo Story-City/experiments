@@ -1644,20 +1644,16 @@ body.is-vicky .gh-workspace {
 #jumpTo .gh-select:focus-visible, #storyBlock .gh-select:focus-visible { outline: 2px solid #C49BFF; outline-offset: 2px; }
 #jumpTo .gh-select option, #storyBlock .gh-select option { color: #170c35; }
 
-/* V15: a story set in one place, one wide card already chosen. Art floats on the card, no inner tile. */
+/* V15: a story set in one place, one landscape card already chosen. */
 .v15-sit-card {
-  display: flex; align-items: center; gap: 16px;
-  width: 100%; min-height: 112px; padding: 12px 16px 12px 12px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  width: 100%; padding: 0 0 14px;
   border: 1px solid color-mix(in srgb, var(--cat-fill) 78%, #fff); border-radius: 14px;
-  background: #170c35; color: #fff; text-align: left;
+  background: #170c35; color: #fff; text-align: left; overflow: hidden;
   box-shadow: 0 0 20px color-mix(in srgb, var(--cat-fill) 48%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--cat-fill) 28%, transparent);
 }
-.v15-sit-art { position: relative; flex: none; display: grid; place-items: center; width: 88px; height: 88px; }
-.v15-sit-art svg { width: 60px; height: 60px; fill: none; stroke: var(--cat-fill); stroke-width: 2.5; stroke-linejoin: round; }
-.v15-sit-art .ground { stroke-opacity: .45; }
-.v15-sit-art .dot { fill: var(--cat-fill); stroke: none; }
-.v15-sit-art i { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 11px/12px var(--f-body); font-style: normal; color: rgba(255, 255, 255, .55); }
-.v15-sit-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.v15-sit-img { display: block; width: 100%; aspect-ratio: 179 / 100; object-fit: cover; pointer-events: none; }
+.v15-sit-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 16px; }
 .v15-sit-copy b { font: 600 18px/20px var(--f-body); }
 .v15-sit-copy span { font: 500 15px/20px var(--f-body); color: rgba(255, 255, 255, .9); text-wrap: balance; }
 

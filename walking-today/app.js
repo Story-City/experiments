@@ -43,7 +43,7 @@ const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
 const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
-const MONO_ASSET_V = '18';
+const MONO_ASSET_V = '19';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
 const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png') };
 // Info dialog tops: same mode monos, cropped + indigo wash like Figma “top of info box”.
@@ -225,11 +225,11 @@ function nothing(s) {
 function sitBody(s) {
   return `<div class="oneway">${ic('book')}<span><b>${esc(W.sit.title)}</b><small>${esc(W.sit.line)}</small></span></div>${lenOut(s, lenOf(s, null))}${goBtn(s)}`;
 }
-// V15 (Melissa, Dec 17): a story set in one place gets one wide card, already chosen. The picture stands in until Victoria draws it.
+// V15: a story set in one place gets one wide card, already chosen.
 const SIT_COL = '#FFB547';
-const SIT_ART = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse class="ground" cx="32" cy="54" rx="20" ry="5"/><path d="M32 52S18 38.5 18 28a14 14 0 0 1 28 0c0 10.5-14 24-14 24z"/><circle class="dot" cx="32" cy="28" r="5"/></svg>';
+const SIT_ART = monoSrc('sit-card.png');
 function v15Sit(s) {
-  return `${vickyHead(s)}<div class="vicky-body"><div class="v15-sit" role="radiogroup" aria-label="${esc(W.kicker)}" style="--cat-fill:${SIT_COL}"><button type="button" class="v15-sit-card is-on" role="radio" aria-checked="true"><span class="v15-sit-art">${SIT_ART}<i>${esc(W.sit.art15)}</i></span><span class="v15-sit-copy"><b>${esc(proof(W.sit.title15))}</b><span>${esc(proof(W.sit.line15))}</span></span></button></div></div><button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button><p class="lockline">${esc(proof(W.sit.time15(s.storyMin)))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body"><div class="v15-sit" role="radiogroup" aria-label="${esc(W.kicker)}" style="--cat-fill:${SIT_COL}"><button type="button" class="v15-sit-card is-on" role="radio" aria-checked="true"><img class="v15-sit-img" src="${SIT_ART}" alt=""><span class="v15-sit-copy"><b>${esc(proof(W.sit.title15))}</b><span>${esc(proof(W.sit.line15))}</span></span></button></div></div><button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button><p class="lockline">${esc(proof(W.sit.time15(s.storyMin)))}</p>`;
 }
 const lenOut = (s, L) => `<div class="len-out" id="lenOut" aria-live="polite"><b>${esc(totalTxt(L))}</b><span>${esc(subTxt(s, L))}</span></div>`;
 function split(L, plain) {
