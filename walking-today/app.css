@@ -1667,6 +1667,13 @@ body.is-vicky .gh-workspace {
   object-fit: cover;
   object-position: center;
 }
+.sheet.vicky .vicky-grid.is-squares.is-sit .vicky-sq.m13:not(.is-on) .m13-face {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+.sheet.vicky .vicky-grid.is-squares.is-sit.is-mono .vicky-sq.is-mono:not(.is-on) .vicky-mono-scrim {
+  background: linear-gradient(180deg, rgba(23, 12, 53, 0) 62%, rgba(23, 12, 53, 0.72) 100%);
+}
 
 /* Version panel: Archived dropdown, favourites, right-click menu, notes on hover. */
 #versionBlock .v-arch { margin-top: 8px; }

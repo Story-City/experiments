@@ -40,7 +40,7 @@ export const W = {
   offTitleRural: 'Not here yet',
   folded: (n) => `${n} ${n === 1 ? 'way doesn’t' : 'ways don’t'} fit this story`,
   nothing: { title: 'Nothing fits here yet', line: (s) => (s.place ? `This story is played at ${s.place}.` : `This story needs ${s.needs}, and none are placed near you.`), go: 'Find Another Story', why: 'Why' },
-  sit: { title: 'No walking in this one', line: 'It’s all dialogue and choices. Read it anywhere.', ask15: 'This story is one stop only', title15: 'One location only', line15: 'Go to the start and enjoy the story there', go15: 'Navigate to the start', time15: (m) => `About ${m} min of story`, art15: 'Art to come', here15: 'Start Here', hereLine15: 'Play right where you are. No walking needed.', find15: (p) => `Find a ${p}`, findLine15: (p) => `We’ll show you a ${p} nearby to play in.`, findGo15: (p) => `Find a ${p}` },
+  sit: { title: 'No walking in this one', line: 'It’s all dialogue and choices. Read it anywhere.', ask15: 'This story is one stop only', title15: 'Head to the destination for this story', line15: '', go15: 'Start Adventure', time15: (m) => `About ${m} min of story`, art15: 'Art to come', here15: 'Start Here', hereLine15: 'Play right where you are. No walking needed.', find15: (p) => `Find a ${p}`, findLine15: (p) => `We’ll show you a ${p} nearby to play in.`, findGo15: (p) => `Find a ${p}` },
   length: 'Length',
   lengths: {
     short: { name: 'Short Cut', line: 'Shorter walks.' },

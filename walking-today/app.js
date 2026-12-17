@@ -43,7 +43,7 @@ const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
 const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF', sit: '#2F8BFF', find: '#2F8BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
-const MONO_ASSET_V = '19';
+const MONO_ASSET_V = '20';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
 const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png'), find: monoSrc('route-card.png') };
 // Info dialog tops: same mode monos, cropped + indigo wash like Figma “top of info box”.
@@ -247,8 +247,8 @@ function mixSub(s, way, L) {
 // V15 (Melissa, Dec 17): Hunt is Photo Hunt; a story in a real city offers Original Route or Virtual Walk; a one-place story offers Start Here or Find a <place>.
 const placeOf = (s) => s.place || 'place';
 function wayLabel(s, id, pt) {
-  if (id === 'sit') return S.sitLook === 'wide' ? proof(W.sit.title15) : W.sit.here15;
-  if (id === 'find') return W.sit.find15(placeOf(s));
+  if (id === 'sit') return proof(S.sitLook === 'wide' ? W.sit.title15 : W.sit.here15);
+  if (id === 'find') return proof(W.sit.find15(placeOf(s)));
   if (V15() && s.city && W.mix.placeTiles15[id]) return W.mix.placeTiles15[id];
   if (id === 'door') return pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]);
   if (id === 'there' && s.city) return pt.there;
@@ -531,7 +531,8 @@ function vickySquare(s, w, label, nameOf) {
     // V13: the whole card turns over. Front is the picture and the name; back is the name and its description.
     const turn = F.flipIn === id ? ' is-turning-in' : F.flipOut === id ? ' is-turning-out' : '';
     const flipInfo = on && S.infoBtn !== 'off' ? `<button type="button" class="info" data-act="wayinfo" data-v="${id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>` : '';
-    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b><small>${esc(proof(m.line))}</small></span></span></button>${flipInfo}</div>`;
+    const lineHtml = m.line ? `<small>${esc(proof(m.line))}</small>` : '';
+    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${COL[id]}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b>${lineHtml}</span></span></button>${flipInfo}</div>`;
   }
   let face;
   if (mono && S.face === 'c' && !rowLayout) {
@@ -565,9 +566,9 @@ function vickyModes(s) {
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
   const startCta = ready && !nextLen && F.way && F.way !== 'route' && F.way !== 'find';
-  const sitGo = s.sit && ready && S.sitLook === 'wide';
-  const confirmLabel = nextLen || (V15() && !ready) ? 'Next' : sitGo ? W.sit.go15 : ready && F.way === 'route' ? W.goRoute : ready && F.way === 'find' ? W.sit.findGo15(placeOf(s)) : startCta ? 'Start Adventure' : W.go(s);
-  const confirm = `<button class="btn primary${startCta && !sitGo ? ' start-adventure is-pulse' : ''}" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(confirmLabel))}</button>`;
+  const wideSit = s.sit && S.sitLook === 'wide';
+  const confirmLabel = wideSit ? 'Start Adventure' : nextLen || (V15() && !ready) ? 'Next' : ready && F.way === 'route' ? W.goRoute : ready && F.way === 'find' ? W.sit.findGo15(placeOf(s)) : startCta ? 'Start Adventure' : W.go(s);
+  const confirm = `<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(confirmLabel))}</button>`;
   const gridCls = [
     `is-${vickyLayout()}`,
     `is-size-${S.size}`,
@@ -902,7 +903,7 @@ function fits(s, way) {
 // V13, On open › B: the sheet opens with the recommended way already turned over and chosen.
 function m13Open() {
   if (V15()) {
-    if (story().sit && S.sitLook === 'wide') return;
+    if (story().sit) return;
     const best = bestWay(story());
     if (best) { F.way = best; F.picked = true; }
     return;
