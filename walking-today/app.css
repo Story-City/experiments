@@ -1748,8 +1748,10 @@ body.is-vicky .gh-workspace {
 .m13-speed.is-est-under .m13-speed-val { display: flex; align-items: baseline; gap: 6px; }
 .phone.v15 .m13-speed.is-est-under .m13-speed-val span { font: 700 24px/24px var(--f-body); color: rgba(255, 255, 255, 0.9); }
 .m13-speed.is-est-under .m13-speed-est { font: 600 16px/24px var(--f-body); color: rgba(255, 255, 255, 0.8); font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* Find a Laundromat picture (Melissa, Dec 17): the same 12% enlargement as every mode card, slid as far right as it goes. */
-.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-img[src*="find-card"] { object-position: 0 50%; }
+/* Find a Laundromat picture (Melissa, Dec 17): sized so the girl's head matches the woman's on Start Here, slid as far right as it goes. */
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-img[src*="find-card"] {
+  top: -9%; left: 0; width: 127%; height: 121%; object-position: 0 50%;
+}
 /* V15 Recommended chip (Melissa, Dec 17): no brackets; the word and the check sit on one centre line.
    text-box trims the font's ascender and descender space, which otherwise pushes the word below the tick. */
 .phone.v15 .vicky-rec-tag { padding: 4px 8px; gap: 4px; }
