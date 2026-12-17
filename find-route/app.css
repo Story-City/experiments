@@ -1097,3 +1097,13 @@ body:not(.is-final) .final-only { display: none !important; }
 .stay-back:focus-visible { outline: 2px solid #fbf7ff; outline-offset: -4px; border-radius: 12px; }
 #phone:has(#stayBack) .stay-arrive .likes-copy { top: 56px; }
 #phone:has(#stayBack) .stay-arrive .start-adventure { top: 120px; }
+
+/* Route card on the 4px grid (Melissa, Dec 17): icon to name 8, name to line 4, line to chips 12, chips 8 apart, chips to button 16. */
+.card.is-pad-roomy { gap: 16px; }
+.card.is-pad-roomy .copy { gap: 0; }
+.card.is-pad-roomy .mark-row:not(.is-chip):not(.is-corner) .mark-icon { width: 20px; }
+.card.is-pad-roomy .copy > .mark-row:not(.is-corner) + :is(.desc, .travel) { margin-top: 4px; }
+.card.is-pad-roomy .copy > :is(.desc, .travel) + :is(.desc, .travel) { margin-top: 12px; }
+.card.is-pad-roomy .travel.is-chips { gap: 8px; }
+.card.is-pad-roomy.is-desc-name .copy:not(:has(.mark-row.is-chip)) > :is(.desc, .travel.is-chips) { padding-left: 28px; }
+.card.is-pad-roomy.is-desc-name.is-mark-corner .copy > :is(.desc, .travel.is-chips) { padding-left: 0; }
