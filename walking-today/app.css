@@ -1587,7 +1587,8 @@ body.is-vicky .gh-workspace {
 
 /* Title: centred on every step; Back sits at the left edge without pushing it. */
 .phone.v15 .sheet.vicky .vicky-top,
-.phone.v15 .sheet.vicky.is-hub .vicky-top { position: relative; flex-direction: row; align-items: center; justify-content: center; margin: 4px 0 12px; padding: 0 32px; }
+.phone.v15 .sheet.vicky.is-hub .vicky-top { position: relative; flex-direction: row; align-items: center; justify-content: center; margin: 4px 0 16px; }
+.phone.v15 .sheet.vicky .vicky-top:has(.v15-back) { padding: 0 32px; }
 .phone.v15 .sheet.vicky .ask,
 .phone.v15 .sheet.vicky.is-hub .ask,
 .phone.v15.look-app .sheet.vicky h3.ask { text-align: center; text-wrap: balance; font: 800 26px/28px var(--f-body); letter-spacing: 0; }
@@ -1598,8 +1599,9 @@ body.is-vicky .gh-workspace {
 .phone.v15 .sheet.vicky .vicky-top:has(+ .vicky-time-note) { margin-bottom: 4px; }
 .phone.v15 .sheet.vicky .vicky-time-note { margin: 0 0 16px; text-align: center; text-wrap: balance; font: 500 15px/20px var(--f-body); }
 
-/* Way cards: 16px apart (Melissa's rule is at least 14), 16px inside. */
-.phone.v15 .sheet.vicky .vicky-grid[class] { gap: 16px; padding-top: 0; }
+/* Way cards: 8px apart, and double that (16px) to the title above and the button below, so the four read as one group. */
+.phone.v15 .sheet.vicky .vicky-grid[class] { gap: 8px; padding-top: 0; }
+.phone.v15 .sheet.vicky #go { margin-top: 16px; }
 .phone.v15 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face { padding: 16px; }
 .phone.v15 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face b { font: 600 18px/20px var(--f-body); }
 .phone.v15 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face small { margin-top: 4px; font: 500 15px/20px var(--f-body); }
@@ -1620,7 +1622,7 @@ body.is-vicky .gh-workspace {
 /* Treadmill speed. */
 .phone.v15 .m13-speed { padding: 16px; }
 .phone.v15 .m13-speed output span { font: 600 18px/20px var(--f-body); }
-.phone.v15 .m13-estimate { margin-top: 12px; font: 500 15px/20px var(--f-body); font-variant-numeric: tabular-nums; }
+.phone.v15 .m13-estimate { margin-top: 12px; font: 600 18px/24px var(--f-body); font-variant-numeric: tabular-nums; }
 
 /* Small print. */
-.phone.v15 .sheet.vicky .lockline { margin-top: 8px; font: 500 12px/16px var(--f-body); }
+.phone.v15 .sheet.vicky .lockline { margin-top: 8px; font: 600 15px/20px var(--f-body); }

@@ -18,7 +18,7 @@ export const VERSIONS = [
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
   { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. Tap a way card and its name and description rise over the picture (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
-  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review applied: a way is already picked (your last one, or the recommended one), Back on every later step, Next from the start, a Starlight button, the recommended tag only (no second outline), and spacing, line heights and weights brought onto one scale.' },
+  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review and Melissa’s changes: the sheet opens on Recommended, turned over; Back on every later step; Next until the last step; Walk is called Freeform; cards 8px apart with 16px to the title and button; centred titles; bigger small print and treadmill line; Freeform’s time page in blue (switch in the panel); and the first page is already there when the portal clears.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = 13;
@@ -26,7 +26,6 @@ const MELISSA = 9;
 // V15 behaves as V13 everywhere, plus its own changes.
 const M13 = () => S.v === 13 || S.v === 15;
 const V15 = () => S.v === 15;
-const LAST_WAY_KEY = 'wt-v15-last-way';
 // V11/V12 named the same-map nav; every Victoria sheet (V10+) uses it when Start is “In the app”.
 const SAME_MAP_VS = new Set([10, 11, 12, 13, 15]);
 const LENS = ['short', 'written', 'long'];
@@ -99,6 +98,7 @@ const S = {
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
   pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V13 ? 'b' : 'a'),
   treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
+  freeTint: Q.get('freeTint') === 'green' ? 'green' : 'blue',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
   monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
   // Face frame / wash / select — Rows mono variants, all switchable in debug.
@@ -566,8 +566,9 @@ function vickyLength(s) {
     const L = Ls[i];
     return L.missing ? W.packMissing : same ? W.mix.stepsShort(n0(L.steps[0])) : rangeOf(L);
   };
-  const rows13 = `<div class="m13-times" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button type="button" class="m13-time${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><span class="m13-time-copy"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div>`;
-  const cards13 = `<div class="m13-tcards" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button type="button" class="m13-tcard${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`;
+  const timeFill = V15() && way === 'door' && S.freeTint === 'blue' ? COL.route : COL[way];
+  const rows13 = `<div class="m13-times" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${timeFill}">${LENS.map((k, i) => `<button type="button" class="m13-time${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><span class="m13-time-copy"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div>`;
+  const cards13 = `<div class="m13-tcards" role="radiogroup" aria-label="${esc(W.length)}" style="--cat-fill:${timeFill}">${LENS.map((k, i) => `<button type="button" class="m13-tcard${F.len === k ? ' is-on' : ''}" role="radio" aria-checked="${F.len === k}" data-act="len" data-v="${k}" ${Ls[i].missing ? 'disabled' : ''}><span class="m13-time-art" aria-hidden="true">${TRAIL_ART[k]}</span><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`;
   const v13Times = M13() && (S.timeLook === 'd' ? rows13 : S.timeLook === 'e' ? cards13 : '');
   const times = v13Times || (S.timeLook === 'b' || S.timeLook === 'd' || S.timeLook === 'e'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
@@ -734,7 +735,7 @@ function startIntoLoading() {
   F.portalPending = true;
   F.loading = true;
   const fx = portalFx();
-  const hold = S.into === 'portal' ? Math.max(PORTAL_HOLD_MS, fx.fadeStartMs + fx.fadeOutMs + (fx.after ? fx.dissolveMs : 0) + 400) : LOAD_HOLD_MS;
+  const hold = S.into === 'portal' ? Math.max(PORTAL_HOLD_MS, fx.fadeStartMs + fx.fadeOutMs + (fx.after && !V15() ? fx.dissolveMs : 0) + 400) : LOAD_HOLD_MS;
   loadTimer = setTimeout(() => {
     if (F.intoHold) return;
     if (S.into === 'portal') finishPortalToChapter();
@@ -787,6 +788,16 @@ function mountAdventurePortal() {
   });
   let wiped = false;
   const fadeWipe = () => {
+    if (fx.after && V15()) {
+      if (wiped) return;
+      wiped = true;
+      // The first page is already in place under the portal, so it is there the moment the portal clears.
+      if (chapter) { chapter.style.transition = 'none'; chapter.classList.add('is-in'); }
+      host.classList.add('is-fading');
+      if (F.intoHold) return;
+      portalRevealTimer = window.setTimeout(() => { if (!F.intoHold) finishPortalToChapter(); }, fx.fadeOutMs);
+      return;
+    }
     if (fx.after) {
       if (wiped) return;
       wiped = true;
@@ -853,15 +864,13 @@ function fits(s, way) {
 // V13, On open › B: the sheet opens with the recommended way already turned over and chosen.
 function m13Open() {
   if (V15()) {
-    const s = story(), last = localStorage.getItem(LAST_WAY_KEY);
-    const way = onWays(s).includes(last) ? last : bestWay(s);
-    if (way) { F.way = way; F.picked = true; }
+    const best = bestWay(story());
+    if (best) { F.way = best; F.picked = true; }
     return;
   }
   const best = M13() && S.flipOpen === 'b' && S.face === 'c' ? bestWay(story()) : null;
   if (best) { F.way = best; F.picked = true; }
 }
-function rememberWay() { if (V15() && F.way) localStorage.setItem(LAST_WAY_KEY, F.way); }
 function reset(keepSheet) {
   const s = story();
   const way = defaultWay(s);
@@ -990,7 +999,7 @@ const acts = {
     const ok = lensFor(story(), v);
     if (ok.length && !ok.includes(F.len)) F.len = ok.includes('written') ? 'written' : ok[0];
   },
-  confirm() { if (isVicky() && F.picked && F.way) { rememberWay(); vickyAfterMode(story(), F.way, true); } },
+  confirm() { if (isVicky() && F.picked && F.way) { vickyAfterMode(story(), F.way, true); } },
   wayinfo(v) {
     const s = story();
     const m = mixWay(s, v);
@@ -1086,7 +1095,6 @@ const acts = {
   change() { F.sheet = true; F.animate = true; },
   close() { F.sheet = false; if (S.v !== 8) F.taps = 0; },
   go() {
-    rememberWay();
     if ((S.v === 9 || isVicky()) && F.way) lastPick = { way: F.way, len: F.len };
     if (isVicky() && F.way === 'route') { vickyRoute(story()); return; }
     if (isVicky() && F.way && F.way !== 'route') { vickyStarted(story()); return; }
@@ -1227,6 +1235,7 @@ function rail() {
   document.body.classList.toggle('is-vicky', isVicky());
   document.querySelectorAll('[data-melissa]').forEach((el) => { el.hidden = isVicky(); });
   document.querySelectorAll('[data-v13]').forEach((el) => { el.hidden = !M13(); });
+  document.querySelectorAll('[data-v15]').forEach((el) => { el.hidden = !V15(); });
   const navBanner = $('#navBannerSwitch');
   if (navBanner) {
     const on = S.navBanner === 'on';
@@ -1270,7 +1279,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit', 'freeTint'].includes(k)) {
     if (k === 'flipOpen') { F.picked = false; m13Open(); }
     if (k === 'portalFx') {
       S.portalFx = v;
