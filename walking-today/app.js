@@ -99,9 +99,11 @@ const S = {
   // Melissa's picks, Dec 15: tapping the open card again closes it (B); the sheet opens on all pictures (A).
   flipBack: Q.get('flipBack') === 'a' ? 'a' : 'b',
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
-  sitLook: Q.get('sitLook') === 'wide' ? 'wide' : 'two',
-  treadEst: Q.get('treadEst') === 'under' ? 'under' : 'below',
-  pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V13 ? 'b' : 'a'),
+  // Story in one place: two cards, decided (Melissa, Dec 17). Victoria's one landscape card ('wide') is archived; its code stays for the record.
+  sitLook: 'two',
+  treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
+  // Steps: pips top right for V13 and later, decided (Melissa, Dec 17); the switch is gone, so saved or linked values are ignored.
+  pips: ASKED_V13 ? 'b' : 'a',
   treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
   monoFit: ['fill', 'in', 'out'].includes(Q.get('monoFit')) ? Q.get('monoFit') : 'fill',
@@ -634,7 +636,7 @@ const STEP_ICON = (up) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="
 function m13Tread(s) {
   const L = lenOf(s, 'tread');
   const [num, unit] = treadSpeedTxt().split(' ');
-  const mins = Math.max(1, Math.round(L.walkMin));
+  const mins = Math.max(1, Math.round(L.walkMin / Math.max(1, s.legs || 1)));
   const under = V15() && S.treadEst === 'under';
   const speedOut = under
     ? `<output aria-live="polite"><div class="m13-speed-val"><b>${esc(num)}</b><span>${esc(unit)}</span></div><small class="m13-speed-est">${esc(proof(W.tread.estimateUnder15(mins)))}</small></output>`
@@ -649,7 +651,13 @@ function vickyAfterMode(s, chosen, again) {
   if (S.ways === 'c' && chosen === 'door' && hunt?.on && !again) { F.step = 1; return; }
   const lens = lensFor(s, F.way);
   if (S.lengthStep === 'on' && lens.length) { F.step = 2; return; }
-  if (F.way === 'sit') { F.routePicked = true; F.forceStart = true; vickyStarted(s); return; }
+  if (F.way === 'sit') {
+    // Start Here (Melissa, Dec 17): no walking, so straight through the portal into the story. Option B's wide card still heads out first.
+    const wide = S.sitLook === 'wide';
+    F.routePicked = wide; F.forceStart = wide;
+    vickyStarted(s);
+    return;
+  }
   acts.go();
 }
 function vickyRoute(s, extra) {

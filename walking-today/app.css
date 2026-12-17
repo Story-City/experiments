@@ -1449,7 +1449,7 @@ body.is-vicky .gh-workspace {
 }
 
 /* Steps as pips. B sits at the sheet's top right corner; C sits centred under the content. */
-.m13-pips { display: flex; align-items: center; gap: 6px; }
+.m13-pips { display: flex; align-items: center; gap: 8px; }
 .m13-pips.is-b { position: absolute; top: 16px; right: 20px; z-index: 3; }
 .m13-pips.is-c { justify-content: center; margin-top: 12px; flex: none; }
 .m13-pips button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.28); position: relative; }
@@ -1746,7 +1746,8 @@ body.is-vicky .gh-workspace {
 /* V15 option B (Melissa, Dec 17): the chapter time sits under the speed, inside the box. */
 .m13-speed.is-est-under output { flex-direction: column; align-items: center; gap: 4px; }
 .m13-speed.is-est-under .m13-speed-val { display: flex; align-items: baseline; gap: 6px; }
-.m13-speed.is-est-under .m13-speed-est { font: 600 15px/20px var(--f-body); color: rgba(255, 255, 255, 0.78); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.phone.v15 .m13-speed.is-est-under .m13-speed-val span { font: 700 24px/24px var(--f-body); color: rgba(255, 255, 255, 0.9); }
+.m13-speed.is-est-under .m13-speed-est { font: 500 14px/20px var(--f-body); color: rgba(255, 255, 255, 0.7); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Find a Laundromat picture (Melissa, Dec 17): the pin and the girl sit on the card's right-hand third line.
    The picture is nearly square, so it is enlarged to leave room to slide it right. */
 .sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-img[src*="find-card"] {
