@@ -1753,8 +1753,17 @@ let viewAnim = 0;
 function stayGuide() {
   let el = $('stayGuide');
   if (el) return el;
-  $('world').insertAdjacentHTML('beforeend', '<svg class="stay-guide" id="stayGuide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="stay-guide-line" id="stayGuideLine" fill="none"></path></svg>');
+  $('world').insertAdjacentHTML('beforeend', '<svg class="stay-guide" id="stayGuide" aria-hidden="true"><path class="stay-guide-line" id="stayGuideLine" fill="none"></path></svg>');
   return $('stayGuide');
+}
+
+// Drawn in the map's own pixels: a 0–100 box stretched to a wide map turned the dots into ovals.
+function setStayGuidePath(from, to) {
+  const world = $('world');
+  const w = world.clientWidth || 100;
+  const h = world.clientHeight || 100;
+  $('stayGuide').setAttribute('viewBox', `0 0 ${w} ${h}`);
+  $('stayGuideLine').setAttribute('d', `M${(from[0] / 100) * w} ${(from[1] / 100) * h} L${(to[0] / 100) * w} ${(to[1] / 100) * h}`);
 }
 
 function navLegBounds(route, w, h) {
@@ -1865,12 +1874,11 @@ function walkStayToStart() {
   const from = [...(route?.you || [48, 64])];
   const to = [...(route?.stops?.[0] || from)];
   const guide = stayGuide();
-  const line = $('stayGuideLine');
   guide.classList.add('is-on');
   guide.classList.remove('is-draw');
   void guide.offsetWidth;
   guide.classList.add('is-draw');
-  line.setAttribute('d', `M${from[0]} ${from[1]} L${to[0]} ${to[1]}`);
+  setStayGuidePath(from, to);
   const t0 = performance.now();
   const ms = 2400;
   const tick = (now) => {
@@ -1892,6 +1900,23 @@ function stayUseLabel() {
   return onePlace() ? 'Go Here' : 'Use This Route';
 }
 
+// V15: a way back to Starting a Story's sheet from the walk to the start and the arrival screen.
+function showStayBack() {
+  if (stayNavV !== '15' || $('stayBack')) return;
+  $('phone').insertAdjacentHTML('beforeend', '<button type="button" class="stay-back" id="stayBack" aria-label="Back to How are you walking today?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');
+  $('stayBack').addEventListener('click', () => {
+    const back = new URLSearchParams({
+      v: '15',
+      story: stayQ.get('story') || 'incident',
+      way: 'route',
+      len: stayQ.get('len') || 'written',
+      sheet: 'time',
+    });
+    for (const k of ['startNav', 'navBanner', 'into', 'goStart']) if (stayQ.get(k)) back.set(k, stayQ.get(k));
+    location.href = `../walking-today/?${back}`;
+  });
+}
+
 function beginStayNav(cardEl, picked, btn) {
   stayNav = {
     id: picked?.id || '',
@@ -1905,6 +1930,7 @@ function beginStayNav(cardEl, picked, btn) {
   btn.textContent = 'Cancel';
   btn.classList.add('is-cancel', 'is-on');
   btn.dataset.act = 'stopNav';
+  showStayBack();
   const route = ROUTES.find((r) => r.id === stayNav.id) || picked || active;
   zoomOntoNav(route);
   // Out of the app: expand the same route card; Before you head out first — banner only after dismiss.
@@ -1921,6 +1947,8 @@ function beginStayNav(cardEl, picked, btn) {
 
 function showGoStart(route) {
   hideGoStart();
+  // V15: the blue guide is the one line to the start, so the grey "min away" line and label don't sit on top of it.
+  if (stayNavV === '15') $('awayLink').style.display = 'none';
   const from = route?.you || [48, 64];
   const to = route?.stops?.[0] || from;
   const guide = stayGuide();
@@ -1928,7 +1956,7 @@ function showGoStart(route) {
   guide.classList.remove('is-draw');
   void guide.offsetWidth;
   guide.classList.add('is-draw');
-  $('stayGuideLine').setAttribute('d', `M${from[0]} ${from[1]} L${to[0]} ${to[1]}`);
+  setStayGuidePath(from, to);
   const away = stayNav?.away ? `${stayNav.away} away. ` : '';
   const copy = `<p class="go-start-title">[Go to the start of your route.]</p><p class="go-start-sub">[${away}Keep going until you are right at the pin.]</p>`;
   const here = '<button type="button" class="go-start-here" data-act="goStartHere">I’m at the Start</button>';
@@ -2064,6 +2092,7 @@ function stopStayNav() {
   clearStayWalk();
   const btn = stayNav.btn;
   stayNav = null;
+  $('stayBack')?.remove();
   if (active) animateViewTo((() => {
     const before = { x: view.x, y: view.y, z: view.z };
     frameRoute(active);
@@ -2094,7 +2123,7 @@ function showStayArrival() {
   zoomOntoStart(route);
   if ($('phone').querySelector('.stay-arrive')) return;
   // No story cover card on arrive — copy + pulsing Start Adventure only over the map.
-  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">[keep walking inside the circle]</p></div><button type="button" class="start-adventure is-pulse" data-act="beginStay">Start Adventure</button>${stayNavV === '15' ? '' : '<p class="arrive-walk">[keep walking inside the circle]</p>'}</div>`);
+  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">${stayNavV === '15' ? '[keep walking until you reach the pin]' : '[keep walking inside the circle]'}</p></div><button type="button" class="start-adventure is-pulse" data-act="beginStay">Start Adventure</button>${stayNavV === '15' ? '' : '<p class="arrive-walk">[keep walking inside the circle]</p>'}</div>`);
   // V15: on arrival the "min away" line to the start is over, so it goes.
   if (stayNavV === '15') $('awayLink').style.display = 'none';
 }

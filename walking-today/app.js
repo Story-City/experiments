@@ -889,6 +889,11 @@ function fromLink() {
   if (lensFor(s, F.way).includes(Q.get('len'))) F.len = Q.get('len');
   if (Q.has('time')) F.time = Number(Q.get('time')) || 0;
   if (Q.get('open') === '1') { F.open = true; F.foldOff = true; if (S.v === 8) F.sheet = true; }
+  // V15: Back from Find a Route reopens the sheet on the step before it, with Route still picked.
+  if (V15() && Q.get('sheet') === 'time' && F.way) {
+    F.sheet = true; F.picked = true;
+    F.step = S.lengthStep === 'on' && lensFor(s, F.way).length ? 2 : 1;
+  }
 }
 function page(s) {
   if (isVicky()) {

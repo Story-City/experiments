@@ -747,7 +747,7 @@ body.is-v1 .edition-pill {
 .use.is-cancel { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); }
 .stay-guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: 0; }
 .stay-guide.is-on { opacity: 1; }
-.stay-guide-line { stroke: rgba(0, 194, 255, 0.95); stroke-width: 1.35; stroke-linecap: round; stroke-dasharray: 2.2 2.4; stroke-dashoffset: 64; filter: drop-shadow(0 0 3px rgba(0, 194, 255, 0.55)); }
+.stay-guide-line { stroke: rgba(0, 194, 255, 0.95); stroke-width: calc(3px * var(--unscale, 1)); stroke-linecap: round; stroke-dasharray: calc(2px * var(--unscale, 1)) calc(8px * var(--unscale, 1)); stroke-dashoffset: calc(100px * var(--unscale, 1)); filter: drop-shadow(0 0 3px rgba(0, 194, 255, 0.55)); }
 .stay-guide.is-draw .stay-guide-line { animation: stayLineDraw 900ms ease forwards; }
 @keyframes stayLineDraw { to { stroke-dashoffset: 0; } }
 .stay-arrive { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
@@ -1090,3 +1090,10 @@ body:not(.is-final) .final-only { display: none !important; }
 .go-start-cancel { display: block; width: 100%; min-height: 34px; margin-top: 4px; border: 0; background: none; color: #b9e5ff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .dock.is-go-start { visibility: hidden; }
 
+
+/* Starting a Story V15: Back to the walking sheet, a plain chevron top left, above the go-to-start and arrival layers. */
+.stay-back { position: absolute; top: 16px; left: 8px; z-index: 20; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; filter: drop-shadow(0 0 6px rgba(0, 194, 255, 0.55)); }
+.stay-back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.stay-back:focus-visible { outline: 2px solid #fbf7ff; outline-offset: -4px; border-radius: 12px; }
+#phone:has(#stayBack) .stay-arrive .likes-copy { top: 56px; }
+#phone:has(#stayBack) .stay-arrive .start-adventure { top: 120px; }
