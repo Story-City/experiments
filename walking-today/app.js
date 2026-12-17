@@ -503,6 +503,14 @@ function vickySquare(s, w, label, nameOf) {
   const iconMark = showIcon ? `<span class="vicky-art">${ic(!w.on && S.off !== 'tap' ? 'lock' : id)}</span>` : '';
   const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(proof('Recommended'))}</span></span>` : '';
   const bothCls = S.cardArt === 'both' && mono ? ' is-both' : '';
+  if (!w.on && V15() && M13()) {
+    const told = F.told === w.id;
+    const untold = !told && F.untold === w.id;
+    const alt = onWays(s)[0];
+    const back = `${W.off15[w.why](s, label(w.id))}${alt ? ` ${W.offTry15(label(alt))}` : ''}`;
+    const lock = `<span class="v15-lock" aria-hidden="true">${ic('lock')}</span>`;
+    return `<div class="vicky-sq off is-mono m13 is-flip-${S.flip} v15-off${told ? ' is-told is-shake' : ''}${untold ? ' is-untold' : ''}" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick m13-pick" aria-disabled="true" data-act="told" data-v="${w.id}" aria-label="${esc(label(w.id))}. ${esc(back)}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${lock}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${lock}<b>${esc(label(w.id))}</b><small>${esc(proof(back))}</small></span></span></button></div>`;
+  }
   if (!w.on) {
     const why = proof(S.off === 'tap' ? m.line : W.off[w.why].line(s));
     const body = mono
@@ -573,6 +581,7 @@ function vickyModes(s) {
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-wash-${S.monoWash}` : '',
     `is-onlook-${S.cardOn}`,
     s.sit && onWays(s).length === 1 ? 'is-sit' : '',
+    s.sit && onWays(s).length === 2 ? 'is-sit-two' : '',
   ].filter(Boolean).join(' ');
   const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
@@ -675,6 +684,10 @@ function openStartPoint() {
 }
 let loadTimer = 0;
 let snackTimer = 0;
+// V15: a grey card shakes, turns over to say why, then turns back on its own.
+const TOLD_MS = 3000;
+const UNTOLD_MS = 420;
+let toldTimer = 0;
 let portalRevealTimer = 0;
 let portalPeekTimer = 0;
 let portalAnim = null;
@@ -1022,6 +1035,15 @@ function step(dir) {
   if (ok[i]) F.len = ok[i];
 }
 const acts = {
+  told(v) {
+    clearTimeout(toldTimer);
+    F.told = v; F.untold = null;
+    toldTimer = setTimeout(() => {
+      if (F.told !== v) return;
+      F.told = null; F.untold = v; render();
+      toldTimer = setTimeout(() => { F.untold = null; }, UNTOLD_MS);
+    }, TOLD_MS);
+  },
   way(v) {
     const again = F.picked && F.way === v;
     if (M13() && S.face === 'c') {
@@ -1148,6 +1170,7 @@ $('#phone').addEventListener('click', (e) => {
   if (!['again', 'close', 'tip', 'foldOff'].includes(act) && !(act === 'tip')) F.taps++;
   if (act === 'sheet') F.taps = 0;
   if (!acts[act]) return;
+  if (act !== 'told' && F.told) { clearTimeout(toldTimer); F.told = null; F.untold = null; }
   acts[act](b.dataset.v);
   render();
 });

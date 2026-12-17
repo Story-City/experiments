@@ -1705,3 +1705,33 @@ body.is-vicky .gh-workspace {
 }
 .v-tip-card[hidden] { display: none; }
 .v-tip-card b { color: #fff; }
+
+/* One place, two cards (Melissa, Dec 17): the sheet hugs its content, so the cards keep the four way cards' shape. */
+.sheet.vicky .vicky-grid.is-squares.is-sit-two { flex: none; grid-template-rows: auto; align-content: start; }
+.sheet.vicky .vicky-grid.is-squares.is-sit-two .vicky-sq { aspect-ratio: 41 / 53; height: auto; min-height: 0; }
+
+/* V15: a grey card. Name and a lock on the front; tap shakes it and turns it over to say why. It stays grey, never chosen. */
+.sheet.vicky .vicky-sq.v15-off .m13-front > b,
+.sheet.vicky .vicky-sq.v15-off .m13-back > b { color: rgba(255, 255, 255, 0.72); }
+.vicky-sq.v15-off .v15-lock {
+  position: absolute; top: 12px; left: 12px; z-index: 3;
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(23, 12, 53, 0.72); color: rgba(255, 255, 255, 0.72);
+}
+.vicky-sq.v15-off .v15-lock .ic { width: 16px; height: 16px; }
+.vicky-sq.v15-off .m13-back { background: #241b46; }
+.vicky-sq.v15-off .m13-back small { color: rgba(255, 255, 255, 0.82); text-wrap: balance; }
+.vicky-sq.v15-off.is-told { opacity: 0.92; }
+.vicky-sq.m13.v15-off.is-told .m13-turn { animation: m13In 520ms 280ms cubic-bezier(0.3, 0.85, 0.3, 1.12) both; }
+.vicky-sq.m13.v15-off.is-untold .m13-turn { animation: m13Out 420ms ease both; }
+.vicky-sq.m13.is-flip-c.v15-off.is-told .m13-turn,
+.vicky-sq.m13.is-flip-c.v15-off.is-untold .m13-turn { animation: none; }
+.vicky-sq.m13.is-flip-c.v15-off.is-told .m13-back { opacity: 1; animation: m13Rise 340ms 280ms ease-out both; }
+.vicky-sq.m13.is-flip-c.v15-off.is-told .m13-front b { opacity: 0; }
+.vicky-sq.m13.is-flip-c.v15-off.is-untold .m13-back { animation: m13Sink 260ms ease-in both; }
+.vicky-sq.v15-off.is-shake { animation: v15Shake 280ms ease-in-out; }
+@keyframes v15Shake { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 4px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vicky-sq.v15-off.is-shake { animation: none; }
+  .vicky-sq.m13.v15-off .m13-turn, .vicky-sq.m13.v15-off .m13-back { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+}

@@ -24,6 +24,18 @@ export const W = {
     huntPlace: { line: () => 'Not decided yet for stories set in one place.', more: () => 'Whether a story written for one place can be played as a hunt is still an open question. Out the Door and Walk It There are the ways to ask about.' },
     set: { line: (s) => `Set at ${s.place}.`, more: (s) => `This story happens at ${s.place}, stop by stop. Walk It There takes you round the real route.` },
   },
+  // V15: what a grey card says when it turns over. The card names itself; the line says why and what to try.
+  off15: {
+    places: (s) => `This story needs real places, like ${s.needs}.`,
+    treadPlaces: () => 'You have to be at each stop, so a treadmill can’t unlock it.',
+    camera: () => 'Most chapters ask you to photograph something out and about.',
+    rural: () => 'No routes are placed near you yet.',
+    bare: (s, name) => `${name} needs real places, and this story has none.`,
+    far: (s) => `It’s set in ${s.city}, too far to walk today.`,
+    huntPlace: () => 'Not decided yet for stories set in one place.',
+    set: (s) => `This story happens at ${s.place}, stop by stop.`,
+  },
+  offTry15: (name) => `Try ${name}.`,
   offTitle: 'Not for this story',
   offTitleRural: 'Not here yet',
   folded: (n) => `${n} ${n === 1 ? 'way doesn’t' : 'ways don’t'} fit this story`,
