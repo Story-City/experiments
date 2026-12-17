@@ -86,6 +86,13 @@
   body.is-searching #polls-empty, body.is-searching #exp-empty { display: none; }
   /* a search looks through everything, so the filters rest while it runs */
   body.is-searching .filters { opacity: .45; }
+  /* search results are one grid, not grouped by part of the app; each card's area tag says where it belongs */
+  body.is-searching .area-h { display: none; }
+  body.is-searching #live { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 600px) { body.is-searching #live { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { body.is-searching #live { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  body.is-searching #live .area:not([hidden]), body.is-searching #live .area ul { display: contents; }
+  .area-row { margin: 12px 0 0; }
   body.is-searching .filters .chip[aria-pressed="true"] { background: var(--surface); border-color: var(--border); font-weight: 500; }
   .search-n { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--lilac); pointer-events: none; }
   mark { background: color-mix(in srgb, var(--glow) 35%, transparent); color: inherit; border-radius: 3px; }
@@ -503,6 +510,9 @@
       body.append(el('div', 'name', e.title), el('p', 'what', e.what));
       if (e.live?.note) body.append(el('p', 'live-note', e.live.note));
       body.append(meta(e));
+      const areaRow = el('p', 'area-row');
+      areaRow.append(el('span', 'tag', (AREAS.find(([id]) => id === li.dataset.area) || AREAS[AREAS.length - 1])[1]));
+      body.append(areaRow);
       if (e.live) a.append(snippet(e.live));
       a.append(body);
       wrap.append(areaIcon(li.dataset.area), a, links(e));
