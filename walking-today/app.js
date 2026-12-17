@@ -163,7 +163,8 @@ const onWays = (s) => waysOf(s).filter((w) => w.on).map((w) => w.id);
 let lastPick = null;
 const usual = () => ((S.v === 9 || isVicky()) && lastPick) || (S.who === 'usual' ? USUAL : null);
 const usualFits = (s) => !!usual() && onWays(s).includes(usual().way);
-function bestWay(s) { const on = onWays(s); return on.includes(s.best) ? s.best : on[0] || null; }
+// V15 (Melissa, Dec 17): on a one-place story, finding a place to play is the recommended card.
+function bestWay(s) { const on = onWays(s); if (V15() && s.sit && on.includes('find')) return 'find'; return on.includes(s.best) ? s.best : on[0] || null; }
 function defaultWay(s) { return usualFits(s) ? usual().way : bestWay(s); }
 function tagFor(s, id) { return usualFits(s) && id === usual().way ? ((S.v === 9 || isVicky()) ? 'last' : 'usual') : !usualFits(s) && id === bestWay(s) && onWays(s).length > 1 ? 'best' : ''; }
 const lensFor = (s, way) => (way === 'there' || way === 'hunt' || way === 'sit' || way === 'find' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
@@ -256,6 +257,7 @@ function wayLabel(s, id, pt) {
   if (id === 'route' && V15()) return W.mix.routeTile15;
   return W.ways[id].short;
 }
+const rankTile = (s, w) => (!w.on ? 2 : onWays(s).length > 1 && bestWay(s) === (w.to || w.id) ? 0 : 1);
 const askOf = (s) => (V15() && s.sit ? (S.sitLook === 'wide' ? W.sit.ask15 : W.kickerSit15) : W.kicker);
 const mixWayNow = (s, way) => (way === 'sit' ? (S.sitLook === 'wide' ? { name: W.sit.title15, line: W.sit.line15, short: W.sit.title15, meta: '' } : { name: W.sit.here15, line: W.sit.hereLine15, short: W.sit.here15, meta: '' }) : way === 'find' ? { name: W.sit.find15(placeOf(s)), line: W.sit.findLine15(placeOf(s)), short: W.sit.find15(placeOf(s)), meta: '' } : way === 'hunt' && V15() ? { ...W.ways.hunt, name: W.mix.huntTile15 } : way === 'route' && V15() ? { ...W.ways.route, name: W.mix.routeTile15 } : way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
 // rail: Words under each way. B swaps in the older mockup's line; the names stay.
@@ -495,7 +497,7 @@ function vickySquare(s, w, label, nameOf) {
   const m = nameOf(w.on ? id : w.id);
   // V13: no info button on the Title and Flip faces. The description shows on the card when you tap it.
   const info = S.face === 'c' || (M13() && S.face !== 'a') ? '' : `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
-  const rec = w.on && !s.sit && onWays(s).length > 1 && bestWay(s) === id;
+  const rec = w.on && (!s.sit || id === 'find') && onWays(s).length > 1 && bestWay(s) === id;
   // Art debug: mono picture, icons only, or both (mono + left mode icon).
   const wantMono = isVicky() && (S.cardArt === 'mono' || S.cardArt === 'both') && !!MONO_ART[id];
   const showIcon = S.cardArt === 'icons' || S.cardArt === 'both' || !wantMono;
@@ -505,12 +507,12 @@ function vickySquare(s, w, label, nameOf) {
   const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(proof('Recommended'))}</span></span>` : '';
   const bothCls = S.cardArt === 'both' && mono ? ' is-both' : '';
   if (!w.on && V15() && M13()) {
-    const told = F.told === w.id;
-    const untold = !told && F.untold === w.id;
+    const told = (F.told || []).includes(w.id);
+    const turning = F.turning === w.id;
     const alt = onWays(s)[0];
     const back = `${W.off15[w.why](s, label(w.id))}${alt ? ` ${W.offTry15(label(alt))}` : ''}`;
     const lock = `<span class="v15-lock" aria-hidden="true">${ic('lock')}</span>`;
-    return `<div class="vicky-sq off is-mono m13 is-flip-${S.flip} v15-off${told ? ' is-told is-shake' : ''}${untold ? ' is-untold' : ''}" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick m13-pick" aria-disabled="true" data-act="told" data-v="${w.id}" aria-label="${esc(label(w.id))}. ${esc(back)}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${lock}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${lock}<b>${esc(label(w.id))}</b><small>${esc(proof(back))}</small></span></span></button></div>`;
+    return `<div class="vicky-sq off is-mono m13 is-flip-${S.flip} v15-off${told ? ' is-told' : ''}${turning ? (told ? ' is-telling is-shake' : ' is-untold') : ''}" style="--cat-fill:${COL[w.id]}"><button type="button" class="vicky-pick m13-pick" aria-disabled="true" data-act="told" data-v="${w.id}" aria-label="${esc(label(w.id))}. ${esc(back)}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${lock}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${lock}<b>${esc(label(w.id))}</b><small>${esc(proof(back))}</small></span></span></button></div>`;
   }
   if (!w.on) {
     const why = proof(S.off === 'tap' ? m.line : W.off[w.why].line(s));
@@ -553,6 +555,7 @@ function vickyModes(s) {
   const all = waysOf(s), find = (id) => all.find((w) => w.id === id);
   const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
   const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
+  if (V15()) tilesOf.sort((a, b) => rankTile(s, a) - rankTile(s, b));
   const pt = s.city ? W.mix.placeTiles[S.orig] : {};
   const label = (id) => wayLabel(s, id, pt);
   const nameOf = (id) => mixWay(s, id);
@@ -686,10 +689,6 @@ function openStartPoint() {
 }
 let loadTimer = 0;
 let snackTimer = 0;
-// V15: a grey card shakes, turns over to say why, then turns back on its own.
-const TOLD_MS = 3000;
-const UNTOLD_MS = 420;
-let toldTimer = 0;
 let portalRevealTimer = 0;
 let portalPeekTimer = 0;
 let portalAnim = null;
@@ -903,12 +902,8 @@ function fits(s, way) {
 // ------------------------------------------------------------------ the phone
 // V13, On open › B: the sheet opens with the recommended way already turned over and chosen.
 function m13Open() {
-  if (V15()) {
-    if (story().sit) return;
-    const best = bestWay(story());
-    if (best) { F.way = best; F.picked = true; }
-    return;
-  }
+  // V15 (Melissa, Dec 17): nothing is picked when the sheet opens; the Recommended tag suggests, a tap chooses.
+  if (V15()) return;
   const best = M13() && S.flipOpen === 'b' && S.face === 'c' ? bestWay(story()) : null;
   if (best) { F.way = best; F.picked = true; }
 }
@@ -1038,13 +1033,9 @@ function step(dir) {
 }
 const acts = {
   told(v) {
-    clearTimeout(toldTimer);
-    F.told = v; F.untold = null;
-    toldTimer = setTimeout(() => {
-      if (F.told !== v) return;
-      F.told = null; F.untold = v; render();
-      toldTimer = setTimeout(() => { F.untold = null; }, UNTOLD_MS);
-    }, TOLD_MS);
+    const told = F.told || [];
+    F.told = told.includes(v) ? told.filter((x) => x !== v) : [...told, v];
+    F.turning = v;
   },
   way(v) {
     const again = F.picked && F.way === v;
@@ -1172,9 +1163,9 @@ $('#phone').addEventListener('click', (e) => {
   if (!['again', 'close', 'tip', 'foldOff'].includes(act) && !(act === 'tip')) F.taps++;
   if (act === 'sheet') F.taps = 0;
   if (!acts[act]) return;
-  if (act !== 'told' && F.told) { clearTimeout(toldTimer); F.told = null; F.untold = null; }
   acts[act](b.dataset.v);
   render();
+  F.turning = null;
 });
 $('#phone').addEventListener('input', (e) => {
   const s = story();

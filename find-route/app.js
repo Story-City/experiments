@@ -481,6 +481,7 @@ const dbg = {
   cardDesc: 'on',
   descAlign: 'name',
   cardPad: 'roomy',
+  cardGaps: 'grid4',
   landmarkIcon: 'pins',
   landmarkWords: 'stops',
   travel: 'on',
@@ -1135,7 +1136,7 @@ function card(route) {
   const place = dbg.cardMark === 'chip' ? ' is-chip' : dbg.cardMark === 'corner' ? ' is-corner' : '';
   const wash = dbg.cardWash === 'soft' ? ' is-wash-soft' : dbg.cardWash === 'strong' ? ' is-wash-strong' : '';
   const corner = dbg.cardMark === 'corner' ? ' is-mark-corner' : '';
-  const pad = dbg.cardPad === 'tight' ? ' is-pad-tight' : ' is-pad-roomy';
+  const pad = (dbg.cardPad === 'tight' ? ' is-pad-tight' : ' is-pad-roomy') + (dbg.cardGaps === 'grid4' ? ' is-gaps-grid4' : '');
   const align = dbg.descAlign === 'name' ? ' is-desc-name' : '';
   const markIcon = mark.icon ? `<span class="mark-icon is-${mark.kind}">${mark.icon}</span>` : '';
   const markRow = `<p class="mark-row${place}">${markIcon}<span class="mark">${mark.label}</span></p>`;
@@ -1167,7 +1168,7 @@ function card(route) {
 }
 
 function customCard() {
-  return `<article class="card is-custom is-pad-roomy" data-id="custom">
+  return `<article class="card is-custom is-pad-roomy${dbg.cardGaps === 'grid4' ? ' is-gaps-grid4' : ''}" data-id="custom">
     <div class="custom-gears" aria-hidden="true">
       <span class="custom-gear is-a">${I_GEAR}</span>
       <span class="custom-gear is-b">${I_GEAR}</span>
@@ -1513,7 +1514,7 @@ function pick(attrName, key) {
         show(ROUTES.find((r) => r.id === id) || visibleRoutes()[0], true);
         return;
       }
-      const cardKeys = key === 'copy' || key === 'infoMode' || key === 'tipChrome' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'descAlign' || key === 'cardPad' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel' || key === 'walkTime' || key === 'timeChips' || key === 'chipCaps' || key === 'chipAlign';
+      const cardKeys = key === 'copy' || key === 'infoMode' || key === 'tipChrome' || key === 'certIcon' || key === 'nearIcon' || key === 'cardMark' || key === 'cardWash' || key === 'cardOrder' || key === 'cardDesc' || key === 'descAlign' || key === 'cardPad' || key === 'cardGaps' || key === 'landmarkIcon' || key === 'landmarkWords' || key === 'travel' || key === 'walkTime' || key === 'timeChips' || key === 'chipCaps' || key === 'chipAlign';
       if (cardKeys) {
         if (key === 'infoMode') closeInfo();
         if (key === 'tipChrome') closeMapTip();
@@ -1572,6 +1573,7 @@ pick('data-card-order', 'cardOrder');
 pick('data-card-desc', 'cardDesc');
 pick('data-desc-align', 'descAlign');
 pick('data-card-pad', 'cardPad');
+pick('data-card-gaps', 'cardGaps');
 pick('data-landmark-icon', 'landmarkIcon');
 pick('data-landmark-words', 'landmarkWords');
 pick('data-travel', 'travel');
