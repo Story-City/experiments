@@ -72,6 +72,12 @@
   /* search: title, description, author, part of the app; ?q= keeps it in the link, / focuses it */
   .search { position: relative; max-width: 420px; margin: 0 0 12px; display: inline-block; width: 100%; vertical-align: middle; }
   .edit-on { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin: 0 0 12px 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--mist); font: 600 14px var(--f-body); cursor: pointer; vertical-align: middle; }
+  .sort-by { display: inline-flex; align-items: center; gap: 8px; height: 34px; margin: 0 0 12px 8px; padding: 0 4px 0 14px; border-radius: 999px; border: 1px solid var(--border); color: var(--lilac); font: 600 14px var(--f-body); vertical-align: middle; }
+  .sort-by:focus-within { border-color: var(--glow); }
+  .sort-by select { height: 30px; padding: 0 28px 0 8px; border: 0; border-radius: 999px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C49BFF' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 12px; color: var(--text); font: 600 14px var(--f-body); appearance: none; cursor: pointer; }
+  .sort-by select:focus { outline: none; }
+  .sort-by[hidden] { display: none; }
+  @media (max-width: 600px) { .sort-by { margin-left: 0; } }
   .edit-on:hover { border-color: var(--glow); color: var(--text); }
   .edit-on svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
   .edit-on[hidden], .search[hidden] { display: none; }
@@ -282,6 +288,7 @@
   <input id="q" type="search" placeholder="Search experiments" aria-label="Search experiments" autocomplete="off">
   <span class="search-n" id="q-n" aria-live="polite"></span>
 </div>
+<label class="sort-by"><span>Sort by</span><select id="sort" aria-label="Sort by"></select></label>
 <button type="button" class="edit-on" id="edit-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Change status or archive</button>
 <!-- ?status=draft,ready  ?by=melissa  ?area=gems,map  (comma lists; no param = the default) -->
 <div class="filters" role="group" aria-label="Filters">
@@ -527,43 +534,78 @@
   // Parts of the app, in the order a player meets them. An entry's "area" picks its group; no area = Other.
   const AREAS = [
     ['first', 'FTUE'],
-    ['finding', 'Finding a story'],
-    ['reading', 'Reading a story'],
-    ['puzzles', 'Puzzles & story tools'],
-    ['map', 'Map & walking'],
-    ['gems', 'Gems & rewards'],
-    ['together', 'Playing together'],
+    ['finding', 'Finding a Story'],
+    ['reading', 'Reading a Story'],
+    ['puzzles', 'Puzzles & Story Tools'],
+    ['map', 'Map & Walking'],
+    ['gems', 'Gems & Rewards'],
+    ['together', 'Playing Together'],
     ['outside', 'Marketing'],
-    ['design', 'Design system'],
+    ['design', 'Design System'],
     ['other', 'Other'],
   ];
   const liveWrap = document.getElementById('live');
-  const areaList = {};
-  for (const [id, label] of AREAS) {
-    const sec = el('section', 'area');
-    sec.id = `area-${id}`;
-    sec.dataset.area = id;
-    const h = el('h2', 'area-h', label);
-    h.append(el('span', 'n'));
-    areaList[id] = el('ul');
-    sec.append(h, areaList[id]);
-    liveWrap.append(sec);
-  }
   const polls = document.getElementById('polls');
   const archived = document.getElementById('archived');
-  // Every experiment sits under its part of the app whatever its status; the Status row decides which show
-  for (const e of entries) {
+  const liveItems = [];
+  entries.forEach((e, i) => {
     const li = card(e);
     li.dataset.status = stateKey(e);
+    li.dataset.date = e.date || '';
+    li.dataset.idx = i;
     if (e.archived) archived.append(li);
     else if (e.category === 'poll' && !e.draft && !e.stage) polls.append(li);
-    else (areaList[li.dataset.area] || areaList.other).append(li);
-  }
+    else liveItems.push(li);
+  });
 
-  const expItems = [...document.querySelectorAll('#live li[data-author], #archived li[data-author]')];
   const pollItems = [...document.querySelectorAll('#polls li[data-author]')];
   const authors = new Map();
-  for (const li of [...expItems, ...pollItems]) authors.set(li.dataset.author, li.dataset.authorName);
+  for (const li of [...liveItems, ...archived.children, ...pollItems]) authors.set(li.dataset.author, li.dataset.authorName);
+
+  // Sort: Area, Status or Creator puts the cards under a heading per value; Newest and A–Z are one grid. Newest first inside every group.
+  const SORTS = [['area', 'Area'], ['status', 'Status'], ['creator', 'Creator'], ['newest', 'Newest'], ['name', 'Name A–Z']];
+  const DEFAULT_SORT = 'area';
+  const nameOf = li => li.querySelector('.name')?.textContent || '';
+  const newestFirst = (a, b) => b.dataset.date.localeCompare(a.dataset.date) || a.dataset.idx - b.dataset.idx;
+  const GROUPS = {
+    area: { list: AREAS, of: li => li.dataset.area },
+    status: { list: STATES, of: li => li.dataset.status },
+    creator: { list: [...authors], of: li => li.dataset.author },
+  };
+  let sortNow = DEFAULT_SORT;
+  function regroup(by) {
+    sortNow = SORTS.some(([k]) => k === by) ? by : DEFAULT_SORT;
+    const sorted = [...liveItems].sort(sortNow === 'name' ? (a, b) => nameOf(a).localeCompare(nameOf(b)) : newestFirst);
+    const g = GROUPS[sortNow];
+    const groups = g ? g.list.map(([id, label]) => [id, label, sorted.filter(li => g.of(li) === id)]) : [['all', '', sorted]];
+    const sections = groups.filter(([, , items]) => items.length).map(([id, label, items]) => {
+      const sec = el('section', 'area');
+      sec.dataset.group = id;
+      if (sortNow === 'area') sec.id = `area-${id}`;
+      if (label) {
+        const h = el('h2', 'area-h', label);
+        h.append(el('span', 'n'));
+        sec.append(h);
+      }
+      const ul = el('ul');
+      ul.append(...items);
+      sec.append(ul);
+      return sec;
+    });
+    liveWrap.replaceChildren(...sections);
+    [...archived.children].sort(newestFirst).forEach(li => archived.append(li));
+  }
+  regroup(new URLSearchParams(location.search).get('sort'));
+  const sortSel = document.getElementById('sort');
+  for (const [k, label] of SORTS) {
+    const o = el('option', null, label);
+    o.value = k;
+    sortSel.append(o);
+  }
+  sortSel.value = sortNow;
+  sortSel.addEventListener('change', () => { regroup(sortSel.value); apply(); });
+
+  const expItems = [...liveItems, ...archived.children];
 
   const FACETS = ['status', 'author', 'area'];
   const DEFAULT_STATUS = ['experiment', 'review', 'ready', 'built'];
@@ -638,7 +680,8 @@
     for (const sec of document.querySelectorAll('#live .area')) {
       const n = [...sec.querySelectorAll('li')].filter(li => !li.hidden).length;
       sec.hidden = !n;
-      sec.querySelector('.area-h .n').textContent = n;
+      const hn = sec.querySelector('.area-h .n');
+      if (hn) hn.textContent = n;
     }
     const expCount = visible(expItems);
     document.getElementById('n-experiments').textContent = expCount;
@@ -673,6 +716,7 @@
     sel.author.size ? url.searchParams.set('by', [...sel.author].join(',')) : url.searchParams.delete('by');
     sel.area.size ? url.searchParams.set('area', [...sel.area].join(',')) : url.searchParams.delete('area');
     url.searchParams.delete('stage');
+    sortNow !== DEFAULT_SORT ? url.searchParams.set('sort', sortNow) : url.searchParams.delete('sort');
     qIn.value.trim() ? url.searchParams.set('q', qIn.value.trim()) : url.searchParams.delete('q');
     history.replaceState(null, '', url);
     layout();
@@ -719,6 +763,7 @@
     apply();
     document.querySelector('.filters').hidden = name === 'timeline'; // filters don't apply to the timeline
     document.querySelector('.search').hidden = name === 'timeline';
+    document.querySelector('.sort-by').hidden = name !== 'experiments';
     document.getElementById('edit-on').hidden = name === 'timeline' || editing;
     const url = new URL(location.href);
     name !== 'experiments' ? url.searchParams.set('tab', name) : url.searchParams.delete('tab');
