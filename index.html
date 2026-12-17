@@ -69,7 +69,6 @@
   .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--glow); }
   .tab:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; border-radius: 6px 6px 0 0; }
   .tab .n { font-size: 13px; font-weight: 500; color: var(--lilac); }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
   /* search: title, description, author, part of the app; ?q= keeps it in the link, / focuses it */
   .search { position: relative; max-width: 420px; margin: 0 0 12px; display: inline-block; width: 100%; vertical-align: middle; }
   .edit-on { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin: 0 0 12px 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--mist); font: 600 14px var(--f-body); cursor: pointer; vertical-align: middle; }
@@ -84,8 +83,7 @@
   .found-h { margin: 28px 0 12px; }
   .found-h .n { font-weight: 500; color: var(--lilac); }
   .found-h[hidden], #none-found[hidden] { display: none; }
-  body.is-searching #sub-drafts > .sub, body.is-searching #sub-ready > .sub, body.is-searching .area-nav, body.is-searching #drafts-empty, body.is-searching #ready-empty, body.is-searching #polls-empty { display: none; }
-  body.is-searching .stages [role="tab"][aria-selected="true"] { background: transparent; border-color: transparent; color: var(--text-muted); }
+  body.is-searching #polls-empty, body.is-searching #exp-empty { display: none; }
   .search-n { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--lilac); pointer-events: none; }
   mark { background: color-mix(in srgb, var(--glow) 35%, transparent); color: inherit; border-radius: 3px; }
   .chip {
@@ -179,18 +177,28 @@
   .edit-toggle { margin: 40px 0 0; text-align: center; }
   .edit-toggle button { background: transparent; color: var(--lilac); border-color: transparent; }
   .status-pick { margin-left: auto; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--glow); background: var(--ink); color: var(--text); font: 600 13px var(--f-body); }
-  /* stage tabs inside Experiments: folder tabs, the picked one joined to the page */
-  .stages { display: flex; gap: 4px; margin: -8px 0 16px; border-bottom: 1px solid var(--border); }
-  .stages[hidden] { display: none; }
-  .stages [role="tab"] { position: relative; height: 40px; padding: 0 16px; margin-bottom: -1px; border: 1px solid transparent; border-bottom: 0; border-radius: 12px 12px 0 0; background: transparent; color: var(--text-muted); font: 700 15px var(--f-body); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
-  .stages [role="tab"]:hover { color: var(--text); background: color-mix(in srgb, var(--surface) 45%, transparent); }
-  .stages [role="tab"][aria-selected="true"] { color: var(--text); background: var(--surface); border-color: var(--border); }
-  .stages [role="tab"]:focus-visible { outline: 2px solid var(--glow); outline-offset: -2px; }
-  .stages .n { font-size: 13px; font-weight: 500; color: var(--lilac); }
-  #sub-drafts > .sub, #sub-ready > .sub { margin: 0 0 16px; }
-  @media (max-width: 520px) {
-    .stages { gap: 2px; }
-    .stages [role="tab"] { flex: 1 1 auto; min-width: 0; padding: 0 8px; font-size: 14px; gap: 4px; }
+  /* filters: Status, Made by and Area rows; each chip turns on or off, "All" clears the row; counts follow the other rows */
+  .filters { display: grid; gap: 12px; margin: 4px 0 24px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: color-mix(in srgb, var(--surface) 55%, transparent); }
+  .frow { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: 8px; }
+  .frow[hidden] { display: none; }
+  .flabel { padding-top: 8px; font: 700 12px/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--glow); }
+  .fchips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters .chip { height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; }
+  .filters .chip .n { color: var(--lilac); font-weight: 400; font-size: 13px; }
+  .filters .chip[data-empty="true"]:not([aria-pressed="true"]) { opacity: .45; }
+  .filters .chip[data-status="draft"], .filters .chip[data-status="review"] { --who: var(--glow); }
+  .filters .chip[data-status="ready"] { --who: #00CD9D; }
+  .filters .chip[data-status="built"] { --who: #3ddc84; }
+  .filters .chip[data-status="archived"] { --who: var(--lilac); }
+  .more-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; color: var(--mist); font-size: 14px; }
+  .more-hint[hidden] { display: none; }
+  .more-hint button { height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glow); background: transparent; color: var(--text); font: 600 13px var(--f-body); cursor: pointer; }
+  @media (max-width: 600px) {
+    .filters { padding: 12px; }
+    .frow { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .flabel { padding-top: 0; }
+    .fchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
+    .fchips::-webkit-scrollbar { display: none; }
   }
   .area-nav a span, .area-h span { color: var(--lilac); font-weight: 400; }
   .area { scroll-margin-top: 16px; }
@@ -259,44 +267,28 @@
   <button class="tab" type="button" role="tab" id="tab-polls" data-tab="polls" aria-controls="panel-polls" aria-selected="false" tabindex="-1">Polls <span class="n" id="n-polls"></span></button>
   <button class="tab" type="button" role="tab" id="tab-timeline" data-tab="timeline" aria-controls="panel-timeline" aria-selected="false" tabindex="-1">Timeline</button>
 </div>
-<!-- Stage tabs inside Experiments, in flow order: Drafts, Ready for Feedback, Ready for Dev. ?stage=drafts / ?stage=ready opens one. -->
-<div class="stages" role="tablist" aria-label="Stage">
-  <button type="button" role="tab" id="stage-drafts" data-stage="drafts" aria-controls="sub-drafts" aria-selected="false" tabindex="-1">Drafts <span class="n" id="n-drafts"></span></button>
-  <button type="button" role="tab" id="stage-live" data-stage="live" aria-controls="sub-live" aria-selected="true">Ready for Feedback <span class="n" id="n-live"></span></button>
-  <button type="button" role="tab" id="stage-ready" data-stage="ready" aria-controls="sub-ready" aria-selected="false" tabindex="-1">Ready for Dev <span class="n" id="n-ready"></span></button>
-</div>
 <div class="search">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
   <input id="q" type="search" placeholder="Search experiments" aria-label="Search experiments" autocomplete="off">
   <span class="search-n" id="q-n" aria-live="polite"></span>
 </div>
 <button type="button" class="edit-on" id="edit-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Change status or archive</button>
-<div class="filters" role="group" aria-label="Filter by author"></div>
+<!-- ?status=draft,ready  ?by=melissa  ?area=gems,map  (comma lists; no param = the default) -->
+<div class="filters" role="group" aria-label="Filters">
+  <div class="frow" data-facet="status"><span class="flabel" id="fl-status">Status</span><div class="fchips" role="group" aria-labelledby="fl-status"></div></div>
+  <div class="frow" data-facet="author"><span class="flabel" id="fl-author">Made by</span><div class="fchips" role="group" aria-labelledby="fl-author"></div></div>
+  <div class="frow" data-facet="area"><span class="flabel" id="fl-area">Area</span><div class="fchips" role="group" aria-labelledby="fl-area"></div></div>
+</div>
+<p class="more-hint" id="more-hint" hidden></p>
 <p class="edit-bar" id="edit-bar" hidden>Pick a status under any card: Draft, Ready for Feedback, In review, Ready for Dev, Built or Archived. It saves for everyone. <button type="button" id="edit-done">Done</button></p>
 
 <section id="panel-experiments" role="tabpanel" aria-labelledby="tab-experiments">
 
-<section id="sub-drafts" role="tabpanel" aria-labelledby="stage-drafts" hidden>
-<h2 class="found-h" data-found="sub-drafts" hidden>Drafts <span class="n"></span></h2>
-<p class="sub">New experiments wait here until the person who asked for them approves.</p>
-<ul id="drafts"></ul>
-<p class="empty" id="drafts-empty" hidden>No drafts.</p>
-</section>
-
-<section id="sub-live" role="tabpanel" aria-labelledby="stage-live">
-<h2 class="found-h" data-found="live" hidden>Ready for Feedback <span class="n"></span></h2>
-<nav class="area-nav" id="area-nav" aria-label="Parts of the app"></nav>
+<h2 class="found-h" data-found="panel-experiments" hidden>Experiments <span class="n"></span></h2>
 <div id="live"></div>
 <h2 id="archived-heading">Archived</h2>
 <ul id="archived"></ul>
-</section>
-
-<section id="sub-ready" role="tabpanel" aria-labelledby="stage-ready" hidden>
-<h2 class="found-h" data-found="sub-ready" hidden>Ready for Dev <span class="n"></span></h2>
-<p class="sub">Final designs devs can build from. Each opens with its spec, assets and questions for design, and links to its Notion task.</p>
-<ul id="ready"></ul>
-<p class="empty" id="ready-empty" hidden>Nothing is Ready for Dev yet.</p>
-</section>
+<p class="empty" id="exp-empty" hidden>No experiments match these filters.</p>
 
 </section>
 
@@ -530,7 +522,6 @@
     ['other', 'Other'],
   ];
   const liveWrap = document.getElementById('live');
-  const areaNav = document.getElementById('area-nav');
   const areaList = {};
   for (const [id, label] of AREAS) {
     const sec = el('section', 'area');
@@ -541,94 +532,150 @@
     areaList[id] = el('ul');
     sec.append(h, areaList[id]);
     liveWrap.append(sec);
-    const a = el('a', null, label);
-    a.href = `#area-${id}`;
-    a.dataset.area = id;
-    a.append(el('span', 'n'));
-    areaNav.append(a);
   }
-  const live = { append: (li) => (areaList[li.dataset.area] || areaList.other).append(li) };
   const polls = document.getElementById('polls');
   const archived = document.getElementById('archived');
-  const drafts = document.getElementById('drafts');
-  const ready = document.getElementById('ready');
-  // "stage": "ready" puts it on the Ready for Dev stage tab; "draft": true on Drafts until its reviewer approves (then delete draft + reviewer); the rest on Experiments
-  for (const e of entries) (e.archived ? archived : e.stage === 'ready' ? ready : e.draft ? drafts : e.category === 'poll' ? polls : live).append(card(e));
+  // Every experiment sits under its part of the app whatever its status; the Status row decides which show
+  for (const e of entries) {
+    const li = card(e);
+    li.dataset.status = stateKey(e);
+    if (e.archived) archived.append(li);
+    else if (e.category === 'poll' && !e.draft && !e.stage) polls.append(li);
+    else (areaList[li.dataset.area] || areaList.other).append(li);
+  }
 
-  const items = [...document.querySelectorAll('li[data-author]')];
+  const expItems = [...document.querySelectorAll('#live li[data-author], #archived li[data-author]')];
+  const pollItems = [...document.querySelectorAll('#polls li[data-author]')];
   const authors = new Map();
-  for (const li of items) authors.set(li.dataset.author, li.dataset.authorName);
+  for (const li of [...expItems, ...pollItems]) authors.set(li.dataset.author, li.dataset.authorName);
 
-  const bar = document.querySelector('.filters');
-  const chips = [['', 'Everyone'], ...authors].map(([key, label]) => {
-    const b = document.createElement('button');
-    b.className = 'chip';
-    b.type = 'button';
-    b.textContent = label;
-    if (key) b.dataset.author = key;
-    b.addEventListener('click', () => apply(key));
-    bar.append(b);
-    return b;
-  });
+  const FACETS = ['status', 'author', 'area'];
+  const DEFAULT_STATUS = ['experiment', 'review', 'ready', 'built'];
+  const OPTIONS = {
+    status: STATES.filter(([k]) => expItems.some(li => li.dataset.status === k)),
+    author: [...authors],
+    area: AREAS.filter(([k]) => expItems.some(li => li.dataset.area === k)),
+  };
+  const sel = { status: new Set(), author: new Set(), area: new Set() };
+  const chipsOf = {};
+  for (const f of FACETS) {
+    const row = document.querySelector(`.frow[data-facet="${f}"] .fchips`);
+    chipsOf[f] = [['', 'All'], ...OPTIONS[f]].map(([key, label]) => {
+      const b = el('button', 'chip', label);
+      b.type = 'button';
+      b.dataset.key = key;
+      if (key) b.dataset[f] = key;
+      b.append(el('span', 'n'));
+      b.addEventListener('click', () => toggle(f, key));
+      row.append(b);
+      return b;
+    });
+  }
+  function toggle(f, key) {
+    if (!key) sel[f].clear();
+    else if (sel[f].has(key)) sel[f].delete(key);
+    else sel[f].add(key);
+    if (sel[f].size === OPTIONS[f].length) sel[f].clear();
+    apply();
+  }
 
-  let author = '';
   const qIn = document.getElementById('q');
   const words = () => qIn.value.toLowerCase().split(/\s+/).filter(Boolean);
-  // Which tab and stage are picked. A search ignores both and shows every group that has a match, each under its heading.
-  let tabNow = 'experiments', stageNow = 'live';
-  const STAGE_PANELS = { drafts: 'sub-drafts', live: 'sub-live', ready: 'sub-ready' };
-  const shown = (id) => [...document.querySelectorAll(`#${id} li[data-author]`)].filter(li => !li.hidden).length;
+  let tabNow = 'experiments';
+  const pollTab = () => tabNow === 'polls';
+  const passes = (li, skip, w = words()) =>
+    FACETS.every(f => f === skip || !sel[f].size || (pollItems.includes(li) && f !== 'author') || sel[f].has(li.dataset[f]))
+    && w.every(x => li.dataset.search.includes(x));
+  const visible = (list) => list.filter(li => !li.hidden).length;
+  const statusLabel = Object.fromEntries(STATES);
+
   function layout() {
     const searching = words().length > 0 && tabNow !== 'timeline';
     document.body.classList.toggle('is-searching', searching);
-    for (const [stage, id] of Object.entries(STAGE_PANELS)) document.getElementById(id).hidden = searching ? !shown(id) : stage !== stageNow;
-    document.getElementById('panel-experiments').hidden = searching ? !shown('panel-experiments') : tabNow !== 'experiments';
-    document.getElementById('panel-polls').hidden = searching ? !shown('panel-polls') : tabNow !== 'polls';
+    document.getElementById('panel-experiments').hidden = searching ? !visible(expItems) : tabNow !== 'experiments';
+    document.getElementById('panel-polls').hidden = searching ? !visible(pollItems) : !pollTab();
     document.getElementById('panel-timeline').hidden = tabNow !== 'timeline';
-    for (const h of document.querySelectorAll('.found-h')) { h.hidden = !searching; h.querySelector('.n').textContent = shown(h.dataset.found); }
-    document.getElementById('none-found').hidden = !searching || shown('panel-experiments') + shown('panel-polls') > 0;
+    for (const h of document.querySelectorAll('.found-h')) { h.hidden = !searching; h.querySelector('.n').textContent = visible(h.dataset.found === 'panel-polls' ? pollItems : expItems); }
+    document.getElementById('none-found').hidden = !searching || visible(expItems) + visible(pollItems) > 0;
+    for (const f of ['status', 'area']) document.querySelector(`.frow[data-facet="${f}"]`).hidden = pollTab();
   }
-  function apply(key = author) {
-    if (key && !authors.has(key)) key = '';
-    author = key;
-    for (const b of chips) b.setAttribute('aria-pressed', String((b.dataset.author || '') === key));
+
+  function apply() {
     const w = words();
-    for (const li of items) li.hidden = (!!key && li.dataset.author !== key) || !w.every(x => li.dataset.search.includes(x));
-    // when searching, archived matches open so they can be seen
+    for (const li of [...expItems, ...pollItems]) li.hidden = !passes(li, null, w);
+    // chip counts: what that chip would show with the other rows as they are
+    const pool = pollTab() ? pollItems : expItems;
+    for (const f of FACETS) {
+      for (const b of chipsOf[f]) {
+        const k = b.dataset.key;
+        const n = pool.filter(li => passes(li, f, w) && (!k || li.dataset[f] === k)).length;
+        b.querySelector('.n').textContent = n;
+        b.dataset.empty = String(!n);
+        b.setAttribute('aria-pressed', String(k ? sel[f].has(k) : !sel[f].size));
+      }
+    }
+    // searching opens archived matches so they can be read
     for (const d of document.querySelectorAll('#archived details')) d.open = w.length > 0 && !d.closest('li').hidden;
-    document.getElementById('q-n').textContent = w.length ? `${items.filter(li => !li.hidden).length} found` : '';
-    document.getElementById('archived-heading').hidden =
-      ![...document.querySelectorAll('#archived li')].some(li => !li.hidden);
-    document.getElementById('n-experiments').textContent = [...document.querySelectorAll('#live li, #ready li, #drafts li')].filter(li => !li.hidden).length;
-    // hide parts of the app with nothing to show (for this person)
+    document.getElementById('archived-heading').hidden = ![...archived.children].some(li => !li.hidden);
     for (const sec of document.querySelectorAll('#live .area')) {
       const n = [...sec.querySelectorAll('li')].filter(li => !li.hidden).length;
       sec.hidden = !n;
       sec.querySelector('.area-h .n').textContent = n;
-      const a = areaNav.querySelector(`a[data-area="${sec.dataset.area}"]`);
-      a.hidden = !n;
-      a.querySelector('.n').textContent = n;
     }
-    const pollCount = [...document.querySelectorAll('#polls li')].filter(li => !li.hidden).length;
+    const expCount = visible(expItems);
+    document.getElementById('n-experiments').textContent = expCount;
+    document.getElementById('exp-empty').hidden = expCount > 0;
+    const pollCount = visible(pollItems);
     document.getElementById('n-polls').textContent = pollCount;
     document.getElementById('polls-empty').hidden = pollCount > 0;
-    for (const id of ['ready', 'drafts']) {
-      const n = [...document.querySelectorAll(`#${id} li`)].filter(li => !li.hidden).length;
-      document.getElementById(`n-${id}`).textContent = n;
-      document.getElementById(`${id}-empty`).hidden = n > 0;
+    document.getElementById('q-n').textContent = w.length ? `${expCount + pollCount} found` : '';
+
+    // matches the Status row is hiding, with one tap to show them
+    const hint = document.getElementById('more-hint');
+    const hiddenBy = sel.status.size && !pollTab() ? expItems.filter(li => li.hidden && passes(li, 'status', w)) : [];
+    hint.hidden = !hiddenBy.length || (!w.length && !sel.author.size && !sel.area.size);
+    if (!hint.hidden) {
+      const by = {};
+      for (const li of hiddenBy) by[li.dataset.status] = (by[li.dataset.status] || 0) + 1;
+      const parts = Object.entries(by).map(([k, n]) => `${n} in ${statusLabel[k]}`).join(', ');
+      const b = el('button', null, 'Show them');
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        for (const k of Object.keys(by)) sel.status.add(k);
+        if (sel.status.size === OPTIONS.status.length) sel.status.clear();
+        apply();
+      });
+      hint.replaceChildren(`${hiddenBy.length} more found with another status: ${parts}.`, b);
     }
-    document.getElementById('n-live').textContent = [...document.querySelectorAll('#live li')].filter(li => !li.hidden).length;
+
     const url = new URL(location.href);
-    key ? url.searchParams.set('by', key) : url.searchParams.delete('by');
+    const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+    const statusNow = [...sel.status];
+    same(statusNow, DEFAULT_STATUS.filter(k => OPTIONS.status.some(([o]) => o === k))) ? url.searchParams.delete('status') : url.searchParams.set('status', statusNow.length ? statusNow.join(',') : 'all');
+    sel.author.size ? url.searchParams.set('by', [...sel.author].join(',')) : url.searchParams.delete('by');
+    sel.area.size ? url.searchParams.set('area', [...sel.area].join(',')) : url.searchParams.delete('area');
+    url.searchParams.delete('stage');
     qIn.value.trim() ? url.searchParams.set('q', qIn.value.trim()) : url.searchParams.delete('q');
     history.replaceState(null, '', url);
     layout();
   }
 
-  qIn.value = new URLSearchParams(location.search).get('q') || '';
+  {
+    const q = new URLSearchParams(location.search);
+    const list = (k) => (q.get(k) || '').split(',').filter(Boolean);
+    // older links: ?stage= / ?tab= / #area- from when Drafts and Ready for Dev were tabs
+    const OLD = { drafts: ['draft'], ready: ['ready'], live: DEFAULT_STATUS };
+    const old = q.get('stage') || ['drafts', 'ready'].find(k => q.get('tab') === k || location.hash === `#area-${k}`);
+    const status = q.get('status') === 'all' ? [] : q.has('status') ? list('status') : OLD[old] || DEFAULT_STATUS;
+    for (const k of status) if (OPTIONS.status.some(([o]) => o === k)) sel.status.add(k);
+    if (q.get('status') !== 'all' && !sel.status.size) for (const k of DEFAULT_STATUS) sel.status.add(k);
+    for (const k of list('by')) if (authors.has(k)) sel.author.add(k);
+    for (const k of list('area')) if (OPTIONS.area.some(([o]) => o === k)) sel.area.add(k);
+    qIn.value = q.get('q') || '';
+  }
   qIn.addEventListener('input', () => apply());
   addEventListener('keydown', (ev) => { if (ev.key === '/' && document.activeElement !== qIn && !/input|textarea|select/i.test(document.activeElement?.tagName)) { ev.preventDefault(); qIn.focus(); } });
-  apply(new URLSearchParams(location.search).get('by') || '');
+  apply();
 
   document.getElementById('edit-bar').hidden = !editing;
   document.getElementById('edit-on').hidden = editing;
@@ -651,11 +698,10 @@
       if (on && focus) b.focus();
     }
     tabNow = name;
-    layout();
-    document.querySelector('.filters').hidden = name === 'timeline'; // authors don't apply to the timeline
+    apply();
+    document.querySelector('.filters').hidden = name === 'timeline'; // filters don't apply to the timeline
     document.querySelector('.search').hidden = name === 'timeline';
     document.getElementById('edit-on').hidden = name === 'timeline' || editing;
-    document.querySelector('.stages').hidden = name !== 'experiments';
     const url = new URL(location.href);
     name !== 'experiments' ? url.searchParams.set('tab', name) : url.searchParams.delete('tab');
     history.replaceState(null, '', url);
@@ -668,40 +714,10 @@
       show(tabs[i].dataset.tab, true);
     });
   }
-  // Drafts › Ready for Feedback › Ready for Dev, inside the Experiments tab
-  const stageTabs = [...document.querySelectorAll('.stages [role="tab"]')];
-  const STAGE_KEYS = ['drafts', 'live', 'ready'];
-  function showStage(name, focus) {
-    if (!STAGE_KEYS.includes(name)) name = 'live';
-    for (const b of stageTabs) {
-      const on = b.dataset.stage === name;
-      b.setAttribute('aria-selected', String(on));
-      b.tabIndex = on ? 0 : -1;
-      if (on && focus) b.focus();
-    }
-    stageNow = name;
-    layout();
-    const url = new URL(location.href);
-    name !== 'live' ? url.searchParams.set('stage', name) : url.searchParams.delete('stage');
-    history.replaceState(null, '', url);
-  }
-  for (const b of stageTabs) {
-    b.addEventListener('click', () => {
-      showStage(b.dataset.stage);
-      // during a search every stage is on the page, so a stage tab jumps to its group
-      if (document.body.classList.contains('is-searching')) document.getElementById(STAGE_PANELS[b.dataset.stage]).scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    b.addEventListener('keydown', ev => {
-      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
-      const i = (stageTabs.indexOf(b) + (ev.key === 'ArrowRight' ? 1 : stageTabs.length - 1)) % stageTabs.length;
-      showStage(stageTabs[i].dataset.stage, true);
-    });
-  }
-  // older links: ?tab=drafts / ?tab=ready (when they were tabs) and #area-drafts / #area-ready (when they were sections)
+  // ?tab=drafts / ?tab=ready and #area-drafts / #area-ready are older links; the Status row already took them in
   const q = new URLSearchParams(location.search);
   const oldStage = ['drafts', 'ready'].find(k => q.get('tab') === k || location.hash === `#area-${k}`);
   show(oldStage ? 'experiments' : (q.get('tab') || 'experiments'));
-  showStage(oldStage || q.get('stage') || 'live');
   if (oldStage && location.hash) history.replaceState(null, '', location.pathname + location.search);
 
   try {
