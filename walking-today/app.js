@@ -43,9 +43,9 @@ const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
 const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
-const MONO_ASSET_V = '17';
+const MONO_ASSET_V = '18';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
-const MONO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('hunt.png'), tread: monoSrc('tread.png') };
+const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png') };
 // Info dialog tops: same mode monos, cropped + indigo wash like Figma “top of info box”.
 const INFO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('info-hunt.png'), tread: monoSrc('tread.png') };
 const MONO_OP_DEFAULT = 82;
