@@ -24,7 +24,7 @@ export const W = {
     huntPlace: { line: () => 'Not decided yet for stories set in one place.', more: () => 'Whether a story written for one place can be played as a hunt is still an open question. Out the Door and Walk It There are the ways to ask about.' },
     set: { line: (s) => `Set at ${s.place}.`, more: (s) => `This story happens at ${s.place}, stop by stop. Walk It There takes you round the real route.` },
   },
-  // V15: what a grey card says when it turns over. The card names itself; the line says why and what to try.
+  // V15: what a grey card says when it turns over: only why it is locked.
   off15: {
     places: (s) => `This story needs real places, like ${s.needs}.`,
     treadPlaces: () => 'You have to be at each stop, so a treadmill can’t unlock it.',
@@ -35,7 +35,6 @@ export const W = {
     huntPlace: () => 'Not decided yet for stories set in one place.',
     set: (s) => `This story happens at ${s.place}, stop by stop.`,
   },
-  offTry15: (name) => `Try ${name}.`,
   offTitle: 'Not for this story',
   offTitleRural: 'Not here yet',
   folded: (n) => `${n} ${n === 1 ? 'way doesn’t' : 'ways don’t'} fit this story`,
@@ -48,10 +47,13 @@ export const W = {
     long: { name: 'Long Way', line: 'Longer walks.' },
   },
   // Name sets to try for the three lengths (rail: Length names). Order: shorter, the author's plan, longer.
+  // V15 time page (Melissa, Dec 17): the walking changes, never the story.
+  time15: { note: 'Same story, every word. Only the walking between chapters changes. You don’t need to finish it today.', treadTitle: 'How long will you walk today?', treadNote: 'We’ll space the chapters across your walk.' },
   lengthSets: {
     a: ['Short Cut', 'As Written', 'Long Way'],
     b: ['Shortcut', 'As Written', 'Scenic Route'],
     c: ['Stroll', 'Wander', 'Trek'],
+    d: ['Shorter walk', 'Standard walk', 'Longer walk'],
   },
   // V9 (Melissa's mix). Time ranges match Find a Route's cards (find-route/app.js WALK_RANGES), plus one for very short sittings.
   ranges: [{ upTo: 15, label: 'Under 15 min' }, { upTo: 30, label: '15–30 min' }, { upTo: 45, label: '30–45 min' }, { upTo: 60, label: '45–60 min' }, { upTo: 90, label: '1–1½ hr' }, { upTo: 120, label: '1½–2 hr' }],

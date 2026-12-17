@@ -64,7 +64,7 @@ const S = {
   place: Q.get('place') === 'rural' ? 'rural' : 'city',
   off: OFF_STYLES.includes(Q.get('off')) ? Q.get('off') : 'reason',
   who: Q.get('who') === 'usual' ? 'usual' : 'new',
-  names: W.lengthSets[Q.get('names')] ? Q.get('names') : 'a',
+  names: W.lengthSets[Q.get('names')] ? Q.get('names') : ASKED_V === 15 ? 'd' : 'a',
   ways: ['a', 'b', 'c'].includes(Q.get('ways')) ? Q.get('ways') : 'b',
   steps: Q.get('steps') === 'off' ? 'off' : 'on',
   spots: Q.get('spots') === 'no' ? 'no' : 'yes',
@@ -429,17 +429,20 @@ function v15Back(s) {
 function vickyHead(s) {
   const back = v15Back(s);
   if (M13() && S.pips !== 'a') {
-    const title13 = F.step === 't' ? W.tread.title : F.step === 2 ? 'How much time do you have today?' : askOf(s);
-    const note13 = F.step === 't' ? W.tread.body : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
+    const tread15 = V15() && F.step === 2 && F.way === 'tread';
+    const title13 = F.step === 't' ? W.tread.title : tread15 ? W.time15.treadTitle : F.step === 2 ? 'How much time do you have today?' : askOf(s);
+    const note13 = F.step === 't' ? W.tread.body : tread15 ? W.time15.treadNote : V15() && F.step === 2 ? W.time15.note : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
     return `<div class="grab"></div>${S.pips === 'b' ? m13Pips(s) : ''}<div class="vicky-top">${back}<h3 class="ask">${esc(proof(title13))}</h3></div>${note13 ? `<p class="vicky-time-note">${esc(proof(note13))}</p>` : ''}`;
   }
   const two = S.lengthStep === 'on';
   const n = F.step === 2 ? 2 : 1;
-  const title = F.step === 't' ? W.tread.title : n === 2 ? 'How much time do you have today?' : askOf(s);
+  const tread15 = V15() && n === 2 && F.way === 'tread';
+  const title = F.step === 't' ? W.tread.title : tread15 ? W.time15.treadTitle : n === 2 ? 'How much time do you have today?' : askOf(s);
   const total = 2;
   const dots = two ? `<span class="vicky-count${n >= 2 ? ' is-second' : ''}" role="group" aria-label="${n} of ${total}"><i class="vicky-step-line" aria-hidden="true"><i class="vicky-step-fill"></i></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of ${total}"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of ${total}" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : '';
   // Time note sits under the title (not down in the body gap).
-  const timeNote = n === 2 ? `<p class="vicky-time-note">${esc(proof('You don’t need to finish the whole story today. You can split it up and come back to finish it.'))}</p>` : '';
+  const timeNoteText = tread15 ? W.time15.treadNote : V15() ? W.time15.note : 'You don’t need to finish the whole story today. You can split it up and come back to finish it.';
+  const timeNote = n === 2 ? `<p class="vicky-time-note">${esc(proof(timeNoteText))}</p>` : '';
   return `<div class="grab"></div><div class="vicky-top">${back}<h3 class="ask">${esc(proof(title))}</h3>${dots}</div>${timeNote}`;
 }
 function startRouteLine() {
@@ -510,12 +513,11 @@ function vickySquare(s, w, label, nameOf) {
   const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(proof('Recommended'))}</span></span>` : '';
   const bothCls = S.cardArt === 'both' && mono ? ' is-both' : '';
   if (!w.on && V15() && M13()) {
-    const told = (F.told || []).includes(w.id);
+    const told = F.told === w.id;
     const turning = F.turning === w.id;
-    const alt = onWays(s)[0];
-    const back = `${W.off15[w.why](s, label(w.id))}${alt ? ` ${W.offTry15(label(alt))}` : ''}`;
+    const back = W.off15[w.why](s, label(w.id));
     const lock = `<span class="v15-lock" aria-hidden="true">${ic('lock')}</span>`;
-    return `<div class="vicky-sq off is-mono m13 is-flip-${S.flip} v15-off${told ? ' is-told' : ''}${turning ? (told ? ' is-telling is-shake' : ' is-untold') : ''}" style="--cat-fill:${cardFill(id)}"><button type="button" class="vicky-pick m13-pick" aria-disabled="true" data-act="told" data-v="${w.id}" aria-label="${esc(label(w.id))}. ${esc(back)}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${lock}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${lock}<b>${esc(label(w.id))}</b><small>${esc(proof(back))}</small></span></span></button></div>`;
+    return `<div class="vicky-sq off is-mono m13 is-flip-${S.flip} v15-off${told ? ' is-told' : ''}${turning && told ? ' is-telling is-shake' : ''}${(turning && !told) || F.untold === w.id ? ' is-untold' : ''}" style="--cat-fill:${cardFill(id)}"><button type="button" class="vicky-pick m13-pick" aria-disabled="true" data-act="told" data-v="${w.id}" aria-label="${esc(label(w.id))}. ${esc(back)}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${lock}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${lock}<b>${esc(label(w.id))}</b><small>${esc(proof(back))}</small></span></span></button></div>`;
   }
   if (!w.on) {
     const why = proof(S.off === 'tap' ? m.line : W.off[w.why].line(s));
@@ -905,6 +907,7 @@ function fits(s, way) {
 // ------------------------------------------------------------------ the phone
 // V13, On open › B: the sheet opens with the recommended way already turned over and chosen.
 function m13Open() {
+  F.told = null; F.untold = null;
   // V15 (Melissa, Dec 17): nothing is picked when the sheet opens; the Recommended tag suggests, a tap chooses.
   if (V15()) return;
   const best = M13() && S.flipOpen === 'b' && S.face === 'c' ? bestWay(story()) : null;
@@ -1036,8 +1039,8 @@ function step(dir) {
 }
 const acts = {
   told(v) {
-    const told = F.told || [];
-    F.told = told.includes(v) ? told.filter((x) => x !== v) : [...told, v];
+    if (F.told && F.told !== v) F.untold = F.told;
+    F.told = F.told === v ? null : v;
     F.turning = v;
   },
   way(v) {
@@ -1166,9 +1169,11 @@ $('#phone').addEventListener('click', (e) => {
   if (!['again', 'close', 'tip', 'foldOff'].includes(act) && !(act === 'tip')) F.taps++;
   if (act === 'sheet') F.taps = 0;
   if (!acts[act]) return;
+  if (act !== 'told' && F.told) { F.untold = F.told; F.told = null; }
   acts[act](b.dataset.v);
   render();
   F.turning = null;
+  F.untold = null;
 });
 $('#phone').addEventListener('input', (e) => {
   const s = story();
