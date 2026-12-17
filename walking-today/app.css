@@ -1764,3 +1764,7 @@ body.is-vicky .gh-workspace {
   border-color: var(--cat-fill, #3ddc84);
   box-shadow: inset 0 0 0 1px var(--cat-fill, #3ddc84), 0 0 16px color-mix(in srgb, var(--cat-fill, #3ddc84) 55%, transparent);
 }
+/* Start Here picture (Melissa, Dec 17): not zoomed. 4px is tucked under the top and bottom so the picture's own grey corners don't show. */
+.sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-img[src*="home-card"] {
+  top: -4px; left: 0; width: 100%; height: calc(100% + 8px); object-position: 70% 50%;
+}
