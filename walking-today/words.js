@@ -48,7 +48,7 @@ export const W = {
   },
   // Name sets to try for the three lengths (rail: Length names). Order: shorter, the author's plan, longer.
   // V15 time page (Melissa, Dec 17): the walking changes, never the story.
-  time15: { note: 'Same story, every word. Only the walking between chapters changes. You don’t need to finish it today.', treadTitle: 'How long will you walk today?', treadNote: 'We’ll space the chapters across your walk.' },
+  time15: { note: 'Same story, every word. Only the amount of walking between chapters changes. You don’t need to finish it today.', treadTitle: 'How long will you walk today?', treadNote: 'We’ll space the chapters across your walk.' },
   lengthSets: {
     a: ['Short Cut', 'As Written', 'Long Way'],
     b: ['Shortcut', 'As Written', 'Scenic Route'],
