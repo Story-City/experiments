@@ -101,6 +101,7 @@ const S = {
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
   // Story in one place: two cards, decided (Melissa, Dec 17). Victoria's one landscape card ('wide') is archived; its code stays for the record.
   sitLook: 'two',
+  pickLook: Q.get('pickLook') === 'strong' ? 'strong' : 'now',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
   // Steps: pips top right for V13 and later, decided (Melissa, Dec 17); the switch is gone, so saved or linked values are ignored.
   pips: ASKED_V13 ? 'b' : 'a',
@@ -587,6 +588,7 @@ function vickyModes(s) {
     `is-shape-${S.shape}`,
     `is-gap-${S.gap}`,
     `is-face-${S.face}`,
+    V15() && S.pickLook === 'strong' ? 'is-pick-strong' : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? 'is-mono' : '',
     S.cardArt === 'both' ? 'is-both' : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-mono-${S.monoFit}` : '',
