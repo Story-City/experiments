@@ -18,7 +18,7 @@ export const VERSIONS = [
   { n: 11, name: 'Same map', note: 'After a route is chosen, navigation stays on the Find a Route map. Only the button changes, to Cancel, until you reach the start.' },
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
   { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. Tap a way card and its name and description rise over the picture (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
-  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review and Melissa’s changes: the sheet opens on Recommended, turned over; Back on every later step; Next until the last step; Walk is called Freeform; ways and time cards 8, 12 or 16px apart (Spacing: Tight, Normal, Loose; opens on Normal) with double that to the title and button; the time page opens on Three cards; centred titles; bigger small print and treadmill line; Freeform’s time page in green (blue in the panel); the portal opens on After portal; and the first page is already there when the portal clears.' },
+  { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review and Melissa’s changes: the sheet opens on Recommended, turned over; Back on every later step; Next until the last step; Walk is called Freeform; ways and time cards 8, 12 or 16px apart (Spacing: Tight, Normal, Loose; opens on Normal) with double that to the title and button; the time page opens on Three cards; centred titles; bigger small print and treadmill line; Freeform’s time page in green (blue in the panel); the portal opens on After portal; and the first page is already there when the portal clears; a story set in one place (Dictators Laundromat) gets one wide card, already chosen, then Start Adventure.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = 13;
@@ -225,6 +225,12 @@ function nothing(s) {
 function sitBody(s) {
   return `<div class="oneway">${ic('book')}<span><b>${esc(W.sit.title)}</b><small>${esc(W.sit.line)}</small></span></div>${lenOut(s, lenOf(s, null))}${goBtn(s)}`;
 }
+// V15 (Melissa, Dec 17): a story set in one place gets one wide card, already chosen. The picture stands in until Victoria draws it.
+const SIT_COL = '#FFB547';
+const SIT_ART = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse class="ground" cx="32" cy="54" rx="20" ry="5"/><path d="M32 52S18 38.5 18 28a14 14 0 0 1 28 0c0 10.5-14 24-14 24z"/><circle class="dot" cx="32" cy="28" r="5"/></svg>';
+function v15Sit(s) {
+  return `${vickyHead(s)}<div class="vicky-body"><div class="v15-sit" role="radiogroup" aria-label="${esc(W.kicker)}" style="--cat-fill:${SIT_COL}"><button type="button" class="v15-sit-card is-on" role="radio" aria-checked="true"><span class="v15-sit-art">${SIT_ART}<i>${esc(W.sit.art15)}</i></span><span class="v15-sit-copy"><b>${esc(proof(W.sit.title15))}</b><span>${esc(proof(W.sit.line15))}</span></span></button></div></div><button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button><p class="lockline">${esc(proof(W.sit.time15(s.storyMin)))}</p>`;
+}
 const lenOut = (s, L) => `<div class="len-out" id="lenOut" aria-live="polite"><b>${esc(totalTxt(L))}</b><span>${esc(subTxt(s, L))}</span></div>`;
 function split(L, plain) {
   const all = L.walkMin + L.storyMin || 1;
@@ -391,6 +397,7 @@ const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="non
 const treadSpeedLast = () => V15() && F.picked && F.way === 'tread';
 function m13Steps(s) {
   const steps = [1];
+  if (s.sit) return steps;
   if (F.picked && F.way === 'tread' && !treadSpeedLast()) steps.push('t');
   if (S.lengthStep === 'on' && (!F.picked || lensFor(s, F.way).length)) steps.push(2);
   if (treadSpeedLast()) steps.push('t');
@@ -945,7 +952,7 @@ function page(s) {
   return `<div class="page"><button class="back" aria-label="${esc(W.page.back)}" tabindex="-1">${ic('back')}</button><img class="cover" src="covers/${s.id}.jpg" alt=""><h1>${esc(s.title)}</h1><p class="by">${esc(W.page.by(s))}</p><div class="grow"></div>${pick}<button class="btn primary" id="pageGo" data-act="${S.v === 8 && (F.way || s.sit) ? 'go' : 'sheet'}">${esc(F.way === 'route' && S.v === 8 ? W.goRoute : W.go(s))}</button>${S.v === 8 && F.way ? lockline() : ''}</div>`;
 }
 function sheet(s) {
-  const body = s.sit ? `${head(s, false)}${sitBody(s)}` : !F.way ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
+  const body = s.sit ? (V15() ? v15Sit(s) : `${head(s, false)}${sitBody(s)}`) : !F.way ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
   return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${M13() && (F.step === 2 || F.step === 't') ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
 }
 function done(s) {
