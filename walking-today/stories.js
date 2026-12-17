@@ -26,6 +26,6 @@ export const STORIES = [
   { id: 'coronet', title: 'The Coronet Caper', by: 'Celia Taylor', unit: 'story', chapters: 17, legs: 6, storyMin: 16, place: 'the Legislature grounds in Edmonton', city: 'Edmonton', away: 'a 12 min drive', fixedKm: 1.1, best: 'there' },
   // Passport: 4 chapters on the main path, 3 walks, 15 min of story (public API, Dec 9). The real route's length is a guess from its stops.
   { id: 'adelaide', title: 'The Adelaide Time Travel Caper', by: 'A Passport story', unit: 'story', chapters: 4, legs: 3, storyMin: 15, place: 'Adelaide, Australia', city: 'Adelaide', away: 'a 12 min drive', fixedKm: 2.9, passport: true, best: 'there' },
-  { id: 'laundromat', title: 'Dictators Laundromat', by: 'Human Rights Foundation', unit: 'story', chapters: 10, legs: 0, storyMin: 10, sit: true },
+  { id: 'laundromat', title: 'Dictators Laundromat', by: 'Human Rights Foundation', unit: 'story', chapters: 10, legs: 0, storyMin: 10, sit: true, place: 'Laundromat' },
 ];
 export const byId = Object.fromEntries(STORIES.map((s) => [s.id, s]));

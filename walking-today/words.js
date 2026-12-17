@@ -1,6 +1,7 @@
 // Every word on the phone for Starting a Story. Edit here; app.js holds no copy.
 export const W = {
   kicker: 'How are you walking today?',
+  kickerSit15: 'Where are you playing today?',
   hook: {
     day: 'The story is the same every way.',
   },
@@ -27,7 +28,7 @@ export const W = {
   offTitleRural: 'Not here yet',
   folded: (n) => `${n} ${n === 1 ? 'way doesn’t' : 'ways don’t'} fit this story`,
   nothing: { title: 'Nothing fits here yet', line: (s) => (s.place ? `This story is played at ${s.place}.` : `This story needs ${s.needs}, and none are placed near you.`), go: 'Find Another Story', why: 'Why' },
-  sit: { title: 'No walking in this one', line: 'It’s all dialogue and choices. Read it anywhere.', ask15: 'This story is one stop only', title15: 'One location only', line15: 'Go to the start and enjoy the story there', go15: 'Navigate to the start', time15: (m) => `About ${m} min of story`, art15: 'Art to come' },
+  sit: { title: 'No walking in this one', line: 'It’s all dialogue and choices. Read it anywhere.', ask15: 'This story is one stop only', title15: 'One location only', line15: 'Go to the start and enjoy the story there', go15: 'Navigate to the start', time15: (m) => `About ${m} min of story`, art15: 'Art to come', here15: 'Start Here', hereLine15: 'Play right where you are. No walking needed.', find15: (p) => `Find a ${p}`, findLine15: (p) => `We’ll show you a ${p} nearby to play in.`, findGo15: (p) => `Find a ${p}` },
   length: 'Length',
   lengths: {
     short: { name: 'Short Cut', line: 'Shorter walks.' },
@@ -47,6 +48,8 @@ export const W = {
     // The first tile's name, by layout (rail: Ways on the sheet). B names the tiles after the map's modes (Pin / Path mode becomes Route).
     doorTile: { a: 'From Here', b: 'Walk', c: 'From Here' },
     doorTile15: 'Freeform',
+    huntTile15: 'Photo Hunt',
+    placeTiles15: { there: 'Original Route', door: 'Virtual Walk' },
     // For a story set in one real place (rail: Real-place tiles): the real route's tile, and the tile for walking it where you are.
     placeTiles: { a: { there: 'Original Route' }, b: { there: 'Original', door: 'Local' } },
     there: (s) => ({ name: 'Original Route', line: `The real stops in ${s.city}, where the story is set. The start is ${s.away} from you.` }),

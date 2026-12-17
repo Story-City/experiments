@@ -32,8 +32,8 @@ const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 // Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
 const COLS = {
-  brand: { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF', sit: '#5B8CFF' },
-  app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF', sit: '#2F8BFF' },
+  brand: { door: '#00CD9D', route: '#5B8CFF', tread: '#F5B82E', there: '#5B8CFF', hunt: '#B36BFF', sit: '#5B8CFF', find: '#5B8CFF' },
+  app: { door: '#3DDC84', route: '#2F8BFF', tread: '#F2C230', there: '#2F8BFF', hunt: '#B36BFF', sit: '#2F8BFF', find: '#2F8BFF' },
 };
 const isVicky = () => S.v >= 10;
 // Proper flow: stay on Find a Route (Use This Route → Cancel → arrive → Start Adventure). Never the stub Navigate page.
@@ -41,13 +41,13 @@ const sameMapNav = () => isVicky();
 const appLook = () => (S.v === 9 || isVicky()) && S.look === 'app';
 // App map-mode accents (ScriptedFtue MAP_MODE_COLORS): Walk greener, Route pin blue, Hunt purple.
 // Treadmill leans cyan-green from the same family as walk/emerald in the app.
-const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF', sit: '#2F8BFF' };
+const VICKY_COL = { door: '#3DDC84', route: '#2F8BFF', tread: '#00C9B1', there: '#2F8BFF', hunt: '#B36BFF', sit: '#2F8BFF', find: '#2F8BFF' };
 const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook() ? 'app' : 'brand'])[k] });
 const MONO_ASSET_V = '19';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
-const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png') };
+const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png'), find: monoSrc('route-card.png') };
 // Info dialog tops: same mode monos, cropped + indigo wash like Figma “top of info box”.
-const INFO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('info-hunt.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png') };
+const INFO_ART = { door: monoSrc('door.png'), route: monoSrc('route.png'), there: monoSrc('route.png'), hunt: monoSrc('info-hunt.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png'), find: monoSrc('route.png') };
 const MONO_OP_DEFAULT = 82;
 const proof = (t) => (isVicky() ? `[${t}]` : t);
 const USUAL = { way: 'door', len: 'written' };
@@ -96,6 +96,7 @@ const S = {
   // Melissa's picks, Dec 15: tapping the open card again closes it (B); the sheet opens on all pictures (A).
   flipBack: Q.get('flipBack') === 'a' ? 'a' : 'b',
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
+  sitLook: Q.get('sitLook') === 'wide' ? 'wide' : 'two',
   pips: ['a', 'b', 'c'].includes(Q.get('pips')) ? Q.get('pips') : (ASKED_V13 ? 'b' : 'a'),
   treadUnit: Q.get('treadUnit') === 'mph' ? 'mph' : 'kmh',
   cardArt: ['mono', 'icons', 'both'].includes(Q.get('cardArt')) ? Q.get('cardArt') : (ASKED_V >= 10 ? 'mono' : 'icons'),
@@ -134,14 +135,14 @@ const P = {
   book: '<path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 21H20"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
 };
-const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[k === 'sit' ? 'book' : k]}</svg>`;
+const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[k === 'sit' ? 'book' : k === 'find' ? 'route' : k]}</svg>`;
 
 // ------------------------------------------------------------------ what's possible for this story, here
 const story = () => byId[S.story];
 // V9 can also offer Hunt, the map's third mode (rail: Ways on the sheet, B and C). You find each thing yourself, so it works wherever the story isn't tied to one place.
 const withHunt = () => (S.v === 9 || isVicky()) && S.ways !== 'a';
 function waysOf(s) {
-  if (s.sit) return V15() ? [{ id: 'sit', on: true }] : [];
+  if (s.sit) return V15() ? (S.sitLook === 'wide' ? [{ id: 'sit', on: true }] : [{ id: 'sit', on: true }, { id: 'find', on: true }]) : [];
   const hunt = (on, why) => (withHunt() ? [{ id: 'hunt', on, why }] : []);
   if (s.place) {
     // V9: the real place is only offered when you're near it (rail: You), and a Passport story can be walked from anywhere, pretending
@@ -165,7 +166,7 @@ const usualFits = (s) => !!usual() && onWays(s).includes(usual().way);
 function bestWay(s) { const on = onWays(s); return on.includes(s.best) ? s.best : on[0] || null; }
 function defaultWay(s) { return usualFits(s) ? usual().way : bestWay(s); }
 function tagFor(s, id) { return usualFits(s) && id === usual().way ? ((S.v === 9 || isVicky()) ? 'last' : 'usual') : !usualFits(s) && id === bestWay(s) && onWays(s).length > 1 ? 'best' : ''; }
-const lensFor = (s, way) => (way === 'there' || way === 'hunt' || way === 'sit' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
+const lensFor = (s, way) => (way === 'there' || way === 'hunt' || way === 'sit' || way === 'find' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
 
 function mk(s, lo, hi, kmh, exact) {
   const wm = (k) => k / kmh * 60;
@@ -243,7 +244,19 @@ function mixSub(s, way, L) {
   return bits.join(' · ');
 }
 // what V9 calls a way for this story: the real place is named by its city, and a Passport story's walk is a virtual one
-const mixWayNow = (s, way) => (way === 'sit' ? { name: W.sit.title15, line: W.sit.line15, short: W.sit.title15, meta: '' } : way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
+// V15 (Melissa, Dec 17): Hunt is Photo Hunt; a story in a real city offers Original Route or Virtual Walk; a one-place story offers Start Here or Find a <place>.
+const placeOf = (s) => s.place || 'place';
+function wayLabel(s, id, pt) {
+  if (id === 'sit') return S.sitLook === 'wide' ? proof(W.sit.title15) : W.sit.here15;
+  if (id === 'find') return W.sit.find15(placeOf(s));
+  if (V15() && s.city && W.mix.placeTiles15[id]) return W.mix.placeTiles15[id];
+  if (id === 'door') return pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]);
+  if (id === 'there' && s.city) return pt.there;
+  if (id === 'hunt' && V15()) return W.mix.huntTile15;
+  return W.ways[id].short;
+}
+const askOf = (s) => (V15() && s.sit ? (S.sitLook === 'wide' ? W.sit.ask15 : W.kickerSit15) : W.kicker);
+const mixWayNow = (s, way) => (way === 'sit' ? (S.sitLook === 'wide' ? { name: W.sit.title15, line: W.sit.line15, short: W.sit.title15, meta: '' } : { name: W.sit.here15, line: W.sit.hereLine15, short: W.sit.here15, meta: '' }) : way === 'find' ? { name: W.sit.find15(placeOf(s)), line: W.sit.findLine15(placeOf(s)), short: W.sit.find15(placeOf(s)), meta: '' } : way === 'hunt' && V15() ? { ...W.ways.hunt, name: W.mix.huntTile15 } : way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
 // rail: Words under each way. B swaps in the older mockup's line; the names stay.
 const mixWay = (s, way) => {
   const m = mixWayNow(s, way);
@@ -360,7 +373,7 @@ const bodies = {
     const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
     const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
     const pt = s.city ? W.mix.placeTiles[S.orig] : {};
-    const label = (id) => (id === 'door' ? pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]) : id === 'there' && s.city ? pt.there : W.ways[id].short);
+    const label = (id) => wayLabel(s, id, pt);
     const picked = (id) => way === id || (inC && id === 'door' && way === 'hunt');
     const tiles = `<div class="tiles" role="radiogroup" aria-label="${esc(W.kicker)}" style="--n:${Math.max(3, tilesOf.length)}">${tilesOf.map((w) => (w.on ? `<button class="tile" role="radio" aria-checked="${picked(w.id)}" style="--wc:${COL[picked(w.id) ? way : w.id]}" data-act="way" data-v="${w.to || w.id}">${ic(w.id)}<b>${esc(label(w.id))}</b></button>` : `<button class="tile off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic(S.off === 'tap' ? w.id : 'lock')}<b>${esc(label(w.id))}</b></button>`)).join('')}</div>`;
     const sw = inC && hunt && (way === 'door' || way === 'hunt') ? `<div class="unlock" role="group" aria-label="${esc(W.mix.unlock)}">${[door, hunt].map((w) => (w.on ? `<button style="--wc:${COL[w.id]}" data-act="way" data-v="${w.id}" aria-pressed="${way === w.id}">${ic(w.id)}${esc(W.mix.unlockNames[w.id])}</button>` : `<button class="off" aria-disabled="true" data-act="tip" data-v="${w.id}">${ic('lock')}${esc(W.mix.unlockNames[w.id])}</button>`)).join('')}</div>` : '';
@@ -410,13 +423,13 @@ function v15Back(s) {
 function vickyHead(s) {
   const back = v15Back(s);
   if (M13() && S.pips !== 'a') {
-    const title13 = F.step === 't' ? W.tread.title : F.step === 2 ? 'How much time do you have today?' : story().sit ? W.sit.ask15 : W.kicker;
+    const title13 = F.step === 't' ? W.tread.title : F.step === 2 ? 'How much time do you have today?' : askOf(s);
     const note13 = F.step === 't' ? W.tread.body : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
     return `<div class="grab"></div>${S.pips === 'b' ? m13Pips(s) : ''}<div class="vicky-top">${back}<h3 class="ask">${esc(proof(title13))}</h3></div>${note13 ? `<p class="vicky-time-note">${esc(proof(note13))}</p>` : ''}`;
   }
   const two = S.lengthStep === 'on';
   const n = F.step === 2 ? 2 : 1;
-  const title = F.step === 't' ? W.tread.title : n === 2 ? 'How much time do you have today?' : story().sit ? W.sit.ask15 : W.kicker;
+  const title = F.step === 't' ? W.tread.title : n === 2 ? 'How much time do you have today?' : askOf(s);
   const total = 2;
   const dots = two ? `<span class="vicky-count${n >= 2 ? ' is-second' : ''}" role="group" aria-label="${n} of ${total}"><i class="vicky-step-line" aria-hidden="true"><i class="vicky-step-fill"></i></i><button type="button" class="${n === 1 ? 'is-now' : 'is-done'}" data-act="vstep" data-v="1" aria-label="1 of ${total}"></button><button type="button" class="${n === 2 ? 'is-now' : ''}" data-act="vstep" data-v="2" aria-label="2 of ${total}" ${F.picked && F.way ? '' : 'disabled'}></button></span>` : '';
   // Time note sits under the title (not down in the body gap).
@@ -481,7 +494,7 @@ function vickySquare(s, w, label, nameOf) {
   const m = nameOf(w.on ? id : w.id);
   // V13: no info button on the Title and Flip faces. The description shows on the card when you tap it.
   const info = S.face === 'c' || (M13() && S.face !== 'a') ? '' : `<button type="button" class="info" data-act="wayinfo" data-v="${w.on ? id : w.id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>`;
-  const rec = w.on && onWays(s).length > 1 && bestWay(s) === id;
+  const rec = w.on && !s.sit && onWays(s).length > 1 && bestWay(s) === id;
   // Art debug: mono picture, icons only, or both (mono + left mode icon).
   const wantMono = isVicky() && (S.cardArt === 'mono' || S.cardArt === 'both') && !!MONO_ART[id];
   const showIcon = S.cardArt === 'icons' || S.cardArt === 'both' || !wantMono;
@@ -531,7 +544,7 @@ function vickyModes(s) {
   const inC = S.ways === 'c', door = find('door'), hunt = find('hunt');
   const tilesOf = (inC ? all.filter((w) => w.id !== 'hunt').map((w) => (w.id === 'door' && hunt?.on && !door.on ? { ...w, on: true, to: 'hunt' } : w)) : all).filter((w) => w.on || S.off !== 'hidden');
   const pt = s.city ? W.mix.placeTiles[S.orig] : {};
-  const label = (id) => (id === 'sit' ? proof(W.sit.title15) : id === 'door' ? pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]) : id === 'there' && s.city ? pt.there : W.ways[id].short);
+  const label = (id) => wayLabel(s, id, pt);
   const nameOf = (id) => mixWay(s, id);
   const squares = tilesOf.map((w) => vickySquare(s, w, label, nameOf)).join('');
   const off = tilesOf.filter((w) => !w.on);
@@ -543,9 +556,9 @@ function vickyModes(s) {
   const detail = S.explain === 'on' && chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small>${extra ? `<small>${esc(proof(extra))}</small>` : ''}</div>` : '';
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
-  const startCta = ready && !nextLen && F.way && F.way !== 'route';
-  const sitGo = s.sit && ready;
-  const confirmLabel = nextLen || (V15() && !ready) ? 'Next' : sitGo ? W.sit.go15 : ready && F.way === 'route' ? W.goRoute : startCta ? 'Start Adventure' : W.go(s);
+  const startCta = ready && !nextLen && F.way && F.way !== 'route' && F.way !== 'find';
+  const sitGo = s.sit && ready && S.sitLook === 'wide';
+  const confirmLabel = nextLen || (V15() && !ready) ? 'Next' : sitGo ? W.sit.go15 : ready && F.way === 'route' ? W.goRoute : ready && F.way === 'find' ? W.sit.findGo15(placeOf(s)) : startCta ? 'Start Adventure' : W.go(s);
   const confirm = `<button class="btn primary${startCta && !sitGo ? ' start-adventure is-pulse' : ''}" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(confirmLabel))}</button>`;
   const gridCls = [
     `is-${vickyLayout()}`,
@@ -559,7 +572,7 @@ function vickyModes(s) {
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-focus-${S.monoFocus}` : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-wash-${S.monoWash}` : '',
     `is-onlook-${S.cardOn}`,
-    s.sit ? 'is-sit' : '',
+    s.sit && onWays(s).length === 1 ? 'is-sit' : '',
   ].filter(Boolean).join(' ');
   const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
@@ -604,6 +617,7 @@ function m13Tread(s) {
   return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button><output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output><button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div><p class="m13-estimate">${esc(proof((V15() ? W.tread.estimate15 : W.tread.estimate)(Math.max(1, Math.round(L.walkMin)), treadSpeedTxt())))}</p></div>${S.pips === 'c' ? m13Pips(s) : ''}${treadSpeedLast() ? `<button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button>` : `<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button>`}<p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
+  if (F.way === 'find') { vickyRoute(s); return; }
   if (M13() && F.way === 'tread' && F.step === 1 && !(V15() && S.lengthStep === 'on' && lensFor(s, 'tread').length)) { F.step = 't'; return; }
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
   if (S.ways === 'c' && chosen === 'door' && hunt?.on && !again) { F.step = 1; return; }
@@ -875,7 +889,7 @@ function fits(s, way) {
 // V13, On open › B: the sheet opens with the recommended way already turned over and chosen.
 function m13Open() {
   if (V15()) {
-    if (story().sit) return;
+    if (story().sit && S.sitLook === 'wide') return;
     const best = bestWay(story());
     if (best) { F.way = best; F.picked = true; }
     return;
@@ -897,6 +911,8 @@ function fromLink() {
   if (lensFor(s, F.way).includes(Q.get('len'))) F.len = Q.get('len');
   if (Q.has('time')) F.time = Number(Q.get('time')) || 0;
   if (Q.get('open') === '1') { F.open = true; F.foldOff = true; if (S.v === 8) F.sheet = true; }
+  // V15: Back from the map on a one-place story reopens the sheet with Find still picked.
+  if (V15() && s.sit && Q.get('sheet') === 'time' && onWays(s).includes('find')) acts.way('find');
   // V15: Back from Find a Route reopens the sheet on the step before it, with Route still picked.
   if (V15() && Q.get('sheet') === 'time' && F.way) {
     F.sheet = true; F.picked = true;
