@@ -1314,7 +1314,10 @@ function rail() {
   document.body.classList.toggle('is-vicky', isVicky());
   document.querySelectorAll('[data-melissa]').forEach((el) => { el.hidden = isVicky(); });
   document.querySelectorAll('[data-v13]').forEach((el) => { el.hidden = !M13(); });
+  document.querySelectorAll('[data-v13-only]').forEach((el) => { el.hidden = S.v !== 13; });
   document.querySelectorAll('[data-v15]').forEach((el) => { el.hidden = !V15(); });
+  const startNavSet = $('#startNavSet');
+  if (startNavSet) startNavSet.hidden = V15();
   const infoBtn = $('#infoBtnSwitch');
   if (infoBtn) {
     const on = S.infoBtn !== 'off';

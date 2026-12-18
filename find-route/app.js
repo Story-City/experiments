@@ -1746,10 +1746,11 @@ const stayNavV = stayQ.get('v') || '';
 // Victoria’s walking-today sheets (V10+) keep nav on this map for both In the app and Out of the app.
 const stayOnMap = stayQ.get('from') === 'walking-today' && Number(stayNavV) >= 10;
 const stayOutApp = stayOnMap && stayQ.get('startNav') === 'out';
-// V13 of Starting a Story (walking-today): ask the walker to get to the start and say when they are there ('b' banner, 'c' card).
-const stayGoStart = stayOnMap && !stayOutApp && ['13', '15'].includes(stayNavV) && ['b', 'c'].includes(stayQ.get('goStart')) ? stayQ.get('goStart') : '';
+// V13 of Starting a Story: ask the walker to get to the start and say when they are there ('b' banner, 'c' card). V15 walks the dot instead.
+const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].includes(stayQ.get('goStart')) ? stayQ.get('goStart') : '';
 let stayNav = null;
 let stayWalk = 0;
+let staySpoofing = false;
 let viewAnim = 0;
 
 function stayGuide() {
@@ -1870,6 +1871,7 @@ function clearStayWalk() {
   }
 }
 
+// spoof-walk-v15: the dot travels from you to the start pin, then the arrival screen.
 function walkStayToStart() {
   const token = ++stayWalk;
   const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
@@ -1891,11 +1893,21 @@ function walkStayToStart() {
     const y = from[1] + (to[1] - from[1]) * e;
     $('you').style.left = `${x}%`;
     $('you').style.top = `${y}%`;
-    line.setAttribute('d', `M${x} ${y} L${to[0]} ${to[1]}`);
+    setStayGuidePath([x, y], to);
     if (u < 1) requestAnimationFrame(tick);
     else showStayArrival();
   };
   requestAnimationFrame(tick);
+}
+
+function beginSpoofWalk() {
+  if (!stayNav || staySpoofing || $('phone').querySelector('.stay-arrive')) return;
+  staySpoofing = true;
+  hideStayHeadOut(true);
+  restoreStayCardApps();
+  syncOutBackDebug(false);
+  showNavBanner();
+  walkStayToStart();
 }
 
 function stayUseLabel() {
@@ -2031,7 +2043,6 @@ function showStayHeadOut() {
       <div class="stay-headout-card">
         <button type="button" class="stay-headout-close" data-act="headDismiss" aria-label="Dismiss">×</button>
         <div class="stay-headout-head"><b>Before you head out</b></div>
-        <button type="button" class="stay-headout-under" data-act="outBack">_come back_</button>
         <img class="stay-headout-art" src="../walking-today/assets/headout/before_you_head_out.png" alt="">
         <p><b>Step 1.</b> Grab some headphones and stay hydrated!</p>
         <img class="stay-headout-art" src="../walking-today/assets/headout/navigation_app.png" alt="">
@@ -2085,6 +2096,7 @@ function placeStartRing() {
 
 function stopStayNav() {
   if (!stayNav) return;
+  staySpoofing = false;
   hideGoStart();
   restoreStayCardApps();
   hideStayHeadOut(true);
@@ -2166,17 +2178,41 @@ $('phone').addEventListener('click', (e) => {
   const maps = e.target.closest('[data-act="outMaps"]');
   if (maps) { pickStayMaps(maps.dataset.v || 'google'); return; }
   if (e.target.closest('[data-act="headDismiss"]')) {
-    hideStayHeadOut(false, { showBanner: true });
+    beginSpoofWalk();
     return;
   }
   if (e.target.closest('[data-act="outBack"]')) {
-    // Debug stand-in for returning from Google/Apple Maps near the start circle.
-    showStayArrival();
+    beginSpoofWalk();
   }
+  const mode = e.target.closest('[data-act="stayNavMode"]');
+  if (mode) setStayNavMode(mode.dataset.v);
 });
 
+function setStayNavMode(mode) {
+  if (mode !== 'in' && mode !== 'out') return;
+  const u = new URL(location.href);
+  u.searchParams.set('startNav', mode);
+  u.searchParams.set('nav', '1');
+  u.searchParams.set('from', 'walking-today');
+  if (mode === 'in') u.searchParams.delete('goStart');
+  location.assign(u.href);
+}
+
+function showStayNavDebug() {
+  const block = $('stayNavDebug');
+  if (!block) return;
+  const on = stayOnMap && stayNavV === '15';
+  block.hidden = !on;
+  if (!on) return;
+  block.querySelectorAll('[data-act="stayNavMode"]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.v === (stayOutApp ? 'out' : 'in')));
+  });
+}
+
 $('rail')?.addEventListener('click', (e) => {
-  if (e.target.closest('[data-act="outBack"]')) showStayArrival();
+  if (e.target.closest('[data-act="outBack"]')) beginSpoofWalk();
+  const mode = e.target.closest('[data-act="stayNavMode"]');
+  if (mode) setStayNavMode(mode.dataset.v);
 });
 
 document.addEventListener('click', (e) => {
@@ -2333,6 +2369,7 @@ syncEditionChrome();
 paint();
 paintCardNav();
 show(visibleRoutes()[0], true);
+showStayNavDebug();
 if (stayOnMap && stayQ.get('nav') === '1') {
   const want = stayQ.get('route') || '';
   const cards = [...$('cards').querySelectorAll('.card')];
