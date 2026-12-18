@@ -1807,8 +1807,8 @@ body.is-vicky .gh-workspace {
 /* V16: Adventure Set Up as the sheet's last step (design review, Dec 18). */
 .m16-setup { display: grid; gap: 24px; }
 .m16-set { display: grid; gap: 8px; }
-.m16-q { margin: 0; font: 700 16px/20px var(--f-body); color: #fff; text-wrap: balance; }
-.m16-qnote { margin: -4px 0 0; font: 500 14px/20px var(--f-body); color: rgba(255, 255, 255, 0.72); text-wrap: balance; }
+.m16-q { margin: 0; font: 700 16px/20px var(--f-body); color: #fff; text-align: center; text-wrap: balance; }
+.m16-qnote { margin: -4px 0 0; font: 500 14px/20px var(--f-body); color: rgba(255, 255, 255, 0.72); text-align: center; text-wrap: balance; }
 .m16-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .m16-chip { height: 32px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 600 14px/20px var(--f-body); cursor: pointer; }
 .m16-chip.is-on { border-color: var(--cat-fill); background: color-mix(in srgb, var(--cat-fill) 28%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cat-fill) 40%, transparent); }
