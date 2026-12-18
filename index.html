@@ -99,6 +99,11 @@
   body.board-view div.card .links { padding: 0 12px 12px; }
   body.board-view .area-row { margin-top: 8px; }
   body.board-view details.card { border-radius: 8px; }
+  body.board-view[data-group="status"] #live li[draggable="true"] { cursor: grab; }
+  body.board-view #live .area ul { min-height: 64px; }
+  body.board-view #live .area.drop-on { border-color: var(--glow); box-shadow: 0 0 16px -4px var(--glow); background: color-mix(in srgb, var(--glow) 10%, var(--surface)); }
+  #live li.dragging { opacity: .4; }
+  #live li.saving { opacity: .6; pointer-events: none; }
   /* under a heading or column that already names it, a card drops the matching tag (a grid search has no headings, so it keeps them) */
   body[data-group="area"]:not(.is-searching) .area-row > .tag, body.board-view[data-group="area"] .area-row > .tag,
   body[data-group="status"]:not(.is-searching) [data-group="draft"] .status.draft, body.board-view[data-group="status"] [data-group="draft"] .status.draft,
@@ -450,22 +455,28 @@
   }
 
   async function changeStatus(e, sel) {
-    const to = sel.value;
-    const undo = () => { sel.value = stateKey(e); };
-    if (!LIVE) { alert('Status changes save on the live site only.'); return undo(); }
+    sel.disabled = true;
+    if (!await saveStatus(e, sel.value)) {
+      sel.disabled = false;
+      sel.value = stateKey(e);
+    }
+  }
+
+  // Saves for everyone (live site only) and reloads; false when cancelled or it could not save
+  async function saveStatus(e, to) {
+    if (!LIVE) { alert('Status changes save on the live site only.'); return false; }
     const git = gitBySlug[e.slug] || e;
     let notionPageId = null;
     if (to === 'ready' && !git.notionPageId) {
       notionPageId = notionIdFrom(prompt('Ready for Dev needs its Notion task. Paste the Notion task link:'));
-      if (!notionPageId) { alert('No Notion task link, so it stays as it is.'); return undo(); }
+      if (!notionPageId) { alert('No Notion task link, so it stays as it is.'); return false; }
     }
     let name = lsGet('hubName');
     if (!name) {
       name = (prompt('Your name (saved with the change):') || '').trim().slice(0, 60);
-      if (!name) return undo();
+      if (!name) return false;
       lsSet('hubName', name);
     }
-    sel.disabled = true;
     try {
       await store.init();
       const u = store.user();
@@ -476,10 +487,10 @@
         author: { uid: u.uid, name, guest: !u.email },
       });
       location.reload();
+      return true;
     } catch (err) {
-      sel.disabled = false;
       alert(`Could not save: ${err.message}`);
-      undo();
+      return false;
     }
   }
 
@@ -585,6 +596,7 @@
     li.dataset.status = stateKey(e);
     li.dataset.date = e.date || '';
     li.dataset.idx = i;
+    li.entry = e;
     if (e.archived) archived.append(li);
     else if (e.category === 'poll' && !e.draft && !e.stage) polls.append(li);
     else liveItems.push(li);
@@ -620,7 +632,9 @@
     const sorted = [...pool].sort(sortNow === 'name' ? (a, b) => nameOf(a).localeCompare(nameOf(b)) : newestFirst);
     const g = GROUPS[sortNow];
     const groups = g ? g.list.map(([id, label]) => [id, label, sorted.filter(li => g.of(li) === id)]) : [['all', '', sorted]];
-    const sections = groups.filter(([, , items]) => items.length).map(([id, label, items]) => {
+    // a Status board shows every column, empty ones too, so a card can be dragged into any status
+    for (const li of [...liveItems, ...archivedItems]) li.draggable = archivedInBoard;
+    const sections = groups.filter(([, , items]) => items.length || archivedInBoard).map(([id, label, items]) => {
       const sec = el('section', 'area');
       sec.dataset.group = id;
       if (sortNow === 'area') sec.id = `area-${id}`;
@@ -637,6 +651,48 @@
     liveWrap.replaceChildren(...sections);
     if (!archivedInBoard) archived.append(...archivedItems.sort(newestFirst));
   }
+
+  // Status board: drag a card to another column to change its status (saves for everyone, like "Change status or archive")
+  const statusBoard = () => viewNow === 'board' && sortNow === 'status';
+  let dragging = null;
+  const dropCol = (ev) => ev.target.closest?.('#live section.area');
+  liveWrap.addEventListener('dragstart', (ev) => {
+    const li = ev.target.closest?.('li[data-status]');
+    if (!statusBoard() || !li) return;
+    dragging = li;
+    ev.dataTransfer.effectAllowed = 'move';
+    ev.dataTransfer.setData('text/plain', li.entry.slug);
+    requestAnimationFrame(() => li.classList.add('dragging'));
+  });
+  liveWrap.addEventListener('dragend', () => {
+    dragging?.classList.remove('dragging');
+    dragging = null;
+    for (const s of liveWrap.querySelectorAll('.drop-on')) s.classList.remove('drop-on');
+  });
+  liveWrap.addEventListener('dragover', (ev) => {
+    const sec = dropCol(ev);
+    if (!dragging || !sec) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = 'move';
+    for (const s of liveWrap.querySelectorAll('.drop-on')) if (s !== sec) s.classList.remove('drop-on');
+    sec.classList.toggle('drop-on', sec.dataset.group !== dragging.dataset.status);
+  });
+  liveWrap.addEventListener('drop', async (ev) => {
+    const sec = dropCol(ev);
+    const li = dragging;
+    if (!li || !sec) return;
+    ev.preventDefault();
+    sec.classList.remove('drop-on');
+    const to = sec.dataset.group;
+    if (to === li.dataset.status) return;
+    sec.querySelector('ul').prepend(li);
+    li.classList.add('saving');
+    if (!await saveStatus(li.entry, to)) {
+      li.classList.remove('saving');
+      regroup(sortNow);
+      apply();
+    }
+  });
   regroup(new URLSearchParams(location.search).get('sort'));
   const sortBar = document.getElementById('sort');
   const sortBtns = SORTS.map(([k, label]) => {
@@ -743,7 +799,7 @@
     document.getElementById('archived-heading').hidden = ![...archived.children].some(li => !li.hidden);
     for (const sec of document.querySelectorAll('#live .area')) {
       const n = [...sec.querySelectorAll('li')].filter(li => !li.hidden).length;
-      sec.hidden = !n;
+      sec.hidden = !n && !(statusBoard() && !w.length && (!sel.status.size || sel.status.has(sec.dataset.group)));
       const hn = sec.querySelector('.area-h .n');
       if (hn) hn.textContent = n;
     }
