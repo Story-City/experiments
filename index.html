@@ -375,6 +375,8 @@
   const entries = applyStatusChanges(gitEntries, statusDocs);
   const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+  // the viewer's "‹ All" link comes back to this exact view (filters, sort, board, search, tab)
+  const rememberList = (url) => { try { sessionStorage.setItem('scListQuery', url.search); } catch {} };
   if (new URLSearchParams(location.search).has('edit')) lsSet('scEditStatus', '1');
   const editing = lsGet('scEditStatus') === '1';
   const tasks = notion?.tasks || {};
@@ -781,7 +783,7 @@
     viewNow === 'board' ? url.searchParams.set('view', 'board') : url.searchParams.delete('view');
     for (const b of viewBtns) b.setAttribute('aria-pressed', String(b.dataset.view === viewNow));
     qIn.value.trim() ? url.searchParams.set('q', qIn.value.trim()) : url.searchParams.delete('q');
-    history.replaceState(null, '', url);
+    history.replaceState(null, '', url); rememberList(url);
     layout();
   }
 
@@ -831,7 +833,7 @@
     document.getElementById('edit-on').hidden = name === 'timeline' || editing;
     const url = new URL(location.href);
     name !== 'experiments' ? url.searchParams.set('tab', name) : url.searchParams.delete('tab');
-    history.replaceState(null, '', url);
+    history.replaceState(null, '', url); rememberList(url);
   }
   for (const b of tabs) {
     b.addEventListener('click', () => show(b.dataset.tab));

@@ -4,6 +4,12 @@ import { stageOf, normalizeSpec, specMarkdown, notionUrl, applyStatusChanges, ST
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+
+try {
+  const listQuery = sessionStorage.getItem('scListQuery');
+  const back = document.querySelector('a.back');
+  if (back && listQuery) back.href = `./${listQuery}`;
+} catch {}
 const slug = params.get('e');
 const root = new URL('../', import.meta.url);
 const PHONE_MQ = '(max-width: 820px)';
