@@ -1,5 +1,22 @@
 [
   {
+    "slug": "copy-review",
+    "path": "copy-review/",
+    "area": "design",
+    "title": "Copy review page",
+    "what": "A page for the writing team: every screen of Starting a Story V15 into Find a Route (Final), grouped into flows in the order a player meets them. Words still in [brackets] are marked as lines to review; tap one to suggest new wording, or tap anywhere to comment. Mark Reviewed, In App Today vs New, and a To review filter. Mockup: comments save in your browser only.",
+    "author": "melissa",
+    "authorName": "Melissa",
+    "date": "2026-12",
+    "archived": false,
+    "notionPageId": null,
+    "jira": null,
+    "frame": "wide",
+    "copy": "copy-review/words.js",
+    "draft": true,
+    "reviewer": "Melissa"
+  },
+  {
     "slug": "walking-today",
     "path": "walking-today/",
     "area": "map",
