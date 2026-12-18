@@ -1129,7 +1129,8 @@ const acts = {
     const again = F.picked && F.way === v;
     if (M13() && S.face === 'c') {
       // V13 flip: the card you tap turns over and the one that was turned goes back.
-      if (again && S.flipBack === 'b' && !V15()) { F.picked = false; F.flipOut = v; return; }
+      // V15 kept a turned card turned; V16 turns it back on a second tap again (Melissa, Dec 18).
+      if (again && S.flipBack === 'b' && (!V15() || V16())) { F.picked = false; F.flipOut = v; return; }
       if (!again) { F.flipOut = F.picked ? F.way : null; F.flipIn = v; }
     }
     F.way = v; F.picked = true;
@@ -1190,6 +1191,7 @@ const acts = {
   },
   setupGo() { if (setupReady(story())) acts.go(); },
   hstart(v) {
+    if (F.hstart === v && S.flipBack === 'b') { F.hstart = null; F.flipOut = v; F.flipIn = null; return; }
     if (F.hstart !== v) { F.flipOut = F.hstart || null; F.flipIn = v; }
     F.hstart = v;
   },
