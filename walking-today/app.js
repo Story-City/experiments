@@ -1476,14 +1476,26 @@ $('#rail').addEventListener('click', (e) => {
 
 // Version panel: favourites first, archived ones under the Archived dropdown. Saved per browser.
 const V_PREFS_KEY = 'walking-today:versions';
-const V_ARCHIVED_DEFAULT = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const V_ARCHIVED_FIRST = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+// V13 archived Dec 17 (Melissa): V15 carries it on.
+const V_ARCHIVED_DEFAULT = [...V_ARCHIVED_FIRST, 13];
 const V_HOLD_MS = 550;
 function vPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(V_PREFS_KEY));
-    if (p && Array.isArray(p.fav) && Array.isArray(p.arch)) return p;
+    if (p && Array.isArray(p.fav) && Array.isArray(p.arch)) {
+      // A browser that saved its panel before a version joined the archived defaults gets it archived once; unarchiving it later sticks.
+      const seen = Array.isArray(p.seen) ? p.seen : V_ARCHIVED_FIRST;
+      const fresh = V_ARCHIVED_DEFAULT.filter((n) => !seen.includes(n));
+      if (fresh.length) {
+        p.arch = [...new Set([...p.arch, ...fresh])];
+        p.seen = [...V_ARCHIVED_DEFAULT];
+        saveVPrefs(p);
+      }
+      return p;
+    }
   } catch {}
-  return { fav: [], arch: [...V_ARCHIVED_DEFAULT] };
+  return { fav: [], arch: [...V_ARCHIVED_DEFAULT], seen: [...V_ARCHIVED_DEFAULT] };
 }
 function saveVPrefs(p) {
   try { localStorage.setItem(V_PREFS_KEY, JSON.stringify(p)); } catch {}
