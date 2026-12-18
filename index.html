@@ -103,6 +103,15 @@
   body.board-view #live .area ul { min-height: 64px; }
   body.board-view #live .area.drop-on { border-color: var(--glow); box-shadow: 0 0 16px -4px var(--glow); background: color-mix(in srgb, var(--glow) 10%, var(--surface)); }
   #live li.dragging { opacity: .4; }
+  .fold-btn { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px; }
+  .fold-btn::before { content: ''; width: 7px; height: 7px; border: solid var(--lilac); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(-45deg); transition: transform .15s; }
+  .fold-btn[aria-expanded="true"]::before { transform: translateY(-3px) rotate(45deg); }
+  .fold-btn:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; border-radius: 4px; }
+  body.board-view #live .area.is-folded { flex-basis: 160px; }
+  body.board-view #live .area.is-folded ul { display: none; }
+  body.board-view #live .area.is-folded .area-h { margin-bottom: 4px; }
+  /* a card in the Archived column doesn't need its own Archived tag */
+  body.board-view #live [data-group="archived"] summary .tag { display: none; }
   #live li.saving { opacity: .6; pointer-events: none; }
   /* under a heading or column that already names it, a card drops the matching tag (a grid search has no headings, so it keeps them) */
   body[data-group="area"]:not(.is-searching) .area-row > .tag, body.board-view[data-group="area"] .area-row > .tag,
@@ -621,6 +630,7 @@
   const VIEWS = [['grid', 'Grid'], ['board', 'Board']];
   let viewNow = new URLSearchParams(location.search).get('view') === 'board' ? 'board' : 'grid';
   const archivedItems = [...archived.children];
+  let archivedOpen = false;
   function regroup(by) {
     sortNow = SORTS.some(([k]) => k === by) ? by : DEFAULT_SORT;
     if (viewNow === 'board' && !GROUPS[sortNow]) sortNow = 'status';
@@ -638,7 +648,23 @@
       const sec = el('section', 'area');
       sec.dataset.group = id;
       if (sortNow === 'area') sec.id = `area-${id}`;
-      if (label) {
+      if (label && archivedInBoard && id === 'archived') {
+        // Archived starts folded into a slim column; its heading opens and closes it
+        sec.classList.add('foldable');
+        sec.classList.toggle('is-folded', !archivedOpen);
+        const h = el('h2', 'area-h');
+        const b = el('button', 'fold-btn', label);
+        b.type = 'button';
+        b.setAttribute('aria-expanded', String(archivedOpen));
+        b.append(el('span', 'n'));
+        b.addEventListener('click', () => {
+          archivedOpen = !archivedOpen;
+          sec.classList.toggle('is-folded', !archivedOpen);
+          b.setAttribute('aria-expanded', String(archivedOpen));
+        });
+        h.append(b);
+        sec.append(h);
+      } else if (label) {
         const h = el('h2', 'area-h', label);
         h.append(el('span', 'n'));
         sec.append(h);
