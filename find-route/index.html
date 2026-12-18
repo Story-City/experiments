@@ -102,6 +102,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" class="edition-link" id="linkV1" data-edition="v1" aria-pressed="false">V1</button>
         </div>
       </section>
+      <section class="gh-block" id="v2fBlock" data-sk-skip>
+        <h2 class="gh-title">V2 features</h2>
+        <div class="gh-toggle"><span>Show V2 features</span><button type="button" class="gh-switch" id="v2fSwitch" role="switch" aria-checked="false"><span class="gh-knob"></span></button></div>
+        <p class="gh-note">Ideas for later (design review, Dec 18): ratings and a Most popular tag, a View all routes card, and the custom route card. One switch for Starting a Story and Find a Route.</p>
+      </section>
       <section class="gh-block" id="storyBlock">
         <h2 class="gh-title">Mock story size</h2>
         <label class="story-pick">
@@ -168,6 +173,13 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-copy="mine" aria-pressed="false">For me</button>
           <button type="button" data-copy="writing" aria-pressed="false">Writing team</button>
           <button type="button" data-copy="melissa" aria-pressed="true">Melissa</button>
+        </div>
+        <p class="gh-note">Arrived from a link (design review, Dec 18): an Eventbrite or marketing link puts its route card first, tagged. Link: ?linked=admin (Our Pick), match, balanced or close.</p>
+        <div class="gh-pick is-3" role="group" aria-label="Arrived from a link">
+          <button type="button" data-linked="none" aria-pressed="true">No link</button>
+          <button type="button" data-linked="admin" aria-pressed="false">Our Pick</button>
+          <button type="button" data-linked="match" aria-pressed="false">Best spots</button>
+          <button type="button" data-linked="balanced" aria-pressed="false">Happy medium</button>
         </div>
         <div class="gh-pick" role="group" aria-label="Our Pick route">
           <button type="button" data-our-pick="yes" aria-pressed="false">Our Pick nearby</button>
@@ -261,10 +273,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Onboarding tips</button></h2>
         <div class="gh-toggle"><span>Tap start, end, or shaded area</span><button type="button" class="gh-switch" id="dbgTips" role="switch" aria-checked="true"><span class="gh-knob"></span></button></div>
         <div class="gh-pick" role="group" aria-label="Tip chrome">
-          <button type="button" data-tip-chrome="snack" aria-pressed="false">App map snack</button>
-          <button type="button" data-tip-chrome="character" aria-pressed="true">Character tip</button>
+          <button type="button" data-tip-chrome="snack" aria-pressed="true">App map snack</button>
+          <button type="button" data-tip-chrome="character" aria-pressed="false">Character tip</button>
         </div>
-        <p class="gh-note">App map snack is the small MapSnackbar from the app. Tap start, end, or the shaded area. No invented selection chrome.</p>
+        <p class="gh-note">App map snack is the small MapSnackbar from the app; it drops down from the top (design review, Dec 18). Tap start, end, or the shaded area. The character tip’s picture has “See what other Challangers found today” baked into its bubble, so its words can’t sit inside it.</p>
       </section>
       <section class="gh-block lab-only">
         <h2 class="gh-title"><button type="button" class="rail-fold" aria-expanded="true">Map marks</button></h2>
@@ -508,7 +520,8 @@ window.FR_EDITION_LOOK = {
   const rail = document.getElementById('rail');
   const keepTop = () => {
     const ver = document.getElementById('versionBlock'), story = document.getElementById('storyBlock');
-    if (ver && story && (rail.firstElementChild !== ver || ver.nextElementSibling !== story)) rail.prepend(ver, story);
+    const v2f = document.getElementById('v2fBlock');
+    if (ver && story && v2f && (rail.firstElementChild !== ver || ver.nextElementSibling !== story || story.nextElementSibling !== v2f)) rail.prepend(ver, story, v2f);
   };
   new MutationObserver(keepTop).observe(rail, { childList: true });
 })();

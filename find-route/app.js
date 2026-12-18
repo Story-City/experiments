@@ -33,6 +33,8 @@ function isV2() {
 }
 const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg>';
 const CUSTOM_CTA = '[fine-tune and generate your own route]';
+const LINKED_TAG = '[From your Eventbrite link]';
+const LINK_ICON = '<svg class="linked-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>';
 
 const COPY = {
   mine: {
@@ -84,7 +86,8 @@ const COPY = {
 COPY.melissa = {
   close: {
     title: 'Most convenient',
-    desc: 'Starts and ends near you.',
+    // Design review, Dec 18 (option C, with "quite"): the card says what you give up for the convenience.
+    desc: 'Starts and ends near you, but places may not match the story quite as well.',
     info: '[explain this walk starts and ends near you]',
   },
   admin: {
@@ -159,6 +162,18 @@ const ROUTES = [
     fork: [64, 54],
   },
 ];
+
+// Starting a Story V16 (design review, Dec 18): a Passport story played in its own city lists its original route first (?original=Adelaide).
+const ORIGINAL_CITY = new URLSearchParams(location.search).get('original') || '';
+if (ORIGINAL_CITY) {
+  ROUTES.push({ id: 'original', key: 'original', seed: 17, rated: false, away: '12 min', by: 'drive', time: '40 min', you: [30, 84], stops: [[36, 70], [48, 60], [42, 46], [56, 38]], fork: [60, 52] });
+}
+const ORIGINAL_WORDS = {
+  title: 'Original route',
+  desc: `[The stops the writer walked in ${ORIGINAL_CITY}.]`,
+  info: `[explain this is the route the story was written for, in ${ORIGINAL_CITY}]`,
+};
+for (const set of ['mine', 'writing', 'melissa']) COPY[set].original = ORIGINAL_WORDS;
 
 const SAMPLE_ROUTES = ROUTES.map((r) => ({ ...r, stops: r.stops.map((p) => [...p]), fork: [...r.fork], you: [...r.you] }));
 // The map image is about this wide in real life, so a story's distance can be drawn to scale.
@@ -317,6 +332,23 @@ function onePlace() {
 }
 
 function visibleRoutes() {
+  const list = linkedFirst(baseRoutes());
+  const original = ROUTES.find((r) => r.key === 'original');
+  return original ? [original, ...list].slice(0, list.length) : list;
+}
+
+function linkedFirst(list) {
+  if (!LINKED_KEYS.includes(dbg.linked)) return list;
+  const linked = ROUTES.find((r) => r.key === dbg.linked);
+  if (!linked) return list;
+  // Our Pick and Best spots share the middle slot, so a link to the one not showing takes that slot.
+  const rest = list.filter((r) => r.key !== linked.key);
+  const swap = { admin: 'match', match: 'admin' }[linked.key];
+  const trimmed = list.length > rest.length ? rest : rest.filter((r) => r.key !== swap);
+  return [linked, ...trimmed];
+}
+
+function baseRoutes() {
   if (isV2()) return V2_ORDER.map((key) => (key === 'match' && dbg.ourPick === 'yes' ? 'admin' : key)).map((key) => ROUTES.find((r) => r.key === key)).filter(Boolean);
   if (dbg.copy !== 'melissa') return ROUTES.filter((r) => r.key !== 'balanced');
   const order = MELISSA_ORDER[dbg.ourPick] || MELISSA_ORDER.yes;
@@ -466,11 +498,13 @@ const dbg = {
   you: 'drawn',
   awayLink: true,
   tips: true,
-  tipChrome: 'character',
+  // Design review, Dec 18: tapping the start, area or end drops a bar down from the top. The character picture has other words baked into its bubble.
+  tipChrome: 'snack',
   fork: true,
   endPin: 'flagFilled',
   copy: 'melissa',
   ourPick: 'no',
+  linked: 'none',
   infoMode: 'sheet',
   customCard: true,
   certIcon: 'badge',
@@ -500,6 +534,9 @@ const dbg = {
 };
 
 Object.assign(dbg, window.FR_EDITION_LOOK?.[readEdition()] || {});
+// Design review, Dec 18: someone who arrives from an Eventbrite or marketing link (?linked=admin) sees that link's route first.
+const LINKED_KEYS = ['admin', 'match', 'balanced', 'close'];
+if (LINKED_KEYS.includes(new URLSearchParams(location.search).get('linked'))) dbg.linked = new URLSearchParams(location.search).get('linked');
 
 const view = { x: 0, y: 0, z: 1 };
 // The zoom the walker chose with + / − or the wheel. Kept when they move to another route; Whole route clears it.
@@ -681,6 +718,9 @@ function openMapTip(kind) {
   if (useSnack) {
     $('mapSnackCopy').textContent = copy;
     $('mapSnack').hidden = false;
+    $('mapSnack').classList.remove('is-drop');
+    void $('mapSnack').offsetWidth;
+    $('mapSnack').classList.add('is-drop');
   } else {
     $('mapTipCopy').textContent = copy;
     $('mapTip').hidden = false;
@@ -820,6 +860,7 @@ function softenAreaCorners(ring, mode) {
 }
 
 function markFor(route) {
+  if (route.key === 'original') return { color: '#3ddc84', icon: I_CERTIFICATE, kind: 'fill', label: ORIGINAL_WORDS.title, desc: ORIGINAL_WORDS.desc };
   const place = onePlace();
   // One-place stories (Melissa, Dec 17): the same cards, names, icons and rules as every other story; only the line under the name is about the place.
   if (place && !route.placeBase) {
@@ -1151,14 +1192,17 @@ function card(route) {
     : '';
   const oneLiner = (route.key === 'match' || route.key === 'balanced' || route.key === 'balance' || dbg.copy === 'melissa' || onePlace()) && mark.desc ? mark.desc : words.desc;
   const desc = dbg.cardDesc === 'on' ? `<p class="desc">${oneLiner}</p>` : '';
-  const markBlock = dbg.cardMark === 'corner' ? '' : markRow;
+  const popTag = v2fOn() && route.id === popularId() ? `<p class="linked-tag is-popular">${STAR}<span>[Most popular]</span></p>` : '';
+  const linkTag = popTag + (route.key === dbg.linked ? `<p class="linked-tag">${LINK_ICON}<span>${LINKED_TAG}</span></p>` : '');
+  const markBlock = (dbg.cardMark === 'corner' ? '' : markRow);
   const timesFirst = dbg.cardOrder === 'timesFirst';
-  const underMark = timesFirst ? `${travel}${desc}` : `${desc}${travel}`;
+  const rating = v2fOn() ? rateLine(route.key) : '';
+  const underMark = timesFirst ? `${travel}${desc}${rating}` : `${desc}${rating}${travel}`;
   return `<article class="card${wash}${corner}${pad}${align}" style="--mark:${mark.color}" data-id="${route.id}">
     ${dbg.cardMark === 'corner' ? markRow : ''}
     <div class="card-top">
       <div class="copy">
-        ${markBlock}
+        ${linkTag}${markBlock}
         ${underMark}
       </div>
       <button type="button" class="info" data-act="info" aria-label="Why this route">${INFO_ICON}</button>
@@ -1180,9 +1224,49 @@ function customCard() {
   </article>`;
 }
 
+// "Show V2 features" (design review, Dec 18): ideas for later, behind one switch shared with Starting a Story (same browser, or ?v2f=1).
+const V2F_KEY = 'sc:v2features';
+function v2fOn() {
+  const q = new URLSearchParams(location.search).get('v2f');
+  if (q === '1' || q === '0') return q === '1';
+  try { return localStorage.getItem(V2F_KEY) === '1'; } catch { return false; }
+}
+// Made-up numbers for the ratings idea: no route has ratings yet.
+const RATINGS = { close: { stars: 4.6, walks: 128 }, admin: { stars: 4.9, walks: 342 }, match: { stars: 4.8, walks: 211 }, balanced: { stars: 4.4, walks: 87 }, original: { stars: 4.7, walks: 96 } };
+const ALL_ROUTES = [
+  { name: 'River valley loop', away: '9 min', by: 'walk', time: '40 min', stars: 4.7, walks: 64 },
+  { name: 'Old Strathcona', away: '14 min', by: 'drive', time: '35 min', stars: 4.5, walks: 51 },
+  { name: 'Library and the square', away: '6 min', by: 'walk', time: '30 min', stars: 4.3, walks: 40 },
+  { name: 'Park and the high level bridge', away: '12 min', by: 'drive', time: '45 min', stars: 4.6, walks: 33 },
+  { name: 'Back lanes and murals', away: '5 min', by: 'walk', time: '32 min', stars: 4.2, walks: 19 },
+];
+const STAR = '<svg class="rate-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+function popularId() {
+  const shown = visibleRoutes().filter((r) => RATINGS[r.key]);
+  return shown.sort((a, b) => RATINGS[b.key].walks - RATINGS[a.key].walks)[0]?.id || '';
+}
+function rateLine(key) {
+  const r = RATINGS[key];
+  return r ? `<p class="rate-line">${STAR}<b>${r.stars.toFixed(1)}</b><span>[${r.walks} walks]</span></p>` : '';
+}
+function allRoutesCard() {
+  return `<article class="card is-all is-pad-roomy${dbg.cardGaps === 'grid4' ? ' is-gaps-grid4' : ''}" data-id="all">
+    <button type="button" class="all-cta" data-act="allRoutes">
+      <span class="all-cta-label">[View all routes]</span>
+      <span class="all-cta-sub">[${ALL_ROUTES.length} more near you, sorted by rating]</span>
+    </button>
+  </article>`;
+}
+function openAllRoutes() {
+  if ($('allRoutes')) return;
+  const rows = [...ALL_ROUTES].sort((a, b) => b.stars - a.stars).map((r) => `<li><div><b>${r.name}</b><span>${r.by === 'drive' ? CAR : WALK}${r.away} away · ${r.time}</span></div><span class="all-rate">${STAR}${r.stars.toFixed(1)}</span></li>`).join('');
+  $('phone').insertAdjacentHTML('beforeend', `<div class="all-routes" id="allRoutes" role="dialog" aria-label="All routes"><button type="button" class="all-scrim" data-act="allClose" aria-label="Close"></button><div class="all-panel"><div class="all-head"><b>[All routes near you]</b><button type="button" class="all-close" data-act="allClose" aria-label="Close">×</button></div><p class="all-note">[V2 idea: every route placed near you, best rated first. Ratings are made up.]</p><ul>${rows}</ul></div></div>`);
+}
+
 function paint() {
   const cards = visibleRoutes().map(card);
-  if (dbg.customCard) cards.push(customCard());
+  if (v2fOn()) cards.push(allRoutesCard());
+  if (dbg.customCard && v2fOn()) cards.push(customCard());
   $('cards').innerHTML = cards.join('');
 }
 
@@ -1501,7 +1585,7 @@ function pick(attrName, key) {
         n.setAttribute('aria-pressed', String(n === b));
       }
       const id = active.id;
-      if (key === 'copy' || key === 'ourPick') {
+      if (key === 'copy' || key === 'ourPick' || key === 'linked') {
         closeInfo();
         paint();
         $('cards').scrollLeft = 0;
@@ -1583,6 +1667,8 @@ pick('data-chip-caps', 'chipCaps');
 pick('data-chip-align', 'chipAlign');
 pick('data-copy', 'copy');
 pick('data-our-pick', 'ourPick');
+pick('data-linked', 'linked');
+for (const b of document.querySelectorAll('[data-linked]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-linked') === dbg.linked));
 pick('data-end-pin', 'endPin');
 
 function bindSlider(id, key) {
@@ -1743,11 +1829,16 @@ $('cardNext').addEventListener('click', () => scrollToIndex(centeredIndex() + 1)
 
 const stayQ = new URLSearchParams(location.search);
 const stayNavV = stayQ.get('v') || '';
+// Starting a Story V16 behaves as V15 here, plus its own changes.
+const stayV15 = stayNavV === '15' || stayNavV === '16';
 // Victoria’s walking-today sheets (V10+) keep nav on this map for both In the app and Out of the app.
 const stayOnMap = stayQ.get('from') === 'walking-today' && Number(stayNavV) >= 10;
 const stayOutApp = stayOnMap && stayQ.get('startNav') === 'out';
 // V13 of Starting a Story: ask the walker to get to the start and say when they are there ('b' banner, 'c' card). V15 walks the dot instead.
 const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].includes(stayQ.get('goStart')) ? stayQ.get('goStart') : '';
+// Design review, Dec 18 (Starting a Story V16): a route you drive to always hands off to a maps app, then a notice brings you back.
+const stayV16 = stayNavV === '16';
+const stayOutFor = (route) => stayOutApp || (stayOnMap && stayV16 && route?.by === 'drive');
 let stayNav = null;
 let stayWalk = 0;
 let staySpoofing = false;
@@ -1916,15 +2007,16 @@ function stayUseLabel() {
 
 // V15: a way back to Starting a Story's sheet from the walk to the start and the arrival screen.
 function showStayBack() {
-  if (stayNavV !== '15' || $('stayBack')) return;
+  if (!stayV15 || $('stayBack')) return;
   $('phone').insertAdjacentHTML('beforeend', '<button type="button" class="stay-back" id="stayBack" aria-label="Back to How are you walking today?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');
   $('stayBack').addEventListener('click', () => {
+    const hunt = !!stayQ.get('huntStart');
     const back = new URLSearchParams({
-      v: '15',
+      v: stayNavV,
       story: stayQ.get('story') || 'incident',
-      way: 'route',
+      way: hunt ? 'hunt' : 'route',
       len: stayQ.get('len') || 'written',
-      sheet: 'time',
+      sheet: hunt ? 'hunt' : 'time',
     });
     for (const k of ['startNav', 'navBanner', 'into', 'goStart']) if (stayQ.get(k)) back.set(k, stayQ.get(k));
     location.href = `../walking-today/?${back}`;
@@ -1939,7 +2031,7 @@ function beginStayNav(cardEl, picked, btn) {
     time: picked ? walkLabel(picked.time) : '',
     btn,
     card: cardEl || null,
-    mode: stayOutApp ? 'out' : 'in',
+    mode: stayOutFor(picked) ? 'out' : 'in',
   };
   btn.textContent = 'Cancel';
   btn.classList.add('is-cancel', 'is-on');
@@ -1948,7 +2040,7 @@ function beginStayNav(cardEl, picked, btn) {
   const route = ROUTES.find((r) => r.id === stayNav.id) || picked || active;
   zoomOntoNav(route);
   // Out of the app: expand the same route card; Before you head out first — banner only after dismiss.
-  if (stayOutApp) {
+  if (stayOutFor(route)) {
     expandStayCardApps(cardEl);
     showStayHeadOut();
     syncOutBackDebug(true);
@@ -1962,7 +2054,7 @@ function beginStayNav(cardEl, picked, btn) {
 function showGoStart(route) {
   hideGoStart();
   // V15: the blue guide is the one line to the start, so the grey "min away" line and label don't sit on top of it.
-  if (stayNavV === '15') $('awayLink').style.display = 'none';
+  if (stayV15) $('awayLink').style.display = 'none';
   const from = route?.you || [48, 64];
   const to = route?.stops?.[0] || from;
   const guide = stayGuide();
@@ -2137,9 +2229,9 @@ function showStayArrival() {
   zoomOntoStart(route);
   if ($('phone').querySelector('.stay-arrive')) return;
   // No story cover card on arrive — copy + pulsing Start Adventure only over the map.
-  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">${stayNavV === '15' ? '[keep walking until you reach the pin]' : '[keep walking inside the circle]'}</p></div><button type="button" class="start-adventure is-pulse" data-act="beginStay">Start Adventure</button>${stayNavV === '15' ? '' : '<p class="arrive-walk">[keep walking inside the circle]</p>'}</div>`);
+  $('phone').insertAdjacentHTML('beforeend', `<div class="stay-arrive" role="status"><div class="likes-haze is-strong" aria-hidden="true"></div><div class="likes-shine is-on" aria-hidden="true"></div><div class="likes-copy"><p class="likes-headline"><span class="likes-rich">[You are right at the start of the story.]</span></p><p class="likes-subtitle">${stayV15 ? '[keep walking until you reach the pin]' : '[keep walking inside the circle]'}</p></div><button type="button" class="start-adventure is-pulse" data-act="beginStay">Start Adventure</button>${stayV15 ? '' : '<p class="arrive-walk">[keep walking inside the circle]</p>'}</div>`);
   // V15: on arrival the "min away" line to the start is over, so it goes.
-  if (stayNavV === '15') $('awayLink').style.display = 'none';
+  if (stayV15) $('awayLink').style.display = 'none';
 }
 
 function finishStayNav() {
@@ -2161,6 +2253,36 @@ function finishStayNav() {
   location.href = `../walking-today/?${back}`;
 }
 
+// V16: a stand-in for the maps app. Its top-left "Story City" link and, on arrival, a notice both bring you back to the arrival screen.
+const MAPS_NAMES = { google: 'Google Maps', apple: 'Apple Maps' };
+const MAPS_NOTICE_MS = 2400;
+let mapsNoticeTimer = 0;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function handOffToMaps(which) {
+  if ($('mapsHandoff')) return;
+  hideStayHeadOut(true);
+  const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
+  const how = route?.by === 'drive' ? 'drive' : 'walk';
+  const story = STORIES.find((st) => st.id === dbg.story)?.title || 'your story';
+  $('phone').insertAdjacentHTML('beforeend', `<div class="maps-handoff is-${which}" id="mapsHandoff" role="dialog" aria-label="${MAPS_NAMES[which]} (stand-in)">
+    <button type="button" class="maps-back" data-act="mapsBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Story City</button>
+    <div class="maps-street" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 86 L18 60 L52 60 L52 30 L80 30 L80 16"/></svg><span class="maps-you"></span><span class="maps-pin"></span></div>
+    <div class="maps-sheet"><p class="maps-app">${MAPS_NAMES[which]} · stand-in</p><p class="maps-eta"><b>${esc(route?.away || '')}</b> ${how === 'drive' ? 'drive' : 'walk'} to the start</p><p class="maps-to">${esc(story)}: start of route</p></div>
+  </div>`);
+  clearTimeout(mapsNoticeTimer);
+  mapsNoticeTimer = setTimeout(() => {
+    $('mapsHandoff')?.insertAdjacentHTML('beforeend', `<button type="button" class="maps-notice" data-act="mapsBack"><span class="maps-notice-app">Story City · now</span><b>[You’re at the start of ${esc(story)}]</b><span>[Tap to come back and start your adventure.]</span></button>`);
+  }, MAPS_NOTICE_MS);
+}
+function comeBackFromMaps() {
+  clearTimeout(mapsNoticeTimer);
+  $('mapsHandoff')?.remove();
+  const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
+  const start = route?.stops?.[0];
+  if (start && $('you')) { $('you').style.left = `${start[0]}%`; $('you').style.top = `${start[1]}%`; }
+  showStayArrival();
+}
+
 function pickStayMaps(which) {
   const root = stayNav?.card || $('cards')?.querySelector('.card.is-out-apps');
   if (!root) return;
@@ -2176,8 +2298,11 @@ $('phone').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="goStartHere"]')) { goStartHere(); return; }
   if (e.target.closest('[data-act="goStartCancel"]')) { stopStayNav(); return; }
   const maps = e.target.closest('[data-act="outMaps"]');
-  if (maps) { pickStayMaps(maps.dataset.v || 'google'); return; }
+  if (maps) { pickStayMaps(maps.dataset.v || 'google'); if (stayV16) handOffToMaps(maps.dataset.v || 'google'); return; }
+  if (e.target.closest('[data-act="mapsBack"]')) { comeBackFromMaps(); return; }
   if (e.target.closest('[data-act="headDismiss"]')) {
+    // V16: closing the card leaves the Maps choice; the hand-off and its notice bring you back.
+    if (stayV16) { hideStayHeadOut(false, { showBanner: true }); return; }
     beginSpoofWalk();
     return;
   }
@@ -2201,13 +2326,33 @@ function setStayNavMode(mode) {
 function showStayNavDebug() {
   const block = $('stayNavDebug');
   if (!block) return;
-  const on = stayOnMap && stayNavV === '15';
+  const on = stayOnMap && stayV15;
   block.hidden = !on;
   if (!on) return;
   block.querySelectorAll('[data-act="stayNavMode"]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.v === (stayOutApp ? 'out' : 'in')));
   });
 }
+
+$('phone').addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="allClose"]')) $('allRoutes')?.remove();
+});
+
+$('v2fSwitch')?.addEventListener('click', () => {
+  const on = !v2fOn();
+  try { localStorage.setItem(V2F_KEY, on ? '1' : '0'); } catch {}
+  const url = new URL(location.href);
+  if (url.searchParams.has('v2f')) { url.searchParams.set('v2f', on ? '1' : '0'); history.replaceState(null, '', url); }
+  syncV2f();
+  paint();
+  paintCardNav();
+  show(visibleRoutes()[0], true);
+});
+function syncV2f() {
+  const sw = $('v2fSwitch');
+  if (sw) sw.setAttribute('aria-checked', String(v2fOn()));
+}
+syncV2f();
 
 $('rail')?.addEventListener('click', (e) => {
   if (e.target.closest('[data-act="outBack"]')) beginSpoofWalk();
@@ -2232,6 +2377,7 @@ $('cards').addEventListener('click', (e) => {
     if (route) openInfo(route);
     return;
   }
+  if (btn?.dataset.act === 'allRoutes') { cardDragged = false; openAllRoutes(); return; }
   if (btn?.dataset.act === 'custom') {
     cardDragged = false;
     btn.classList.add('is-on');
@@ -2347,6 +2493,15 @@ const storyPick = document.getElementById('storyPick');
 storyPick.insertAdjacentHTML('beforeend', STORIES.map((st) => `<option value="${st.id}">${st.title}</option>`).join(''));
 const storyFromLink = new URLSearchParams(location.search).get('story') || '';
 storyPick.value = STORIES.some((st) => st.id === storyFromLink) ? storyFromLink : '';
+// Starting a Story V16: a Photo Hunt that starts at a kind of place (?huntStart=café) finds one, the way a one-place story does.
+const huntStartPlace = new URLSearchParams(location.search).get('huntStart') || '';
+const huntStory = STORIES.find((st) => st.id === storyFromLink);
+if (huntStartPlace && huntStory && !huntStory.onePlace) {
+  huntStory.onePlace = {
+    heading: `Find a ${huntStartPlace} near you`,
+    desc: { close: 'The closest one to you.', admin: `[A ${huntStartPlace} the team picked for this hunt.]`, match: `[A ${huntStartPlace} that suits the story.]`, balanced: `[A good ${huntStartPlace}, not too far.]` },
+  };
+}
 useStory(storyPick.value);
 storyPick.addEventListener('change', () => {
   userZ = null;

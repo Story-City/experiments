@@ -1770,3 +1770,45 @@ body.is-vicky .gh-workspace {
 .sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-img[src*="home-card"] {
   top: -4px; left: 0; width: 100%; height: calc(100% + 8px); object-position: 70% 50%;
 }
+
+/* V16: three ways to make Recommended stand out without looking picked (Dec 18 design review). */
+/* A: a band across the top of the card in the way's colour. */
+.phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-tag {
+  top: 0; left: 0; right: 0; max-width: none; justify-content: center;
+  padding: 4px 8px; border: 0; border-radius: 0;
+  background: var(--cat-fill, #3ddc84); box-shadow: none;
+}
+.phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-tag .ic { stroke: #170c35; }
+.phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-shine {
+  background: none; color: #170c35; -webkit-text-fill-color: #170c35; animation: none; font-weight: 700;
+}
+.phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .m13-face { border-color: var(--cat-fill, #3ddc84); }
+/* B: a slow glow that breathes, in the way's colour. */
+.phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best .m13-face {
+  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 80%, #fff);
+  animation: recGlow16 2.4s ease-in-out infinite;
+}
+@keyframes recGlow16 {
+  0%, 100% { box-shadow: 0 0 4px color-mix(in srgb, var(--cat-fill, #3ddc84) 24%, transparent); }
+  50% { box-shadow: 0 0 20px color-mix(in srgb, var(--cat-fill, #3ddc84) 60%, transparent); }
+}
+/* C: the recommended picture 10% more saturated, the others 10% less. */
+.phone.v16 .vicky-grid.is-rec-sat .vicky-sq.m13 .m13-front .vicky-mono-img { filter: saturate(0.9); }
+.phone.v16 .vicky-grid.is-rec-sat .vicky-sq.m13.is-best .m13-front .vicky-mono-img { filter: saturate(1.1); }
+@media (prefers-reduced-motion: reduce) { .phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best .m13-face { animation: none; box-shadow: 0 0 16px color-mix(in srgb, var(--cat-fill, #3ddc84) 48%, transparent); } }
+
+/* V16: Adventure Set Up as the sheet's last step (design review, Dec 18). */
+.m16-setup { display: grid; gap: 24px; }
+.m16-set { display: grid; gap: 8px; }
+.m16-q { margin: 0; font: 700 16px/20px var(--f-body); color: #fff; text-wrap: balance; }
+.m16-qnote { margin: -4px 0 0; font: 500 14px/20px var(--f-body); color: rgba(255, 255, 255, 0.72); text-wrap: balance; }
+.m16-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.m16-chip { height: 32px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 600 14px/20px var(--f-body); cursor: pointer; }
+.m16-chip.is-on { border-color: var(--cat-fill); background: color-mix(in srgb, var(--cat-fill) 28%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cat-fill) 40%, transparent); }
+.m16-text { height: 44px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 600 16px/20px var(--f-body); }
+.m16-text:focus { outline: none; border-color: var(--cat-fill); }
+.m16-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.m16-card { display: grid; align-content: start; gap: 4px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.06); color: #fff; text-align: left; cursor: pointer; }
+.m16-card b { font: 700 16px/20px var(--f-body); }
+.m16-card small { font: 500 13px/16px var(--f-body); color: rgba(255, 255, 255, 0.8); text-wrap: balance; }
+.m16-card.is-on { border-color: var(--cat-fill); background: color-mix(in srgb, var(--cat-fill) 24%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cat-fill) 40%, transparent); }

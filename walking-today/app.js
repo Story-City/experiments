@@ -19,16 +19,25 @@ export const VERSIONS = [
   { n: 12, name: 'Closer nav', note: 'Same map flow as V11, but nav-to-start zooms in much closer. Map photo extends so zoom and Whole route still fill.' },
   { n: 13, name: 'Melissa, Dec 14', note: 'V12 plus Melissa’s changes after Brett’s review. Tap a way card and its name and description rise over the picture (no info button), only the recommended way has a ring, the steps are pips in the top corner, the time page is three rows, Treadmill has its own speed page, and Start Adventure pulses without growing wide. After a route is chosen the map asks you to go to the start and say when you’re there. V10 to V12 stay as Victoria left them.' },
   { n: 15, name: 'UX review fixes', note: 'V13 with the Dec 16 UX review and Melissa’s changes: the sheet opens on Recommended, turned over; Back on every later step; Next until the last step; Walk is called Freeform; ways and time cards 8, 12 or 16px apart (Spacing: Tight, Normal, Loose; opens on Normal) with double that to the title and button; the time page opens on Three cards; centred titles; bigger small print and treadmill line; Freeform’s time page in green; the portal opens on After portal; and the first page is already there when the portal clears; a story set in one place (Dictators Laundromat) gets one wide card, already chosen, then Start Adventure.' },
+  { n: 16, name: 'Design review, Dec 18', note: 'V15 with the team design review of Dec 18: Route goes straight to the route cards (no walk length), Step Counting as an option for Freeform, three Recommended looks to try, the info icon as an option, Start Walking on the treadmill, Photo Hunt asks where to start, Passport stories keep the four ways, and adventure setup steps mocked up.' },
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = 13;
-// Opens on V15 when the link names no version (Melissa, Dec 18).
-const OPEN_V = 15;
-// V15 behaves as V13 everywhere, plus its own changes.
-const M13 = () => S.v === 13 || S.v === 15;
-const V15 = () => S.v === 15;
+// Opens on the newest version when the link names no version (Melissa, Dec 18).
+const OPEN_V = 16;
+// V15 behaves as V13 everywhere, plus its own changes; V16 behaves as V15, plus the Dec 18 design review.
+const M13 = () => S.v === 13 || S.v === 15 || S.v === 16;
+const V15 = () => S.v === 15 || S.v === 16;
+const V16 = () => S.v === 16;
+// "Show V2 features" (design review, Dec 18): one switch shared with Find a Route, kept in this browser (or ?v2f=1 in a link).
+const V2F_KEY = 'sc:v2features';
+function v2fOn() {
+  const q = new URLSearchParams(location.search).get('v2f');
+  if (q === '1' || q === '0') return q === '1';
+  try { return localStorage.getItem(V2F_KEY) === '1'; } catch { return false; }
+}
 // V11/V12 named the same-map nav; every Victoria sheet (V10+) uses it when Start is “In the app”.
-const SAME_MAP_VS = new Set([10, 11, 12, 13, 15]);
+const SAME_MAP_VS = new Set([10, 11, 12, 13, 15, 16]);
 const LENS = ['short', 'written', 'long'];
 const KF = { short: 0.5, written: 1, long: 2 };
 // Two looks for V9: the app as it ships today (its night palette and map-mode colours), or the brand refresh.
@@ -58,14 +67,15 @@ const USUAL = { way: 'door', len: 'written' };
 
 const Q = new URLSearchParams(location.search);
 const ASKED_V = Number(Q.get('v')) || OPEN_V;
-const ASKED_V13 = ASKED_V === 13 || ASKED_V === 15;
+const ASKED_V15 = ASKED_V === 15 || ASKED_V === 16;
+const ASKED_V13 = ASKED_V === 13 || ASKED_V15;
 const S = {
   v: SAME_MAP_VS.has(ASKED_V) ? ASKED_V : ASKED_V >= 10 ? 10 : Math.min(LAST, Math.max(1, ASKED_V)),
   story: byId[Q.get('story')] ? Q.get('story') : 'incident',
   place: Q.get('place') === 'rural' ? 'rural' : 'city',
   off: OFF_STYLES.includes(Q.get('off')) ? Q.get('off') : 'reason',
   who: Q.get('who') === 'usual' ? 'usual' : 'new',
-  names: W.lengthSets[Q.get('names')] ? Q.get('names') : ASKED_V === 15 ? 'd' : 'a',
+  names: W.lengthSets[Q.get('names')] ? Q.get('names') : ASKED_V15 ? 'd' : 'a',
   ways: ['a', 'b', 'c'].includes(Q.get('ways')) ? Q.get('ways') : 'b',
   steps: Q.get('steps') === 'off' ? 'off' : 'on',
   spots: Q.get('spots') === 'no' ? 'no' : 'yes',
@@ -85,14 +95,14 @@ const S = {
   // Victoria: Portal wipe is the default after Start Adventure; Loading stays on the either/or toggle.
   into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
   // Portal crossfade variants — Soft matches UnlockModeWelcome dissolve + wipe timings.
-  portalFx: ['soft', 'long', 'early', 'after'].includes(Q.get('portalFx')) ? Q.get('portalFx') : (ASKED_V === 15 ? 'after' : 'soft'),
+  portalFx: ['soft', 'long', 'early', 'after'].includes(Q.get('portalFx')) ? Q.get('portalFx') : (ASKED_V15 ? 'after' : 'soft'),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (SAME_MAP_VS.has(ASKED_V) ? 'a' : (ASKED_V >= 11 ? 'd' : 'a')),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
   // Default Rectangle = today’s tall 2×2 tiles; Square is a true 1:1.
   shape: Q.get('shape') === 'sq' ? 'sq' : 'rect',
   gap: ['tight', 'norm', 'loose'].includes(Q.get('gap')) ? Q.get('gap') : 'norm',
-  timeLook: ['a', 'b', 'c', 'd', 'e'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V === 15 ? 'e' : ASKED_V13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
+  timeLook: ['a', 'b', 'c', 'd', 'e'].includes(Q.get('timeLook')) ? Q.get('timeLook') : (ASKED_V15 ? 'e' : ASKED_V13 ? 'd' : ASKED_V >= 10 ? 'b' : 'a'),
   face: ['a', 'b', 'c'].includes(Q.get('face')) ? Q.get('face') : (ASKED_V13 ? 'c' : 'a'),
   // V13 (Melissa, Dec 15): how a picture card turns over, what a second tap does, what the sheet opens on, how the steps show.
   // Melissa picked C (Rise) on Dec 15. A and B stay in the rail to compare.
@@ -103,6 +113,9 @@ const S = {
   // Story in one place: two cards, decided (Melissa, Dec 17). Victoria's one landscape card ('wide') is archived; its code stays for the record.
   sitLook: 'two',
   pickLook: Q.get('pickLook') === 'strong' ? 'strong' : 'now',
+  setup: Q.get('setup') === 'off' ? 'off' : 'on',
+  // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
+  recLook: ['tag', 'band', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
   // Steps: pips top right for V13 and later, decided (Melissa, Dec 17); the switch is gone, so saved or linked values are ignored.
   pips: ASKED_V13 ? 'b' : 'a',
@@ -113,7 +126,8 @@ const S = {
   monoFocus: ['face', 'upper', 'scene'].includes(Q.get('monoFocus')) ? Q.get('monoFocus') : 'face',
   monoWash: ['soft', 'mid', 'deep'].includes(Q.get('monoWash')) ? Q.get('monoWash') : 'soft',
   cardOn: ['glow', 'line', 'tint'].includes(Q.get('cardOn')) ? Q.get('cardOn') : 'glow',
-  infoBtn: Q.get('infoBtn') === 'off' ? 'off' : 'on',
+  // V16 starts with the info button off: the design review kept the card to two layers (picture, then turned over).
+  infoBtn: Q.get('infoBtn') === 'off' || (ASKED_V === 16 && Q.get('infoBtn') !== 'on') ? 'off' : 'on',
   monoOp: Math.min(100, Math.max(40, Number(Q.get('monoOp')) || MONO_OP_DEFAULT)),
   sheetLook: Q.get('sheetLook') === 'hub' ? 'hub' : 'current',
   titleAlign: ['left', 'center'].includes(Q.get('titleAlign')) ? Q.get('titleAlign') : 'current',
@@ -152,6 +166,9 @@ const withHunt = () => (S.v === 9 || isVicky()) && S.ways !== 'a';
 function waysOf(s) {
   if (s.sit) return V15() ? (S.sitLook === 'wide' ? [{ id: 'sit', on: true }] : [{ id: 'sit', on: true }, { id: 'find', on: true }]) : [];
   const hunt = (on, why) => (withHunt() ? [{ id: 'hunt', on, why }] : []);
+  if (V16() && s.passport) {
+    return [{ id: 'door', on: true }, { id: 'route', on: S.place !== 'rural', why: 'rural' }, ...hunt(true, 'bare'), { id: 'tread', on: true }];
+  }
   if (s.place) {
     // V9: the real place is only offered when you're near it (rail: You), and a Passport story can be walked from anywhere, pretending
     const far = (S.v === 9 || isVicky()) && S.near === 'far', virt = (S.v === 9 || isVicky()) && !!s.passport;
@@ -172,10 +189,11 @@ let lastPick = null;
 const usual = () => ((S.v === 9 || isVicky()) && lastPick) || (S.who === 'usual' ? USUAL : null);
 const usualFits = (s) => !!usual() && onWays(s).includes(usual().way);
 // V15 (Melissa, Dec 17): on a one-place story, finding a place to play is the recommended card.
-function bestWay(s) { const on = onWays(s); if (V15() && s.sit && on.includes('find')) return 'find'; return on.includes(s.best) ? s.best : on[0] || null; }
+function bestWay(s) { const on = onWays(s); if (V15() && s.sit && on.includes('find')) return 'find'; if (V16() && s.passport) return S.near === 'far' || !on.includes('route') ? 'door' : 'route'; return on.includes(s.best) ? s.best : on[0] || null; }
 function defaultWay(s) { return usualFits(s) ? usual().way : bestWay(s); }
 function tagFor(s, id) { return usualFits(s) && id === usual().way ? ((S.v === 9 || isVicky()) ? 'last' : 'usual') : !usualFits(s) && id === bestWay(s) && onWays(s).length > 1 ? 'best' : ''; }
-const lensFor = (s, way) => (way === 'there' || way === 'hunt' || way === 'sit' || way === 'find' ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
+// V16 (Dec 18 design review): no walk length for Route. Placement already aims at 1.5–3 km, and a length could hide Our Pick or a linked route.
+const lensFor = (s, way) => (way === 'there' || way === 'hunt' || way === 'sit' || way === 'find' || (way === 'route' && V16()) ? [] : way === 'route' ? LENS.filter((k) => s.packs.includes(k)) : LENS);
 
 function mk(s, lo, hi, kmh, exact) {
   const wm = (k) => k / kmh * 60;
@@ -191,7 +209,7 @@ export function lenOf(s, way, key = F.len, k) {
   if (s.sit || !way) return { exact: true, km: [0, 0], walkMin: 0, storyMin: s.storyMin, total: [r5(s.storyMin), r5(s.storyMin)], steps: [0, 0] };
   if (way === 'there') return mk(s, s.fixedKm, s.fixedKm, KMH, true);
   if (way === 'hunt') { const find = s.legs * HUNT_MIN, t = r5(find + s.storyMin); return { exact: false, hunt: true, km: [0, 0], walkMin: find, storyMin: s.storyMin, total: [t, t], steps: [0, 0] }; }
-  if (way === 'route') return { ...mk(s, ...PACKS[key], KMH, false), missing: !s.packs.includes(key) };
+  if (way === 'route') return { ...mk(s, ...PACKS[key], KMH, false), missing: !(s.packs || []).includes(key) };
   const f = k ?? KF[key];
   const km = s.legs * LEG_M * f / 1000;
   return { ...mk(s, km, km, way === 'tread' ? treadKmh() : KMH, true), legM: Math.round(LEG_M * f / 10) * 10 };
@@ -258,8 +276,8 @@ const placeOf = (s) => s.place || 'place';
 function wayLabel(s, id, pt) {
   if (id === 'sit') return proof(S.sitLook === 'wide' ? W.sit.title15 : W.sit.here15);
   if (id === 'find') return proof(W.sit.find15(placeOf(s)));
-  if (V15() && s.city && W.mix.placeTiles15[id]) return W.mix.placeTiles15[id];
-  if (id === 'door') return pt.door || (V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]);
+  if (V15() && s.city && W.mix.placeTiles15[id] && !(V16() && s.passport)) return W.mix.placeTiles15[id];
+  if (id === 'door') return (V16() && s.passport ? '' : pt.door) || (V16() ? W.mix.doorTile16 : V15() ? W.mix.doorTile15 : W.mix.doorTile[S.ways]);
   if (id === 'there' && s.city) return pt.there;
   if (id === 'hunt' && V15()) return W.mix.huntTile15;
   if (id === 'route' && V15()) return W.mix.routeTile15;
@@ -267,7 +285,7 @@ function wayLabel(s, id, pt) {
 }
 const rankTile = (s, w) => (!w.on ? 2 : onWays(s).length > 1 && bestWay(s) === (w.to || w.id) ? 0 : 1);
 const askOf = (s) => (V15() && s.sit ? (S.sitLook === 'wide' ? W.sit.ask15 : W.kickerSit15) : W.kicker);
-const mixWayNow = (s, way) => (way === 'sit' ? (S.sitLook === 'wide' ? { name: W.sit.title15, line: W.sit.line15, short: W.sit.title15, meta: '' } : { name: W.sit.here15, line: W.sit.hereLine15, short: W.sit.here15, meta: '' }) : way === 'find' ? { name: W.sit.find15(placeOf(s)), line: W.sit.findLine15(placeOf(s)), short: W.sit.find15(placeOf(s)), meta: '' } : way === 'hunt' && V15() ? { ...W.ways.hunt, name: W.mix.huntTile15 } : way === 'route' && V15() ? { ...W.ways.route, name: W.mix.routeTile15 } : way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? W.mix.virtual(s) : W.ways[way]);
+const mixWayNow = (s, way) => (way === 'sit' ? (S.sitLook === 'wide' ? { name: W.sit.title15, line: W.sit.line15, short: W.sit.title15, meta: '' } : { name: W.sit.here15, line: W.sit.hereLine15, short: W.sit.here15, meta: '' }) : way === 'find' ? { name: W.sit.find15(placeOf(s)), line: W.sit.findLine15(placeOf(s)), short: W.sit.find15(placeOf(s)), meta: '' } : way === 'hunt' && V15() ? { ...W.ways.hunt, name: W.mix.huntTile15 } : way === 'route' && V15() ? { ...W.ways.route, name: W.mix.routeTile15 } : way === 'there' && s.city ? W.mix.there(s) : way === 'door' && s.passport ? (V16() ? { ...W.mix.virtual(s), name: W.mix.doorTile16 } : W.mix.virtual(s)) : W.ways[way]);
 // rail: Words under each way. B swaps in the older mockup's line; the names stay.
 const mixWay = (s, way) => {
   const m = mixWayNow(s, way);
@@ -405,6 +423,7 @@ const bodies = {
   13(s) { return F.step === 't' ? m13Tread(s) : bodies[10](s); },
   14(s) { return bodies[10](s); },
   15(s) { return bodies[13](s); },
+  16(s) { return F.step === 'a' ? m16Setup(s) : F.step === 'h' ? m16HuntStart(s) : bodies[13](s); },
 };
 function vickyLayout() {
   return S.cards === 'd' ? 'left' : 'squares';
@@ -413,12 +432,17 @@ const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="non
 // V13: the steps of the sheet in order. Treadmill adds its speed page between the way and the time.
 // V15 (Melissa, Dec 16): Treadmill asks the time first and the speed last.
 const treadSpeedLast = () => V15() && F.picked && F.way === 'tread';
+// V16: a story's Adventure Set Up is the sheet's last step, for ways that start from the sheet (Route and Find finish on Find a Route).
+const setupDue = (s) => V16() && S.setup !== 'off' && !!s.setup && F.picked && !!F.way && !['route', 'find', 'sit'].includes(F.way);
+const huntStartOn = (s) => V16() && F.picked && F.way === 'hunt' && !!s.huntStart;
 function m13Steps(s) {
   const steps = [1];
   if (s.sit) return steps;
+  if (huntStartOn(s)) steps.push('h');
   if (F.picked && F.way === 'tread' && !treadSpeedLast()) steps.push('t');
   if (S.lengthStep === 'on' && (!F.picked || lensFor(s, F.way).length)) steps.push(2);
   if (treadSpeedLast()) steps.push('t');
+  if (setupDue(s)) steps.push('a');
   return steps;
 }
 function m13Pips(s) {
@@ -435,8 +459,8 @@ function vickyHead(s) {
   const back = v15Back(s);
   if (M13() && S.pips !== 'a') {
     const tread15 = V15() && F.step === 2 && F.way === 'tread';
-    const title13 = F.step === 't' ? W.tread.title : tread15 ? W.time15.treadTitle : F.step === 2 ? 'How much time do you have today?' : askOf(s);
-    const note13 = F.step === 't' ? W.tread.body : tread15 ? W.time15.treadNote : V15() && F.step === 2 ? W.time15.note : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
+    const title13 = F.step === 'a' ? W.setup16.title : F.step === 'h' ? W.hunt16.ask : F.step === 't' ? W.tread.title : tread15 ? W.time15.treadTitle : F.step === 2 ? 'How much time do you have today?' : askOf(s);
+    const note13 = V16() && s.passport && F.step === 1 ? W.passport16(s, S.near !== 'far') : F.step === 't' ? W.tread.body : tread15 ? W.time15.treadNote : V15() && F.step === 2 ? W.time15.note : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
     return `<div class="grab"></div>${S.pips === 'b' ? m13Pips(s) : ''}<div class="vicky-top">${back}<h3 class="ask">${esc(proof(title13))}</h3></div>${note13 ? `<p class="vicky-time-note">${esc(proof(note13))}</p>` : ''}`;
   }
   const two = S.lengthStep === 'on';
@@ -579,9 +603,9 @@ function vickyModes(s) {
   const detail = S.explain === 'on' && chosen ? `<div class="detail mix" style="--wc:${COL[F.way]}"><b>${esc(chosen.name)}</b><small>${esc(proof(chosen.line))}</small>${extra ? `<small>${esc(proof(extra))}</small>` : ''}</div>` : '';
   const ready = F.picked && F.way;
   const nextLen = ready && S.lengthStep === 'on' && lensFor(s, F.way).length;
-  const startCta = ready && !nextLen && F.way && F.way !== 'route' && F.way !== 'find';
+  const startCta = ready && !nextLen && F.way && F.way !== 'route' && F.way !== 'find' && !setupDue(s) && !huntStartOn(s);
   const wideSit = s.sit && S.sitLook === 'wide';
-  const confirmLabel = wideSit ? 'Start Adventure' : nextLen || (V15() && !ready) ? 'Next' : ready && F.way === 'route' ? W.goRoute : ready && F.way === 'find' ? W.sit.findGo15(placeOf(s)) : startCta ? 'Start Adventure' : W.go(s);
+  const confirmLabel = wideSit ? 'Start Adventure' : nextLen || (V15() && !ready) || (V16() && ready && F.way === 'route') || (ready && (setupDue(s) || huntStartOn(s))) ? 'Next' : ready && F.way === 'route' ? W.goRoute : ready && F.way === 'find' ? W.sit.findGo15(placeOf(s)) : startCta ? 'Start Adventure' : W.go(s);
   const confirm = `<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" data-act="confirm" ${ready ? '' : 'disabled'}>${esc(proof(confirmLabel))}</button>`;
   const gridCls = [
     `is-${vickyLayout()}`,
@@ -590,6 +614,7 @@ function vickyModes(s) {
     `is-gap-${S.gap}`,
     `is-face-${S.face}`,
     V15() && S.pickLook === 'strong' ? 'is-pick-strong' : '',
+    V16() ? `is-rec-${S.recLook}` : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? 'is-mono' : '',
     S.cardArt === 'both' ? 'is-both' : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-mono-${S.monoFit}` : '',
@@ -603,6 +628,38 @@ function vickyModes(s) {
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
   const under = M13() && S.pips === 'c' ? m13Pips(s) : '';
   return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}"${gridStyle} role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div>${under}<div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
+}
+function setupReady(s) {
+  return (s.setup || []).every((q, i) => (q.type === 'text' ? String(F.setupAns?.[i] ?? '').trim() !== '' : Number.isInteger(F.setupAns?.[i])));
+}
+function m16Setup(s) {
+  const ans = F.setupAns || {};
+  const qs = s.setup.map((q, qi) => {
+    const label = `<p class="m16-q" id="m16q${qi}">${esc(proof(q.q))}</p>${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}`;
+    if (q.type === 'text') return `<div class="m16-set">${label}<input class="m16-text" type="text" data-setup="${qi}" aria-labelledby="m16q${qi}" placeholder="${esc(q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
+    if (q.type === 'chips') return `<div class="m16-set">${label}<div class="m16-chips" role="radiogroup" aria-labelledby="m16q${qi}">${q.options.map((o, oi) => `<button type="button" class="m16-chip${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}">${esc(o)}</button>`).join('')}</div></div>`;
+    return `<div class="m16-set">${label}<div class="m16-cards" role="radiogroup" aria-labelledby="m16q${qi}">${q.options.map((o, oi) => `<button type="button" class="m16-card${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><b>${esc(o.name)}</b>${o.line ? `<small>${esc(o.line)}</small>` : ''}</button>`).join('')}</div></div>`;
+  }).join('');
+  const go = F.way === 'tread' ? W.tread.go16 : 'Start Adventure';
+  const under = S.pips === 'c' ? m13Pips(s) : '';
+  return `${vickyHead(s)}<div class="vicky-body m16-setup" style="--cat-fill:${COL[F.way] || COL.door}">${qs}</div>${under}<button class="btn primary${setupReady(s) ? ' start-adventure is-pulse' : ''}" id="go" data-act="setupGo" ${setupReady(s) ? '' : 'disabled'}>${esc(proof(go))}</button>`;
+}
+function m16HuntStart(s) {
+  const place = s.huntStart;
+  const names = { find: { name: W.hunt16.find(place), line: W.hunt16.findLine(place) }, sit: { name: W.hunt16.here, line: W.hunt16.hereLine } };
+  const asPlace = { ...s, sit: true, place };
+  const label = (id) => proof(names[id].name);
+  const nameOf = (id) => ({ ...names[id], short: names[id].name, meta: '' });
+  // The cards reuse the way-card renderer, which reads the picked way from F, so the hunt-start pick stands in for it while they draw.
+  const keep = { way: F.way, picked: F.picked };
+  F.way = F.hstart || null; F.picked = !!F.hstart;
+  const cards = ['find', 'sit'].map((id) => vickySquare(asPlace, { id, on: true }, label, nameOf)).join('').replaceAll('data-act="way"', 'data-act="hstart"');
+  F.way = keep.way; F.picked = keep.picked;
+  const mono = S.cardArt === 'mono' || S.cardArt === 'both';
+  const gridCls = ['is-squares', `is-size-${S.size}`, `is-shape-${S.shape}`, `is-gap-${S.gap}`, `is-face-${S.face}`, `is-rec-${S.recLook}`, mono ? `is-mono is-mono-${S.monoFit} is-focus-${S.monoFocus} is-wash-${S.monoWash}` : '', `is-onlook-${S.cardOn}`, 'is-sit-two'].filter(Boolean).join(' ');
+  const go = F.hstart === 'find' ? W.hunt16.find(place) : 'Start Adventure';
+  const under = S.pips === 'c' ? m13Pips(s) : '';
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}" role="radiogroup" aria-label="${esc(W.hunt16.ask)}">${cards}</div></div>${under}<button class="btn primary${F.hstart === 'sit' ? ' start-adventure is-pulse' : ''}" id="go" data-act="hgo" ${F.hstart ? '' : 'disabled'}>${esc(proof(go))}</button>`;
 }
 function vickyLength(s) {
   const way = F.way;
@@ -620,7 +677,7 @@ function vickyLength(s) {
   const times = v13Times || (S.timeLook === 'b' || S.timeLook === 'd' || S.timeLook === 'e'
     ? `<div class="vicky-bubbles is-size-${S.size}" role="group" aria-label="${esc(W.length)}">${LENS.map((k, i) => `<button type="button" class="vicky-bubble ${F.len === k ? 'is-on' : ''}" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''} style="--cat-fill:${COL[way]}"><b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span></button>`).join('')}</div>`
     : `<div class="mixlen vicky-times is-jam is-size-${S.size}${S.timeLook === 'c' ? ' is-time' : ''}" role="group" aria-label="${esc(W.length)}" style="--cat-fill:${COL[way]}">${LENS.map((k, i) => `<button class="choice" data-act="len" data-v="${k}" aria-pressed="${F.len === k}" ${Ls[i].missing ? 'disabled' : ''}>${S.timeLook === 'c' ? `<b>${esc(proof(labelOf(i)))}</b><span>${esc(proof(W.lengths[k].name))}</span>` : `<b>${esc(proof(W.lengths[k].name))}</b><span>${esc(proof(labelOf(i)))}</span>`}</button>`).join('')}</div>`);
-  const startCta = F.way && F.way !== 'route' && !treadSpeedLast();
+  const startCta = F.way && F.way !== 'route' && !treadSpeedLast() && !setupDue(s);
   const goAct = treadSpeedLast() ? 'data-act="vstep" data-v="t"' : 'data-act="go"';
   return `${vickyHead(s)}<div class="vicky-body">${times}</div>${M13() && S.pips === 'c' ? m13Pips(s) : ''}<button class="btn primary${startCta ? ' start-adventure is-pulse' : ''}" id="go" ${goAct}>${esc(proof(startCta ? 'Start Adventure' : 'Next'))}</button><p class="lockline">${esc(proof(W.lock))}</p>`;
 }
@@ -645,10 +702,12 @@ function m13Tread(s) {
     ? `<output aria-live="polite"><div class="m13-speed-val"><b>${esc(num)}</b><span>${esc(unit)}</span></div><small class="m13-speed-est">${esc(proof(W.tread.estimateUnder15(mins)))}</small></output>`
     : `<output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output>`;
   const estLine = under ? '' : `<p class="m13-estimate">${esc(proof((V15() ? W.tread.estimate15 : W.tread.estimate)(mins, treadSpeedTxt())))}</p>`;
-  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed${under ? ' is-est-under' : ''}" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button>${speedOut}<button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div>${estLine}</div>${S.pips === 'c' ? m13Pips(s) : ''}${treadSpeedLast() ? `<button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof('Start Adventure'))}</button>` : `<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button>`}<p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed${under ? ' is-est-under' : ''}" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button>${speedOut}<button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div>${estLine}</div>${S.pips === 'c' ? m13Pips(s) : ''}${treadSpeedLast() ? (setupDue(s) ? `<button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button>` : `<button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof(V16() ? W.tread.go16 : 'Start Adventure'))}</button>`) : `<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button>`}<p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   if (F.way === 'find') { vickyRoute(s); return; }
+  if (huntStartOn(s) && F.step === 1) { F.step = 'h'; return; }
+  if (V16() && s.passport && F.way === 'route') { vickyRoute(s, S.near === 'far' ? {} : { original: s.city }); return; }
   if (M13() && F.way === 'tread' && F.step === 1 && !(V15() && S.lengthStep === 'on' && lensFor(s, 'tread').length)) { F.step = 't'; return; }
   const hunt = waysOf(s).find((w) => w.id === 'hunt');
   if (S.ways === 'c' && chosen === 'door' && hunt?.on && !again) { F.step = 1; return; }
@@ -665,6 +724,8 @@ function vickyAfterMode(s, chosen, again) {
 }
 function vickyRoute(s, extra) {
   const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, into: S.into, ...(M13() ? { goStart: S.goStart } : {}), ...(extra || {}) });
+  if (Q.get('linked')) q.set('linked', Q.get('linked'));
+  if (Q.get('v2f')) q.set('v2f', Q.get('v2f'));
   sessionStorage.setItem('wt-into', S.into);
   location.href = `../find-route/?${q}`;
 }
@@ -936,7 +997,7 @@ function reset(keepSheet) {
   const way = defaultWay(s);
   const lens = lensFor(s, way);
   const len = usualFits(s) && lens.includes(usual().len) ? usual().len : lens.includes('written') || !lens.length ? 'written' : lens[0];
-  Object.assign(F, { way, len, k: 1, time: 40, remember: false, open: false, foldOff: false, tip: null, info: null, done: false, chapter: false, chapterMap: false, storyNext: '', sheet: keepSheet ?? (S.v !== 8 && !isVicky()), taps: S.v === 8 || isVicky() ? 0 : 1, step: 1, picked: false, portalFrom: '' });
+  Object.assign(F, { way, len, k: 1, time: 40, hstart: null, setupAns: {}, remember: false, open: false, foldOff: false, tip: null, info: null, done: false, chapter: false, chapterMap: false, storyNext: '', sheet: keepSheet ?? (S.v !== 8 && !isVicky()), taps: S.v === 8 || isVicky() ? 0 : 1, step: 1, picked: false, portalFrom: '' });
 }
 // A link can also open on a way, a length or an open sheet (&way= &len= &time= &open=1), for sharing one exact view.
 function fromLink() {
@@ -947,6 +1008,8 @@ function fromLink() {
   if (Q.get('open') === '1') { F.open = true; F.foldOff = true; if (S.v === 8) F.sheet = true; }
   // V15: Back from the map on a one-place story reopens the sheet with Find still picked.
   if (V15() && s.sit && Q.get('sheet') === 'time' && onWays(s).includes('find')) acts.way('find');
+  // V16: Back from finding where a Photo Hunt starts reopens that step, with Find still picked.
+  if (V16() && Q.get('sheet') === 'hunt' && F.way === 'hunt' && s.huntStart) { F.sheet = true; F.picked = true; F.step = 'h'; F.hstart = 'find'; return; }
   // V15: Back from Find a Route reopens the sheet on the step before it, with Route still picked.
   if (V15() && Q.get('sheet') === 'time' && F.way) {
     F.sheet = true; F.picked = true;
@@ -1030,6 +1093,7 @@ function render() {
   $('#phone').classList.toggle('look-app', appLook());
   $('#phone').classList.toggle('v13', M13());
   $('#phone').classList.toggle('v15', V15());
+  $('#phone').classList.toggle('v16', V16());
   $('#phone').dataset.gap = S.gap;
   const snackName = F.routeName || '';
   const snack = '';
@@ -1113,10 +1177,26 @@ const acts = {
   placeRoute() { F.storyNext = 'pin'; },
   len(v) { F.len = v; },
   vstep(v) {
+    if (v === 'h' && huntStartOn(story())) { F.step = 'h'; F.sheet = true; return; }
+    if (v === 'a' && setupDue(story())) { F.step = 'a'; F.sheet = true; return; }
     const to = v === 't' ? 't' : Number(v) === 2 ? 2 : 1;
     if (to !== 1 && !F.picked) return;
     if (to === 't' && !(M13() && F.way === 'tread')) return;
     F.step = to; F.sheet = true;
+  },
+  setpick(v) {
+    const [qi, oi] = v.split(':').map(Number);
+    F.setupAns = { ...F.setupAns, [qi]: oi };
+  },
+  setupGo() { if (setupReady(story())) acts.go(); },
+  hstart(v) {
+    if (F.hstart !== v) { F.flipOut = F.hstart || null; F.flipIn = v; }
+    F.hstart = v;
+  },
+  hgo() {
+    const s = story();
+    if (F.hstart === 'find') { vickyRoute(s, { huntStart: s.huntStart, way: 'hunt' }); return; }
+    vickyStarted(s);
   },
   mph(v) { treadMph10 = Math.min(MPH10_MAX, Math.max(MPH10_MIN, treadMph10 + (v === 'up' ? 1 : -1))); },
   treadNext() { if (S.lengthStep === 'on' && lensFor(story(), 'tread').length) F.step = 2; else acts.go(); },
@@ -1168,6 +1248,7 @@ const acts = {
   change() { F.sheet = true; F.animate = true; },
   close() { F.sheet = false; if (S.v !== 8) F.taps = 0; },
   go() {
+    if (setupDue(story()) && F.step !== 'a') { F.step = 'a'; F.sheet = true; return; }
     if ((S.v === 9 || isVicky()) && F.way) lastPick = { way: F.way, len: F.len };
     if (isVicky() && F.way === 'route') { vickyRoute(story()); return; }
     if (isVicky() && F.way && F.way !== 'route') { vickyStarted(story()); return; }
@@ -1195,6 +1276,12 @@ $('#phone').addEventListener('click', (e) => {
 });
 $('#phone').addEventListener('input', (e) => {
   const s = story();
+  if (e.target.dataset.setup) {
+    F.setupAns = { ...F.setupAns, [Number(e.target.dataset.setup)]: e.target.value };
+    const go = $('#go');
+    if (go) { const ready = setupReady(s); go.disabled = !ready; go.classList.toggle('start-adventure', ready); go.classList.toggle('is-pulse', ready); }
+    return;
+  }
   if (e.target.id === 'lenRange') {
     F.k = Number(e.target.value) / 100;
     e.target.style.setProperty('--p', `${Math.round((F.k - 0.4) / 2.1 * 100)}%`);
@@ -1306,7 +1393,10 @@ function rail() {
   const panel = $('#rail'), ver = $('#versionBlock'), jump = $('#jumpTo');
   if (jump) jump.hidden = !isVicky();
   const storyBlock = $('#storyBlock');
-  if (panel && storyBlock && ver && jump && (panel.firstElementChild !== storyBlock || storyBlock.nextElementSibling !== ver || ver.nextElementSibling !== jump)) panel.prepend(storyBlock, ver, jump);
+  const v2f = $('#v2fBlock');
+  if (panel && storyBlock && ver && jump && v2f && (panel.firstElementChild !== storyBlock || storyBlock.nextElementSibling !== ver || ver.nextElementSibling !== jump || jump.nextElementSibling !== v2f)) panel.prepend(storyBlock, ver, jump, v2f);
+  const v2fSw = $('#v2fSwitch');
+  if (v2fSw) { v2fSw.setAttribute('aria-checked', String(v2fOn())); v2fSw.classList.toggle('is-on', v2fOn()); }
   const storySelect = $('#storySelect');
   if (storySelect && storySelect.value !== S.story) storySelect.value = S.story;
   const design = $('#designRail');
@@ -1318,6 +1408,7 @@ function rail() {
   document.querySelectorAll('[data-v15]').forEach((el) => { el.hidden = !V15(); });
   const startNavSet = $('#startNavSet');
   if (startNavSet) startNavSet.hidden = V15();
+  document.querySelectorAll('[data-v16]').forEach((el) => { el.hidden = !V16(); });
   const infoBtn = $('#infoBtnSwitch');
   if (infoBtn) {
     const on = S.infoBtn !== 'off';
@@ -1426,11 +1517,16 @@ setTimeout(showAccent, 1200);
 setTimeout(showAccent, 2000);
 setTimeout(showAccent, 2800);
 $('#rail').addEventListener('click', (e) => {
+  if (e.target.closest('#v2fSwitch')) {
+    try { localStorage.setItem(V2F_KEY, v2fOn() ? '0' : '1'); } catch {}
+    render();
+    return;
+  }
   if (e.target.closest('#infoBtnSwitch')) {
     S.infoBtn = S.infoBtn === 'off' ? 'on' : 'off';
     const u = new URL(location.href);
-    if (S.infoBtn === 'on') u.searchParams.delete('infoBtn');
-    else u.searchParams.set('infoBtn', 'off');
+    if (S.infoBtn === 'on' && !V16()) u.searchParams.delete('infoBtn');
+    else u.searchParams.set('infoBtn', S.infoBtn);
     history.replaceState(null, '', u.href);
     render();
     return;

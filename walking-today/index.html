@@ -47,7 +47,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <span class="switch-knob" aria-hidden="true"></span>
           </button>
         </div>
-        <p class="gh-sub">On a flipped card only, for extra information. Tap away to close. Starts on.</p>
+        <p class="gh-sub">On a flipped card only, for extra information. Tap away to close. Starts on; starts off in V16, where the design review kept cards to two layers.</p>
       </div>
       <div class="gh-set">
         <p class="gh-group">Loading or Portal</p>
@@ -108,6 +108,24 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <div class="gh-pick" role="group" aria-label="Treadmill unit">
           <button type="button" data-set="treadUnit" data-v="kmh">km/h</button>
           <button type="button" data-set="treadUnit" data-v="mph">mph</button>
+        </div>
+      </div>
+      <div class="gh-set" data-v16 hidden>
+        <p class="gh-group">Adventure Set Up (V16)</p>
+        <p class="gh-sub">The story’s setup questions as the sheet’s last step (design review, Dec 18). Squeaky asks for a pet and its name (the app’s Adventure Set Up today). Tales from the Incident asks Narrative or Interactive and The Coronet Caper asks under or over 14; today both are a choice in the first chapter. Spy Academy, Adelaide and the Laundromat ask nothing.</p>
+        <div class="gh-pick" role="group" aria-label="Adventure Set Up">
+          <button type="button" data-set="setup" data-v="on">In the sheet</button>
+          <button type="button" data-set="setup" data-v="off">Off</button>
+        </div>
+      </div>
+      <div class="gh-set" data-v16 hidden>
+        <p class="gh-group">Recommended look (V16)</p>
+        <p class="gh-sub">Design review, Dec 18: make Recommended stand out without looking picked. A: a band across the top. B: a slow glow. C: its picture 10% more saturated, the others 10% less. As V15: the tag only.</p>
+        <div class="gh-pick is-1" role="group" aria-label="Recommended look">
+          <button type="button" data-set="recLook" data-v="band">A · Band across the top</button>
+          <button type="button" data-set="recLook" data-v="glow">B · Glow</button>
+          <button type="button" data-set="recLook" data-v="sat">C · More saturated</button>
+          <button type="button" data-set="recLook" data-v="tag">As V15 · Tag only</button>
         </div>
       </div>
       <div class="gh-set" data-v15 hidden>
@@ -283,13 +301,21 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <button type="button" class="is-victoria" data-set="v" data-v="10">V10</button>
         <button type="button" class="is-victoria" data-set="v" data-v="11">V11</button>
         <button type="button" class="is-victoria" data-set="v" data-v="12">V12</button>
-        <button type="button" data-set="v" data-v="13">V13</button><button type="button" data-set="v" data-v="15">V15</button>
+        <button type="button" data-set="v" data-v="13">V13</button><button type="button" data-set="v" data-v="15">V15</button><button type="button" data-set="v" data-v="16">V16</button>
         <button type="button" data-set="v" data-v="1">V1</button><button type="button" data-set="v" data-v="2">V2</button><button type="button" data-set="v" data-v="3">V3</button>
         <button type="button" data-set="v" data-v="4">V4</button><button type="button" data-set="v" data-v="5">V5</button><button type="button" data-set="v" data-v="6">V6</button>
         <button type="button" data-set="v" data-v="7">V7</button><button type="button" data-set="v" data-v="8">V8</button><button type="button" data-set="v" data-v="9">V9</button>
       </div>
       <details class="v-arch" id="vArchBox"><summary>Archived <span id="vArchN"></span></summary><div class="gh-pick is-3" role="group" aria-label="Archived versions" id="vArch"></div></details>
       <p class="gh-note v-tip">Hover a version for its notes. Right-click (or press and hold) to favourite or archive it.</p>
+    </section>
+    <section class="gh-block" id="v2fBlock" data-sk-skip>
+      <h2 class="gh-title">V2 features</h2>
+      <div class="tool-toggle">
+        <span>Show V2 features</span>
+        <button type="button" class="switch" id="v2fSwitch" role="switch" aria-checked="false" aria-label="Show V2 features"><span class="switch-knob" aria-hidden="true"></span></button>
+      </div>
+      <p class="gh-note">Ideas for later (design review, Dec 18). In Find a Route: ratings and a Most popular tag, a View all routes card, and the custom route card. The same switch as Find a Route’s.</p>
     </section>
     <section class="gh-block" id="jumpTo" data-sk-skip hidden>
       <h2 class="gh-title">Jump to</h2>
@@ -437,8 +463,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   {"id": "v11", "label": "V11", "note": "Same map: after a route is chosen, navigation stays on Find a Route and only the button changes to Cancel.", "url": "?v=11"},
   {"id": "v12", "label": "V12", "note": "Closer nav: the same map flow as V11, zoomed in much closer on the way to the start.", "url": "?v=12"},
   {"id": "v13", "label": "V13", "note": "Archived Dec 17 (V15 carries it on). Melissa, Dec 14: V12 plus her changes. Picture cards whose description rises on tap, pips for the steps, a three-row time page, a treadmill speed page, and the map asks you to go to the start.", "url": "?v=13"},
-  {"id": "v15", "label": "V15", "note": "UX review fixes (Dec 16): V13 opening on Recommended, Back on later steps, Freeform, tighter cards, centred titles, bigger small print, no pause after the portal, and one wide card for a story set in one place.", "url": "?v=15"}
-], "defaultId": "v15"};</script>
+  {"id": "v15", "label": "V15", "note": "UX review fixes (Dec 16): V13 opening on Recommended, Back on later steps, Freeform, tighter cards, centred titles, bigger small print, no pause after the portal, and one wide card for a story set in one place.", "url": "?v=15"},
+  {"id": "v16", "label": "V16", "note": "Design review, Dec 18: Route straight to route cards, Step Counting option, Recommended looks, Start Walking, Photo Hunt start step, Passport keeps four ways, adventure setup mock-ups.", "url": "?v=16"}
+], "defaultId": "v16"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 <script type="module" src="../shared/settings-kit/kit.js?slug=walking-today&v=3"></script>

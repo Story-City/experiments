@@ -62,6 +62,7 @@ export const W = {
     // The first tile's name, by layout (rail: Ways on the sheet). B names the tiles after the map's modes (Pin / Path mode becomes Route).
     doorTile: { a: 'From Here', b: 'Walk', c: 'From Here' },
     doorTile15: 'Freeform',
+    doorTile16: 'Step Counting',
     huntTile15: 'Photo Hunt',
     routeTile15: 'Pick a Route',
     placeTiles15: { there: 'Original Route', door: 'Virtual Walk' },
@@ -115,12 +116,26 @@ export const W = {
   goRoute: 'Find My Route',
   lock: 'Switch modes anytime. Your steps always count.',
   // V13 treadmill page. The words are the app's own (reader.walk.treadmill on feature/SC-3737-treadmill-mode).
+  // V16 (Dec 18 design review): a story's Adventure Set Up moves into the sheet as its last step. The title is the app's own.
+  setup16: { title: 'Adventure Set Up' },
+  // V16 (Dec 18 design review): a Photo Hunt that starts at a real place asks where to start, like a one-place story.
+  hunt16: {
+    ask: 'Where do you want to start today?',
+    here: 'Start Here',
+    hereLine: 'Hunt from right where you are.',
+    find: (p) => `Find a ${p}`,
+    findLine: (p) => `The hunt starts at a ${p}. We’ll show you one nearby.`,
+  },
+  // V16: a Passport story keeps the four ways. The sheet says where it was written; in that city its original route is the first route card.
+  passport16: (s, near) => near ? `Written for ${s.place}. You’re in ${s.city}, so its original route is the first route card.` : `Written for ${s.place}. Play it anywhere, or pick its original route when you’re in ${s.city}.`,
   tread: {
     title: 'Set treadmill speed',
     body: 'Match the belt you’re walking. We’ll time this chapter from your pace.',
     estimate: (mins, speed) => `~${mins} min at ${speed}`,
     estimateUnder15: (mins) => `≈ ${mins} min/chapter`,
     estimate15: (mins, speed) => `Roughly ${mins} ${mins === 1 ? 'minute' : 'minutes'} per chapter at ${speed}`,
+    // V16 (Dec 18 design review): the last button says you're walking now, so nobody taps it and then heads to the treadmill.
+    go16: 'Start Walking',
     later: 'You can change your speed anytime while you walk.',
     iconLabel: 'Treadmill speed', up: 'Increase speed', down: 'Decrease speed',
   },
