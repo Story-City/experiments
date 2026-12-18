@@ -72,16 +72,15 @@
   /* search: title, description, author, part of the app; ?q= keeps it in the link, / focuses it */
   .search { position: relative; max-width: 420px; margin: 0 0 12px; display: inline-block; width: 100%; vertical-align: middle; }
   .edit-on { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin: 0 0 12px 8px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--mist); font: 600 14px var(--f-body); cursor: pointer; vertical-align: middle; }
-  .sort-by { display: inline-flex; align-items: center; gap: 8px; height: 34px; margin: 0 0 12px 8px; padding: 0 4px 0 14px; border-radius: 999px; border: 1px solid var(--border); color: var(--lilac); font: 600 14px var(--f-body); vertical-align: middle; }
-  .sort-by:focus-within { border-color: var(--glow); }
-  .sort-by select { height: 30px; padding: 0 28px 0 8px; border: 0; border-radius: 999px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C49BFF' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 12px; color: var(--text); font: 600 14px var(--f-body); appearance: none; cursor: pointer; }
-  .sort-by select:focus { outline: none; }
   .sort-by[hidden] { display: none; }
   .view-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 16px; }
   .view-row:not(:has(> :not([hidden]))) { display: none; }
   .view-row > .view-pick, .view-row > .sort-by { margin: 0; }
   .view-pick { display: inline-flex; gap: 4px; height: 34px; margin: 0 0 12px 8px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); vertical-align: middle; }
-  .view-pick[hidden] { display: none; }
+  .view-pick[hidden], .view-pick button[hidden] { display: none; }
+  .view-pick .pick-label { align-self: center; padding: 0 4px 0 10px; color: var(--lilac); font: 600 13px var(--f-body); white-space: nowrap; }
+  .view-pick button { white-space: nowrap; }
+  @media (max-width: 600px) { .sort-by { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .sort-by::-webkit-scrollbar { display: none; } }
   .view-pick button { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--mist); font: 600 13px var(--f-body); cursor: pointer; }
   .view-pick button[aria-pressed="true"] { background: color-mix(in srgb, var(--glow) 24%, var(--surface)); color: var(--text); box-shadow: 0 0 10px -3px var(--glow); }
   @media (max-width: 600px) { .view-pick { margin-left: 0; } }
@@ -324,7 +323,7 @@
 </div>
 <div class="view-row">
 <div class="view-pick" id="view" role="group" aria-label="View"></div>
-<label class="sort-by"><span>Sort by</span><select id="sort" aria-label="Sort by"></select></label>
+<div class="view-pick sort-by" id="sort" role="group" aria-label="Sort by"><span class="pick-label">Sort by</span></div>
 </div>
 <p class="more-hint" id="more-hint" hidden></p>
 <p class="edit-bar" id="edit-bar" hidden>Pick a status under any card: Draft, Ready for Feedback, In review, Ready for Dev, Built or Archived. It saves for everyone. <button type="button" id="edit-done">Done</button></p>
@@ -636,18 +635,22 @@
     if (!archivedInBoard) archived.append(...archivedItems.sort(newestFirst));
   }
   regroup(new URLSearchParams(location.search).get('sort'));
-  const sortSel = document.getElementById('sort');
-  for (const [k, label] of SORTS) {
-    const o = el('option', null, label);
-    o.value = k;
-    sortSel.append(o);
-  }
+  const sortBar = document.getElementById('sort');
+  const sortBtns = SORTS.map(([k, label]) => {
+    const b = el('button', null, label);
+    b.type = 'button';
+    b.dataset.sort = k;
+    b.addEventListener('click', () => { regroup(k); syncSort(); apply(); });
+    sortBar.append(b);
+    return b;
+  });
   const syncSort = () => {
-    sortSel.value = sortNow;
-    for (const o of sortSel.options) o.disabled = viewNow === 'board' && !GROUPS[o.value];
+    for (const b of sortBtns) {
+      b.setAttribute('aria-pressed', String(b.dataset.sort === sortNow));
+      b.hidden = viewNow === 'board' && !GROUPS[b.dataset.sort];
+    }
   };
   syncSort();
-  sortSel.addEventListener('change', () => { regroup(sortSel.value); syncSort(); apply(); });
   const viewBar = document.getElementById('view');
   const viewBtns = VIEWS.map(([k, label]) => {
     const b = el('button', null, label);
