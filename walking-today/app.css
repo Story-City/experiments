@@ -1842,3 +1842,9 @@ body.is-vicky .gh-workspace {
 /* V16 Adventure Set Up, B: the choices as rows with a picture, like the time rows. */
 .m16-rows .m13-time-art { overflow: hidden; background: none; }
 .m16-rows .m13-time-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* V16 pet drum: the gallery's pets sit on a turning drum, the one in the middle biggest and facing you. */
+.m16-gal.is-drum { gap: 0; perspective: 800px; padding-top: 16px; padding-bottom: 16px; }
+.m16-gal.is-drum .m16-pet { margin: 0 -12px; }
+.m16-gal.is-drum .m16-pet { transform: rotateY(var(--drum-r, 0deg)) scale(var(--drum-s, 1)); opacity: var(--drum-o, 1); transform-origin: center; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .m16-gal.is-drum .m16-pet { transform: scale(var(--drum-s, 1)); } }

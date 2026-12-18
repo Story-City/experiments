@@ -123,7 +123,7 @@ const S = {
   pickLook: Q.get('pickLook') === 'strong' ? 'strong' : 'now',
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
   setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
-  petLook: ['grid', 'gallery', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'grid',
+  petLook: ['grid', 'gallery', 'drum', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
   recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
@@ -647,8 +647,8 @@ function syncSetupGo(s) {
 function galPick(gal, el, centre) {
   const [qi, oi] = el.dataset.gal.split(':').map(Number);
   F.setupAns = { ...F.setupAns, [qi]: oi };
-  gal.querySelectorAll('.m16-pet').forEach((c) => { const on = c === el; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', String(on)); });
-  const left = el.offsetLeft - (gal.clientWidth - el.offsetWidth) / 2;
+  gal.querySelectorAll('.m16-pet').forEach((c) => { const on = c.dataset.gal === el.dataset.gal; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', String(on)); });
+  const left = galCentre(gal, el);
   if (centre && Math.abs(left - gal.scrollLeft) > 1) {
     galTapped = true;
     gal.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -656,6 +656,30 @@ function galPick(gal, el, centre) {
   syncSetupGo(story());
 }
 let galTimer = 0, galTapped = false;
+const galCentre = (gal, el) => el.offsetLeft - (gal.clientWidth - el.offsetWidth) / 2;
+// After a swipe settles in the first or last copy, the same pet in the middle copy takes its place, so either way keeps going.
+function galWrap(gal) {
+  const n = Number(gal.dataset.n), cards = gal.children;
+  if (!n || cards.length < n * 3) return;
+  const span = cards[n].offsetLeft - cards[0].offsetLeft;
+  const mid = gal.scrollLeft + gal.clientWidth / 2;
+  if (mid < cards[n].offsetLeft) gal.scrollLeft += span;
+  else if (mid > cards[n * 2].offsetLeft) gal.scrollLeft -= span;
+}
+const DRUM = { grow: 1.08, shrink: 0.36, turn: 34, fade: 0.5 };
+// The drum: each pet grows and turns to face you as it nears the middle.
+function galDrum(gal) {
+  if (!gal.classList.contains('is-drum')) return;
+  const mid = gal.scrollLeft + gal.clientWidth / 2;
+  for (const c of gal.children) {
+    const d = Math.max(-1.5, Math.min(1.5, (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth));
+    const a = Math.abs(d);
+    c.style.setProperty('--drum-s', (DRUM.grow - Math.min(a, 1) * DRUM.shrink).toFixed(3));
+    c.style.setProperty('--drum-r', `${(-d * DRUM.turn).toFixed(1)}deg`);
+    c.style.setProperty('--drum-o', (1 - Math.min(a, 1) * DRUM.fade).toFixed(3));
+    c.style.zIndex = String(Math.round(10 - a * 4));
+  }
+}
 function setupReady(s) {
   return (s.setup || []).every((q, i) => (q.type === 'text' ? String(F.setupAns?.[i] ?? '').trim() !== '' : Number.isInteger(F.setupAns?.[i])));
 }
@@ -698,7 +722,9 @@ function m16Setup(s) {
     if (q.type === 'text') return `<div class="m16-set">${label}<input class="m16-text" type="text" data-setup="${qi}" aria-labelledby="m16q${qi}" placeholder="${esc(q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
     if (q.type === 'chips' && q.pics && S.petLook !== 'names') {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
-      if (S.petLook === 'gallery') return `<div class="m16-set">${label}<div class="m16-gal" role="radiogroup" ${named}>${q.options.map(pet).join('')}</div><p class="m16-galhint">${esc(proof(W.setup16.swipe(q.options.length)))}</p></div>`;
+      // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
+      const copy = (n) => q.options.map(pet).join('').replaceAll('<button type="button" class="m16-pet', n === 1 ? '<button type="button" class="m16-pet' : '<button type="button" tabindex="-1" aria-hidden="true" class="m16-pet');
+      if (S.petLook === 'gallery' || S.petLook === 'drum') return `<div class="m16-set">${label}<div class="m16-gal${S.petLook === 'drum' ? ' is-drum' : ''}" role="radiogroup" ${named} data-n="${q.options.length}">${copy(0)}${copy(1)}${copy(2)}</div><p class="m16-galhint">${esc(proof(W.setup16.swipe(q.options.length)))}</p></div>`;
       return `<div class="m16-set">${label}<div class="m16-pets" role="radiogroup" ${named}>${q.options.map(pet).join('')}</div></div>`;
     }
     if (q.type === 'chips') return `<div class="m16-set">${label}<div class="m16-chips" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-chip${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}">${esc(o)}</button>`).join('')}</div></div>`;
@@ -1172,7 +1198,12 @@ function render() {
   const dk = $('.deck'), on = dk?.querySelector('.card.on');
   // the cards open on the chosen way; after that the swipe position is the player's
   if (dk) dk.scrollLeft = hadDeck || !on ? deck : on.offsetLeft - dk.offsetLeft - (dk.clientWidth - on.offsetWidth) / 2;
-  if (gal != null && $('.m16-gal')) $('.m16-gal').scrollLeft = gal;
+  const galNow = $('.m16-gal');
+  if (galNow) {
+    if (gal != null) galNow.scrollLeft = gal;
+    else { const n = Number(galNow.dataset.n), at = galNow.querySelector('.m16-pet.is-on:not([aria-hidden])') || galNow.children[n]; galTapped = true; galNow.scrollLeft = galCentre(galNow, at); }
+    galDrum(galNow);
+  }
   F.animate = false;
   F.flipIn = null; F.flipOut = null;
   rail();
@@ -1339,8 +1370,10 @@ $('#phone').addEventListener('click', (e) => {
 $('#phone').addEventListener('scroll', (e) => {
   const gal = e.target;
   if (!(gal instanceof Element) || !gal.classList.contains('m16-gal')) return;
+  galDrum(gal);
   clearTimeout(galTimer);
   galTimer = setTimeout(() => {
+    galWrap(gal); galDrum(gal);
     if (galTapped) { galTapped = false; return; }
     const mid = gal.scrollLeft + gal.clientWidth / 2;
     const near = [...gal.children].reduce((a, c) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? c : a));
