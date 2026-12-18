@@ -22,7 +22,8 @@ export const VERSIONS = [
 ];
 const OFF_STYLES = ['reason', 'tap', 'folded', 'hidden'];
 const LAST = 13;
-const MELISSA = 9;
+// Opens on V15 when the link names no version (Melissa, Dec 18).
+const OPEN_V = 15;
 // V15 behaves as V13 everywhere, plus its own changes.
 const M13 = () => S.v === 13 || S.v === 15;
 const V15 = () => S.v === 15;
@@ -56,7 +57,7 @@ const proof = (t) => (isVicky() ? `[${t}]` : t);
 const USUAL = { way: 'door', len: 'written' };
 
 const Q = new URLSearchParams(location.search);
-const ASKED_V = Number(Q.get('v')) || MELISSA;
+const ASKED_V = Number(Q.get('v')) || OPEN_V;
 const ASKED_V13 = ASKED_V === 13 || ASKED_V === 15;
 const S = {
   v: SAME_MAP_VS.has(ASKED_V) ? ASKED_V : ASKED_V >= 10 ? 10 : Math.min(LAST, Math.max(1, ASKED_V)),
@@ -1514,7 +1515,6 @@ function layoutVersions() {
   });
   $('#vArchN').textContent = `(${arch.children.length})`;
   box.hidden = !arch.children.length;
-  if (arch.querySelector(`[data-v="${S.v}"]`)) box.open = true;
 }
 
 const vMenu = document.createElement('div');
