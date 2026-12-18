@@ -27,6 +27,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <p class="gh-note">Real stories. Each one allows different ways to walk.</p>
       <select class="gh-select" id="storySelect" aria-label="Story">
         <option value="incident">Tales from the Incident · every way</option>
+        <option value="event">Tales from the Incident · from an Eventbrite link</option>
         <option value="squeaky">Squeaky · photo hunts</option>
         <option value="spy">Spy Academy · needs places</option>
         <option value="coronet">Coronet Caper · one real place</option>
@@ -47,11 +48,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <span class="switch-knob" aria-hidden="true"></span>
           </button>
         </div>
-        <p class="gh-sub">On a flipped card only, for extra information. Tap away to close. Starts on; starts off in V16, where the design review kept cards to two layers.</p>
       </div>
       <div class="gh-set">
         <p class="gh-group">Loading or Portal</p>
-        <p class="gh-sub">Default is Portal. Tap either to preview; Start Adventure uses the same choice. Preview keeps the sheet open underneath.</p>
         <div class="gh-pick" role="group" aria-label="Loading or Portal">
           <button type="button" data-set="into" data-v="load">Loading</button>
           <button type="button" data-set="into" data-v="portal">Portal</button>
@@ -59,7 +58,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set">
         <p class="gh-group">Portal transition</p>
-        <p class="gh-sub">Compare dissolves — previous page stays under a soft indigo veil. Soft ≈ app timings.</p>
         <div class="gh-pick" role="group" aria-label="Portal transition">
           <button type="button" data-set="portalFx" data-v="soft">Soft veil</button>
           <button type="button" data-set="portalFx" data-v="long">Long dissolve</button>
@@ -69,7 +67,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" id="startNavSet">
         <p class="gh-group">Start navigation</p>
-        <p class="gh-sub">In the app keeps today’s same-map flow. Out of the app overlays Before you head out on the map — does not replace the in-app path.</p>
         <div class="gh-pick" role="group" aria-label="Start navigation">
           <button type="button" data-set="startNav" data-v="in">In the app</button>
           <button type="button" data-set="startNav" data-v="out">Out of the app</button>
@@ -77,7 +74,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" data-v15 hidden>
         <p class="gh-group">Navigate to the starting point</p>
-        <p class="gh-sub">In the app, your dot walks to the start on the map. Outside the app, Before you head out sits on that map, and coming back walks the same dot to the start.</p>
         <div class="gh-pick" role="group" aria-label="Navigate to the starting point">
           <button type="button" data-set="startNav" data-v="in">In the app</button>
           <button type="button" data-set="startNav" data-v="out">Outside the app</button>
@@ -85,7 +81,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" data-v13 hidden>
         <p class="gh-group">Card flip (V13)</p>
-        <p class="gh-sub">Cards › Face › Flip. How a card shows its description. C is Melissa’s pick (Dec 15).</p>
         <div class="gh-pick is-1" role="group" aria-label="Flip look">
           <button type="button" data-set="flip" data-v="a">A · Turn over</button>
           <button type="button" data-set="flip" data-v="b">B · Turn over, art behind</button>
@@ -104,7 +99,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" data-v13 hidden>
         <p class="gh-group">Treadmill speed (V13)</p>
-        <p class="gh-sub">Pick Treadmill, then Next. The app shows km/h or mph from the phone’s own setting.</p>
         <div class="gh-pick" role="group" aria-label="Treadmill unit">
           <button type="button" data-set="treadUnit" data-v="kmh">km/h</button>
           <button type="button" data-set="treadUnit" data-v="mph">mph</button>
@@ -112,17 +106,28 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" data-v16 hidden>
         <p class="gh-group">Adventure Set Up (V16)</p>
-        <p class="gh-sub">The story’s setup questions as the sheet’s last step (design review, Dec 18). Squeaky asks for a pet and its name (the app’s Adventure Set Up today). Tales from the Incident asks Narrative or Interactive and The Coronet Caper asks under or over 14; today both are a choice in the first chapter. Spy Academy, Adelaide and the Laundromat ask nothing.</p>
         <div class="gh-pick" role="group" aria-label="Adventure Set Up">
           <button type="button" data-set="setup" data-v="on">In the sheet</button>
           <button type="button" data-set="setup" data-v="off">Off</button>
         </div>
+        <p class="gh-sub">Setup sheet</p>
+        <div class="gh-pick is-1" role="group" aria-label="Setup sheet">
+          <button type="button" data-set="setupLook" data-v="cards">A · Question as title, picture cards</button>
+          <button type="button" data-set="setupLook" data-v="rows">B · Question as title, rows with pictures</button>
+          <button type="button" data-set="setupLook" data-v="page">C · One Adventure Set Up page</button>
+        </div>
+        <p class="gh-sub">Pet question</p>
+        <div class="gh-pick is-1" role="group" aria-label="Pet question">
+          <button type="button" data-set="petLook" data-v="grid">A · Grid of 12</button>
+          <button type="button" data-set="petLook" data-v="gallery">B · Swipe gallery</button>
+          <button type="button" data-set="petLook" data-v="names">C · Names only</button>
+        </div>
       </div>
       <div class="gh-set" data-v16 hidden>
         <p class="gh-group">Recommended look (V16)</p>
-        <p class="gh-sub">Design review, Dec 18: make Recommended stand out without looking picked. A: a band across the top. B: a slow glow. C: its picture 10% more saturated, the others 10% less. As V15: the tag only.</p>
         <div class="gh-pick is-1" role="group" aria-label="Recommended look">
           <button type="button" data-set="recLook" data-v="band">A · Band across the top</button>
+          <button type="button" data-set="recLook" data-v="caps">A2 · Band, capitals, no tick</button>
           <button type="button" data-set="recLook" data-v="glow">B · Glow</button>
           <button type="button" data-set="recLook" data-v="sat">C · More saturated</button>
           <button type="button" data-set="recLook" data-v="tag">As V15 · Tag only</button>
@@ -130,7 +135,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" data-v15 hidden>
         <p class="gh-group">Picked card (V15)</p>
-        <p class="gh-sub">How a picked way card shows it is picked. A: as now, the card turns over with a tint. B: also a 2px border and a glow in the card’s own colour (Melissa, Dec 17).</p>
         <div class="gh-pick is-1" role="group" aria-label="Picked card">
           <button type="button" data-set="pickLook" data-v="now">A · As now</button>
           <button type="button" data-set="pickLook" data-v="strong">B · Stronger card colour</button>
@@ -138,7 +142,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" data-v15 hidden>
         <p class="gh-group">Chapter time (V15)</p>
-        <p class="gh-sub">Treadmill speed page. B is Melissa’s pick (Dec 17): inside the box under the speed, “≈ 19 min/chapter”. A: a line under the box, “Roughly 19 minutes per chapter at 4.8 km/h”.</p>
         <div class="gh-pick is-1" role="group" aria-label="Chapter time">
           <button type="button" data-set="treadEst" data-v="below">A · Line below</button>
           <button type="button" data-set="treadEst" data-v="under">B · Under the speed</button>
@@ -146,7 +149,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" data-v13-only hidden>
         <p class="gh-group">Go to the start (V13)</p>
-        <p class="gh-sub">What the map shows once a route is chosen and you still have to get to its start. Start navigation must be In the app.</p>
         <div class="gh-pick is-3" role="group" aria-label="Go to the start">
           <button type="button" data-set="goStart" data-v="a">A · V12</button>
           <button type="button" data-set="goStart" data-v="b">B · Banner</button>
@@ -281,7 +283,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set">
         <p class="gh-group">Start point</p>
-        <p class="gh-sub">After the route is chosen. Navigate to the starting point is above (In the app / Outside the app).</p>
         <div class="gh-pick is-1">
           <button type="button" id="startJump">Go to start</button>
         </div>
@@ -315,7 +316,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <span>Show V2 features</span>
         <button type="button" class="switch" id="v2fSwitch" role="switch" aria-checked="false" aria-label="Show V2 features"><span class="switch-knob" aria-hidden="true"></span></button>
       </div>
-      <p class="gh-note">Ideas for later (design review, Dec 18). In Find a Route: ratings and a Most popular tag, a View all routes card, and the custom route card. The same switch as Find a Route’s.</p>
     </section>
     <section class="gh-block" id="jumpTo" data-sk-skip hidden>
       <h2 class="gh-title">Jump to</h2>

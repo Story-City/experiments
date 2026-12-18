@@ -87,7 +87,7 @@ COPY.melissa = {
   close: {
     title: 'Most convenient',
     // Design review, Dec 18 (option C, with "quite"): the card says what you give up for the convenience.
-    desc: 'Starts and ends near you, but places may not match the story quite as well.',
+    desc: 'Starts and ends near you, but locations may not match the story quite as well.',
     info: '[explain this walk starts and ends near you]',
   },
   admin: {
@@ -2024,6 +2024,8 @@ function showStayBack() {
 }
 
 function beginStayNav(cardEl, picked, btn) {
+  // One route at a time: starting another hands its button back from Cancel first.
+  if (stayNav) stopStayNav();
   stayNav = {
     id: picked?.id || '',
     name: cardEl?.querySelector('.mark')?.textContent || picked?.id || '',

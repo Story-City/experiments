@@ -56,6 +56,14 @@ const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook
 const MONO_ASSET_V = '21';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
 const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png'), find: monoSrc('find-card.png') };
+// Stand-in pictures for the setup choices until Victoria draws them: the choice's icon on its card colour.
+const SETUP_ICON = {
+  narrative: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1z"/><path d="M20 14h-3v6h2a1 1 0 0 0 1-1z"/>',
+  interactive: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  under: '<circle cx="12" cy="9" r="3"/><path d="M8 20v-2a4 4 0 0 1 8 0v2"/>',
+  over: '<path d="M5 16l1.5-4.5A2 2 0 0 1 8.4 10h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v3H4z"/><circle cx="7.5" cy="19.5" r="1.5"/><circle cx="16.5" cy="19.5" r="1.5"/>',
+};
+const setupArt = (art, fill) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 424"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fill}" stop-opacity="0.42"/><stop offset="1" stop-color="#170c35" stop-opacity="0"/></linearGradient></defs><rect width="328" height="424" fill="#170c35"/><rect width="328" height="424" fill="url(#g)"/><g transform="translate(92 80) scale(6)" fill="none" stroke="${fill}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${SETUP_ICON[art] || ''}</g></svg>`)}`;
 const cardMono = (id) => (id === 'sit' && S.sitLook !== 'wide' ? monoSrc('home-card.png') : MONO_ART[id]);
 const HOME_FILL = '#F2C230';
 const cardFill = (id) => (id === 'sit' && S.sitLook !== 'wide' ? HOME_FILL : COL[id]);
@@ -114,8 +122,10 @@ const S = {
   sitLook: 'two',
   pickLook: Q.get('pickLook') === 'strong' ? 'strong' : 'now',
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
+  setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
+  petLook: ['grid', 'gallery', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'grid',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
-  recLook: ['tag', 'band', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
+  recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
   // Steps: pips top right for V13 and later, decided (Melissa, Dec 17); the switch is gone, so saved or linked values are ignored.
   pips: ASKED_V13 ? 'b' : 'a',
@@ -227,7 +237,7 @@ function subTxt(s, L) {
 // ------------------------------------------------------------------ shared pieces
 function head(s, hook = true) {
   if (S.v === 9) return `<div class="grab"></div><h3 class="ask">${esc(W.kicker)}</h3>`;
-  return `<div class="grab"></div><div class="head"><img class="thumb" src="covers/${s.id}.jpg" alt=""><p class="kicker">${esc(W.kicker)}</p><h3>${esc(s.title)}</h3>${hook ? `<p class="hook">${esc(W.hook.day)}</p>` : ''}</div>`;
+  return `<div class="grab"></div><div class="head"><img class="thumb" src="covers/${s.cover || s.id}.jpg" alt=""><p class="kicker">${esc(W.kicker)}</p><h3>${esc(s.title)}</h3>${hook ? `<p class="hook">${esc(W.hook.day)}</p>` : ''}</div>`;
 }
 function wayRow(s, w, meta, plain) {
   const m = W.ways[w.id];
@@ -459,8 +469,8 @@ function vickyHead(s) {
   const back = v15Back(s);
   if (M13() && S.pips !== 'a') {
     const tread15 = V15() && F.step === 2 && F.way === 'tread';
-    const title13 = F.step === 'a' ? W.setup16.title : F.step === 'h' ? W.hunt16.ask : F.step === 't' ? W.tread.title : tread15 ? W.time15.treadTitle : F.step === 2 ? 'How much time do you have today?' : askOf(s);
-    const note13 = V16() && s.passport && F.step === 1 ? W.passport16(s, S.near !== 'far') : F.step === 't' ? W.tread.body : tread15 ? W.time15.treadNote : V15() && F.step === 2 ? W.time15.note : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
+    const title13 = F.step === 'a' ? (setupTitled(s) ? s.setup[0].title || s.setup[0].q : W.setup16.title) : F.step === 'h' ? W.hunt16.ask : F.step === 't' ? W.tread.title : tread15 ? W.time15.treadTitle : F.step === 2 ? 'How much time do you have today?' : askOf(s);
+    const note13 = V16() && s.linked && F.step === 1 ? W.linked16 : F.step === 'a' && setupTitled(s) && s.setup[0].note ? s.setup[0].note : V16() && s.passport && F.step === 1 ? W.passport16(s, S.near !== 'far') : F.step === 't' ? W.tread.body : tread15 ? W.time15.treadNote : V15() && F.step === 2 ? W.time15.note : F.step === 2 ? 'You don’t need to finish the whole story today. You can split it up and come back to finish it.' : '';
     return `<div class="grab"></div>${S.pips === 'b' ? m13Pips(s) : ''}<div class="vicky-top">${back}<h3 class="ask">${esc(proof(title13))}</h3></div>${note13 ? `<p class="vicky-time-note">${esc(proof(note13))}</p>` : ''}`;
   }
   const two = S.lengthStep === 'on';
@@ -614,7 +624,7 @@ function vickyModes(s) {
     `is-gap-${S.gap}`,
     `is-face-${S.face}`,
     V15() && S.pickLook === 'strong' ? 'is-pick-strong' : '',
-    V16() ? `is-rec-${S.recLook}` : '',
+    V16() ? recCls() : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? 'is-mono' : '',
     S.cardArt === 'both' ? 'is-both' : '',
     (S.cardArt === 'mono' || S.cardArt === 'both') ? `is-mono-${S.monoFit}` : '',
@@ -629,16 +639,70 @@ function vickyModes(s) {
   const under = M13() && S.pips === 'c' ? m13Pips(s) : '';
   return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}"${gridStyle} role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div>${under}<div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
 }
+function syncSetupGo(s) {
+  const go = $('#go');
+  if (go) { const ready = setupReady(s); go.disabled = !ready; go.classList.toggle('start-adventure', ready); go.classList.toggle('is-pulse', ready); }
+}
+// The swipe gallery picks in place: a full render would restart its scroll and its smooth centring.
+function galPick(gal, el, centre) {
+  const [qi, oi] = el.dataset.gal.split(':').map(Number);
+  F.setupAns = { ...F.setupAns, [qi]: oi };
+  gal.querySelectorAll('.m16-pet').forEach((c) => { const on = c === el; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', String(on)); });
+  const left = el.offsetLeft - (gal.clientWidth - el.offsetWidth) / 2;
+  if (centre && Math.abs(left - gal.scrollLeft) > 1) {
+    galTapped = true;
+    gal.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  syncSetupGo(story());
+}
+let galTimer = 0, galTapped = false;
 function setupReady(s) {
   return (s.setup || []).every((q, i) => (q.type === 'text' ? String(F.setupAns?.[i] ?? '').trim() !== '' : Number.isInteger(F.setupAns?.[i])));
 }
+// A2 is band with capitals and no tick, so it takes the band's rules plus its own.
+const recCls = () => (S.recLook === 'caps' ? 'is-rec-band is-rec-caps' : `is-rec-${S.recLook}`);
+// A setup that is one two-way choice is laid out like the experiment's other two-card pages (Start Here, the Photo Hunt start).
+function m16SetupCards(s) {
+  const q = s.setup[0];
+  const ids = q.options.map((o) => `su-${o.art}`);
+  const fill = COL[F.way] || COL.door;
+  ids.forEach((id, i) => { MONO_ART[id] = setupArt(q.options[i].art, fill); });
+  const byId = Object.fromEntries(ids.map((id, i) => [id, q.options[i]]));
+  const label = (id) => proof(byId[id].name);
+  const nameOf = (id) => ({ name: byId[id].name, line: byId[id].line || '', short: byId[id].name, meta: '' });
+  const picked = F.setupAns?.[0];
+  const keep = { way: F.way, picked: F.picked };
+  F.way = picked != null ? ids[picked] : null; F.picked = picked != null;
+  const cards = ids.map((id, i) => vickySquare({ ...s, sit: true }, { id, on: true }, label, nameOf).replace(/style="--cat-fill:[^"]*"/, `style="--cat-fill:${fill}"`).replaceAll(`data-act="way" data-v="${id}"`, `data-act="setpick" data-v="0:${i}"`)).join('');
+  F.way = keep.way; F.picked = keep.picked;
+  const mono = S.cardArt === 'mono' || S.cardArt === 'both';
+  const gridCls = ['is-squares', `is-size-${S.size}`, `is-shape-${S.shape}`, `is-gap-${S.gap}`, `is-face-${S.face}`, recCls(), mono ? `is-mono is-mono-${S.monoFit} is-focus-${S.monoFocus} is-wash-${S.monoWash}` : '', `is-onlook-${S.cardOn}`, 'is-sit-two'].filter(Boolean).join(' ');
+  const go = F.way === 'tread' ? W.tread.go16 : 'Start Adventure';
+  const under = S.pips === 'c' ? m13Pips(s) : '';
+  const ready = setupReady(s);
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}" role="radiogroup" aria-label="${esc(proof(q.title || q.q))}">${cards}</div></div>${under}<button class="btn primary${ready ? ' start-adventure is-pulse' : ''}" id="go" data-act="setupGo" ${ready ? '' : 'disabled'}>${esc(proof(go))}</button>`;
+}
+const setupTitled = (s) => S.setupLook !== 'page' && !!s.setup?.length;
+const setupShort = (s) => setupTitled(s) && s.setup.every((q) => q.type === 'cards');
+const setupAsCards = (s) => S.setupLook === 'cards' && s.setup?.length === 1 && s.setup[0].type === 'cards' && s.setup[0].options.length === 2;
 function m16Setup(s) {
+  if (setupAsCards(s)) return m16SetupCards(s);
   const ans = F.setupAns || {};
   const qs = s.setup.map((q, qi) => {
-    const label = `<p class="m16-q" id="m16q${qi}">${esc(proof(q.q))}</p>${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}`;
+    const label = setupTitled(s) && qi === 0 ? '' : `<p class="m16-q" id="m16q${qi}">${esc(proof(q.q))}</p>${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}`;
+    const named = label ? `aria-labelledby="m16q${qi}"` : `aria-label="${esc(proof(q.title || q.q))}"`;
+    if (q.type === 'cards' && S.setupLook === 'rows') {
+      const fill = COL[F.way] || COL.door;
+      return `<div class="m16-set">${label}<div class="m13-times m16-rows" role="radiogroup" ${named} style="--cat-fill:${fill}">${q.options.map((o, oi) => `<button type="button" class="m13-time${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><span class="m13-time-art" aria-hidden="true"><img src="${setupArt(o.art, fill)}" alt=""></span><span class="m13-time-copy"><b>${esc(proof(o.name))}</b>${o.line ? `<span>${esc(proof(o.line))}</span>` : ''}</span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div></div>`;
+    }
     if (q.type === 'text') return `<div class="m16-set">${label}<input class="m16-text" type="text" data-setup="${qi}" aria-labelledby="m16q${qi}" placeholder="${esc(q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
-    if (q.type === 'chips') return `<div class="m16-set">${label}<div class="m16-chips" role="radiogroup" aria-labelledby="m16q${qi}">${q.options.map((o, oi) => `<button type="button" class="m16-chip${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}">${esc(o)}</button>`).join('')}</div></div>`;
-    return `<div class="m16-set">${label}<div class="m16-cards" role="radiogroup" aria-labelledby="m16q${qi}">${q.options.map((o, oi) => `<button type="button" class="m16-card${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><b>${esc(o.name)}</b>${o.line ? `<small>${esc(o.line)}</small>` : ''}</button>`).join('')}</div></div>`;
+    if (q.type === 'chips' && q.pics && S.petLook !== 'names') {
+      const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
+      if (S.petLook === 'gallery') return `<div class="m16-set">${label}<div class="m16-gal" role="radiogroup" ${named}>${q.options.map(pet).join('')}</div><p class="m16-galhint">${esc(proof(W.setup16.swipe(q.options.length)))}</p></div>`;
+      return `<div class="m16-set">${label}<div class="m16-pets" role="radiogroup" ${named}>${q.options.map(pet).join('')}</div></div>`;
+    }
+    if (q.type === 'chips') return `<div class="m16-set">${label}<div class="m16-chips" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-chip${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}">${esc(o)}</button>`).join('')}</div></div>`;
+    return `<div class="m16-set">${label}<div class="m16-cards" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-card${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><b>${esc(o.name)}</b>${o.line ? `<small>${esc(o.line)}</small>` : ''}</button>`).join('')}</div></div>`;
   }).join('');
   const go = F.way === 'tread' ? W.tread.go16 : 'Start Adventure';
   const under = S.pips === 'c' ? m13Pips(s) : '';
@@ -656,7 +720,7 @@ function m16HuntStart(s) {
   const cards = ['find', 'sit'].map((id) => vickySquare(asPlace, { id, on: true }, label, nameOf)).join('').replaceAll('data-act="way"', 'data-act="hstart"');
   F.way = keep.way; F.picked = keep.picked;
   const mono = S.cardArt === 'mono' || S.cardArt === 'both';
-  const gridCls = ['is-squares', `is-size-${S.size}`, `is-shape-${S.shape}`, `is-gap-${S.gap}`, `is-face-${S.face}`, `is-rec-${S.recLook}`, mono ? `is-mono is-mono-${S.monoFit} is-focus-${S.monoFocus} is-wash-${S.monoWash}` : '', `is-onlook-${S.cardOn}`, 'is-sit-two'].filter(Boolean).join(' ');
+  const gridCls = ['is-squares', `is-size-${S.size}`, `is-shape-${S.shape}`, `is-gap-${S.gap}`, `is-face-${S.face}`, recCls(), mono ? `is-mono is-mono-${S.monoFit} is-focus-${S.monoFocus} is-wash-${S.monoWash}` : '', `is-onlook-${S.cardOn}`, 'is-sit-two'].filter(Boolean).join(' ');
   const go = F.hstart === 'find' ? W.hunt16.find(place) : 'Start Adventure';
   const under = S.pips === 'c' ? m13Pips(s) : '';
   return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}" role="radiogroup" aria-label="${esc(W.hunt16.ask)}">${cards}</div></div>${under}<button class="btn primary${F.hstart === 'sit' ? ' start-adventure is-pulse' : ''}" id="go" data-act="hgo" ${F.hstart ? '' : 'disabled'}>${esc(proof(go))}</button>`;
@@ -724,7 +788,7 @@ function vickyAfterMode(s, chosen, again) {
 }
 function vickyRoute(s, extra) {
   const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, into: S.into, ...(M13() ? { goStart: S.goStart } : {}), ...(extra || {}) });
-  if (Q.get('linked')) q.set('linked', Q.get('linked'));
+  if (s.linked || Q.get('linked')) q.set('linked', s.linked || Q.get('linked'));
   if (Q.get('v2f')) q.set('v2f', Q.get('v2f'));
   sessionStorage.setItem('wt-into', S.into);
   location.href = `../find-route/?${q}`;
@@ -1037,7 +1101,7 @@ function page(s) {
       const way = F.way || 'door';
       const mode = mixWay(s, way);
       const routeLine = F.routeName || (way === 'route' || F.routePicked ? 'This route is selected' : '');
-      return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.id)}.jpg" alt=""><div class="load-foot"><p class="load-mode" style="--cat-fill:${COL[way]}"><span class="load-mode-mark">${ic(way)}</span><b>${esc(mode.name)}</b></p>${routeLine ? `<p class="load-route">${esc(F.routeName ? routeLine : proof(routeLine))}</p>` : ''}<p class="load-units">${esc(proof(loadUnits(s)))}</p><p class="load-ready">${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
+      return `<div class="page load-page"><img class="load-art" src="covers/${esc(s.cover || s.id)}.jpg" alt=""><div class="load-foot"><p class="load-mode" style="--cat-fill:${COL[way]}"><span class="load-mode-mark">${ic(way)}</span><b>${esc(mode.name)}</b></p>${routeLine ? `<p class="load-route">${esc(F.routeName ? routeLine : proof(routeLine))}</p>` : ''}<p class="load-units">${esc(proof(loadUnits(s)))}</p><p class="load-ready">${esc(proof('Getting your story ready…'))}</p><div class="load-bar" role="progressbar" aria-label="Loading"><i></i></div></div></div>`;
     }
     // Housekeeping only — second location navigation on the unified route map. Do not invent the map here.
     if (F.storyNext === 'routemap') {
@@ -1061,13 +1125,13 @@ function page(s) {
   }
   const L = lenOf(s, F.way);
   const none = S.v === 8 && !F.way && !s.sit;
-  if (none) return `<div class="page"><button class="back" aria-label="${esc(W.page.back)}" tabindex="-1">${ic('back')}</button><img class="cover" src="covers/${s.id}.jpg" alt=""><h1>${esc(s.title)}</h1><p class="by">${esc(W.page.by(s))}</p><div class="grow"></div><button class="pick none" id="pick" data-act="sheet">${ic('lock')}<span><b>${esc(W.nothing.title)}</b><small>${esc(W.nothing.line(s))}</small></span><u>${esc(W.nothing.why)}</u></button><button class="btn ghost" id="pageGo" data-act="again">${esc(W.nothing.go)}</button></div>`;
+  if (none) return `<div class="page"><button class="back" aria-label="${esc(W.page.back)}" tabindex="-1">${ic('back')}</button><img class="cover" src="covers/${s.cover || s.id}.jpg" alt=""><h1>${esc(s.title)}</h1><p class="by">${esc(W.page.by(s))}</p><div class="grow"></div><button class="pick none" id="pick" data-act="sheet">${ic('lock')}<span><b>${esc(W.nothing.title)}</b><small>${esc(W.nothing.line(s))}</small></span><u>${esc(W.nothing.why)}</u></button><button class="btn ghost" id="pageGo" data-act="again">${esc(W.nothing.go)}</button></div>`;
   const pick = S.v === 8 && F.way ? `<button class="pick" id="pick" data-act="change">${ic(F.way)}<span><b>${esc(W.ways[F.way].name)}</b><small>${esc(`${totalTxt(L)}${F.way === 'there' ? '' : ` · ${W.lengths[F.len].name}`}`)}</small></span><u>${esc(W.change)}</u></button>` : '';
-  return `<div class="page"><button class="back" aria-label="${esc(W.page.back)}" tabindex="-1">${ic('back')}</button><img class="cover" src="covers/${s.id}.jpg" alt=""><h1>${esc(s.title)}</h1><p class="by">${esc(W.page.by(s))}</p><div class="grow"></div>${pick}<button class="btn primary" id="pageGo" data-act="${S.v === 8 && (F.way || s.sit) ? 'go' : 'sheet'}">${esc(F.way === 'route' && S.v === 8 ? W.goRoute : W.go(s))}</button>${S.v === 8 && F.way ? lockline() : ''}</div>`;
+  return `<div class="page"><button class="back" aria-label="${esc(W.page.back)}" tabindex="-1">${ic('back')}</button><img class="cover" src="covers/${s.cover || s.id}.jpg" alt=""><h1>${esc(s.title)}</h1><p class="by">${esc(W.page.by(s))}</p><div class="grow"></div>${pick}<button class="btn primary" id="pageGo" data-act="${S.v === 8 && (F.way || s.sit) ? 'go' : 'sheet'}">${esc(F.way === 'route' && S.v === 8 ? W.goRoute : W.go(s))}</button>${S.v === 8 && F.way ? lockline() : ''}</div>`;
 }
 function sheet(s) {
   const body = s.sit && !V15() ? `${head(s, false)}${sitBody(s)}` : !F.way && !(s.sit && V15()) ? `${head(s, false)}${nothing(s)}` : bodies[S.v](s);
-  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${(M13() && (F.step === 2 || F.step === 't')) || (V15() && s.sit) ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
+  return `<button class="scrim" data-act="close" aria-label="Close"></button><section class="sheet${isVicky() ? ' vicky' : ''}${isVicky() && S.sheetLook === 'hub' ? ' is-hub' : ''}${isVicky() && S.titleAlign !== 'current' ? ` is-title-${S.titleAlign}` : ''}${(M13() && (F.step === 2 || F.step === 't' || F.step === 'h' || (F.step === 'a' && setupShort(s)))) || (V15() && s.sit) ? ' is-m13-short' : ''}" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(W.kicker)}">${body}</section>`;
 }
 function done(s) {
   const L = S.v === 1 && (F.way === 'door' || F.way === 'tread') ? lenOf(s, F.way, null, F.k) : lenOf(s, F.way);
@@ -1090,6 +1154,7 @@ function render() {
   const s = story();
   const keep = $('#sheet')?.scrollTop || 0;
   const hadDeck = !!$('.deck'), deck = $('.deck')?.scrollLeft || 0;
+  const gal = $('.m16-gal')?.scrollLeft;
   $('#phone').classList.toggle('look-app', appLook());
   $('#phone').classList.toggle('v13', M13());
   $('#phone').classList.toggle('v15', V15());
@@ -1107,6 +1172,7 @@ function render() {
   const dk = $('.deck'), on = dk?.querySelector('.card.on');
   // the cards open on the chosen way; after that the swipe position is the player's
   if (dk) dk.scrollLeft = hadDeck || !on ? deck : on.offsetLeft - dk.offsetLeft - (dk.clientWidth - on.offsetWidth) / 2;
+  if (gal != null && $('.m16-gal')) $('.m16-gal').scrollLeft = gal;
   F.animate = false;
   F.flipIn = null; F.flipOut = null;
   rail();
@@ -1187,6 +1253,12 @@ const acts = {
   },
   setpick(v) {
     const [qi, oi] = v.split(':').map(Number);
+    const s = story();
+    if (setupAsCards(s)) {
+      const id = (i) => `su-${s.setup[0].options[i].art}`, was = F.setupAns?.[qi];
+      if (was === oi && S.flipBack === 'b') { F.setupAns = { ...F.setupAns, [qi]: undefined }; F.flipOut = id(oi); return; }
+      if (was !== oi) { F.flipOut = was != null ? id(was) : null; F.flipIn = id(oi); }
+    }
     F.setupAns = { ...F.setupAns, [qi]: oi };
   },
   setupGo() { if (setupReady(story())) acts.go(); },
@@ -1259,6 +1331,23 @@ const acts = {
   again() { F.chapter = false; F.storyNext = ''; reset(); },
 };
 $('#phone').addEventListener('click', (e) => {
+  const card = e.target.closest('.m16-gal .m16-pet');
+  if (!card) return;
+  e.stopPropagation();
+  galPick(card.parentElement, card, true);
+}, true);
+$('#phone').addEventListener('scroll', (e) => {
+  const gal = e.target;
+  if (!(gal instanceof Element) || !gal.classList.contains('m16-gal')) return;
+  clearTimeout(galTimer);
+  galTimer = setTimeout(() => {
+    if (galTapped) { galTapped = false; return; }
+    const mid = gal.scrollLeft + gal.clientWidth / 2;
+    const near = [...gal.children].reduce((a, c) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? c : a));
+    galPick(gal, near, false);
+  }, 140);
+}, true);
+$('#phone').addEventListener('click', (e) => {
   const had = F.tip;
   const hadInfo = F.info;
   F.tip = null;
@@ -1280,8 +1369,7 @@ $('#phone').addEventListener('input', (e) => {
   const s = story();
   if (e.target.dataset.setup) {
     F.setupAns = { ...F.setupAns, [Number(e.target.dataset.setup)]: e.target.value };
-    const go = $('#go');
-    if (go) { const ready = setupReady(s); go.disabled = !ready; go.classList.toggle('start-adventure', ready); go.classList.toggle('is-pulse', ready); }
+    syncSetupGo(s);
     return;
   }
   if (e.target.id === 'lenRange') {

@@ -117,7 +117,8 @@ export const W = {
   lock: 'Switch modes anytime. Your steps always count.',
   // V13 treadmill page. The words are the app's own (reader.walk.treadmill on feature/SC-3737-treadmill-mode).
   // V16 (Dec 18 design review): a story's Adventure Set Up moves into the sheet as its last step. The title is the app's own.
-  setup16: { title: 'Adventure Set Up' },
+  linked16: 'You came from an Eventbrite link, so its route is waiting in Pick a Route.',
+  setup16: { title: 'Adventure Set Up', swipe: (n) => `Swipe to see all ${n}` },
   // V16 (Dec 18 design review): a Photo Hunt that starts at a real place asks where to start, like a one-place story.
   hunt16: {
     ask: 'Where do you want to start today?',

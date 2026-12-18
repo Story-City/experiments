@@ -1784,18 +1784,25 @@ body.is-vicky .gh-workspace {
 }
 .phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .m13-face { border-color: var(--cat-fill, #3ddc84); }
 /* B: a slow glow that breathes, in the way's colour. */
-.phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best .m13-face {
-  border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 80%, #fff);
-  animation: recGlow16 2.4s ease-in-out infinite;
-}
+.phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best .m13-face { border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 80%, #fff); }
+/* On the card, not its face: the face sits in the flip's 3D layer, which drops its shadow. */
+.phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best { border-radius: 14px; animation: recGlow16 2.4s ease-in-out infinite; }
 @keyframes recGlow16 {
   0%, 100% { box-shadow: 0 0 4px color-mix(in srgb, var(--cat-fill, #3ddc84) 24%, transparent); }
-  50% { box-shadow: 0 0 20px color-mix(in srgb, var(--cat-fill, #3ddc84) 60%, transparent); }
+  50% { box-shadow: 0 0 20px 4px color-mix(in srgb, var(--cat-fill, #3ddc84) 80%, transparent); }
 }
+/* The sheet's body and grid clip their edges, so in this look they gain 24px of room that their negative margins take back: the outer glow shows, the layout doesn't move. */
+.phone.v16 .sheet.vicky .vicky-body:has(.vicky-grid.is-rec-glow) { padding: 0 24px 24px; margin: 0 -24px -24px; }
+.phone.v16 .sheet.vicky .vicky-grid.is-rec-glow { overflow: visible; }
+/* A2: the band in capitals, no tick. */
+.phone.v16 .vicky-grid.is-rec-caps .vicky-sq.m13.is-best .vicky-rec-tag .ic { display: none; }
+.phone.v16 .vicky-grid.is-rec-caps .vicky-sq.m13.is-best .vicky-rec-shine { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
 /* C: the recommended picture 10% more saturated, the others 10% less. */
 .phone.v16 .vicky-grid.is-rec-sat .vicky-sq.m13 .m13-front .vicky-mono-img { filter: saturate(0.9); }
 .phone.v16 .vicky-grid.is-rec-sat .vicky-sq.m13.is-best .m13-front .vicky-mono-img { filter: saturate(1.1); }
-@media (prefers-reduced-motion: reduce) { .phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best .m13-face { animation: none; box-shadow: 0 0 16px color-mix(in srgb, var(--cat-fill, #3ddc84) 48%, transparent); } }
+@media (prefers-reduced-motion: reduce) {
+  .phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best { animation: none; box-shadow: 0 0 16px 2px color-mix(in srgb, var(--cat-fill, #3ddc84) 64%, transparent); }
+}
 
 /* V16: Adventure Set Up as the sheet's last step (design review, Dec 18). */
 .m16-setup { display: grid; gap: 24px; }
@@ -1812,3 +1819,26 @@ body.is-vicky .gh-workspace {
 .m16-card b { font: 700 16px/20px var(--f-body); }
 .m16-card small { font: 500 13px/16px var(--f-body); color: rgba(255, 255, 255, 0.8); text-wrap: balance; }
 .m16-card.is-on { border-color: var(--cat-fill); background: color-mix(in srgb, var(--cat-fill) 24%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cat-fill) 40%, transparent); }
+
+/* Squeaky's pets with their pictures (V16): a grid of 12, or a swipe gallery whose centred pet is the pick. */
+.m16-pets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.m16-pet { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 600 13px/16px var(--f-body); cursor: pointer; transition: border-color 160ms, background 160ms, box-shadow 160ms; }
+.m16-pet img { width: 100%; height: 52px; object-fit: contain; pointer-events: none; }
+.m16-pet span { white-space: nowrap; }
+.m16-pet.is-on { border-color: var(--cat-fill); background: color-mix(in srgb, var(--cat-fill) 28%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cat-fill) 40%, transparent); }
+.m16-gal { position: relative; display: flex; gap: 12px; margin: 0 -24px; padding: 4px calc(50% - 44px) 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.m16-gal::-webkit-scrollbar { display: none; }
+.m16-gal .m16-pet { flex: none; width: 136px; gap: 8px; padding: 16px 8px 12px; border-radius: 20px; font: 700 16px/20px var(--f-body); scroll-snap-align: center; }
+.m16-gal .m16-pet img { height: 112px; }
+.m16-galhint { margin: 0; text-align: center; font: 500 13px/16px var(--f-body); color: rgba(255, 255, 255, 0.64); }
+
+/* V16: way cards keep their 41:53 shape on every page. */
+/* V16: a head note grows the sheet; nothing inside it shrinks or moves apart to make room. */
+.phone.v16 .sheet.vicky:has(.vicky-time-note) { height: auto; max-height: 92%; }
+.phone.v16 .sheet.vicky.is-m13-short:has(.vicky-time-note) { min-height: 0; }
+.phone.v16 .sheet.vicky .vicky-grid.is-squares.is-shape-rect:not(.is-sit-two) { flex: none; grid-template-rows: auto; grid-auto-rows: auto; align-content: start; }
+.phone.v16 .sheet.vicky .vicky-grid.is-squares.is-shape-rect:not(.is-sit-two) .vicky-sq { aspect-ratio: 41 / 53; height: auto; min-height: 0; }
+
+/* V16 Adventure Set Up, B: the choices as rows with a picture, like the time rows. */
+.m16-rows .m13-time-art { overflow: hidden; background: none; }
+.m16-rows .m13-time-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
