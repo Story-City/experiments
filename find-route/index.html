@@ -16,19 +16,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </script>
 </head>
 <body>
-  <div class="top-bar" data-settings-kit>
-    <div class="edition-switch" data-sk-skip role="group" aria-label="Version">
-      <button type="button" class="edition-link" id="linkFinal" data-edition="final" aria-pressed="true">Final</button>
-      <button type="button" class="edition-link" id="linkV3" data-edition="v3" aria-pressed="false">V3</button>
-      <button type="button" class="edition-link" id="linkV2" data-edition="v2" aria-pressed="false">V2</button>
-      <button type="button" class="edition-link" id="linkV1" data-edition="v1" aria-pressed="false">V1</button>
-    </div>
-    <label class="story-pick">
-      <span>Mock story size</span>
-      <select id="storyPick" aria-label="Mock story size for the map"><option value="">Sample routes</option></select>
-    </label>
-    <p class="story-stats" id="storyStats"></p>
-  </div>
   <div class="stage">
     <main class="phone" id="phone">
       <header class="head">
@@ -106,6 +93,22 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </button>
     </main>
     <aside class="gh-rail" id="rail" aria-label="Debug">
+      <section class="gh-block" id="versionBlock">
+        <h2 class="gh-title">Version</h2>
+        <div class="edition-switch" data-sk-skip role="group" aria-label="Version">
+          <button type="button" class="edition-link" id="linkFinal" data-edition="final" aria-pressed="true">Final</button>
+          <button type="button" class="edition-link" id="linkV3" data-edition="v3" aria-pressed="false">V3</button>
+          <button type="button" class="edition-link" id="linkV2" data-edition="v2" aria-pressed="false">V2</button>
+          <button type="button" class="edition-link" id="linkV1" data-edition="v1" aria-pressed="false">V1</button>
+        </div>
+      </section>
+      <section class="gh-block" id="storyBlock">
+        <h2 class="gh-title">Mock story size</h2>
+        <label class="story-pick">
+          <select id="storyPick" aria-label="Mock story size for the map"><option value="">Sample routes</option></select>
+        </label>
+        <p class="story-stats" id="storyStats"></p>
+      </section>
       <section class="gh-block" id="outBackDebug" hidden>
         <h2 class="gh-title">Victoria · Out of the app</h2>
         <p class="gh-note">Stand-in for returning from Maps near the start circle. Does not change the phone layout.</p>
@@ -491,6 +494,17 @@ window.FR_EDITION_LOOK = {
 })();
 </script>
 <script type="module" src="../shared/versions/dock.js?v=3"></script>
+<script>
+// Version and Mock story size stay at the top of the side column; the settings kit prepends Saved settings above them otherwise.
+(() => {
+  const rail = document.getElementById('rail');
+  const keepTop = () => {
+    const ver = document.getElementById('versionBlock'), story = document.getElementById('storyBlock');
+    if (ver && story && (rail.firstElementChild !== ver || ver.nextElementSibling !== story)) rail.prepend(ver, story);
+  };
+  new MutationObserver(keepTop).observe(rail, { childList: true });
+})();
+</script>
 <!-- /shared version switcher -->
 <script src="../shared/figma-light-studio/auto.js?slug=find-route&v=1"></script>
 <script type="module">import(`./tool-scope.js${window.CACHE_V}`);</script>

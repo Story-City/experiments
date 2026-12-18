@@ -138,8 +138,9 @@ const ROUTES = [
     key: 'match',
     seed: 47,
     rated: false,
-    away: '9 min',
-    by: 'walk',
+    // Our Pick and Best spots are a 10–15 min drive away (Melissa, Dec 18).
+    away: '13 min',
+    by: 'drive',
     time: '38 min',
     you: [16, 78],
     stops: [[20, 70], [32, 62], [26, 50], [34, 46], [40, 42]],
