@@ -77,6 +77,25 @@
   .sort-by select { height: 30px; padding: 0 28px 0 8px; border: 0; border-radius: 999px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C49BFF' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 12px; color: var(--text); font: 600 14px var(--f-body); appearance: none; cursor: pointer; }
   .sort-by select:focus { outline: none; }
   .sort-by[hidden] { display: none; }
+  .view-pick { display: inline-flex; gap: 4px; height: 34px; margin: 0 0 12px 8px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); vertical-align: middle; }
+  .view-pick[hidden] { display: none; }
+  .view-pick button { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--mist); font: 600 13px var(--f-body); cursor: pointer; }
+  .view-pick button[aria-pressed="true"] { background: color-mix(in srgb, var(--glow) 24%, var(--surface)); color: var(--text); box-shadow: 0 0 10px -3px var(--glow); }
+  @media (max-width: 600px) { .view-pick { margin-left: 0; } }
+  /* Board view: groups become columns side by side that scroll sideways, with compact cards */
+  body.board-view { max-width: none; }
+  body.board-view #live { display: flex; align-items: flex-start; gap: 16px; overflow-x: auto; padding-bottom: 16px; scroll-snap-type: x proximity; }
+  body.board-view #live .area { flex: 0 0 288px; scroll-snap-align: start; padding: 12px; border-radius: 20px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 45%, transparent); }
+  body.board-view #live .area-h { margin: 4px 4px 12px; font-size: 18px; }
+  body.board-view #live .area ul { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  body.board-view .snippet, body.board-view .live-note { display: none; }
+  body.board-view div.card { border-radius: 8px; border-top-width: 3px; }
+  body.board-view .body { padding: 12px; }
+  body.board-view .body .name { display: block; min-height: 0; padding: 0 28px 4px 0; text-align: left; font-size: 19px; }
+  body.board-view .body .what { -webkit-line-clamp: 2; font-size: 13px; }
+  body.board-view div.card .links { padding: 0 12px 12px; }
+  body.board-view .area-row { margin-top: 8px; }
+  body.board-view details.card { border-radius: 8px; }
   @media (max-width: 600px) { .sort-by { margin-left: 0; } }
   .edit-on:hover { border-color: var(--glow); color: var(--text); }
   .edit-on svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
@@ -93,11 +112,11 @@
   /* a search looks through everything, so the filters rest while it runs */
   body.is-searching .filters { opacity: .45; }
   /* search results are one grid, not grouped by part of the app; each card's area tag says where it belongs */
-  body.is-searching .area-h { display: none; }
-  body.is-searching #live { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 600px) { body.is-searching #live { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 900px) { body.is-searching #live { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  body.is-searching #live .area:not([hidden]), body.is-searching #live .area ul { display: contents; }
+  body.is-searching:not(.board-view) .area-h { display: none; }
+  body.is-searching:not(.board-view) #live { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 600px) { body.is-searching:not(.board-view) #live { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { body.is-searching:not(.board-view) #live { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  body.is-searching:not(.board-view) #live .area:not([hidden]), body.is-searching:not(.board-view) #live .area ul { display: contents; }
   .area-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
   body.is-searching .filters .chip[aria-pressed="true"] { background: var(--surface); border-color: var(--border); font-weight: 500; }
   .search-n { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--lilac); pointer-events: none; }
@@ -288,6 +307,7 @@
   <input id="q" type="search" placeholder="Search experiments" aria-label="Search experiments" autocomplete="off">
   <span class="search-n" id="q-n" aria-live="polite"></span>
 </div>
+<div class="view-pick" id="view" role="group" aria-label="View"></div>
 <label class="sort-by"><span>Sort by</span><select id="sort" aria-label="Sort by"></select></label>
 <button type="button" class="edit-on" id="edit-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Change status or archive</button>
 <!-- ?status=draft,ready  ?by=melissa  ?area=gems,map  (comma lists; no param = the default) -->
@@ -573,9 +593,18 @@
     creator: { list: [...authors], of: li => li.dataset.author },
   };
   let sortNow = DEFAULT_SORT;
+  // Board: one column per group, side by side, like Trello lists. It needs a grouping, so Newest / A–Z switch to Status.
+  const VIEWS = [['grid', 'Grid'], ['board', 'Board']];
+  let viewNow = new URLSearchParams(location.search).get('view') === 'board' ? 'board' : 'grid';
+  const archivedItems = [...archived.children];
   function regroup(by) {
     sortNow = SORTS.some(([k]) => k === by) ? by : DEFAULT_SORT;
-    const sorted = [...liveItems].sort(sortNow === 'name' ? (a, b) => nameOf(a).localeCompare(nameOf(b)) : newestFirst);
+    if (viewNow === 'board' && !GROUPS[sortNow]) sortNow = 'status';
+    document.body.classList.toggle('board-view', viewNow === 'board');
+    // on a Status board, Archived is a column like the rest
+    const archivedInBoard = viewNow === 'board' && sortNow === 'status';
+    const pool = archivedInBoard ? [...liveItems, ...archivedItems] : liveItems;
+    const sorted = [...pool].sort(sortNow === 'name' ? (a, b) => nameOf(a).localeCompare(nameOf(b)) : newestFirst);
     const g = GROUPS[sortNow];
     const groups = g ? g.list.map(([id, label]) => [id, label, sorted.filter(li => g.of(li) === id)]) : [['all', '', sorted]];
     const sections = groups.filter(([, , items]) => items.length).map(([id, label, items]) => {
@@ -593,7 +622,7 @@
       return sec;
     });
     liveWrap.replaceChildren(...sections);
-    [...archived.children].sort(newestFirst).forEach(li => archived.append(li));
+    if (!archivedInBoard) archived.append(...archivedItems.sort(newestFirst));
   }
   regroup(new URLSearchParams(location.search).get('sort'));
   const sortSel = document.getElementById('sort');
@@ -602,10 +631,28 @@
     o.value = k;
     sortSel.append(o);
   }
-  sortSel.value = sortNow;
-  sortSel.addEventListener('change', () => { regroup(sortSel.value); apply(); });
+  const syncSort = () => {
+    sortSel.value = sortNow;
+    for (const o of sortSel.options) o.disabled = viewNow === 'board' && !GROUPS[o.value];
+  };
+  syncSort();
+  sortSel.addEventListener('change', () => { regroup(sortSel.value); syncSort(); apply(); });
+  const viewBar = document.getElementById('view');
+  const viewBtns = VIEWS.map(([k, label]) => {
+    const b = el('button', null, label);
+    b.type = 'button';
+    b.dataset.view = k;
+    b.addEventListener('click', () => {
+      viewNow = k;
+      regroup(sortNow);
+      syncSort();
+      apply();
+    });
+    viewBar.append(b);
+    return b;
+  });
 
-  const expItems = [...liveItems, ...archived.children];
+  const expItems = [...liveItems, ...archivedItems];
 
   const FACETS = ['status', 'author', 'area'];
   const DEFAULT_STATUS = ['experiment', 'review', 'ready', 'built'];
@@ -717,6 +764,8 @@
     sel.area.size ? url.searchParams.set('area', [...sel.area].join(',')) : url.searchParams.delete('area');
     url.searchParams.delete('stage');
     sortNow !== DEFAULT_SORT ? url.searchParams.set('sort', sortNow) : url.searchParams.delete('sort');
+    viewNow === 'board' ? url.searchParams.set('view', 'board') : url.searchParams.delete('view');
+    for (const b of viewBtns) b.setAttribute('aria-pressed', String(b.dataset.view === viewNow));
     qIn.value.trim() ? url.searchParams.set('q', qIn.value.trim()) : url.searchParams.delete('q');
     history.replaceState(null, '', url);
     layout();
@@ -764,6 +813,7 @@
     document.querySelector('.filters').hidden = name === 'timeline'; // filters don't apply to the timeline
     document.querySelector('.search').hidden = name === 'timeline';
     document.querySelector('.sort-by').hidden = name !== 'experiments';
+    document.getElementById('view').hidden = name !== 'experiments';
     document.getElementById('edit-on').hidden = name === 'timeline' || editing;
     const url = new URL(location.href);
     name !== 'experiments' ? url.searchParams.set('tab', name) : url.searchParams.delete('tab');
