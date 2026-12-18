@@ -96,7 +96,12 @@
   body.board-view div.card .links { padding: 0 12px 12px; }
   body.board-view .area-row { margin-top: 8px; }
   body.board-view details.card { border-radius: 8px; }
-  @media (max-width: 600px) { .sort-by { margin-left: 0; } }
+  /* under a heading or column that already names it, a card drops the matching tag (a grid search has no headings, so it keeps them) */
+  body[data-group="area"]:not(.is-searching) .area-row > .tag, body.board-view[data-group="area"] .area-row > .tag,
+  body[data-group="status"]:not(.is-searching) [data-group="draft"] .status.draft, body.board-view[data-group="status"] [data-group="draft"] .status.draft,
+  body[data-group="status"]:not(.is-searching) [data-group="review"] .status.stage[data-stage="review"], body.board-view[data-group="status"] [data-group="review"] .status.stage[data-stage="review"],
+  body[data-group="status"]:not(.is-searching) [data-group="ready"] .status.stage[data-stage="ready"]:not([data-blocked]), body.board-view[data-group="status"] [data-group="ready"] .status.stage[data-stage="ready"]:not([data-blocked]),
+  body[data-group="status"]:not(.is-searching) [data-group="built"] .status.stage[data-stage="built"], body.board-view[data-group="status"] [data-group="built"] .status.stage[data-stage="built"] { display: none; }  @media (max-width: 600px) { .sort-by { margin-left: 0; } }
   .edit-on:hover { border-color: var(--glow); color: var(--text); }
   .edit-on svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
   .edit-on[hidden], .search[hidden] { display: none; }
@@ -601,6 +606,7 @@
     sortNow = SORTS.some(([k]) => k === by) ? by : DEFAULT_SORT;
     if (viewNow === 'board' && !GROUPS[sortNow]) sortNow = 'status';
     document.body.classList.toggle('board-view', viewNow === 'board');
+    document.body.dataset.group = sortNow;
     // on a Status board, Archived is a column like the rest
     const archivedInBoard = viewNow === 'board' && sortNow === 'status';
     const pool = archivedInBoard ? [...liveItems, ...archivedItems] : liveItems;
