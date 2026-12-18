@@ -77,6 +77,9 @@
   .sort-by select { height: 30px; padding: 0 28px 0 8px; border: 0; border-radius: 999px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C49BFF' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 12px; color: var(--text); font: 600 14px var(--f-body); appearance: none; cursor: pointer; }
   .sort-by select:focus { outline: none; }
   .sort-by[hidden] { display: none; }
+  .view-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 16px; }
+  .view-row:not(:has(> :not([hidden]))) { display: none; }
+  .view-row > .view-pick, .view-row > .sort-by { margin: 0; }
   .view-pick { display: inline-flex; gap: 4px; height: 34px; margin: 0 0 12px 8px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); vertical-align: middle; }
   .view-pick[hidden] { display: none; }
   .view-pick button { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--mist); font: 600 13px var(--f-body); cursor: pointer; }
@@ -312,14 +315,16 @@
   <input id="q" type="search" placeholder="Search experiments" aria-label="Search experiments" autocomplete="off">
   <span class="search-n" id="q-n" aria-live="polite"></span>
 </div>
-<div class="view-pick" id="view" role="group" aria-label="View"></div>
-<label class="sort-by"><span>Sort by</span><select id="sort" aria-label="Sort by"></select></label>
 <button type="button" class="edit-on" id="edit-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Change status or archive</button>
 <!-- ?status=draft,ready  ?by=melissa  ?area=gems,map  (comma lists; no param = the default) -->
 <div class="filters" role="group" aria-label="Filters">
   <div class="frow" data-facet="status"><span class="flabel" id="fl-status">Status</span><div class="fchips" role="group" aria-labelledby="fl-status"></div></div>
   <div class="frow" data-facet="author"><span class="flabel" id="fl-author">Made by</span><div class="fchips" role="group" aria-labelledby="fl-author"></div></div>
   <div class="frow" data-facet="area"><span class="flabel" id="fl-area">Area</span><div class="fchips" role="group" aria-labelledby="fl-area"></div></div>
+</div>
+<div class="view-row">
+<div class="view-pick" id="view" role="group" aria-label="View"></div>
+<label class="sort-by"><span>Sort by</span><select id="sort" aria-label="Sort by"></select></label>
 </div>
 <p class="more-hint" id="more-hint" hidden></p>
 <p class="edit-bar" id="edit-bar" hidden>Pick a status under any card: Draft, Ready for Feedback, In review, Ready for Dev, Built or Archived. It saves for everyone. <button type="button" id="edit-done">Done</button></p>
