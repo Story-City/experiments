@@ -213,7 +213,7 @@
     "area": "gems",
     "frame": "wide",
     "title": "Gem Map Pins",
-    "what": "V4 default (handoff): category-colour map pins. V5 the MVP, plus Victoria Disc trio (All / Liked / Holo) behind debug. V1–V3 also in the Versioning rail.",
+    "what": "Live in the app (5.2.0). V5 is the MVP that shipped; V4 category pins, Victoria's Disc trio and V1–V3 are in the Versioning rail.",
     "author": "melissa",
     "authorName": "Melissa",
     "date": "2026-11",
@@ -221,7 +221,16 @@
     "notionPageId": null,
     "jira": null,
     "draft": true,
-    "reviewer": "Melissa"
+    "reviewer": "Melissa",
+    "stage": "built",
+    "live": {
+      "since": "2026-12",
+      "shots": [
+        "gem-pins/live/1-map.jpg",
+        "gem-pins/live/2-arrival.jpg"
+      ],
+      "note": "Shipped: gem map with the All / Your / Liked dial, the create button to make a gem, Navigate and arrival. Field-tested Dec 20; changes are in Gems V2."
+    }
   },
   {
     "slug": "gem-pins-v2",

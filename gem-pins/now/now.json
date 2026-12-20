@@ -1,16 +1,21 @@
 {
   "title": "Gems, in the app today",
-  "app": "test build (feature/dev, Dec 4)",
-  "captured": "2026-12-04",
-  "note": "In the first story a gem is saved from the chat. These captures don't show gem pins on a map; the signed-in home map hasn't been captured yet. New player, not signed in, on the test server. The red badge at the top right is debug-only.",
+  "app": "5.2.0 test build (feature/dev, Dec 20)",
+  "captured": "2026-12-20",
+  "note": "iPhone 17 Pro simulator, signed in, test server, downtown Edmonton. Gem photos show black because the test server's sample gems have no working images, and the simulator camera is a stand-in. The first story's chat save is the last two shots (Dec 4).",
   "screens": [
-    {
-      "src": "15-chat-save-gem.jpg",
-      "caption": "Save it as a gem"
-    },
-    {
-      "src": "16-chat-gem-saved-register.jpg",
-      "caption": "Gem saved, with a sign-up pitch"
-    }
+    { "src": "02-map-create-tip.jpg", "caption": "Map: gems, the dial and the create tip" },
+    { "src": "03-gem-card.jpg", "caption": "Tap a gem: the gem card" },
+    { "src": "11-navigating.jpg", "caption": "Navigate: route and arrival ring" },
+    { "src": "14-arrival-overlay.jpg", "caption": "Arrival overlay (4.5 s), card still open below" },
+    { "src": "13-arrived-card.jpg", "caption": "Arrived: Add a note" },
+    { "src": "01-create-asks-location.jpg", "caption": "Create button with location off" },
+    { "src": "04-camera-viewfinder.jpg", "caption": "Camera: purple viewfinder, no library" },
+    { "src": "05-camera-permission-late.jpg", "caption": "Camera access asked after the shutter" },
+    { "src": "06-photo-preview.jpg", "caption": "Use photo or Retake" },
+    { "src": "07-new-gem-form.jpg", "caption": "New gem: guide tip over the photo" },
+    { "src": "08-new-gem-filled.jpg", "caption": "Filled in, Private" },
+    { "src": "15-chat-save-gem.jpg", "caption": "First story: save it as a gem" },
+    { "src": "16-chat-gem-saved-register.jpg", "caption": "Gem saved, with a sign-up pitch" }
   ]
 }
