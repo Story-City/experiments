@@ -233,6 +233,24 @@
     }
   },
   {
+    "slug": "gems-v2",
+    "now": true,
+    "path": "gems-v2/",
+    "area": "gems",
+    "frame": "wide",
+    "title": "Gems V2",
+    "what": "Every change from the Dec 20 field test and the live-app captures, screen by screen. A is the app today (5.2.0); B and C are the fixes.",
+    "author": "melissa",
+    "authorName": "Melissa",
+    "date": "2026-12",
+    "archived": false,
+    "notionPageId": null,
+    "jira": null,
+    "draft": true,
+    "reviewer": "Melissa",
+    "copy": "gems-v2/words.js"
+  },
+  {
     "slug": "gem-pins-v2",
     "path": "gem-pins-v2/?v=65",
     "area": "gems",

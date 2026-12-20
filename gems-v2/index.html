@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gems V2</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💎</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400..800&family=Darker+Grotesque:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
+</script>
+</head>
+<body>
+<div class="gh-workspace">
+  <header class="page-head">
+    <h1>Gems V2</h1>
+    <p>Every note from the Dec 20 field test and the live-app captures, as options. A is the app today (5.2.0).</p>
+  </header>
+  <main class="stage">
+    <div class="phonewrap"><div class="phone" id="phone"></div></div>
+    <p class="pick-note" id="pickNote"></p>
+    <section class="notes-for" id="notesFor"></section>
+  </main>
+  <aside class="gh-rail rail" id="rail" aria-label="Options"></aside>
+</div>
+<script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<script>window.SC_VERSIONS = {"slug": "gems-v2", "now": "gems-v2", "versions": [
+  {"id": "v2.1", "label": "V2.1", "note": "All field-test notes (Dec 20) and capture findings as A/B/C options, one screen at a time. A is the app today.", "url": ""}
+], "defaultId": "v2.1"};</script>
+<script type="module" src="../shared/versions/dock.js?v=2"></script>
+<script type="module" src="../shared/settings-kit/kit.js?slug=gems-v2&v=3"></script>
+<script src="../shared/figma-light-studio/auto.js?slug=gems-v2&v=1"></script>
+</body>
+</html>
