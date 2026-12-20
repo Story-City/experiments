@@ -1,0 +1,83 @@
+/* V2: the app's current brand, from mobile-rn (design/Colors.js, TextStyles.js) and Victoria's
+   Approved UI library: Darker Grotesque throughout, #170c35 night, cyan accent with a violet wash. */
+:root {
+  --ink: #0e0a22;
+  --midnight: #170c35;
+  --velvet: #1c133a;
+  --line: #2a2048;
+  --starlight: #ffffff;
+  --mist: rgba(255, 255, 255, 0.86);
+  --lilac: rgba(255, 255, 255, 0.62);
+  --glow: #00c2ff;
+  --cyan-deep: #0259a1;
+  --cyan-soft: #b9e5ff;
+  --cyan-glow: rgba(0, 194, 255, 0.55);
+  --violet-wash: radial-gradient(ellipse 200% 70% at 50% 45%, rgba(179, 107, 255, 0.41), transparent 72%);
+  --my-gem: #b36bff;
+  --emerald: #00cd9d;
+  --teal: #5fd3c4;
+  --f-head: 'Darker Grotesque', system-ui, sans-serif;
+  --f-body: 'Darker Grotesque', system-ui, sans-serif;
+}
+
+/* Darker Grotesque runs small, so text steps up a size and weights stay heavy */
+body { font: 600 18px/1.3 var(--f-body); letter-spacing: 0; }
+h1 { font: 900 40px/0.98 var(--f-head); letter-spacing: -0.01em; }
+h2 { font: 800 26px/1.05 var(--f-head); }
+.kicker { font-weight: 800; letter-spacing: 0.12em; color: var(--glow); }
+.lead { font-size: 19px; }
+.quote { font-size: 16px; }
+.muted, .on { font-size: 15px; }
+.on { font-size: 13px; }
+.on b { color: var(--glow); }
+.cap { font-size: 17px; font-weight: 800; }
+
+/* phones: real app surfaces */
+.scr { background: var(--midnight); font-size: 15px; line-height: 1.25; font-weight: 600; }
+.scr .disp { font: 900 30px/0.98 var(--f-head); }
+.scr .h { font: 800 22px/1.02 var(--f-head); }
+.scr .k { font: 800 11px/1.2 var(--f-body); letter-spacing: 0.12em; color: var(--glow); }
+.scr .hint { font-size: 14px; }
+.scr .circ { background: var(--velvet); border: 1px solid rgba(255,255,255,.14); }
+.box { background: var(--velvet); border: 1px solid rgba(255,255,255,.08); }
+.row { border-top-color: var(--line); }
+.row b { font-size: 16px; font-weight: 800; }
+.row small { font-size: 13px; }
+.row .val { font-size: 14px; }
+.row.hl { outline-color: var(--glow); }
+.tg.on { background: var(--glow); }
+.newtag { background: var(--glow); color: var(--midnight); font: 800 10px/16px var(--f-body); }
+
+.sheet, .drawer { background: var(--velvet); border-top: 1.5px solid var(--glow); box-shadow: 0 -8px 28px rgba(0, 194, 255, 0.18); }
+.grab { background: rgba(255,255,255,.28); }
+.srcs li { border-top-color: var(--line); }
+.srcs .ico { color: var(--glow); }
+.srcs b { font-size: 16px; font-weight: 800; }
+.srcs small { font-size: 13px; }
+.steps li::before { background: var(--line); color: var(--glow); font-weight: 800; }
+
+/* Approved UI buttons: cyan gradient with a violet wash and glow; ghost is frosted */
+.btn { font: 800 16px var(--f-body); }
+.btn.primary { background-image: var(--violet-wash), linear-gradient(90deg, var(--cyan-deep), var(--glow)); box-shadow: 0 0 18px var(--cyan-glow); }
+.btn.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+
+.drawer .big { font: 900 22px/1 var(--f-head); }
+.pbar { background: var(--ink); }
+.pbar .w { background: var(--glow); }
+.legend { font-size: 13px; }
+.legend .lw::before { background: var(--glow); }
+.mchip { font: 800 13px/25px var(--f-body); border-color: rgba(255,255,255,.2); }
+.mchip.on { background: #fff; border-color: #fff; color: var(--midnight); }
+
+/* the list */
+details { background: var(--velvet); border: 1px solid rgba(255,255,255,.08); }
+summary { font: 800 22px var(--f-head); }
+summary .n { font: 800 14px var(--f-body); }
+.items li { border-top-color: var(--line); }
+.items .nm { font-size: 19px; font-weight: 800; }
+.items .d { font-size: 16px; }
+.items .src { font-size: 14px; }
+.when { font: 800 13px/24px var(--f-body); }
+.when.first { background: var(--glow); color: var(--midnight); }
+.questions > li { font-size: 19px; font-weight: 800; }
+.questions ol { font-weight: 600; }
