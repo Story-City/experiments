@@ -1,8 +1,10 @@
-import { W } from './words.js';
+import { W, W2 } from './words.js';
 
 const IMG = {
   photo: 'img/photo-tvs.jpg', photo2: 'img/photo-stairs.jpg', elf: 'img/gem-elf.svg',
   tabbar: 'img/tabbar-today.png', welcome: 'img/welcome-today.jpg', loc: 'img/location-today.jpg', arrival: 'img/arrival-today.jpg',
+  ltSignin: 'img/t511-lt-signin.jpg', ltLocation: 'img/t511-lt-location.jpg', ltCard: 'img/t511-lt-card.jpg',
+  far: 'img/t511-far.jpg', mall: 'img/t511-mall.jpg', panned: 'img/t511-panned.jpg', sampleChat: 'img/t511-sample-chat.jpg', afterLogin: 'img/t511-after-login.jpg',
 };
 const TABBAR_W = { a: 318, b: 346, c: 366 };
 const TABBAR_BOTTOM = { a: 32, b: 28, c: 24 };
@@ -29,6 +31,13 @@ const xIcon = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true
 const avatarIcon = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#dcd6f5" stroke-width="1.8"/><circle cx="12" cy="10" r="3.2" fill="none" stroke="#dcd6f5" stroke-width="1.8"/><path d="M6.5 18.5C7.6 16.2 9.6 15 12 15C14.4 15 16.4 16.2 17.5 18.5" fill="none" stroke="#dcd6f5" stroke-width="1.8"/></svg>';
 const sendIcon = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3L13.5 21L11 13L3 11.5Z" fill="#fff"/></svg>';
 
+const flagIcon = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4H17L15 8L17 12H5" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const blockIcon = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#ff6b6b" stroke-width="2"/><path d="M6 6L18 18" stroke="#ff6b6b" stroke-width="2"/></svg>';
+const circleIcon = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="9" r="3" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M2.5 19C3.3 16.2 5.4 14.5 8 14.5C10.6 14.5 12.7 16.2 13.5 19M12.5 15.2C13.5 14.7 14.7 14.5 16 14.5C18.6 14.5 20.7 16.2 21.5 19" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const whoSeg = (who, circle) => {
+  const segs = [['priv', outline('#fff', 22), W.form.private], ...(circle ? [['circle', circleIcon, W2.who.circle]] : []), ['pub', diamond(22), W.form.public]];
+  return segs.map(([k, ic, t]) => `<span class="${k === who ? 'on' : ''}">${ic}${t}</span>`).join('');
+};
 const statusBar = () => `<div class="sb dark"><span>9:41</span><span class="island"></span><span class="icons"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5L5.6 9A3.4 3.4 0 0 1 10.4 9ZM3.2 6.6A6.8 6.8 0 0 1 12.8 6.6L11.4 8A4.8 4.8 0 0 0 4.6 8ZM.8 4.2A10.2 10.2 0 0 1 15.2 4.2L13.8 5.6A8.2 8.2 0 0 0 2.2 5.6Z" fill="#fff"/></svg><svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#4cd964"/><rect x="24.5" y="4.5" width="1.6" height="4" rx=".8" fill="#fff" fill-opacity=".4"/></svg></span></div>`;
 
 const PINS = [
@@ -53,7 +62,8 @@ const dial = (mode = 'three') => {
   const items = mode === 'four'
     ? [{ html: heart(LIKED_TINT, LIKED_TINT), x: -64 }, { html: diamond(33), x: 0, on: true, spark: true }, { html: outline(MINE_TINT), x: 64 }]
     : [{ html: outline(MINE_TINT), x: -64 }, { html: diamond(33), x: 0, on: true }, { html: heart(LIKED_TINT, LIKED_TINT), x: 64 }];
-  const [title, sub] = mode === 'four' ? [W.dial.newTitle, W.dial.newSub] : [W.dial.allTitle, W.dial.allSub];
+  if (mode === 'mine') items.splice(0, 3, { html: heart(LIKED_TINT, LIKED_TINT), x: -64 }, { html: outline(MINE_TINT), x: 0, on: true }, { html: diamond(33), x: 64 });
+  const [title, sub] = mode === 'four' ? [W.dial.newTitle, W.dial.newSub] : mode === 'mine' ? [W.dial.mineTitle, W.dial.mineSub] : [W.dial.allTitle, W.dial.allSub];
   const its = items.map(i => {
     const y = i.x === 0 ? 14 : 0;
     const s = i.x === 0 ? 1 : 0.72;
@@ -75,7 +85,7 @@ const gemCard = (o = {}) => {
   const img = variant === 'c'
     ? `<div class="img" style="background-image:url(${IMG.photo})"><div class="dots"><i class="on"></i><i></i><i></i></div></div>`
     : `<div class="img" style="background-image:url(${IMG.photo})"></div>`;
-  const body = `<div class="body"><div class="dist">${diamond(22)}<span>${status}</span></div><h3>${W.gem.title}</h3><p class="desc">${W.gem.desc}</p><div class="by">${W.gem.byline}</div></div>`;
+  const body = `<div class="body"><div class="dist">${diamond(22)}<span>${status}</span></div><h3>${W.gem.title}</h3><p class="desc">${o.desc || W.gem.desc}</p><div class="by">${o.by || W.gem.byline}</div></div>`;
   const row = variant === 'a' ? `<div class="row">${body}${img}</div>` : `<div class="row">${img}${body}</div>`;
   return `<div class="card${cls}">${variant === 'c' ? '<div class="grab"></div>' : ''}${row}<div class="actions">${button}${likePill(o.aligned !== false && o.aligned !== 'a')}<div class="circ">${dotsIcon}</div></div></div>`;
 };
@@ -187,19 +197,24 @@ const SCREENS = [
     },
   },
   {
-    id: 'card', label: 'Gem card', nums: '#15 #16',
-    notes: [[15, 'The gem card is tiny, "like a postage stamp".'], [16, "The heart and its count aren't lined up."]],
+    id: 'card', label: 'Gem card', nums: '#15 #16 #40',
+    notes: [[15, 'The gem card is tiny, "like a postage stamp".'], [16, "The heart and its count aren't lined up."], [40, "Notes show under the gem maker's handle, not the writer's (5.1.1 test)."]],
     panels: [
       { id: 'card', title: 'Card', nums: '#15', tip: 'How big the gem is when you tap its pin.',
         options: [['a', 'Today', 'Today: 104 × 104 photo beside the text.'], ['b', 'Photo first', 'A wide photo on top, text under it.'], ['c', 'Half sheet', 'A sheet over half the map; swipe the photos.']] },
       { id: 'heart', title: 'Heart and count', nums: '#16', tip: 'Count centred on the heart.',
         options: [['a', 'Today', 'Today: the count sits low.'], ['b', 'Lined up', 'Count centred on the heart.']] },
+      { id: 'rot', title: 'Rotating line', nums: '#40', tip: 'Every 7 s the card swaps the gem\'s line for a note someone left.',
+        options: [['a', "Gem's line", "Today, first line: the maker's own words under their handle."], ['b', 'Note, today', "Today: someone else's note still shows under the maker's handle."], ['c', 'Note, fixed', 'The note says who wrote it.']] },
     ],
-    render: s => `${statusBar()}${mapScreen({ selected: 'tv', extra: gemCard({ variant: s.card, aligned: s.heart === 'b' }) })}`,
+    render: s => {
+      const note = s.rot === 'b' ? { desc: W2.note.text, by: W2.note.owner } : s.rot === 'c' ? { desc: W2.note.text, by: W2.note.from } : {};
+      return `${statusBar()}${mapScreen({ selected: 'tv', extra: gemCard({ variant: s.card, aligned: s.heart === 'b', ...note }) })}`;
+    },
   },
   {
-    id: 'arrive', label: 'Arriving', nums: '#17–20 #22 #28 #29',
-    notes: [[17, 'At the gem the button still says Navigate.'], [18, 'On arrival the overlay and the card show at once.'], [19, 'Arrival should feel like one: big photo, swipe photos, "I got there".'], [20, 'Adding a photo looks like adding onto someone else\'s.'], [22, 'Notes flip by; tap for a bigger view with next and previous.'], [28, 'You only arrive if you pressed Navigate first.'], [29, 'The overlay hides itself after 4.5 seconds.']],
+    id: 'arrive', label: 'Arriving', nums: '#17–20 #22 #28 #29 #35',
+    notes: [[17, 'At the gem the button still says Navigate.'], [18, 'On arrival the overlay and the card show at once.'], [19, 'Arrival should feel like one: big photo, swipe photos, "I got there".'], [20, 'Adding a photo looks like adding onto someone else\'s.'], [22, 'Notes flip by; tap for a bigger view with next and previous.'], [28, 'You only arrive if you pressed Navigate first.'], [29, 'The overlay hides itself after 4.5 seconds.'], [35, 'Testers again: standing on a gem without Navigate says "1 min away" and you can\'t add a note.']],
     panels: [
       { id: 'show', title: 'Show', tip: 'Arrival, or standing at a gem you never navigated to.', options: [['a', 'Arrival', ''], ['b', 'At a gem', '']] },
       { id: 'arr', title: 'Arrival', nums: '#18 #19 #29', tip: 'What happens when you reach the gem.',
@@ -234,8 +249,8 @@ const SCREENS = [
     },
   },
   {
-    id: 'filter', label: 'Map filter: new', nums: '#25',
-    notes: [[25, "A New / unvisited filter, to see the gems you haven't been to."]],
+    id: 'filter', label: 'Map filter: new', nums: '#25 #35',
+    notes: [[25, "A New / unvisited filter, to see the gems you haven't been to."], [35, 'Nothing marks a gem as visited (testers, 5.1.1).']],
     panels: [
       { id: 'f', title: 'New to you', nums: '#25', tip: 'Gems you have been to fade; new ones sparkle.',
         options: [['a', 'Today', 'Today: Your gems, All, Liked.'], ['b', 'Dial stop', 'A fourth stop on the dial: New to you.'], ['c', 'Chip', 'A New to you switch under the dial.']] },
@@ -245,6 +260,85 @@ const SCREENS = [
       if (s.f === 'b') return `${statusBar()}${mapScreen({ dial: 'four', newFilter: true })}`;
       return `${statusBar()}${mapScreen({ newFilter: true, extra: `<div style="position:absolute;top:186px;left:0;right:0;display:flex;justify-content:center;z-index:21"><span class="chip-new on">${sparkle(NEW_TINT).replace('class="spark"', 'width="14" height="14"')}${W.dial.newChip}</span></div>` })}`;
     },
+  },
+  {
+    id: 'public', label: 'Public or private', nums: '#33',
+    notes: [[33, 'New gems default to Public with no confirm and no home warning; a 9-year-old published the family home in one tap. The app never asks age.']],
+    panels: [
+      { id: 'def', title: 'Starts as', nums: '#33', tip: 'Which choice is picked when the New gem form opens.',
+        options: [['a', 'Public', 'Today: Public is picked.'], ['b', 'Private', 'Private is picked; Public is a deliberate tap.'], ['c', 'Private + circle', 'Private is picked, with a third choice: Our circle (a tester idea).']] },
+      { id: 'check', title: 'Saving as Public', nums: '#33', tip: 'What happens when you tap Save with Public picked.',
+        options: [['a', 'Saves', 'Today: saves straight away.'], ['b', 'Asks first', 'A sheet says everyone will see it and where.'], ['c', 'Asks + home', 'The same, plus a warning when the spot is near where you usually start.']] },
+    ],
+    render: s => {
+      const base = { size: 'a', ph: 'a', tip: 'c', spell: 'a', value: true, circle: s.def === 'c' };
+      if (s.check === 'a') return `${statusBar()}${formScreen({ ...base, who: s.def === 'a' ? 'pub' : 'priv' })}`;
+      const home = s.check === 'c';
+      return `${statusBar()}${formScreen({ ...base, who: 'pub' })}<div class="sheet-dim"></div><div class="bsheet"><div class="grab"></div>${home ? `<div class="warn">${pinIcon.replace('#fff', '#ffcf5c')}${W2.publicCheck.homeTitle}</div>` : ''}<h3>${W2.publicCheck.title}</h3><p>${home ? W2.publicCheck.homeBody : W2.publicCheck.body}</p><button class="btn-grad big">${W2.publicCheck.keep}</button><div class="later">${W2.publicCheck.share}</div></div>`;
+    },
+    pickNote: s => s.check !== 'a' ? 'Shown after tapping Save with Public picked. Asking age once is a team question (in TTT).' : '',
+  },
+  {
+    id: 'report', label: 'Report and block', nums: '#34',
+    notes: [[34, 'Report only hides the gem for the reporter; nothing reviews reports though the app says "we\'ll take a look at it". No reason asked, no Block.']],
+    panels: [
+      { id: 'menu', title: 'The ⋯ on someone\'s gem', nums: '#34', tip: 'What the ⋯ button on another player\'s gem offers.',
+        options: [['a', 'Report only', 'Today: one Report alert, no reason, no Block.'], ['b', 'Report or Block', 'A sheet with Report and Block @maya.'], ['c', 'Ask why', 'Report asks what\'s wrong, then thanks you.']] },
+    ],
+    render: s => {
+      const under = `${statusBar()}${mapScreen({ selected: 'tv', extra: gemCard({}) })}<div class="sheet-dim"></div>`;
+      if (s.menu === 'a') return `${under}<div class="ios-alert"><b>${W2.report.title}</b><p>${W2.report.body}</p><div class="bs"><span>${W2.report.cancel}</span><span style="color:#ff3b30;font-weight:600">${W2.report.report}</span></div></div>`;
+      if (s.menu === 'b') return `${under}<div class="bsheet"><div class="grab"></div><div class="opt"><div class="ic red">${flagIcon}</div><div><b>${W2.report.menuReport}</b></div></div><div class="opt"><div class="ic red">${blockIcon}</div><div><b>${W2.report.menuBlock}</b><small>${W2.report.menuBlockSub}</small></div></div><div class="later">${W2.report.cancel}</div></div>`;
+      return `${under}<div class="bsheet"><div class="grab"></div><h3>${W2.report.reasonTitle}</h3>${W2.report.reasons.map((r, i) => `<div class="opt radio${i === 0 ? ' on' : ''}"><i></i><b>${r}</b></div>`).join('')}<button class="btn-grad big">${W2.report.report}</button><div class="later">${W2.report.cancel}</div></div>`;
+    },
+    pickNote: s => s.menu === 'a' ? 'Report text is today\'s (5.1.1 test). Behind any option: a review queue, and hiding a gem for everyone after a few reports (Brett).' : s.menu === 'c' ? `After Report: "${W2.report.thanks}"` : '',
+  },
+  {
+    id: 'large', label: 'Larger Text', nums: '#36',
+    notes: [[36, 'With iPhone Larger Text the email sign-in button goes blank, the location Continue is off screen, and the gem card cuts Navigate and Add a note and has no close button.']],
+    panels: [
+      { id: 'show', title: 'Show', tip: 'Three screens Gord got stuck on.', options: [['a', 'Sign in', ''], ['b', 'Location ask', ''], ['c', 'Gem card', '']] },
+      { id: 'fix', title: 'At Larger Text', nums: '#36', tip: 'iOS Larger Text, accessibility extra large.',
+        options: [['a', 'Today', 'Today: a real 5.1.1 capture at Larger Text.'], ['b', 'Fixed', 'Text wraps, buttons grow, the button stays on screen, the card can close.']] },
+    ],
+    render: s => {
+      if (s.fix === 'a') return `<img class="shot" src="${s.show === 'a' ? IMG.ltSignin : s.show === 'b' ? IMG.ltLocation : IMG.ltCard}" alt="Today at Larger Text">`;
+      if (s.show === 'a') return `${statusBar()}<div class="lt-signin"><h2>${W2.large.signUp}</h2>${[W2.large.google, W2.large.facebook, W2.large.apple, W2.large.email].map(t => `<div class="lt-btn">${t}</div>`).join('')}<div class="lt-btn ghost">${W2.large.guest}</div></div>`;
+      if (s.show === 'b') return `${statusBar()}<div class="lt-loc"><h2>${W2.large.locTitle}</h2><div class="pinbig">${pinIcon}</div><p>${W2.large.locBody}</p><div class="foot"><button class="btn-grad big">${W2.large.cont}</button></div></div>`;
+      return `${statusBar()}${mapScreen({ selected: 'tv' })}<div class="card lt-card"><div class="x">${xIcon}</div><div class="dist">${diamond(26)}<span>${W.status.away}</span></div><h3>${W.gem.title}</h3><p class="desc">${W.gem.desc}</p><div class="by">${W.gem.byline}</div><button class="btn-grad big">${W.gem.navigate}</button><div class="row2">${likePill(true)}<div class="circ">${dotsIcon}</div></div></div>`;
+    },
+    pickNote: s => s.fix === 'a' ? 'A is a real capture from the 5.1.1 test round (Gord, Larger Text).' : '',
+  },
+  {
+    id: 'empty', label: 'Empty map', nums: '#37 #38',
+    notes: [[37, 'Empty maps say nothing: far from town a blank field, with location off all of North America, in a mall a blank block.'], [38, '"Nearby" is a ±25 km square and panning loads nothing; far gems read "330 min away".']],
+    panels: [
+      { id: 'show', title: 'Show', tip: 'Where testers saw an empty map.', options: [['a', 'Far from town', ''], ['b', 'In a mall', ''], ['c', 'Panned away', '']] },
+      { id: 'fix', title: 'Empty map', nums: '#37 #38', tip: 'What the map says when there\'s nothing to show.',
+        options: [['a', 'Today', 'Today: a real 5.1.1 capture, nothing said.'], ['b', 'Says so', 'Far: the nearest gems in km and Make the first one. Mall: gems by store. Panned: Search this area.']] },
+    ],
+    render: s => {
+      if (s.fix === 'a') return `<img class="shot" src="${s.show === 'a' ? IMG.far : s.show === 'b' ? IMG.mall : IMG.panned}" alt="Today: empty map">`;
+      if (s.show === 'a') return `${statusBar()}<div class="map blank"><div class="youdot" style="left:195px;top:430px"></div></div>${dial()}<div class="card empty-card"><div class="dist">${outline('#fff', 22)}<span>${W2.empty.farTitle}</span></div><p class="desc">${W2.empty.farBody}</p><div class="actions"><button class="btn-grad flex">${camIcon('#fff', 20)}${W2.empty.makeFirst}</button><button class="btn-ghost">${W2.empty.seeNearest}</button></div></div>${tabBar()}`;
+      if (s.show === 'b') return `${statusBar()}<div class="map"><div class="youdot" style="left:195px;top:430px"></div></div>${dial()}<div class="chip-mall">${pinIcon}${W2.empty.mallChip}</div><div class="card list-card"><h3>${W2.empty.mallTitle}</h3>${W2.empty.mallGems.map(([n, w]) => `<div class="li">${diamond(26)}<div><b>${n}</b><small>${w}</small></div></div>`).join('')}</div>${tabBar()}`;
+      return `${statusBar()}${mapScreen({ youX: -40, youY: 900, extra: `<div class="search-area">${W2.empty.searchArea}</div>` })}`;
+    },
+    pickNote: s => s.fix === 'a' ? 'A is a real capture from the 5.1.1 test round. Under the hood: make "nearby" a true circle (Brett).' : '',
+  },
+  {
+    id: 'sample', label: 'Sample gem', nums: '#39',
+    notes: [[39, 'The sample chat says "if you close this app, your gem vanishes" (untrue); after signing in nothing says where the sample gem went.']],
+    panels: [
+      { id: 'show', title: 'Show', tip: 'The first-story sample gem.', options: [['a', 'Sample\'s end', ''], ['b', 'After sign-in', '']] },
+      { id: 'fix', title: 'Sample gem', nums: '#39', tip: 'What the player is told about the sample gem.',
+        options: [['a', 'Today', 'Today: a real 5.1.1 capture.'], ['b', 'Fixed', 'An honest line in the chat; after sign-in the map opens on Your gems with a toast.']] },
+    ],
+    render: s => {
+      if (s.fix === 'a') return `<img class="shot" src="${s.show === 'a' ? IMG.sampleChat : IMG.afterLogin}" alt="Today">`;
+      if (s.show === 'a') return `${statusBar()}<div class="chat"><div class="chat-hd"><span class="av"></span>UNKNOWN NUMBER</div><div class="pill">Chapter unlocked</div><div class="bub">Nice spot. Your ingenuity is exactly why I want you on this team.</div><div class="bub">Let's save this spot as a gem on your map, in case we need it again.</div><div class="bub me">Save it</div><div class="pill">${outline('#fff', 14)}Private gem has been saved to your map</div><div class="bub new">${W2.sample.b}</div><div class="bub">${W2.sample.register}</div><div class="bub me">I'm in!</div><div class="bub me ghost">Not now</div></div>`;
+      return `${statusBar()}${mapScreen({ dial: 'mine', selected: 'mine', youX: 150, youY: 470, extra: `<div class="pin selected" style="left:232px;top:520px">${outline(MINE_TINT, 33)}</div>` }).replace(/<div class="pin[^"]*" style="left:\d+px;top:\d+px">(?:<svg class="spark"[\s\S]*?<\/svg>)?<svg viewBox="0 0 334 306"[\s\S]*?<\/svg><\/div>/g, '')}<div class="toast" style="top:150px;flex-direction:column;align-items:flex-start;gap:2px">${W2.sample.toast}<small>${W2.sample.toastSub}</small></div>`;
+    },
+    pickNote: s => s.fix === 'a' ? 'A is a real capture from the 5.1.1 test round (Sky). The chat lines belong to the story team.' : s.show === 'a' ? 'Only the highlighted line changes.' : '',
   },
 ];
 
@@ -262,8 +356,8 @@ function formScreen(o) {
     <div class="lab" style="font-size:${fs - 2}px"><span>${W.form.detailsLabel}</span><small>0/120</small></div>
     <div class="in area" style="min-height:${fs * 2 + 40}px;font-size:${fs}px">${ph}</div>
     <div class="lab" style="font-size:${fs - 2}px"><span>${W.form.whoLabel}</span></div>
-    <div class="who"><span>${outline('#fff', 22)}${W.form.private}</span><span class="on">${diamond(22)}${W.form.public}</span></div>
-    <p class="cap">${W.form.publicNote}</p>${tipUnder}${err}${save}</div>`;
+    <div class="who">${whoSeg(o.who || 'pub', o.circle)}</div>
+    <p class="cap">${o.who === 'priv' ? W2.who.privateNote : o.who === 'circle' ? W2.who.circleNote : W.form.publicNote}</p>${tipUnder}${err}${save}</div>`;
 }
 
 function arrivalView(kind, notesMode) {

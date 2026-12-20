@@ -70,3 +70,54 @@ export const W = {
     photos: 3,
   },
 };
+
+// Agent Testing Journeys notes (#33–40). Strings quoted from 5.1.1 are marked TODAY; the rest are NEW proposals.
+export const W2 = {
+  who: { circle: 'Our circle', circleNote: 'Only the people you invite see it.', privateNote: 'Only you see it on your map.' }, // circle NEW; privateNote TODAY
+  publicCheck: {
+    title: 'Share with everyone?', // NEW
+    body: 'Anyone on Story City can see this gem, who made it and exactly where it is.', // NEW
+    homeTitle: 'This looks close to home', // NEW
+    homeBody: 'You often start walks near here. People could walk right to this spot.', // NEW
+    keep: 'Keep it private', // NEW
+    share: 'Share with everyone', // NEW
+  },
+  report: {
+    title: 'Report this gem?', // TODAY
+    body: "It disappears from your map, and we'll take a look at it.", // TODAY
+    cancel: 'Cancel', // TODAY
+    report: 'Report', // TODAY
+    menuReport: 'Report this gem', // NEW
+    menuBlock: 'Block @maya', // NEW
+    menuBlockSub: "You won't see their gems or notes", // NEW
+    reasonTitle: "What's wrong with it?", // NEW
+    reasons: ["It shows someone's home", "It's unkind or unsafe", "It isn't a real place", 'Something else'], // NEW
+    thanks: 'Thanks. Someone at Story City will look at it.', // NEW
+  },
+  note: { text: 'Three of them are on tonight. The middle one shows snow.', from: 'Note from @sam', owner: '@maya' }, // NEW sample
+  empty: {
+    farTitle: 'No gems near you yet', // NEW
+    farBody: 'The nearest are 27 km away, in Edmonton.', // NEW
+    makeFirst: 'Make the first one here', // NEW
+    seeNearest: 'See them', // NEW
+    mallChip: 'Inside Kingsway Mall', // NEW
+    mallTitle: 'Gems in this mall', // NEW
+    mallGems: [['Fountain by the food court', 'Near A&W · 2 min'], ['The giant chair', 'Near Hudson’s Bay · 4 min'], ['Lost mitten wall', 'Near the north doors · 6 min']], // NEW sample
+    searchArea: 'Search this area', // NEW
+  },
+  sample: {
+    caution: 'A word of caution: if you close this app, your gem vanishes.', // TODAY (story chat)
+    register: 'If you register with my organization, everything you find will be saved for future missions.', // TODAY
+    b: "It's saved on this phone. Make an account and it's yours for good.", // NEW
+    toast: 'Your sample gem is on your map', // NEW
+    toastSub: 'It’s private. Only you can see it.', // NEW
+  },
+  large: {
+    locTitle: 'Location', // NEW (today "Location Info")
+    locBody: 'Story City uses your location to find adventures and gems near you.', // NEW
+    cont: 'Continue', // TODAY
+    google: 'Continue with Google', facebook: 'Continue with Facebook', apple: 'Continue with Apple', email: 'Continue with email', guest: 'Continue as Guest', // TODAY
+    signUp: 'Sign up', // TODAY
+    addNote: 'Add a note', // TODAY
+  },
+};
