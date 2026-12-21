@@ -125,7 +125,7 @@ const S = {
   setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
   petLook: ['grid', 'gallery', 'drum', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
-  pickColor: ['green', 'blue', 'purple'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'green',
+  pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'green',
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
   recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
