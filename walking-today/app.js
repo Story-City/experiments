@@ -101,9 +101,9 @@ const S = {
   navBanner: Q.get('navBanner') === 'off' ? 'off' : 'on',
   goStart: ['a', 'b', 'c'].includes(Q.get('goStart')) ? Q.get('goStart') : (ASKED_V13 ? 'b' : 'a'),
   // Victoria: Portal wipe is the default after Start Adventure; Loading stays on the either/or toggle.
-  into: ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
+  into: ASKED_V === 16 ? 'portal' : ['check', 'snack', 'load', 'portal'].includes(Q.get('into')) ? Q.get('into') : (Q.get('load') === 'on' ? 'load' : (ASKED_V >= 10 ? 'portal' : 'snack')),
   // Portal crossfade variants — Soft matches UnlockModeWelcome dissolve + wipe timings.
-  portalFx: ['soft', 'long', 'early', 'after'].includes(Q.get('portalFx')) ? Q.get('portalFx') : (ASKED_V15 ? 'after' : 'soft'),
+  portalFx: ASKED_V === 16 ? 'after' : ['soft', 'long', 'early', 'after'].includes(Q.get('portalFx')) ? Q.get('portalFx') : (ASKED_V15 ? 'after' : 'soft'),
   cards: ['a', 'b', 'd'].includes(Q.get('cards')) ? Q.get('cards') : (SAME_MAP_VS.has(ASKED_V) ? 'a' : (ASKED_V >= 11 ? 'd' : 'a')),
   cardsPicked: Q.has('cards'),
   size: ['a', 'b', 'c'].includes(Q.get('size')) ? Q.get('size') : 'a',
@@ -124,6 +124,7 @@ const S = {
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
   setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
   petLook: ['grid', 'gallery', 'drum', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
+  nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
   recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
@@ -443,7 +444,7 @@ const INFO_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="non
 // V15 (Melissa, Dec 16): Treadmill asks the time first and the speed last.
 const treadSpeedLast = () => V15() && F.picked && F.way === 'tread';
 // V16: a story's Adventure Set Up is the sheet's last step, for ways that start from the sheet (Route and Find finish on Find a Route).
-const setupDue = (s) => V16() && S.setup !== 'off' && !!s.setup && F.picked && !!F.way && !['route', 'find', 'sit'].includes(F.way);
+const setupDue = (s) => V16() && !!s.setup && F.picked && !!F.way && !['route', 'find', 'sit'].includes(F.way);
 const huntStartOn = (s) => V16() && F.picked && F.way === 'hunt' && !!s.huntStart;
 function m13Steps(s) {
   const steps = [1];
@@ -675,7 +676,7 @@ function galDrum(gal) {
     const d = Math.max(-1.5, Math.min(1.5, (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth));
     const a = Math.abs(d);
     c.style.setProperty('--drum-s', (DRUM.grow - Math.min(a, 1) * DRUM.shrink).toFixed(3));
-    c.style.setProperty('--drum-r', `${(-d * DRUM.turn).toFixed(1)}deg`);
+    c.style.setProperty('--drum-r', `${(d * DRUM.turn).toFixed(1)}deg`);
     c.style.setProperty('--drum-o', (1 - Math.min(a, 1) * DRUM.fade).toFixed(3));
     c.style.zIndex = String(Math.round(10 - a * 4));
   }
@@ -719,7 +720,7 @@ function m16Setup(s) {
       const fill = COL[F.way] || COL.door;
       return `<div class="m16-set">${label}<div class="m13-times m16-rows" role="radiogroup" ${named} style="--cat-fill:${fill}">${q.options.map((o, oi) => `<button type="button" class="m13-time${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><span class="m13-time-art" aria-hidden="true"><img src="${setupArt(o.art, fill)}" alt=""></span><span class="m13-time-copy"><b>${esc(proof(o.name))}</b>${o.line ? `<span>${esc(proof(o.line))}</span>` : ''}</span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div></div>`;
     }
-    if (q.type === 'text') return `<div class="m16-set">${label}<input class="m16-text" type="text" data-setup="${qi}" aria-labelledby="m16q${qi}" placeholder="${esc(q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
+    if (q.type === 'text') return `<div class="m16-set">${label}<input class="m16-text is-name-${S.nameLook}" type="text" data-setup="${qi}" aria-labelledby="m16q${qi}" placeholder="${esc(q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
     if (q.type === 'chips' && q.pics && S.petLook !== 'names') {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
       // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
@@ -1173,6 +1174,9 @@ function done(s) {
   return `<div class="done" id="done"><span class="tick">${ic('check')}</span><h2>${esc(D.title(s))}</h2><ul>${rows}</ul><div class="grow"></div><p class="lockline" id="tapsLine">${esc(D.taps(F.taps))}</p>${F.way === 'route' && !F.routePicked ? `<a class="btn ghost" href="../find-route/" target="_top">${esc(D.openRoute)}</a>` : ''}<button class="btn primary" data-act="again">${esc(D.again)}</button></div>`;
 }
 function render() {
+  // V16 settled these (Dec 21): Portal with After portal, and 41:53 way cards with normal gaps.
+  // They're hidden in V16's panel, so a saved session or star mustn't switch them back on unseen.
+  if (V16()) Object.assign(S, { into: 'portal', portalFx: 'after', shape: 'rect', gap: 'norm' });
   if (isVicky() && S.startNav === 'in' && F.routePicked && F.sheet && F.step === 3) {
     F.sheet = false; F.headOut = false; F.chapter = true; F.chapterMap = true; F.storyNext = '';
     if (!F.navPhase) F.navPhase = 'guide';
@@ -1532,6 +1536,7 @@ function rail() {
   const startNavSet = $('#startNavSet');
   if (startNavSet) startNavSet.hidden = V15();
   document.querySelectorAll('[data-v16]').forEach((el) => { el.hidden = !V16(); });
+  document.querySelectorAll('[data-not-v16]').forEach((el) => { el.hidden = V16(); });
   const infoBtn = $('#infoBtnSwitch');
   if (infoBtn) {
     const on = S.infoBtn !== 'off';
@@ -1580,7 +1585,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit', 'recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook'].includes(k)) {
     if (k === 'flipOpen') { F.picked = false; m13Open(); }
     if (k === 'portalFx') {
       S.portalFx = v;

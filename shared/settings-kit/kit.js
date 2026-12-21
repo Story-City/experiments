@@ -412,7 +412,26 @@ async function restoreSettings() {
   const starred = starredTarget();
   if (base && starred) base = mergeStarred(base, starred);
   else if (starred) base = withDefaults(starred);
-  if (base) await apply(base);
+  if (base) await apply(STARS_ONLY ? base : withoutNamed(base));
+}
+
+// A setting the page's own link names (?story=squeaky, ?shape=rect) was asked for on purpose:
+// the last session and the stars fill in everything else, never that.
+const NOT_SETTINGS = new Set([PARAM, 'v', 'cb']);
+function namedInLink() {
+  const q = new URLSearchParams(location.search);
+  const keys = new Set();
+  for (const x of controls()) {
+    const c = x.c;
+    const name = c.dataset.set || c.name || (c.id || '').replace(/Select$/, '');
+    if (name && !NOT_SETTINGS.has(name) && q.has(name)) keys.add(x.key);
+  }
+  return keys;
+}
+function withoutNamed(target) {
+  const named = namedInLink();
+  if (!named.size) return target;
+  return { on: target.on.filter((k) => !named.has(k)), v: Object.fromEntries(Object.entries(target.v).filter(([k]) => !named.has(k))) };
 }
 
 let pushing = false;

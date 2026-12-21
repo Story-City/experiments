@@ -49,14 +49,14 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           </button>
         </div>
       </div>
-      <div class="gh-set">
+      <div class="gh-set" data-not-v16>
         <p class="gh-group">Loading or Portal</p>
         <div class="gh-pick" role="group" aria-label="Loading or Portal">
           <button type="button" data-set="into" data-v="load">Loading</button>
           <button type="button" data-set="into" data-v="portal">Portal</button>
         </div>
       </div>
-      <div class="gh-set">
+      <div class="gh-set" data-not-v16>
         <p class="gh-group">Portal transition</p>
         <div class="gh-pick" role="group" aria-label="Portal transition">
           <button type="button" data-set="portalFx" data-v="soft">Soft veil</button>
@@ -106,10 +106,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       </div>
       <div class="gh-set" data-v16 hidden>
         <p class="gh-group">Adventure Set Up (V16)</p>
-        <div class="gh-pick" role="group" aria-label="Adventure Set Up">
-          <button type="button" data-set="setup" data-v="on">In the sheet</button>
-          <button type="button" data-set="setup" data-v="off">Off</button>
-        </div>
         <p class="gh-sub">Setup sheet</p>
         <div class="gh-pick is-1" role="group" aria-label="Setup sheet">
           <button type="button" data-set="setupLook" data-v="cards">A · Question as title, picture cards</button>
@@ -122,6 +118,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="petLook" data-v="gallery">B · Swipe gallery</button>
           <button type="button" data-set="petLook" data-v="drum">B2 · Swipe drum</button>
           <button type="button" data-set="petLook" data-v="names">C · Names only</button>
+        </div>
+        <p class="gh-sub">Name field</p>
+        <div class="gh-pick is-1" role="group" aria-label="Name field">
+          <button type="button" data-set="nameLook" data-v="box">A · Centred, in a box</button>
+          <button type="button" data-set="nameLook" data-v="bare">B · Centred, no box</button>
         </div>
       </div>
       <div class="gh-set" data-v16 hidden>
@@ -163,8 +164,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="cards" data-v="a">Squares</button>
           <button type="button" data-set="cards" data-v="d">Rows</button>
         </div>
-        <p class="gh-sub">Shape</p>
-        <div class="gh-pick" role="group" aria-label="Card shape">
+        <p class="gh-sub" data-not-v16>Shape</p>
+        <div class="gh-pick" role="group" aria-label="Card shape" data-not-v16>
           <button type="button" data-set="shape" data-v="sq">Square</button>
           <button type="button" data-set="shape" data-v="rect">Rectangle</button>
         </div>
@@ -174,8 +175,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="size" data-v="b">Smaller</button>
           <button type="button" data-set="size" data-v="c">Larger</button>
         </div>
-        <p class="gh-sub">Spacing</p>
-        <div class="gh-pick is-3" role="group" aria-label="Card spacing">
+        <p class="gh-sub" data-not-v16>Spacing</p>
+        <div class="gh-pick is-3" role="group" aria-label="Card spacing" data-not-v16>
           <button type="button" data-set="gap" data-v="tight">Tight</button>
           <button type="button" data-set="gap" data-v="norm">Normal</button>
           <button type="button" data-set="gap" data-v="loose">Loose</button>
@@ -288,7 +289,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" id="startJump">Go to start</button>
         </div>
       </div>
-      <div class="gh-set">
+      <div class="gh-set" data-not-v16>
         <p class="gh-group">After start</p>
         <p class="gh-sub">Other into options (not Loading / Portal)</p>
         <div class="gh-pick" role="group" aria-label="Other after start">
@@ -469,6 +470,6 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 ], "defaultId": "v16"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
-<script type="module" src="../shared/settings-kit/kit.js?slug=walking-today&v=3"></script>
+<script type="module" src="../shared/settings-kit/kit.js?slug=walking-today&v=4"></script>
 </body>
 </html>
