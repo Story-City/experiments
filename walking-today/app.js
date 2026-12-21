@@ -1216,7 +1216,7 @@ function render() {
   $('#phone').classList.toggle('v13', M13());
   $('#phone').classList.toggle('v15', V15());
   $('#phone').classList.toggle('v16', V16());
-  ['blue', 'purple'].forEach((c) => $('#phone').classList.toggle(`pick-${c}`, S.pickColor === c));
+  ['green', 'blue', 'purple'].forEach((c) => $('#phone').classList.toggle(`pick-${c}`, V16() && S.pickColor === c));
   $('#phone').classList.toggle('name-pick', S.nameColor === 'pick');
   $('#phone').dataset.gap = S.gap;
   const snackName = F.routeName || '';
