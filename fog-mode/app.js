@@ -11,7 +11,7 @@ const params = new URLSearchParams(location.search + location.hash.replace('#', 
 const APP = params.get('style') !== '1';
 // Shown as a full story's map: the tutorial locks the other modes (FtueStory passes lockModes), full stories don't.
 const APP_LOCKED = false;
-const APP_COPY = { walk: 'Walk', locked: 'Wait up. You\u2019ll learn about those modes later.', skip: 'Skip the Walk', tip: 'Show the tip again' };
+const APP_COPY = { walk: 'Walk', locked: 'Wait up. You\u2019ll learn about those modes later.', skip: 'Skip the Walk', cont: 'Continue', tip: 'Show the tip again' };
 // Icons as the app draws them: Ionicons "walk" and "information-circle-outline", MaterialCommunityIcons "skip-forward",
 // and the app's own Path and Hunt strokes on a 24-unit grid.
 const APP_ICONS = {
@@ -405,6 +405,14 @@ function renderCard() {
   const walkLabel = state.walking ? COPY.walkBtn.pause : walked ? COPY.walkBtn.keep : COPY.walkBtn.start;
 
   if (APP && rebuild && (state.unlocked || mode === 'hunt')) renderDemoWalk('');
+  document.body.classList.toggle('arrived', state.unlocked);
+  if (APP && state.unlocked) {
+    // The app's ChapterUnlocked: the status area says it in the mode's colour, then Continue holds the moment
+    const accent = css(`--${mode === 'pin' ? 'pin' : mode === 'hunt' ? 'hunt' : 'walk-end'}`);
+    st.innerHTML = `<div class="done" style="color:${accent}">\u2713 ${COPY.unlocked}</div>`;
+    btn(APP_COPY.cont, 'continue', state.day === 0 ? dayTwo : showEnd);
+    return;
+  }
   if (state.unlocked) {
     st.innerHTML = `<div class="done">✓ ${COPY.unlocked}</div><div class="row center">${COPY.unlockedToday(Math.max(0, cleared() - state.todayStart))}</div>`;
     if (state.day === 0) { btn(COPY.read, 'ghost', () => toast('(Chapter 2 plays here)')); btn(COPY.tomorrow, 'primary', dayTwo); }
@@ -554,7 +562,8 @@ function sparkle(at, color) {
   const g = el('g', { class: 'burst', transform: `translate(${at[0]} ${at[1]})` }, over);
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
-    el('line', { x1: Math.cos(a) * 10, y1: Math.sin(a) * 10, x2: Math.cos(a) * 24, y2: Math.sin(a) * 24, stroke: color }, g);
+    // The app's Burst: 10 rays, 16 long, starting 10 out from the centre
+    el('line', { x1: Math.cos(a) * 10, y1: Math.sin(a) * 10, x2: Math.cos(a) * (APP ? 26 : 24), y2: Math.sin(a) * (APP ? 26 : 24), stroke: color }, g);
   }
   setTimeout(() => g.remove(), 900);
 }
@@ -563,7 +572,8 @@ function unlock() {
   stopWalking();
   state.unlocked = true;
   $('viewfinder').hidden = true;
-  sparkle(state.pos, css('--walk-end'));
+  // In the tutorial the burst takes the mode's colour (MAP_MODE_ACCENTS)
+  sparkle(state.pos, APP ? css(`--${state.mode === 'pin' ? 'pin' : state.mode === 'hunt' ? 'hunt' : 'walk-end'}`) : css('--walk-end'));
   drawMode();
 }
 

@@ -48,3 +48,12 @@
 
 /* the mockup's own pretend-walk controls live in the dashed row, not the card */
 .demo-walk { display: contents; }
+
+/* arrival (ChapterUnlocked + MapContinueButton): status area keeps its 66px, "✓ Chapter unlocked" in Barlow Bold 18
+   in the mode's colour; Continue is the GradientButton, medium, in The Summons' colours; hint and ⓘ go away */
+.app-exact .app-card .status .done { font: 700 18px/1.2 var(--app-font); text-align: center; }
+.app-exact.arrived .app-card .hint, .app-exact.arrived .info { display: none; }
+.app-exact .actions:has(.continue) { display: flex; }
+.app-exact .btn.continue { flex: 1; padding: 16px 24px; border-radius: 12px; border: 0; background: linear-gradient(182deg, #402364, #4d2c78); color: #fff; font: 700 18px/22px 'Darker Grotesque', system-ui, sans-serif; }
+.app-exact .btn.continue:active { background: linear-gradient(182deg, #331c50, #402364); }
+.app-exact .burst line { stroke-width: 3; }
