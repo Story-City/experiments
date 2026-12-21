@@ -12,12 +12,18 @@ export const EDGES = { soft: 0.45, clean: 0.72, crisp: 0.9, sharp: 0.985 };
 const MID = (1 + EDGES.soft) / 2;
 // Cell shapes clear whole tiles instead of a band: a cell clears once its centre is inside the band's midpoint.
 export const SHAPES = ['path', 'squares', 'hex'];
-const CELL = 16;
+// Hexagons are 26 across their flat sides, so each covers at least as much map as a 24 px square.
+const CELL = 26;
 // Tiles overlap by a hair so no seam of fog shows between neighbours.
 const SEAM = 0.4;
 const SQ = 24;
 const ROUND = 8;
 const HEX = CELL / Math.sqrt(3);
+// Hexagon corners are rounded by blurring the crisp honeycomb and cutting it back at half strength: straight edges
+// stay put, outside corners shave off and inside corners fill in. BLUR is in mask pixels; SHARP sets how soft the
+// cut edge is.
+const BLUR = 6;
+const SHARP = 4;
 
 export function createFogMask(mask, res) {
   const grey = document.createElement('canvas');
@@ -30,6 +36,12 @@ export function createFogMask(mask, res) {
   let cells = new Set();
   let stamps = [];
   let dirty = null;
+  const hexc = document.createElement('canvas');
+  hexc.width = mask.width;
+  hexc.height = mask.height;
+  const hctx = hexc.getContext('2d', { willReadFrequently: true });
+  let hexBox = null;
+  let replaying = false;
 
   function clearGrey() {
     gctx.globalCompositeOperation = 'source-over';
@@ -42,6 +54,8 @@ export function createFogMask(mask, res) {
     mctx.clearRect(0, 0, mask.width, mask.height);
     stamps = [];
     cells = new Set();
+    hctx.clearRect(0, 0, hexc.width, hexc.height);
+    hexBox = null;
     dirty = null;
   }
 
@@ -67,21 +81,73 @@ export function createFogMask(mask, res) {
   }
 
   function fillHex(cx, cy) {
-    gctx.save();
-    gctx.scale(res, res);
-    gctx.fillStyle = '#fff';
-    gctx.beginPath();
-    {
-      const rr = HEX + SEAM;
-      for (let k = 0; k < 6; k++) {
-        const a = Math.PI / 6 + (k * Math.PI) / 3;
-        gctx[k ? 'lineTo' : 'moveTo'](cx + rr * Math.cos(a), cy + rr * Math.sin(a));
-      }
-      gctx.closePath();
+    hctx.save();
+    hctx.scale(res, res);
+    hctx.fillStyle = '#fff';
+    hctx.beginPath();
+    const rr = HEX + SEAM;
+    for (let k = 0; k < 6; k++) {
+      const a = Math.PI / 6 + (k * Math.PI) / 3;
+      hctx[k ? 'lineTo' : 'moveTo'](cx + rr * Math.cos(a), cy + rr * Math.sin(a));
     }
-    gctx.fill();
-    gctx.restore();
-    grow(cx - CELL, cy - CELL, cx + CELL, cy + CELL);
+    hctx.closePath();
+    hctx.fill();
+    hctx.restore();
+    const b = [cx - CELL, cy - CELL, cx + CELL, cy + CELL];
+    hexBox = hexBox ? [Math.min(hexBox[0], b[0]), Math.min(hexBox[1], b[1]), Math.max(hexBox[2], b[2]), Math.max(hexBox[3], b[3])] : b;
+  }
+
+  function boxBlur(a, w, h, r) {
+    const t = new Float32Array(a.length);
+    for (let y = 0; y < h; y++) {
+      let sum = 0;
+      const row = y * w;
+      for (let x = -r; x <= r; x++) sum += a[row + Math.min(w - 1, Math.max(0, x))];
+      for (let x = 0; x < w; x++) {
+        t[row + x] = sum / (2 * r + 1);
+        sum += a[row + Math.min(w - 1, x + r + 1)] - a[row + Math.max(0, x - r)];
+      }
+    }
+    for (let x = 0; x < w; x++) {
+      let sum = 0;
+      for (let y = -r; y <= r; y++) sum += t[Math.min(h - 1, Math.max(0, y)) * w + x];
+      for (let y = 0; y < h; y++) {
+        a[y * w + x] = sum / (2 * r + 1);
+        sum += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x];
+      }
+    }
+  }
+
+  function smoothHex(box) {
+    const pad = BLUR * 3;
+    const ix0 = Math.max(0, Math.floor(box[0] * res) - pad);
+    const iy0 = Math.max(0, Math.floor(box[1] * res) - pad);
+    const ix1 = Math.min(hexc.width, Math.ceil(box[2] * res) + pad);
+    const iy1 = Math.min(hexc.height, Math.ceil(box[3] * res) + pad);
+    const sx0 = Math.max(0, ix0 - pad);
+    const sy0 = Math.max(0, iy0 - pad);
+    const sw = Math.min(hexc.width, ix1 + pad) - sx0;
+    const sh = Math.min(hexc.height, iy1 + pad) - sy0;
+    if (sw <= 0 || sh <= 0 || ix1 <= ix0 || iy1 <= iy0) return;
+    const src = hctx.getImageData(sx0, sy0, sw, sh).data;
+    const a = new Float32Array(sw * sh);
+    for (let i = 0; i < a.length; i++) a[i] = src[i * 4 + 3] / 255;
+    boxBlur(a, sw, sh, BLUR);
+    boxBlur(a, sw, sh, BLUR);
+    const w = ix1 - ix0;
+    const h = iy1 - iy0;
+    const out = gctx.createImageData(w, h);
+    const d = out.data;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const v = Math.min(1, Math.max(0, (a[(y + iy0 - sy0) * sw + (x + ix0 - sx0)] - 0.5) * SHARP + 0.5)) * 255;
+        const o = (y * w + x) * 4;
+        d[o] = d[o + 1] = d[o + 2] = v;
+        d[o + 3] = 255;
+      }
+    }
+    gctx.putImageData(out, ix0, iy0);
+    dirty = dirty ? [Math.min(dirty[0], ix0), Math.min(dirty[1], iy0), Math.max(dirty[2], ix1), Math.max(dirty[3], iy1)] : [ix0, iy0, ix1, iy1];
   }
 
   // Squares merge into blocks with rounded outside and inside corners. Each cell is drawn as four quarters:
@@ -154,6 +220,7 @@ export function createFogMask(mask, res) {
         if (!cells.has(key) && Math.hypot(cx - x, cy - y) <= reach) { cells.add(key); fillHex(cx, cy); }
       }
     }
+    if (hexBox && !replaying) { smoothHex(hexBox); hexBox = null; }
   }
 
   function render(x, y, r) {
@@ -164,7 +231,12 @@ export function createFogMask(mask, res) {
   function redraw() {
     clearGrey();
     cells = new Set();
+    hctx.clearRect(0, 0, hexc.width, hexc.height);
+    hexBox = null;
+    replaying = true;
     stamps.forEach(([x, y, r]) => render(x, y, r));
+    replaying = false;
+    if (hexBox) { smoothHex(hexBox); hexBox = null; }
     dirty = [0, 0, grey.width, grey.height];
   }
 
