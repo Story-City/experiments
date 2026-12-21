@@ -124,6 +124,7 @@ const S = {
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
   setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
   petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
+  drumMove: ['free', 'glide', 'one', 'heavy'].includes(Q.get('drumMove')) ? Q.get('drumMove') : 'free',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
   pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'green',
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
@@ -654,11 +655,30 @@ function galPick(gal, el, centre) {
   const left = galCentre(gal, el);
   if (centre && Math.abs(left - gal.scrollLeft) > 1) {
     galTapped = true;
-    gal.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (gal.classList.contains('is-held')) galGlide(gal, left);
+    else gal.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   syncSetupGo(story());
 }
 let galTimer = 0, galTapped = false;
+// Drum motion: how the row moves to the picked pet once you let go. Glide and Heavy ease out in one movement; One at a time moves one pet per swipe.
+const DRUM_MOVE = { glide: { ms: 360, ease: (p) => 1 - (1 - p) ** 3 }, one: { ms: 300, ease: (p) => 1 - (1 - p) ** 2 }, heavy: { ms: 620, ease: (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2) } };
+const DRUM_FLICK = { px: 24, speed: 0.35, carry: 220 };
+let galAnim = 0;
+function galGlide(gal, left) {
+  const m = DRUM_MOVE[S.drumMove] || DRUM_MOVE.glide, from = gal.scrollLeft, t0 = performance.now();
+  cancelAnimationFrame(galAnim);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { gal.scrollLeft = left; return; }
+  gal.dataset.gliding = '1';
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / m.ms);
+    gal.scrollLeft = from + (left - from) * m.ease(p);
+    if (p < 1) galAnim = requestAnimationFrame(step);
+    else { delete gal.dataset.gliding; galWrap(gal); galDrum(gal); }
+  };
+  galAnim = requestAnimationFrame(step);
+}
+const galNearest = (gal, x) => [...gal.children].reduce((a, c) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - x) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - x) ? c : a));
 const GAL_DRAG_PX = 4;
 const galCentre = (gal, el) => el.offsetLeft - (gal.clientWidth - el.offsetWidth) / 2;
 // After a swipe settles in the first or last copy, the same pet in the middle copy takes its place, so either way keeps going.
@@ -758,7 +778,7 @@ function m16Setup(s) {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
       // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
       const copy = (n) => q.options.map(pet).join('').replaceAll('<button type="button" class="m16-pet', n === 1 ? '<button type="button" class="m16-pet' : '<button type="button" tabindex="-1" aria-hidden="true" class="m16-pet');
-      if (['gallery', 'drum', 'steep'].includes(S.petLook)) return `<div class="m16-set">${label}<div class="m16-gal${S.petLook === 'gallery' ? '' : ' is-drum'}${S.petLook === 'steep' ? ' is-steep' : ''}" role="radiogroup" ${named} data-n="${q.options.length}">${copy(0)}${copy(1)}${copy(2)}</div><p class="m16-galhint">${esc(proof(W.setup16.swipe(q.options.length)))}</p></div>`;
+      if (['gallery', 'drum', 'steep'].includes(S.petLook)) return `<div class="m16-set">${label}<div class="m16-gal${S.petLook === 'gallery' ? '' : ' is-drum'}${S.petLook === 'steep' ? ' is-steep' : ''}${S.petLook !== 'gallery' && S.drumMove !== 'free' ? ' is-held' : ''}" role="radiogroup" ${named} data-n="${q.options.length}">${copy(0)}${copy(1)}${copy(2)}</div><p class="m16-galhint">${esc(proof(W.setup16.swipe(q.options.length)))}</p></div>`;
       return `<div class="m16-set">${label}<div class="m16-pets" role="radiogroup" ${named}>${q.options.map(pet).join('')}</div></div>`;
     }
     if (q.type === 'chips') return `<div class="m16-set">${label}<div class="m16-chips" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-chip${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}">${esc(o)}</button>`).join('')}</div></div>`;
@@ -1404,9 +1424,10 @@ const acts = {
 let galDrag = null, galDragged = false;
 $('#phone').addEventListener('pointerdown', (e) => {
   const gal = e.target.closest('.m16-gal');
-  if (!gal || e.pointerType !== 'mouse' || e.button !== 0) return;
+  if (!gal || (e.pointerType === 'mouse' ? e.button !== 0 : !gal.classList.contains('is-held'))) return;
   e.preventDefault();
-  galDrag = { gal, x: e.clientX, left: gal.scrollLeft, moved: false };
+  cancelAnimationFrame(galAnim); delete gal.dataset.gliding;
+  galDrag = { gal, x: e.clientX, left: gal.scrollLeft, moved: false, from: galNearest(gal, gal.scrollLeft + gal.clientWidth / 2), seen: [[e.timeStamp, e.clientX]] };
 });
 window.addEventListener('pointermove', (e) => {
   if (!galDrag) return;
@@ -1414,17 +1435,25 @@ window.addEventListener('pointermove', (e) => {
   if (!galDrag.moved && Math.abs(dx) < GAL_DRAG_PX) return;
   if (!galDrag.moved) { galDrag.moved = true; galDrag.gal.classList.add('is-dragging'); }
   galDrag.gal.scrollLeft = galDrag.left - dx;
+  galDrag.seen = [...galDrag.seen, [e.timeStamp, e.clientX]].filter(([ts]) => e.timeStamp - ts < 100);
 });
 window.addEventListener('pointerup', () => {
   if (!galDrag) return;
-  const { gal, moved } = galDrag;
+  const { gal, moved, from, seen, x } = galDrag;
   galDrag = null;
   if (!moved) return;
   galDragged = true;
   gal.classList.remove('is-dragging');
   const mid = gal.scrollLeft + gal.clientWidth / 2;
-  const near = [...gal.children].reduce((a, c) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? c : a));
-  galPick(gal, near, true);
+  if (!gal.classList.contains('is-held')) { galPick(gal, galNearest(gal, mid), true); return; }
+  const [[t0, x0]] = seen, [t1, x1] = seen[seen.length - 1], speed = t1 > t0 ? (x1 - x0) / (t1 - t0) : 0;
+  let to;
+  if (S.drumMove === 'one') {
+    const dx = x1 - x, cards = [...gal.children], at = cards.indexOf(from);
+    const dir = Math.abs(dx) > DRUM_FLICK.px || Math.abs(speed) > DRUM_FLICK.speed ? -Math.sign(dx || speed) : 0;
+    to = cards[Math.max(0, Math.min(cards.length - 1, at + dir))];
+  } else to = galNearest(gal, mid - speed * DRUM_FLICK.carry);
+  galPick(gal, to, true);
 });
 $('#phone').addEventListener('click', (e) => {
   const card = e.target.closest('.m16-gal .m16-pet');
@@ -1438,6 +1467,7 @@ $('#phone').addEventListener('scroll', (e) => {
   if (!(gal instanceof Element) || !gal.classList.contains('m16-gal')) return;
   galDrum(gal);
   clearTimeout(galTimer);
+  if (gal.dataset.gliding || galDrag) return;
   galTimer = setTimeout(() => {
     galWrap(gal); galDrum(gal);
     if (galTapped) { galTapped = false; return; }
@@ -1647,7 +1677,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k) || (V16() && ['recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook', 'pickColor', 'nameColor'].includes(k))) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k) || (V16() && ['recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook', 'pickColor', 'nameColor', 'drumMove'].includes(k))) {
     if (k === 'flipOpen') { F.picked = false; m13Open(); }
     if (k === 'portalFx') {
       S.portalFx = v;

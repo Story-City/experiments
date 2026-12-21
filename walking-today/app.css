@@ -1879,3 +1879,5 @@ body.is-vicky .gh-workspace {
 .phone.v16 .m13-time-art,
 .phone.v16 .m13-tcard .m13-time-art,
 .phone.v16 .vicky-start-map { border-radius: 8px; }
+
+.m16-gal.is-held { touch-action: pan-y; scroll-snap-type: none; }
