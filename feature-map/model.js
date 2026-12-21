@@ -194,7 +194,7 @@ const TASK_HOME = {
   1373: 'read-story', 1904: 'read-story', 1182: 'read-choices', 1344: 'read-choices', 2113: 'read-choices', 1294: 'lib-feed', 1809: 'read-narr',
   1376: 'read-progress', 2067: 'read-flip',
   // Puzzles
-  640: 'puz-loops', 2012: 'puz-code', 1372: 'puz-remix', 2071: 'puz-remix', 2072: 'puz-remix', 2073: 'puz-remix',
+  640: 'puz-loops', 2012: 'puz-code', 2283: 'puz-code', 1372: 'puz-remix', 2071: 'puz-remix', 2072: 'puz-remix', 2073: 'puz-remix',
   2074: 'puz-remix', 2075: 'puz-remix', 2076: 'puz-remix', 2077: 'puz-remix', 2078: 'puz-remix', 2079: 'puz-remix',
   // Paying
   1008: 'pay-coupon', 1343: 'pay-coupon', 1404: 'pay-visible', 1299: 'pay-signup', 1788: 'pay-signup', 1998: 'pay-signup',
