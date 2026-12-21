@@ -83,7 +83,7 @@ export const COPY = {
 export const HOME = {
   chip: 'Your map',
   title: 'Your neighbourhood',
-  week: (walks, gems) => `This week: ${walks} walks · ${gems} gem${gems === 1 ? '' : 's'} found`,
+  week: (walks, gems, span = 'This week') => `${span}: ${walks} walks · ${gems} gem${gems === 1 ? '' : 's'} found`,
   hint: 'The fog is thinnest by Maple Park. Something golden is glowing there.',
   nearLabel: 'Stories near you',
   wander: '▶ Go for a Wander',

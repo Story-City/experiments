@@ -20,6 +20,26 @@ const HISTORY = [
   [[195, 380], [195, 470], [120, 470]],
   [[195, 300], [195, 230]],
 ];
+// More walks for the longer "Walked so far" choices, added on top of this week's. Several go all the way round a
+// block, so the block clears.
+const MONTH = [
+  [[195, 380], [280, 380], [280, 470], [195, 470], [195, 380]],
+  [[120, 300], [40, 300], [40, 230], [120, 230]],
+  [[195, 470], [195, 560], [120, 560], [120, 470], [195, 470]],
+  [[195, 230], [195, 160], [120, 160]],
+  [[195, 300], [280, 300], [280, 230]],
+];
+const MONTHS = [
+  [[280, 230], [360, 230], [360, 300], [280, 300]],
+  [[195, 160], [195, 90], [280, 90], [280, 160], [195, 160]],
+  [[360, 300], [360, 380], [280, 380]],
+  [[120, 160], [40, 160], [40, 90], [120, 90], [120, 160]],
+  [[195, 380], [120, 380], [120, 470]],
+  [[120, 380], [40, 380], [40, 470], [120, 470]],
+  [[280, 470], [360, 470], [360, 560], [280, 560], [280, 470]],
+  [[280, 160], [360, 160], [360, 230]],
+];
+const SPANS = { week: 'This week', month: 'This month', months: 'Six months' };
 // Where "Go for a Wander" goes: a loop out east past Maple Park and back.
 const WANDER = [[195, 380], [280, 380], [280, 230], [280, 160], [360, 160], [360, 380], [280, 380], [195, 380]];
 const GEMS = [
@@ -95,6 +115,8 @@ fogMask.setEdge(EDGES[edge]);
 let shape = SHAPES.includes(params.get('shape')) ? params.get('shape') : 'path';
 fogMask.setShape(shape);
 TRAIL_R = WIDTHS[width];
+let walked = SPANS[params.get('history')] ? params.get('history') : 'week';
+const pastWalks = () => HISTORY.concat(walked === 'week' ? [] : MONTH, walked === 'months' ? MONTHS : []);
 function keepParam(k, v) {
   const u = new URL(location.href);
   u.searchParams.set(k, v);
@@ -245,7 +267,7 @@ function renderHud() {
   $('chip').textContent = HOME.chip;
   $('hudTitle').textContent = HOME.title;
   $('uncovered').textContent = COPY.uncovered(cleared());
-  $('week').textContent = HOME.week(state.walks, gemEls.filter((g) => g.found).length);
+  $('week').textContent = HOME.week(state.walks, gemEls.filter((g) => g.found).length, SPANS[walked]);
 }
 function renderCard() {
   $('hint').textContent = HOME.hint;
@@ -348,7 +370,7 @@ function tick(now) {
 function reset() {
   state.walking = false;
   cancelAnimationFrame(raf);
-  Object.assign(state, { pos: START.slice(), along: 0, walks: 3, lastClear: [-99, -99], lastFind: [-99, -99], lastDot: 0, stepped: 0 });
+  Object.assign(state, { pos: START.slice(), along: 0, walks: pastWalks().length, lastClear: [-99, -99], lastFind: [-99, -99], lastDot: 0, stepped: 0 });
   grid = new Uint8Array(GX * GY);
   fogMask.reset();
   trails.innerHTML = '';
@@ -356,8 +378,9 @@ function reset() {
   gemEls.forEach((g) => { g.found = !!GEMS.find((x) => x.at === g.at).found; g.n.classList.remove('found'); });
   storyState.forEach((s) => { s.shown = !s.hidden; });
   // earlier walks: cleared, with a faint dotted line so you can see where you went
-  HISTORY.forEach((p) => {
+  pastWalks().forEach((p, i) => {
     clearPath(p, TRAIL_R);
+    if (i >= HISTORY.length) return;
     el('path', { d: p.map((q, i) => `${i ? 'L' : 'M'}${q[0]} ${q[1]}`).join(' '), class: 'history-line' }, historyG);
   });
   selected = null;
@@ -371,6 +394,9 @@ function reset() {
 $('lookSlot').innerHTML = `<select class="look" aria-label="${COPY.intro.look}">${Object.entries(LOOKS).map(([k, l]) => `<option value="${k}"${k === look ? ' selected' : ''}>${COPY.intro.look}: ${l.name}</option>`).join('')}</select>`;
 $('lookSlot').querySelector('select').addEventListener('change', (e) => setLook(e.target.value));
 mountRail({
+  screen: 'main',
+  history: walked,
+  onHistory: (v) => { walked = v; keepParam('history', v); reset(); },
   looks: LOOKS,
   look,
   onLook: setLook,

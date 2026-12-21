@@ -690,6 +690,7 @@ if (APP) {
 $('lookSlot').innerHTML = lookPicker();
 $('lookSlot').querySelector('select').addEventListener('change', (e) => setLook(e.target.value));
 mountRail({
+  screen: 'story',
   looks: LOOKS,
   look,
   onLook: setLook,

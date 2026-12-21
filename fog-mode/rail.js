@@ -7,12 +7,24 @@ export const WIDTHS = { street: 20, wide: 30 };
 const COPY = {
   panel: 'Options',
   open: 'Options',
+  screen: ['Screen', 'Which map you\u2019re looking at. Your fog, look and shape choices carry across.'],
+  history: ['Walked so far', 'How much walking is already on the main map when it opens, so you can see each fog shape over lots of cleared streets and blocks.'],
   look: ['Fog look', 'How the fog itself looks. Vote on Looks compares them side by side.'],
   shape: ['Fog shape', 'What walking clears: a smooth band along your path, or whole tiles of the map, like WanderHue\u2019s squares. Everything you\u2019ve walked redraws.'],
   edge: ['Fog edge', 'How soft the line is between fog and the map you\u2019ve uncovered (Path shape only). The cleared band stays the same width; only its edge changes. Everything you\u2019ve walked redraws.'],
   strength: ['Fog strength', 'How solid the fog is: how much of the map you haven\u2019t walked shows through it.'],
   width: ['Path width', 'How wide a band walking clears. Applies to new steps; Reset to see it from the start.'],
 };
+const SCREEN_OPTS = [
+  ['story', 'A Story map', 'The map inside a story: walk to the clock tower to start a chapter.'],
+  ['main', 'B Main map', 'The home map you open the app to, where your fog builds up over weeks of walks.'],
+];
+const SCREEN_PAGES = { story: 'index.html', main: 'home.html' };
+const HISTORY_OPTS = [
+  ['week', 'A This week', 'Three walks near home.'],
+  ['month', 'B A month', 'Eight walks: the streets near home and a few blocks walked all the way round.'],
+  ['months', 'C Six months', 'Sixteen walks: most of the neighbourhood, with many whole blocks cleared.'],
+];
 const SHAPE_OPTS = [
   ['path', 'A Path', 'A smooth band that follows exactly where you walked.'],
   ['squares', 'B Squares', 'Squares about 30 m across that merge into blocks with no gaps, with rounded corners inside and out, like WanderHue. A square clears once your path passes near its middle.'],
@@ -42,14 +54,14 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 const pick = (set, opts, on) => `<div class="gh-pick" role="group">${opts.map(([v, label, tip]) => `<button type="button" data-set="${set}" data-v="${v}" aria-pressed="${v === on}" data-tip="${esc(tip)}">${label}</button>`).join('')}</div>`;
 const block = ([title, tip], body) => `<section class="gh-block"><h2 class="gh-title" data-tip="${esc(tip)}">${title}</h2>${body}</section>`;
 
-export function mountRail({ looks, look, onLook, shape, onShape, edge, onEdge, width, onWidth }) {
+export function mountRail({ screen, history: walked, onHistory, looks, look, onLook, shape, onShape, edge, onEdge, width, onWidth }) {
   const rail = document.createElement('aside');
   rail.className = 'gh-rail fog-rail';
   rail.setAttribute('aria-label', COPY.panel);
   const lookOpts = Object.entries(looks).map(([k, l]) => [k, l.name, l.what || l.name]);
   const q = new URLSearchParams(location.search);
   const strength = STRENGTHS[q.get('strength')] ? q.get('strength') : 'full';
-  rail.innerHTML = block(COPY.look, pick('look', lookOpts, look)) + block(COPY.shape, pick('shape', SHAPE_OPTS, shape)) + block(COPY.edge, pick('edge', EDGE_OPTS, edge)) + block(COPY.strength, pick('strength', STRENGTH_OPTS, strength)) + block(COPY.width, pick('width', WIDTH_OPTS, width));
+  rail.innerHTML = block(COPY.screen, pick('screen', SCREEN_OPTS, screen)) + (walked ? block(COPY.history, pick('history', HISTORY_OPTS, walked)) : '') + block(COPY.look, pick('look', lookOpts, look)) + block(COPY.shape, pick('shape', SHAPE_OPTS, shape)) + block(COPY.edge, pick('edge', EDGE_OPTS, edge)) + block(COPY.strength, pick('strength', STRENGTH_OPTS, strength)) + block(COPY.width, pick('width', WIDTH_OPTS, width));
   document.body.appendChild(rail);
   const setStrength = (v) => {
     document.documentElement.style.setProperty('--fog-strength', STRENGTHS[v]);
@@ -60,7 +72,13 @@ export function mountRail({ looks, look, onLook, shape, onShape, edge, onEdge, w
   document.documentElement.style.setProperty('--fog-strength', STRENGTHS[strength]);
   document.body.classList.add('has-rail');
 
-  const handlers = { look: onLook, shape: onShape, edge: onEdge, strength: setStrength, width: onWidth };
+  const goScreen = (v) => {
+    if (v === screen) return;
+    const u = new URL(SCREEN_PAGES[v], location.href);
+    u.search = location.search;
+    location.href = u.href;
+  };
+  const handlers = { screen: goScreen, history: onHistory, look: onLook, shape: onShape, edge: onEdge, strength: setStrength, width: onWidth };
   rail.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-set]');
     if (!b) return;
