@@ -1812,7 +1812,7 @@ body.is-vicky .gh-workspace {
 .m16-qnote { margin: -4px 0 0; font: 500 14px/20px var(--f-body); color: rgba(255, 255, 255, 0.72); text-align: center; text-wrap: balance; }
 .m16-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .m16-chip { height: 32px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 600 14px/20px var(--f-body); cursor: pointer; }
-.m16-chip.is-on { border-color: var(--cat-fill); background: color-mix(in srgb, var(--cat-fill) 28%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cat-fill) 40%, transparent); }
+.m16-chip.is-on { border-color: var(--pick, var(--cat-fill)); background: color-mix(in srgb, var(--pick, var(--cat-fill)) 28%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--pick, var(--cat-fill)) 40%, transparent); }
 .m16-text { height: 44px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 600 16px/20px var(--f-body); }
 .m16-text:focus { outline: none; border-color: var(--cat-fill); }
 .m16-text.is-name-box, .m16-text.is-name-bare { height: 56px; text-align: center; font: 800 22px/28px var(--f-head); }
@@ -1822,16 +1822,22 @@ body.is-vicky .gh-workspace {
 .m16-card { display: grid; align-content: start; gap: 4px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.06); color: #fff; text-align: left; cursor: pointer; }
 .m16-card b { font: 700 16px/20px var(--f-body); }
 .m16-card small { font: 500 13px/16px var(--f-body); color: rgba(255, 255, 255, 0.8); text-wrap: balance; }
-.m16-card.is-on { border-color: var(--cat-fill); background: color-mix(in srgb, var(--cat-fill) 24%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cat-fill) 40%, transparent); }
+.m16-card.is-on { border-color: var(--pick, var(--cat-fill)); background: color-mix(in srgb, var(--pick, var(--cat-fill)) 24%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--pick, var(--cat-fill)) 40%, transparent); }
 
 /* Squeaky's pets with their pictures (V16): a grid of 12, or a swipe gallery whose centred pet is the pick. */
 .m16-pets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .m16-pet { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.06); color: #fff; font: 600 13px/16px var(--f-body); cursor: pointer; transition: border-color 160ms, background 160ms, box-shadow 160ms; }
 .m16-pet img { width: 100%; height: 52px; object-fit: contain; pointer-events: none; }
 .m16-pet span { white-space: nowrap; }
-.m16-pet.is-on { border-color: var(--cat-fill); background: color-mix(in srgb, var(--cat-fill) 28%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--cat-fill) 40%, transparent); }
+.m16-pet.is-on { border-color: var(--pick, var(--cat-fill)); background: color-mix(in srgb, var(--pick, var(--cat-fill)) 28%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--pick, var(--cat-fill)) 40%, transparent); }
+.phone.pick-blue { --pick: var(--accent, #00c2ff); }
+.phone.pick-purple { --pick: #b36bff; }
+.phone.name-pick .m16-text { color: var(--pick, var(--cat-fill, #3ddc84)); caret-color: var(--pick, var(--cat-fill, #3ddc84)); }
 .m16-gal { position: relative; display: flex; gap: 12px; margin: 0 -24px; padding: 4px calc(50% - 44px) 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .m16-gal::-webkit-scrollbar { display: none; }
+.m16-gal { cursor: grab; user-select: none; }
+.m16-gal img { -webkit-user-drag: none; }
+.m16-gal.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .m16-gal .m16-pet { flex: none; width: 136px; gap: 8px; padding: 16px 8px 12px; border-radius: 20px; font: 700 16px/20px var(--f-body); scroll-snap-align: center; }
 .m16-gal .m16-pet img { height: 112px; }
 .m16-galhint { margin: 0; text-align: center; font: 500 13px/16px var(--f-body); color: rgba(255, 255, 255, 0.64); }
@@ -1848,7 +1854,8 @@ body.is-vicky .gh-workspace {
 .m16-rows .m13-time-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* V16 pet drum: the gallery's pets sit on a turning drum, the one in the middle biggest and facing you. */
-.m16-gal.is-drum { gap: 8px; padding-top: 16px; padding-bottom: 16px; }
+/* The drum's cards are drawn away from their slots, so the browser's snapping would aim at the wrong place; app.js centres the nearest one when a swipe settles. */
+.m16-gal.is-drum { scroll-snap-type: none; gap: 8px; padding-top: 16px; padding-bottom: 16px; }
 /* Each card has its own perspective: one shared on the scrolling row puts the vanishing point off to one side, so the outer cards lean. */
-.m16-gal.is-drum .m16-pet { transform: perspective(600px) rotateY(var(--drum-r, 0deg)) scale(var(--drum-s, 1)); opacity: var(--drum-o, 1); transform-origin: center; will-change: transform; }
-@media (prefers-reduced-motion: reduce) { .m16-gal.is-drum .m16-pet { transform: scale(var(--drum-s, 1)); } }
+.m16-gal.is-drum .m16-pet { transform: translateX(var(--drum-x, 0px)) perspective(var(--drum-p, 600px)) rotateY(var(--drum-r, 0deg)) scale(var(--drum-s, 1)); opacity: var(--drum-o, 1); transform-origin: center; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .m16-gal.is-drum .m16-pet { transform: translateX(var(--drum-x, 0px)) scale(var(--drum-s, 1)); } }

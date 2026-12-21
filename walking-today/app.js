@@ -125,6 +125,8 @@ const S = {
   setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
   petLook: ['grid', 'gallery', 'drum', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
+  pickColor: ['green', 'blue', 'purple'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'green',
+  nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
   recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
@@ -657,6 +659,7 @@ function galPick(gal, el, centre) {
   syncSetupGo(story());
 }
 let galTimer = 0, galTapped = false;
+const GAL_DRAG_PX = 4;
 const galCentre = (gal, el) => el.offsetLeft - (gal.clientWidth - el.offsetWidth) / 2;
 // After a swipe settles in the first or last copy, the same pet in the middle copy takes its place, so either way keeps going.
 function galWrap(gal) {
@@ -667,17 +670,37 @@ function galWrap(gal) {
   if (mid < cards[n].offsetLeft) gal.scrollLeft += span;
   else if (mid > cards[n * 2].offsetLeft) gal.scrollLeft -= span;
 }
-const DRUM = { grow: 1.08, shrink: 0.36, turn: 34, fade: 0.5 };
+const DRUM = { grow: 1.08, shrink: 0.36, turn: 34, fade: 0.5, gap: 12, depth: 600 };
+// Turned and shrunk cards look narrower than their slot, so each is moved until the gap you see to its neighbour is exactly DRUM.gap.
+// The two cards either side of the middle are spread by how far the swipe is between them, so the row moves smoothly.
+function drumLayout(gal) {
+  const cards = [...gal.children], mid = gal.scrollLeft + gal.clientWidth / 2;
+  const box = cards.map((c) => {
+    const w = c.offsetWidth, at = c.offsetLeft + w / 2;
+    const d = Math.max(-1.5, Math.min(1.5, (at - mid) / w)), h = (w * (DRUM.grow - Math.min(Math.abs(d), 1) * DRUM.shrink)) / 2;
+    const r = (d * DRUM.turn * Math.PI) / 180, flat = h * Math.cos(r), lean = h * Math.sin(r);
+    return { c, d, at, right: (flat * DRUM.depth) / (DRUM.depth + lean), left: (flat * DRUM.depth) / (DRUM.depth - lean) };
+  });
+  let i = box.findLastIndex((b) => b.at <= mid);
+  if (i < 0) i = 0;
+  if (i >= box.length - 1) i = box.length - 2;
+  const a = box[i], b = box[i + 1];
+  const pair = a.right + DRUM.gap + b.left, f = Math.max(0, Math.min(1, (mid - a.at) / (b.at - a.at)));
+  a.x = mid - f * pair; b.x = a.x + pair;
+  for (let j = i + 2; j < box.length; j++) box[j].x = box[j - 1].x + box[j - 1].right + DRUM.gap + box[j].left;
+  for (let j = i - 1; j >= 0; j--) box[j].x = box[j + 1].x - box[j + 1].left - DRUM.gap - box[j].right;
+  return box;
+}
 // The drum: each pet grows and turns to face you as it nears the middle.
 function galDrum(gal) {
   if (!gal.classList.contains('is-drum')) return;
-  const mid = gal.scrollLeft + gal.clientWidth / 2;
-  for (const c of gal.children) {
-    const d = Math.max(-1.5, Math.min(1.5, (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth));
+  gal.style.setProperty('--drum-p', `${DRUM.depth}px`);
+  for (const { c, d, at, x } of drumLayout(gal)) {
     const a = Math.abs(d);
     c.style.setProperty('--drum-s', (DRUM.grow - Math.min(a, 1) * DRUM.shrink).toFixed(3));
-    c.style.setProperty('--drum-r', `${(d * DRUM.turn).toFixed(1)}deg`);
+    c.style.setProperty('--drum-r', `${(d * DRUM.turn).toFixed(2)}deg`);
     c.style.setProperty('--drum-o', (1 - Math.min(a, 1) * DRUM.fade).toFixed(3));
+    c.style.setProperty('--drum-x', `${(x - at).toFixed(2)}px`);
     c.style.zIndex = String(Math.round(10 - a * 4));
   }
 }
@@ -720,7 +743,8 @@ function m16Setup(s) {
       const fill = COL[F.way] || COL.door;
       return `<div class="m16-set">${label}<div class="m13-times m16-rows" role="radiogroup" ${named} style="--cat-fill:${fill}">${q.options.map((o, oi) => `<button type="button" class="m13-time${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><span class="m13-time-art" aria-hidden="true"><img src="${setupArt(o.art, fill)}" alt=""></span><span class="m13-time-copy"><b>${esc(proof(o.name))}</b>${o.line ? `<span>${esc(proof(o.line))}</span>` : ''}</span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div></div>`;
     }
-    if (q.type === 'text') return `<div class="m16-set">${label}<input class="m16-text is-name-${S.nameLook}" type="text" data-setup="${qi}" aria-labelledby="m16q${qi}" placeholder="${esc(q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
+    // The placeholder already asks the question, so a typed answer has no line above it.
+    if (q.type === 'text') return `<div class="m16-set">${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}<input class="m16-text is-name-${S.nameLook}" type="text" data-setup="${qi}" aria-label="${esc(proof(q.q))}" placeholder="${esc(q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
     if (q.type === 'chips' && q.pics && S.petLook !== 'names') {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
       // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
@@ -1189,6 +1213,8 @@ function render() {
   $('#phone').classList.toggle('v13', M13());
   $('#phone').classList.toggle('v15', V15());
   $('#phone').classList.toggle('v16', V16());
+  ['blue', 'purple'].forEach((c) => $('#phone').classList.toggle(`pick-${c}`, S.pickColor === c));
+  $('#phone').classList.toggle('name-pick', S.nameColor === 'pick');
   $('#phone').dataset.gap = S.gap;
   const snackName = F.routeName || '';
   const snack = '';
@@ -1365,10 +1391,37 @@ const acts = {
   },
   again() { F.chapter = false; F.storyNext = ''; reset(); },
 };
+// A mouse can't swipe a scrolling row, so dragging with it does the same as a finger.
+let galDrag = null, galDragged = false;
+$('#phone').addEventListener('pointerdown', (e) => {
+  const gal = e.target.closest('.m16-gal');
+  if (!gal || e.pointerType !== 'mouse' || e.button !== 0) return;
+  e.preventDefault();
+  galDrag = { gal, x: e.clientX, left: gal.scrollLeft, moved: false };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!galDrag) return;
+  const dx = e.clientX - galDrag.x;
+  if (!galDrag.moved && Math.abs(dx) < GAL_DRAG_PX) return;
+  if (!galDrag.moved) { galDrag.moved = true; galDrag.gal.classList.add('is-dragging'); }
+  galDrag.gal.scrollLeft = galDrag.left - dx;
+});
+window.addEventListener('pointerup', () => {
+  if (!galDrag) return;
+  const { gal, moved } = galDrag;
+  galDrag = null;
+  if (!moved) return;
+  galDragged = true;
+  gal.classList.remove('is-dragging');
+  const mid = gal.scrollLeft + gal.clientWidth / 2;
+  const near = [...gal.children].reduce((a, c) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? c : a));
+  galPick(gal, near, true);
+});
 $('#phone').addEventListener('click', (e) => {
   const card = e.target.closest('.m16-gal .m16-pet');
   if (!card) return;
   e.stopPropagation();
+  if (galDragged) { galDragged = false; return; }
   galPick(card.parentElement, card, true);
 }, true);
 $('#phone').addEventListener('scroll', (e) => {
@@ -1381,7 +1434,7 @@ $('#phone').addEventListener('scroll', (e) => {
     if (galTapped) { galTapped = false; return; }
     const mid = gal.scrollLeft + gal.clientWidth / 2;
     const near = [...gal.children].reduce((a, c) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? c : a));
-    galPick(gal, near, false);
+    galPick(gal, near, gal.classList.contains('is-drum'));
   }, 140);
 }, true);
 $('#phone').addEventListener('click', (e) => {
@@ -1585,7 +1638,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit', 'recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook'].includes(k)) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k) || (V16() && ['recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook', 'pickColor', 'nameColor'].includes(k))) {
     if (k === 'flipOpen') { F.picked = false; m13Open(); }
     if (k === 'portalFx') {
       S.portalFx = v;
