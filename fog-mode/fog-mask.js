@@ -13,8 +13,10 @@ const MID = (1 + EDGES.soft) / 2;
 // Cell shapes clear whole tiles instead of a band: a cell clears once its centre is inside the band's midpoint.
 export const SHAPES = ['path', 'squares', 'hex'];
 const CELL = 16;
-const GAP = 1.5;
-const CORNER = 4;
+// Tiles overlap by a hair so no seam of fog shows between neighbours.
+const SEAM = 0.4;
+const SQ = 24;
+const ROUND = 8;
 const HEX = CELL / Math.sqrt(3);
 
 export function createFogMask(mask, res) {
@@ -64,16 +66,13 @@ export function createFogMask(mask, res) {
     grow(x - reach, y - reach, x + reach, y + reach);
   }
 
-  function fillCell(cx, cy) {
+  function fillHex(cx, cy) {
     gctx.save();
     gctx.scale(res, res);
     gctx.fillStyle = '#fff';
     gctx.beginPath();
-    if (shape === 'squares') {
-      const h = CELL / 2 - GAP;
-      gctx.roundRect(cx - h, cy - h, h * 2, h * 2, CORNER);
-    } else {
-      const rr = HEX - GAP;
+    {
+      const rr = HEX + SEAM;
       for (let k = 0; k < 6; k++) {
         const a = Math.PI / 6 + (k * Math.PI) / 3;
         gctx[k ? 'lineTo' : 'moveTo'](cx + rr * Math.cos(a), cy + rr * Math.sin(a));
@@ -85,15 +84,62 @@ export function createFogMask(mask, res) {
     grow(cx - CELL, cy - CELL, cx + CELL, cy + CELL);
   }
 
+  // Squares merge into blocks with rounded outside and inside corners. Each cell is drawn as four quarters:
+  // a filled cell's quarter is rounded where both side neighbours toward that corner are empty; an empty cell's
+  // quarter gets a small inside-corner fillet where both side neighbours are filled. Adding a cell only ever adds
+  // white, so the cell and its eight neighbours are redrawn and nothing needs erasing.
+  const has = (i, j) => cells.has(i + ',' + j);
+  function paintSquare(i, j) {
+    const cx = (i + 0.5) * SQ;
+    const cy = (j + 0.5) * SQ;
+    const h = SQ / 2;
+    const on = has(i, j);
+    gctx.save();
+    gctx.scale(res, res);
+    gctx.fillStyle = '#fff';
+    gctx.beginPath();
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        const side = has(i + sx, j);
+        const vert = has(i, j + sy);
+        const px = cx + sx * h;
+        const py = cy + sy * h;
+        if (on && (side || vert)) {
+          const xa = cx - sx * SEAM;
+          const xb = px + (side ? sx * SEAM : 0);
+          const ya = cy - sy * SEAM;
+          const yb = py + (vert ? sy * SEAM : 0);
+          gctx.rect(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya));
+        } else if (on) {
+          gctx.moveTo(cx - sx * SEAM, cy - sy * SEAM);
+          gctx.lineTo(px, cy - sy * SEAM);
+          gctx.arcTo(px, py, cx - sx * SEAM, py, ROUND);
+          gctx.lineTo(cx - sx * SEAM, py);
+          gctx.closePath();
+        } else if (side && vert) {
+          gctx.moveTo(px + sx * SEAM, py + sy * SEAM);
+          gctx.lineTo(px - sx * ROUND, py + sy * SEAM);
+          gctx.lineTo(px - sx * ROUND, py);
+          gctx.arcTo(px, py, px, py - sy * ROUND, ROUND);
+          gctx.lineTo(px + sx * SEAM, py - sy * ROUND);
+          gctx.closePath();
+        }
+      }
+    }
+    gctx.fill();
+    gctx.restore();
+    grow(cx - SQ, cy - SQ, cx + SQ, cy + SQ);
+  }
+
   function drawCells(x, y, r) {
     const reach = r * MID;
     if (shape === 'squares') {
-      for (let j = Math.floor((y - reach) / CELL); j <= Math.floor((y + reach) / CELL); j++) {
-        for (let i = Math.floor((x - reach) / CELL); i <= Math.floor((x + reach) / CELL); i++) {
-          const cx = (i + 0.5) * CELL;
-          const cy = (j + 0.5) * CELL;
+      for (let j = Math.floor((y - reach) / SQ); j <= Math.floor((y + reach) / SQ); j++) {
+        for (let i = Math.floor((x - reach) / SQ); i <= Math.floor((x + reach) / SQ); i++) {
           const key = i + ',' + j;
-          if (!cells.has(key) && Math.hypot(cx - x, cy - y) <= reach) { cells.add(key); fillCell(cx, cy); }
+          if (cells.has(key) || Math.hypot((i + 0.5) * SQ - x, (j + 0.5) * SQ - y) > reach) continue;
+          cells.add(key);
+          for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) paintSquare(i + di, j + dj);
         }
       }
       return;
@@ -105,7 +151,7 @@ export function createFogMask(mask, res) {
         const cx = i * CELL + shift;
         const cy = j * rowH;
         const key = i + ',' + j;
-        if (!cells.has(key) && Math.hypot(cx - x, cy - y) <= reach) { cells.add(key); fillCell(cx, cy); }
+        if (!cells.has(key) && Math.hypot(cx - x, cy - y) <= reach) { cells.add(key); fillHex(cx, cy); }
       }
     }
   }

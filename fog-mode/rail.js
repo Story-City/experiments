@@ -15,8 +15,8 @@ const COPY = {
 };
 const SHAPE_OPTS = [
   ['path', 'A Path', 'A smooth band that follows exactly where you walked.'],
-  ['squares', 'B Squares', 'Rounded squares about 20 m across. A tile clears once your path passes near its middle.'],
-  ['hex', 'C Hexagons', 'Hexagons about 20 m across, in a honeycomb. A tile clears once your path passes near its middle.'],
+  ['squares', 'B Squares', 'Squares about 30 m across that merge into blocks with no gaps, with rounded corners inside and out, like WanderHue. A square clears once your path passes near its middle.'],
+  ['hex', 'C Hexagons', 'Hexagons about 20 m across, fitting edge to edge like a honeycomb. A tile clears once your path passes near its middle.'],
 ];
 const EDGE_OPTS = [
   ['soft', 'A Soft', 'A wide, gentle fade. What the mockup has had so far.'],
