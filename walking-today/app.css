@@ -1857,5 +1857,5 @@ body.is-vicky .gh-workspace {
 /* The drum's cards are drawn away from their slots, so the browser's snapping would aim at the wrong place; app.js centres the nearest one when a swipe settles. */
 .m16-gal.is-drum { scroll-snap-type: none; gap: 8px; padding-top: 16px; padding-bottom: 16px; }
 /* Each card has its own perspective: one shared on the scrolling row puts the vanishing point off to one side, so the outer cards lean. */
-.m16-gal.is-drum .m16-pet { transform: translateX(var(--drum-x, 0px)) perspective(var(--drum-p, 600px)) rotateY(var(--drum-r, 0deg)) scale(var(--drum-s, 1)); opacity: var(--drum-o, 1); transform-origin: center; will-change: transform; }
+.m16-gal.is-drum .m16-pet { transform: translateX(var(--drum-x, 0px)) perspective(var(--drum-p, 600px)) translateZ(var(--drum-z, 0px)) rotateY(var(--drum-r, 0deg)) scale(var(--drum-s, 1)); opacity: var(--drum-o, 1); transform-origin: center; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .m16-gal.is-drum .m16-pet { transform: translateX(var(--drum-x, 0px)) scale(var(--drum-s, 1)); } }

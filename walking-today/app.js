@@ -670,7 +670,7 @@ function galWrap(gal) {
   if (mid < cards[n].offsetLeft) gal.scrollLeft += span;
   else if (mid > cards[n * 2].offsetLeft) gal.scrollLeft -= span;
 }
-const DRUM = { grow: 1.08, shrink: 0.36, turn: 34, fade: 0.5, gap: 12, depth: 600 };
+const DRUM = { grow: 1.08, shrink: 0.08, turn: 45, fade: 0.5, gap: 12, depth: 600 };
 // Turned and shrunk cards look narrower than their slot, so each is moved until the gap you see to its neighbour is exactly DRUM.gap.
 // The two cards either side of the middle are spread by how far the swipe is between them, so the row moves smoothly.
 function drumLayout(gal) {
@@ -679,7 +679,8 @@ function drumLayout(gal) {
     const w = c.offsetWidth, at = c.offsetLeft + w / 2;
     const d = Math.max(-1.5, Math.min(1.5, (at - mid) / w)), h = (w * (DRUM.grow - Math.min(Math.abs(d), 1) * DRUM.shrink)) / 2;
     const r = (d * DRUM.turn * Math.PI) / 180, flat = h * Math.cos(r), lean = h * Math.sin(r);
-    return { c, d, at, right: (flat * DRUM.depth) / (DRUM.depth + lean), left: (flat * DRUM.depth) / (DRUM.depth - lean) };
+    const radius = w / 2 / Math.tan((DRUM.turn * Math.PI) / 360), z = -radius * (1 - Math.cos(r));
+    return { c, d, at, z, right: (flat * DRUM.depth) / (DRUM.depth - z + lean), left: (flat * DRUM.depth) / (DRUM.depth - z - lean) };
   });
   let i = box.findLastIndex((b) => b.at <= mid);
   if (i < 0) i = 0;
@@ -692,15 +693,17 @@ function drumLayout(gal) {
   return box;
 }
 // The drum: each pet grows and turns to face you as it nears the middle.
+// Side pets barely shrink: they sit round a cylinder, pushed back as they turn, so their near edge is about the middle pet's height and the far edge shorter.
 function galDrum(gal) {
   if (!gal.classList.contains('is-drum')) return;
   gal.style.setProperty('--drum-p', `${DRUM.depth}px`);
-  for (const { c, d, at, x } of drumLayout(gal)) {
+  for (const { c, d, at, x, z } of drumLayout(gal)) {
     const a = Math.abs(d);
     c.style.setProperty('--drum-s', (DRUM.grow - Math.min(a, 1) * DRUM.shrink).toFixed(3));
     c.style.setProperty('--drum-r', `${(d * DRUM.turn).toFixed(2)}deg`);
     c.style.setProperty('--drum-o', (1 - Math.min(a, 1) * DRUM.fade).toFixed(3));
     c.style.setProperty('--drum-x', `${(x - at).toFixed(2)}px`);
+    c.style.setProperty('--drum-z', `${z.toFixed(2)}px`);
     c.style.zIndex = String(Math.round(10 - a * 4));
   }
 }
