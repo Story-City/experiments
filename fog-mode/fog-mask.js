@@ -10,6 +10,12 @@
 
 export const EDGES = { soft: 0.45, clean: 0.72, crisp: 0.9, sharp: 0.985 };
 const MID = (1 + EDGES.soft) / 2;
+// Cell shapes clear whole tiles instead of a band: a cell clears once its centre is inside the band's midpoint.
+export const SHAPES = ['path', 'squares', 'hex'];
+const CELL = 16;
+const GAP = 1.5;
+const CORNER = 4;
+const HEX = CELL / Math.sqrt(3);
 
 export function createFogMask(mask, res) {
   const grey = document.createElement('canvas');
@@ -18,6 +24,8 @@ export function createFogMask(mask, res) {
   const gctx = grey.getContext('2d', { willReadFrequently: true });
   const mctx = mask.getContext('2d');
   let edge = EDGES.soft;
+  let shape = 'path';
+  let cells = new Set();
   let stamps = [];
   let dirty = null;
 
@@ -31,7 +39,13 @@ export function createFogMask(mask, res) {
     clearGrey();
     mctx.clearRect(0, 0, mask.width, mask.height);
     stamps = [];
+    cells = new Set();
     dirty = null;
+  }
+
+  function grow(x0, y0, x1, y1) {
+    const b = [Math.max(0, Math.floor(x0 * res) - 1), Math.max(0, Math.floor(y0 * res) - 1), Math.min(grey.width, Math.ceil(x1 * res) + 1), Math.min(grey.height, Math.ceil(y1 * res) + 1)];
+    dirty = dirty ? [Math.min(dirty[0], b[0]), Math.min(dirty[1], b[1]), Math.max(dirty[2], b[2]), Math.max(dirty[3], b[3])] : b;
   }
 
   function draw(x, y, r) {
@@ -47,24 +61,82 @@ export function createFogMask(mask, res) {
     gctx.arc(x, y, reach, 0, Math.PI * 2);
     gctx.fill();
     gctx.restore();
-    const x0 = Math.max(0, Math.floor((x - reach) * res) - 1);
-    const y0 = Math.max(0, Math.floor((y - reach) * res) - 1);
-    const x1 = Math.min(grey.width, Math.ceil((x + reach) * res) + 1);
-    const y1 = Math.min(grey.height, Math.ceil((y + reach) * res) + 1);
-    dirty = dirty ? [Math.min(dirty[0], x0), Math.min(dirty[1], y0), Math.max(dirty[2], x1), Math.max(dirty[3], y1)] : [x0, y0, x1, y1];
+    grow(x - reach, y - reach, x + reach, y + reach);
+  }
+
+  function fillCell(cx, cy) {
+    gctx.save();
+    gctx.scale(res, res);
+    gctx.fillStyle = '#fff';
+    gctx.beginPath();
+    if (shape === 'squares') {
+      const h = CELL / 2 - GAP;
+      gctx.roundRect(cx - h, cy - h, h * 2, h * 2, CORNER);
+    } else {
+      const rr = HEX - GAP;
+      for (let k = 0; k < 6; k++) {
+        const a = Math.PI / 6 + (k * Math.PI) / 3;
+        gctx[k ? 'lineTo' : 'moveTo'](cx + rr * Math.cos(a), cy + rr * Math.sin(a));
+      }
+      gctx.closePath();
+    }
+    gctx.fill();
+    gctx.restore();
+    grow(cx - CELL, cy - CELL, cx + CELL, cy + CELL);
+  }
+
+  function drawCells(x, y, r) {
+    const reach = r * MID;
+    if (shape === 'squares') {
+      for (let j = Math.floor((y - reach) / CELL); j <= Math.floor((y + reach) / CELL); j++) {
+        for (let i = Math.floor((x - reach) / CELL); i <= Math.floor((x + reach) / CELL); i++) {
+          const cx = (i + 0.5) * CELL;
+          const cy = (j + 0.5) * CELL;
+          const key = i + ',' + j;
+          if (!cells.has(key) && Math.hypot(cx - x, cy - y) <= reach) { cells.add(key); fillCell(cx, cy); }
+        }
+      }
+      return;
+    }
+    const rowH = HEX * 1.5;
+    for (let j = Math.floor((y - reach) / rowH) - 1; j <= Math.ceil((y + reach) / rowH) + 1; j++) {
+      const shift = j & 1 ? CELL / 2 : 0;
+      for (let i = Math.floor((x - reach - shift) / CELL) - 1; i <= Math.ceil((x + reach - shift) / CELL) + 1; i++) {
+        const cx = i * CELL + shift;
+        const cy = j * rowH;
+        const key = i + ',' + j;
+        if (!cells.has(key) && Math.hypot(cx - x, cy - y) <= reach) { cells.add(key); fillCell(cx, cy); }
+      }
+    }
+  }
+
+  function render(x, y, r) {
+    if (shape === 'path') draw(x, y, r);
+    else drawCells(x, y, r);
+  }
+
+  function redraw() {
+    clearGrey();
+    cells = new Set();
+    stamps.forEach(([x, y, r]) => render(x, y, r));
+    dirty = [0, 0, grey.width, grey.height];
   }
 
   function stamp(x, y, r) {
     stamps.push([x, y, r]);
-    draw(x, y, r);
+    render(x, y, r);
   }
 
   function setEdge(v) {
     if (v === edge) return;
     edge = v;
-    clearGrey();
-    stamps.forEach(([x, y, r]) => draw(x, y, r));
-    dirty = [0, 0, grey.width, grey.height];
+    redraw();
+  }
+
+  function setShape(v) {
+    if (v === shape) return;
+    shape = v;
+    redraw();
   }
 
   function sync() {
@@ -87,5 +159,5 @@ export function createFogMask(mask, res) {
   }
 
   reset();
-  return { stamp, sync, reset, setEdge };
+  return { stamp, sync, reset, setEdge, setShape };
 }

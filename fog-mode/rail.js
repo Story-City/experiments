@@ -8,9 +8,15 @@ const COPY = {
   panel: 'Options',
   open: 'Options',
   look: ['Fog look', 'How the fog itself looks. Vote on Looks compares them side by side.'],
-  edge: ['Fog edge', 'How soft the line is between fog and the map you\u2019ve uncovered. The cleared band stays the same width; only its edge changes. Everything you\u2019ve walked redraws.'],
+  shape: ['Fog shape', 'What walking clears: a smooth band along your path, or whole tiles of the map, like WanderHue\u2019s squares. Everything you\u2019ve walked redraws.'],
+  edge: ['Fog edge', 'How soft the line is between fog and the map you\u2019ve uncovered (Path shape only). The cleared band stays the same width; only its edge changes. Everything you\u2019ve walked redraws.'],
   width: ['Path width', 'How wide a band walking clears. Applies to new steps; Reset to see it from the start.'],
 };
+const SHAPE_OPTS = [
+  ['path', 'A Path', 'A smooth band that follows exactly where you walked.'],
+  ['squares', 'B Squares', 'Rounded squares about 20 m across. A tile clears once your path passes near its middle.'],
+  ['hex', 'C Hexagons', 'Hexagons about 20 m across, in a honeycomb. A tile clears once your path passes near its middle.'],
+];
 const EDGE_OPTS = [
   ['soft', 'A Soft', 'A wide, gentle fade. What the mockup has had so far.'],
   ['clean', 'B Clean', 'A short fade. The band reads as a clear road through the fog.'],
@@ -26,16 +32,16 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 const pick = (set, opts, on) => `<div class="gh-pick" role="group">${opts.map(([v, label, tip]) => `<button type="button" data-set="${set}" data-v="${v}" aria-pressed="${v === on}" data-tip="${esc(tip)}">${label}</button>`).join('')}</div>`;
 const block = ([title, tip], body) => `<section class="gh-block"><h2 class="gh-title" data-tip="${esc(tip)}">${title}</h2>${body}</section>`;
 
-export function mountRail({ looks, look, onLook, edge, onEdge, width, onWidth }) {
+export function mountRail({ looks, look, onLook, shape, onShape, edge, onEdge, width, onWidth }) {
   const rail = document.createElement('aside');
   rail.className = 'gh-rail fog-rail';
   rail.setAttribute('aria-label', COPY.panel);
   const lookOpts = Object.entries(looks).map(([k, l]) => [k, l.name, l.what || l.name]);
-  rail.innerHTML = block(COPY.look, pick('look', lookOpts, look)) + block(COPY.edge, pick('edge', EDGE_OPTS, edge)) + block(COPY.width, pick('width', WIDTH_OPTS, width));
+  rail.innerHTML = block(COPY.look, pick('look', lookOpts, look)) + block(COPY.shape, pick('shape', SHAPE_OPTS, shape)) + block(COPY.edge, pick('edge', EDGE_OPTS, edge)) + block(COPY.width, pick('width', WIDTH_OPTS, width));
   document.body.appendChild(rail);
   document.body.classList.add('has-rail');
 
-  const handlers = { look: onLook, edge: onEdge, width: onWidth };
+  const handlers = { look: onLook, shape: onShape, edge: onEdge, width: onWidth };
   rail.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-set]');
     if (!b) return;
