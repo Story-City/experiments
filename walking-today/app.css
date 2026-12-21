@@ -1817,7 +1817,8 @@ body.is-vicky .gh-workspace {
 .m16-text:focus { outline: none; border-color: var(--cat-fill); }
 .m16-text.is-name-box, .m16-text.is-name-bare { height: 56px; text-align: center; font: 800 22px/28px var(--f-head); }
 .m16-text.is-name-box::placeholder, .m16-text.is-name-bare::placeholder { font-weight: 700; color: rgba(255, 255, 255, 0.4); }
-.m16-text.is-name-bare { height: 40px; padding: 0; border: 0; border-radius: 0; background: transparent; caret-color: var(--cat-fill); }
+.phone.name-26 .m16-text.is-name-box, .phone.name-26 .m16-text.is-name-bare { font-size: 26px; }
+.m16-text.is-name-bare { height: 28px; margin-top: -9.5px; padding: 0; border: 0; border-radius: 0; background: transparent; caret-color: var(--cat-fill); }
 .m16-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .m16-card { display: grid; align-content: start; gap: 4px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.06); color: #fff; text-align: left; cursor: pointer; }
 .m16-card b { font: 700 16px/20px var(--f-body); }

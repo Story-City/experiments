@@ -128,6 +128,7 @@ const S = {
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
   pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'green',
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
+  nameSize: Q.get('nameSize') === '26' ? '26' : '22',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
   recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
@@ -1244,6 +1245,7 @@ function render() {
   $('#phone').classList.toggle('v16', V16());
   ['green', 'blue', 'purple'].forEach((c) => $('#phone').classList.toggle(`pick-${c}`, V16() && S.pickColor === c));
   $('#phone').classList.toggle('name-pick', S.nameColor === 'pick');
+  $('#phone').classList.toggle('name-26', V16() && S.nameSize === '26');
   $('#phone').dataset.gap = S.gap;
   const snackName = F.routeName || '';
   const snack = '';
@@ -1677,7 +1679,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k) || (V16() && ['recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook', 'pickColor', 'nameColor', 'drumMove'].includes(k))) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k) || (V16() && ['recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook', 'pickColor', 'nameColor', 'nameSize', 'drumMove'].includes(k))) {
     if (k === 'flipOpen') { F.picked = false; m13Open(); }
     if (k === 'portalFx') {
       S.portalFx = v;
