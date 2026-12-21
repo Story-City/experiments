@@ -39,6 +39,7 @@ const el = (tag, attrs = {}, parent) => {
   return n;
 };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const lerp = (a, b, t) => a + (b - a) * t;
 const pathLen = (pts) => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
 function pointAt(pts, d) {
   for (let i = 1; i < pts.length; i++) {
@@ -85,6 +86,8 @@ const mask = document.createElement('canvas');
 mask.width = W * RES;
 mask.height = H * RES;
 const mctx = mask.getContext('2d');
+const { createFogMask } = await import(`./fog-mask.js${window.CACHE_V || ''}`);
+const fogMask = createFogMask(mask, RES);
 let layerRes = 1;
 let rimVersion = 0;
 let fogDirty = true;
@@ -106,16 +109,7 @@ function paintLayer() {
   L.paint(lctx, (performance.now() - t0) / 1000, state.pos);
 }
 function clearAt(x, y, r) {
-  mctx.save();
-  mctx.scale(RES, RES);
-  const g = mctx.createRadialGradient(x, y, r * 0.45, x, y, r);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  mctx.fillStyle = g;
-  mctx.beginPath();
-  mctx.arc(x, y, r, 0, Math.PI * 2);
-  mctx.fill();
-  mctx.restore();
+  fogMask.stamp(x, y, r);
   rimVersion++;
   const inner = r * 0.75;
   for (let gy = Math.max(0, Math.floor((y - inner) / CELL)); gy <= Math.min(GY - 1, Math.floor((y + inner) / CELL)); gy++) {
@@ -157,6 +151,7 @@ function drawFog() {
   const animated = LOOKS[look].animated;
   if (!fogDirty && !animated) return;
   fogDirty = false;
+  fogMask.sync();
   if (animated) paintLayer();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -218,7 +213,7 @@ function drawPins() {
 }
 
 // --- state + UI --------------------------------------------------------------------
-const state = { pos: START.slice(), walking: false, along: 0, walks: 3, lastClear: [-99, -99], lastDot: 0, stepped: 0 };
+const state = { pos: START.slice(), walking: false, along: 0, walks: 3, lastClear: [-99, -99], lastFind: [-99, -99], lastDot: 0, stepped: 0 };
 let selected = null;
 function place() { me.setAttribute('transform', `translate(${state.pos[0]} ${state.pos[1]})`); }
 
@@ -323,7 +318,12 @@ function tick(now) {
     el('circle', { cx: state.pos[0], cy: state.pos[1], r: 2.6, class: 'crumb', fill: '#F5B82E' }, trails);
     state.lastDot = state.stepped;
   }
-  if (dist(state.pos, state.lastClear) > 4) { clearAt(state.pos[0], state.pos[1], TRAIL_R); state.lastClear = state.pos.slice(); checkFinds(); }
+  // Every frame, in stamps a pixel apart, so the front edge glides
+  const gap = dist(state.pos, state.lastClear);
+  if (gap > 40) clearAt(state.pos[0], state.pos[1], TRAIL_R);
+  else for (let i = 1, n = Math.ceil(gap); i <= n; i++) clearAt(lerp(state.lastClear[0], state.pos[0], i / n), lerp(state.lastClear[1], state.pos[1], i / n), TRAIL_R);
+  if (gap > 0) state.lastClear = state.pos.slice();
+  if (dist(state.pos, state.lastFind || [-99, -99]) > 4) { state.lastFind = state.pos.slice(); checkFinds(); }
   place();
   renderHud();
   raf = requestAnimationFrame(tick);
@@ -332,9 +332,9 @@ function tick(now) {
 function reset() {
   state.walking = false;
   cancelAnimationFrame(raf);
-  Object.assign(state, { pos: START.slice(), along: 0, walks: 3, lastClear: [-99, -99], lastDot: 0, stepped: 0 });
+  Object.assign(state, { pos: START.slice(), along: 0, walks: 3, lastClear: [-99, -99], lastFind: [-99, -99], lastDot: 0, stepped: 0 });
   grid = new Uint8Array(GX * GY);
-  mctx.clearRect(0, 0, mask.width, mask.height);
+  fogMask.reset();
   trails.innerHTML = '';
   historyG.innerHTML = '';
   gemEls.forEach((g) => { g.found = !!GEMS.find((x) => x.at === g.at).found; g.n.classList.remove('found'); });

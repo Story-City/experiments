@@ -121,6 +121,8 @@ const mask = document.createElement('canvas');
 mask.width = W * RES;
 mask.height = H * RES;
 const mctx = mask.getContext('2d');
+const { createFogMask } = await import(`./fog-mask.js${window.CACHE_V || ''}`);
+const fogMask = createFogMask(mask, RES);
 let rimVersion = 0; // bumps whenever the mask changes, so the edge glow is re-tinted
 let layerRes = 1;
 const t0 = performance.now();
@@ -156,16 +158,7 @@ const cleared = () => Math.round((grid.reduce((s, v) => s + v, 0) / grid.length)
 const isClear = ([x, y]) => grid[Math.min(GY - 1, Math.floor(y / CELL)) * GX + Math.min(GX - 1, Math.floor(x / CELL))] === 1;
 
 function clearAt(x, y, r) {
-  mctx.save();
-  mctx.scale(RES, RES);
-  const g = mctx.createRadialGradient(x, y, r * 0.45, x, y, r);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  mctx.fillStyle = g;
-  mctx.beginPath();
-  mctx.arc(x, y, r, 0, Math.PI * 2);
-  mctx.fill();
-  mctx.restore();
+  fogMask.stamp(x, y, r);
   rimVersion++;
   const inner = r * 0.75;
   for (let gy = Math.max(0, Math.floor((y - inner) / CELL)); gy <= Math.min(GY - 1, Math.floor((y + inner) / CELL)); gy++) {
@@ -204,6 +197,7 @@ function drawFog() {
   const animated = LOOKS[look].animated;
   if (!fogDirty && !animated) return;
   fogDirty = false;
+  fogMask.sync();
   if (animated) paintLayer();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -546,7 +540,7 @@ function tick(now) {
     // place the chapter is headed
     const a = state.walked * 0.11;
     const r = 8 + state.walked * 0.22;
-    clearAt(CLOCK[0] + Math.cos(a) * r, CLOCK[1] + Math.sin(a) * r * 0.8, 26);
+    clearAt(CLOCK[0] + Math.cos(a) * r, CLOCK[1] + Math.sin(a) * r * 0.8, TRAIL_R);
     checkFinds();
     if (state.walked >= GOAL) return unlock();
     update();
@@ -652,9 +646,9 @@ function showEnd() {
 // Opens straight on the map (no intro or location ask), in a small clearing around you.
 function reset() {
   grid = new Uint8Array(GX * GY);
-  mctx.clearRect(0, 0, mask.width, mask.height);
+  fogMask.reset();
   hiddenEls.forEach((h) => { h.found = false; h.g.classList.remove('found'); });
-  clearAt(START[0], START[1], 46);
+  clearAt(START[0], START[1], TRAIL_R);
   drawGlints();
   startDay(0);
 }
