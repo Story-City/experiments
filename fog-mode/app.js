@@ -176,6 +176,18 @@ function clearAt(x, y, r) {
   fogDirty = true;
 }
 
+// Clears every frame along the stretch walked since the last one, in stamps closer together than a pixel of
+// screen, so the front edge glides instead of jumping a few pixels at a time.
+const STAMP_GAP = 1;
+const JUMP = 40;
+function clearAlong(from, to) {
+  const d = dist(from, to);
+  if (d > JUMP) { clearAt(to[0], to[1], TRAIL_R); return; }
+  if (d < 0.01) return;
+  const n = Math.max(1, Math.ceil(d / STAMP_GAP));
+  for (let i = 1; i <= n; i++) clearAt(lerp(from[0], to[0], i / n), lerp(from[1], to[1], i / n), TRAIL_R);
+}
+
 let fogDirty = true;
 let view = { s: 1, ox: 0 };
 function sizeFog() {
@@ -262,7 +274,7 @@ const state = {
   path: null,
   along: 0,
   lastDot: 0,
-  lastClear: [-99, -99],
+  lastClear: [-99, -99], lastFind: [-99, -99],
   todayStart: 0,
 };
 const day = () => COPY.days[state.day];
@@ -545,9 +557,10 @@ function tick(now) {
   state.along = Math.min(len, state.along + stepPx);
   state.pos = pointAt(state.path, state.along);
   if (state.walked - state.lastDot >= 6) { dropDot(); state.lastDot = state.walked; }
-  if (dist(state.pos, state.lastClear) > 4) {
-    clearAt(state.pos[0], state.pos[1], TRAIL_R);
-    state.lastClear = state.pos.slice();
+  clearAlong(state.lastClear, state.pos);
+  state.lastClear = state.pos.slice();
+  if (dist(state.pos, state.lastFind) > 4) {
+    state.lastFind = state.pos.slice();
     checkFinds();
   }
   place();
@@ -612,7 +625,7 @@ function closeSheet() {
 
 function startDay(n) {
   stopWalking();
-  Object.assign(state, { day: n, mode: 'walk', pos: START.slice(), walked: 0, unlocked: false, indoor: false, lastDot: 0, chapterStart: START.slice(), lastClear: [-99, -99], todayStart: cleared() });
+  Object.assign(state, { day: n, mode: 'walk', pos: START.slice(), walked: 0, unlocked: false, indoor: false, lastDot: 0, chapterStart: START.slice(), lastClear: [-99, -99], lastFind: [-99, -99], todayStart: cleared() });
   trails.innerHTML = '';
   document.body.classList.remove('indoor');
   place();
