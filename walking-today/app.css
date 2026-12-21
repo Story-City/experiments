@@ -1894,6 +1894,10 @@ body.is-vicky .gh-workspace {
 /* V16 name in a box: hugs the name and sits centred; Darker Grotesque's tall top leaves the capitals low, so the bottom padding lifts them. */
 .phone.v16 .m16-text.is-name-box { display: block; margin: 0 auto; max-width: 100%; padding: 0 0 4px; }
 .phone.v16.name-26 .m16-text.is-name-box { height: 64px; padding-bottom: 6px; }
+/* The font's tails need a 36px line or g and y are cut off. The extra 4px above the button leaves room for its glow and pulse. */
+.phone.v16 .m16-text.is-name-box, .phone.v16 .m16-text.is-name-bare { line-height: 36px; }
+.phone.v16 .m16-text.is-name-bare { height: 36px; margin-top: -13.5px; }
+.phone.v16 .m16-text.is-name-box { margin-bottom: 4px; }
 /* The swipe note sits 4px under the middle pet you see (the drum's middle pet is scaled up, so it overhangs the row more). */
 .phone.v16 .m16-gal + .m16-galhint { margin-top: -12px; }
 .phone.v16 .m16-gal.is-drum + .m16-galhint { margin-top: -13px; }
