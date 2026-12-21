@@ -1860,3 +1860,22 @@ body.is-vicky .gh-workspace {
 /* Each card has its own perspective: one shared on the scrolling row puts the vanishing point off to one side, so the outer cards lean. */
 .m16-gal.is-drum .m16-pet { transform: translateX(var(--drum-x, 0px)) perspective(var(--drum-p, 600px)) translateZ(var(--drum-z, 0px)) rotateY(var(--drum-r, 0deg)) scale(var(--drum-s, 1)); opacity: var(--drum-o, 1); transform-origin: center; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .m16-gal.is-drum .m16-pet { transform: translateX(var(--drum-x, 0px)) scale(var(--drum-s, 1)); } }
+
+/* V16 corner sizes (Dec 21): cards 12, pictures inside cards 8, small square buttons 8; pills, circles and the sheet's 24 unchanged. */
+.phone.v16 .vicky-sq,
+.phone.v16 .vicky-sq .m13-pick,
+.phone.v16 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-pick,
+.phone.v16 .m13-face,
+.phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best,
+.phone.v16 .m13-time,
+.phone.v16 .m13-tcard,
+.phone.v16 .vicky-times .choice,
+.phone.v16 .m13-speed,
+.phone.v16 .m16-card,
+.phone.v16 .m16-pet,
+.phone.v16 .m16-gal .m16-pet,
+.phone.v16 .vicky-info-card,
+.phone.v16 .go-start.is-card .go-start-card { border-radius: 12px; }
+.phone.v16 .m13-time-art,
+.phone.v16 .m13-tcard .m13-time-art,
+.phone.v16 .vicky-start-map { border-radius: 8px; }

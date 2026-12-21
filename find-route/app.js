@@ -1838,6 +1838,7 @@ const stayOutApp = stayOnMap && stayQ.get('startNav') === 'out';
 const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].includes(stayQ.get('goStart')) ? stayQ.get('goStart') : '';
 // Design review, Dec 18 (Starting a Story V16): a route you drive to always hands off to a maps app, then a notice brings you back.
 const stayV16 = stayNavV === '16';
+document.body.classList.toggle('is-sas16', stayV16);
 const stayOutFor = (route) => stayOutApp || (stayOnMap && stayV16 && route?.by === 'drive');
 let stayNav = null;
 let stayWalk = 0;

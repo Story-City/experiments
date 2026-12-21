@@ -1170,3 +1170,10 @@ body:not(.is-final) .final-only { display: none !important; }
 .all-panel li div span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 16px; color: var(--muted); }
 .all-panel li div span svg { width: 14px; height: 14px; }
 .all-rate { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+
+/* Starting a Story V16 corner sizes (Dec 21): cards 12, small buttons 8; pills and circles unchanged. */
+body.is-sas16 .card,
+body.is-sas16 .map-snack,
+body.is-sas16 .sheet-card { border-radius: 12px; }
+body.is-sas16 .zoom button,
+body.is-sas16 .card img { border-radius: 8px; }
