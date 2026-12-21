@@ -251,7 +251,8 @@ window.addEventListener('resize', sizeFog);
 const defs = el('defs', {}, over);
 defs.innerHTML = '<filter id="gemGlow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="9"/></filter><filter id="fogBlur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4.5"/></filter>';
 const glints = el('g', {}, over);
-const trails = el('g', {}, over);
+// The walked trail sits in the map layer, under the gems and stories, so it never draws over them.
+const trails = svg.insertBefore(el('g', {}), svg.querySelector('.dest'));
 const live = el('g', {}, over);
 const me = el('g', { class: 'me' }, over);
 el('circle', { r: 16, class: 'pulse' }, me);

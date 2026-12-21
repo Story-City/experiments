@@ -19,7 +19,6 @@ const SHAPE_OPTS = [
   ['hex', 'C Hexagons', 'Hexagons about 30 m across (at least as big as the squares), fitting edge to edge like a honeycomb. A tile clears once your path passes near its middle.'],
   ['diamonds', 'D Diamonds', 'The squares turned 45\u00b0, the same size, merging with rounded corners inside and out. Note: a white diamond already means \u201call gems\u201d in Story City.'],
   ['circles', 'E Circles', 'Round dots about 30 m across that overlap and melt together into blobs, like lily pads.'],
-  ['blocks', 'F City blocks', 'Walking clears the street you walked. Walk all the way around a block and the whole block clears. On the home map, Go for a Wander loops round three blocks.'],
 ];
 const EDGE_OPTS = [
   ['soft', 'A Soft', 'A wide, gentle fade. What the mockup has had so far.'],

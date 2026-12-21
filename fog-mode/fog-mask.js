@@ -11,13 +11,14 @@
 export const EDGES = { soft: 0.45, clean: 0.72, crisp: 0.9, sharp: 0.985 };
 const MID = (1 + EDGES.soft) / 2;
 // Cell shapes clear whole tiles instead of a band: a cell clears once its centre is inside the band's midpoint.
-export const SHAPES = ['path', 'squares', 'hex', 'diamonds', 'circles', 'blocks'];
+export const SHAPES = ['path', 'squares', 'hex', 'diamonds', 'circles'];
 // Diamonds are squares turned 45 degrees, the same size as the squares. Circles sit on the hexagon grid and overlap
 // their neighbours so they merge into blobs.
 const DIA = 24;
 const DOT = 0.62;
 // City blocks: the streets both maps draw. A street segment counts as walked once most of it is inside your path;
-// a block clears when walked streets close it off from the edge of the map.
+// a block clears when walked streets close it off from the edge of the map. Every shape does this, filling the block
+// with its own tiles.
 const STREET_XS = [0, 40, 120, 195, 280, 360, 390];
 const STREET_YS = [0, 90, 160, 230, 300, 380, 470, 560, 640];
 const STREET_SAMPLE = 6;
@@ -162,17 +163,7 @@ export function createFogMask(mask, res) {
       for (let i = 0; i < nx; i++) {
         if (seen[j * nx + i] || openBlocks.has(i + ',' + j)) continue;
         openBlocks.add(i + ',' + j);
-        const x0 = STREET_XS[i];
-        const y0 = STREET_YS[j];
-        gctx.save();
-        gctx.scale(res, res);
-        gctx.globalCompositeOperation = 'lighten';
-        gctx.fillStyle = '#fff';
-        gctx.beginPath();
-        gctx.roundRect(x0, y0, STREET_XS[i + 1] - x0, STREET_YS[j + 1] - y0, BLOCK_ROUND);
-        gctx.fill();
-        gctx.restore();
-        grow(x0, y0, STREET_XS[i + 1], STREET_YS[j + 1]);
+        fillBlock(STREET_XS[i], STREET_YS[j], STREET_XS[i + 1], STREET_YS[j + 1]);
       }
     }
   }
@@ -277,13 +268,37 @@ export function createFogMask(mask, res) {
     grow(cx - SQ, cy - SQ, cx + SQ, cy + SQ);
   }
 
+  function fillBlock(x0, y0, x1, y1) {
+    if (shape === 'path') {
+      gctx.save();
+      gctx.scale(res, res);
+      gctx.globalCompositeOperation = 'lighten';
+      gctx.fillStyle = '#fff';
+      gctx.beginPath();
+      gctx.roundRect(x0, y0, x1 - x0, y1 - y0, BLOCK_ROUND);
+      gctx.fill();
+      gctx.restore();
+      grow(x0, y0, x1, y1);
+      return;
+    }
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const hw = (x1 - x0) / 2;
+    const hh = (y1 - y0) / 2;
+    cellsIn(cx, cy, Math.hypot(hw, hh), (px, py) => Math.abs(px - cx) <= hw && Math.abs(py - cy) <= hh);
+  }
+
   function drawCells(x, y, r) {
     const reach = r * MID;
+    cellsIn(x, y, reach, (px, py) => Math.hypot(px - x, py - y) <= reach);
+  }
+
+  function cellsIn(x, y, reach, inside) {
     if (shape === 'squares') {
       for (let j = Math.floor((y - reach) / SQ); j <= Math.floor((y + reach) / SQ); j++) {
         for (let i = Math.floor((x - reach) / SQ); i <= Math.floor((x + reach) / SQ); i++) {
           const key = i + ',' + j;
-          if (cells.has(key) || Math.hypot((i + 0.5) * SQ - x, (j + 0.5) * SQ - y) > reach) continue;
+          if (cells.has(key) || !inside((i + 0.5) * SQ, (j + 0.5) * SQ)) continue;
           cells.add(key);
           for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) paintSquare(i + di, j + dj);
         }
@@ -291,7 +306,7 @@ export function createFogMask(mask, res) {
       return;
     }
     const take = (key, cx, cy) => {
-      if (cells.has(key) || Math.hypot(cx - x, cy - y) > reach) return false;
+      if (cells.has(key) || !inside(cx, cy)) return false;
       cells.add(key);
       return true;
     };
@@ -315,13 +330,13 @@ export function createFogMask(mask, res) {
         }
       }
     }
-    if (hexBox && !replaying) { smoothHex(hexBox); hexBox = null; }
   }
 
   function render(x, y, r) {
     if (shape === 'path') draw(x, y, r);
-    else if (shape === 'blocks') { draw(x, y, r); walkBlocks(x, y, r * MID); }
     else drawCells(x, y, r);
+    walkBlocks(x, y, r * MID);
+    if (hexBox && !replaying) { smoothHex(hexBox); hexBox = null; }
   }
 
   function redraw() {

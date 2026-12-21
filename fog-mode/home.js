@@ -197,9 +197,11 @@ function setLook(k) {
 // --- overlay (above the fog) ---------------------------------------------------
 const defs = el('defs', {}, over);
 defs.innerHTML = '<filter id="gemGlow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="9"/></filter><filter id="fogBlur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4.5"/></filter>';
-const historyG = el('g', { class: 'history' }, over);
+// Walked trails sit in the map layer, under the gems, so they never draw over them.
+const firstGem = svg.querySelector('.gem');
+const historyG = svg.insertBefore(el('g', { class: 'history' }), firstGem);
 const glints = el('g', {}, over);
-const trails = el('g', {}, over);
+const trails = svg.insertBefore(el('g', {}), firstGem);
 const pins = el('g', {}, over);
 const me = el('g', { class: 'me' }, over);
 el('circle', { r: 16, class: 'pulse' }, me);
