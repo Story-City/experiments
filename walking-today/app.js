@@ -123,7 +123,7 @@ const S = {
   pickLook: Q.get('pickLook') === 'strong' ? 'strong' : 'now',
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
   // C was redone on Dec 21 as two picture cards under the question; C2 keeps the Dec 18 plain boxes.
-  setupLook: ['cards', 'rows', 'page', 'pagetext'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
+  setupLook: ['cards', 'textside', 'textrows', 'rows', 'page', 'pagetext'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
   petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
   drumMove: ['free', 'glide', 'one', 'heavy', 'spin'].includes(Q.get('drumMove')) ? Q.get('drumMove') : 'free',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
@@ -802,7 +802,10 @@ function m16Setup(s) {
       return `<div class="m16-set">${label}<div class="m16-pets" role="radiogroup" ${named}>${q.options.map(pet).join('')}</div></div>`;
     }
     if (q.type === 'chips') return `<div class="m16-set">${label}<div class="m16-chips" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-chip${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}">${esc(o)}</button>`).join('')}</div></div>`;
-    return `<div class="m16-set">${label}<div class="m16-cards" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-card${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><b>${esc(o.name)}</b>${o.line ? `<small>${esc(o.line)}</small>` : ''}</button>`).join('')}</div></div>`;
+    const textOnly = S.setupLook === 'textside' || S.setupLook === 'textrows';
+    // A note under the question already says what the choice changes, so text-only cards show just their names there.
+    const lineOf = (o) => (textOnly && q.note ? '' : o.line);
+    return `<div class="m16-set">${label}<div class="m16-cards${textOnly ? ` is-text is-${S.setupLook}` : ''}" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-card${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><b>${esc(proof(o.name))}</b>${lineOf(o) ? `<small>${esc(proof(lineOf(o)))}</small>` : ''}</button>`).join('')}</div></div>`;
   }).join('');
   const go = F.way === 'tread' ? W.tread.go16 : 'Start Adventure';
   const under = S.pips === 'c' ? m13Pips(s) : '';

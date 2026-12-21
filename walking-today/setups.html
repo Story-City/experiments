@@ -35,49 +35,30 @@ iframe { display: block; width: var(--frame-w); height: calc(var(--frame-w) * 84
 <body>
 <main>
   <p class="kicker"><a href="index.html?v=16">Starting a Story V16</a> · Adventure Set Up</p>
-  <h1>Every setup question in every layout</h1>
+  <h1>The three kinds of setup question</h1>
   <p class="lede">Each phone is the live mockup, opened on its story’s setup step. Tap one to try it. Letters match the side panel.</p>
   <div id="sections"></div>
 </main>
 <script>
 const SECTIONS = [
-  { title: 'Tales from the Incident', sub: 'Narrative or Interactive. The Eventbrite version asks the same.', rows: [
+  { title: 'Two choices, text only', sub: 'The Coronet Caper: under or over 14.', rows: [
     { head: 'Setup sheet', frames: [
-      { l: 'A', t: 'Question as title, picture cards', q: 'story=incident&way=door&setupLook=cards' },
-      { l: 'B', t: 'Question as title, rows with pictures', q: 'story=incident&way=door&setupLook=rows' },
-      { l: 'C', t: 'One Adventure Set Up page, redone Dec 21', q: 'story=incident&way=door&setupLook=page', isNew: true },
-      { l: 'C2', t: 'One page, plain boxes (Dec 18)', q: 'story=incident&way=door&setupLook=pagetext' },
+      { l: 'B', t: 'Side by side', q: 'story=coronet&way=there&setupLook=textside', isNew: true },
+      { l: 'C', t: 'Rows, one above the other', q: 'story=coronet&way=there&setupLook=textrows', isNew: true },
     ] },
   ] },
-  { title: 'The Coronet Caper', sub: 'Under or over 14.', rows: [
-    { head: 'Setup sheet', frames: [
-      { l: 'A', t: 'Question as title, picture cards', q: 'story=coronet&way=there&setupLook=cards' },
-      { l: 'B', t: 'Question as title, rows with pictures', q: 'story=coronet&way=there&setupLook=rows' },
-      { l: 'C', t: 'One Adventure Set Up page, redone Dec 21', q: 'story=coronet&way=there&setupLook=page', isNew: true },
-      { l: 'C2', t: 'One page, plain boxes (Dec 18)', q: 'story=coronet&way=there&setupLook=pagetext' },
+  { title: 'Two choices, with pictures', sub: 'Every one uses the Find a Laundromat design.', rows: [
+    { head: 'Setup sheet A', frames: [
+      { l: '', t: 'Dictators Laundromat: where are you playing?', q: 'story=laundromat&sheet=time', raw: true },
+      { l: 'A', t: 'Tales from the Incident: Narrative or Interactive', q: 'story=incident&way=door&setupLook=cards' },
+      { l: 'A', t: 'The Coronet Caper: under or over 14', q: 'story=coronet&way=there&setupLook=cards' },
     ] },
   ] },
-  { title: 'Have You Seen Squeaky?', sub: 'Your pet, then its name.', rows: [
-    { head: 'Setup sheet (A and B look the same here, so do C and C2)', frames: [
-      { l: 'A', t: 'Question as title', q: 'story=squeaky&way=door&setupLook=cards' },
-      { l: 'C', t: 'One Adventure Set Up page', q: 'story=squeaky&way=door&setupLook=page' },
-    ] },
-    { head: 'Pet question (setup sheet A)', frames: [
-      { l: 'A', t: 'Grid of 12', q: 'story=squeaky&way=door&petLook=grid' },
+  { title: 'Many choices, a gallery', sub: 'Have You Seen Squeaky? Your pet, then its name.', rows: [
+    { head: 'Pet question', frames: [
       { l: 'B', t: 'Swipe gallery', q: 'story=squeaky&way=door&petLook=gallery' },
       { l: 'B2', t: 'Swipe drum', q: 'story=squeaky&way=door&petLook=drum' },
       { l: 'B3', t: 'Swipe drum, steep', q: 'story=squeaky&way=door&petLook=steep' },
-      { l: 'C', t: 'Names only', q: 'story=squeaky&way=door&petLook=names' },
-    ] },
-    { head: 'Name field (pet question B)', frames: [
-      { l: 'A', t: 'Centred, in a box', q: 'story=squeaky&way=door&nameLook=box' },
-      { l: 'B', t: 'Centred, no box', q: 'story=squeaky&way=door&nameLook=bare' },
-    ] },
-  ] },
-  { title: 'The two-card pages C now matches', sub: 'Not setup questions: the other this-or-that pages in V16, for comparison.', rows: [
-    { head: '', frames: [
-      { l: '', t: 'Dictators Laundromat: where are you playing?', q: 'story=laundromat&sheet=time', raw: true },
-      { l: '', t: 'Spy Academy: where the Photo Hunt starts', q: 'story=spy&way=hunt&sheet=hunt', raw: true },
     ] },
   ] },
 ];
