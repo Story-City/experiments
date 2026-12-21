@@ -586,7 +586,7 @@ function vickySquare(s, w, label, nameOf) {
     const turn = F.flipIn === id ? ' is-turning-in' : F.flipOut === id ? ' is-turning-out' : '';
     const flipInfo = on && S.infoBtn !== 'off' ? `<button type="button" class="info" data-act="wayinfo" data-v="${id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>` : '';
     const lineHtml = m.line ? `<small>${esc(proof(m.line))}</small>` : '';
-    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${cardFill(id)}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b>${lineHtml}</span></span></button>${flipInfo}</div>`;
+    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${on && F.turnedBack === id ? ' is-back' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${cardFill(id)}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b>${lineHtml}</span></span></button>${flipInfo}</div>`;
   }
   let face;
   if (mono && S.face === 'c' && !rowLayout) {
@@ -1157,7 +1157,7 @@ function reset(keepSheet) {
   const way = defaultWay(s);
   const lens = lensFor(s, way);
   const len = usualFits(s) && lens.includes(usual().len) ? usual().len : lens.includes('written') || !lens.length ? 'written' : lens[0];
-  Object.assign(F, { way, len, k: 1, time: 40, hstart: null, setupAns: {}, remember: false, open: false, foldOff: false, tip: null, info: null, done: false, chapter: false, chapterMap: false, storyNext: '', sheet: keepSheet ?? (S.v !== 8 && !isVicky()), taps: S.v === 8 || isVicky() ? 0 : 1, step: 1, picked: false, portalFrom: '' });
+  Object.assign(F, { way, len, k: 1, time: 40, hstart: null, setupAns: {}, turnedBack: null, remember: false, open: false, foldOff: false, tip: null, info: null, done: false, chapter: false, chapterMap: false, storyNext: '', sheet: keepSheet ?? (S.v !== 8 && !isVicky()), taps: S.v === 8 || isVicky() ? 0 : 1, step: 1, picked: false, portalFrom: '' });
 }
 // A link can also open on a way, a length or an open sheet (&way= &len= &time= &open=1), for sharing one exact view.
 function fromLink() {
@@ -1293,6 +1293,17 @@ function step(dir) {
   const i = ok.indexOf(F.len) + dir;
   if (ok[i]) F.len = ok[i];
 }
+// The picked card showing its picture again. A card already turned back has nothing to turn out of when the pick moves.
+function turnBack(id) {
+  const back = F.turnedBack !== id;
+  F.turnedBack = back ? id : null;
+  if (back) F.flipOut = id; else F.flipIn = id;
+}
+function turnTo(id, was) {
+  F.flipOut = was != null && F.turnedBack !== was ? was : null;
+  if (was != null && F.turnedBack === was) F.turnedBack = null;
+  F.flipIn = id;
+}
 const acts = {
   told(v) {
     if (F.told && F.told !== v) F.untold = F.told;
@@ -1303,9 +1314,10 @@ const acts = {
     const again = F.picked && F.way === v;
     if (M13() && S.face === 'c') {
       // V13 flip: the card you tap turns over and the one that was turned goes back.
-      // V15 kept a turned card turned; V16 turns it back on a second tap again (Melissa, Dec 18).
-      if (again && S.flipBack === 'b' && (!V15() || V16())) { F.picked = false; F.flipOut = v; return; }
-      if (!again) { F.flipOut = F.picked ? F.way : null; F.flipIn = v; }
+      // V15 kept a turned card turned. V16 turns it back on a second tap and keeps the pick (Melissa and Victoria, Dec 21).
+      if (again && S.flipBack === 'b' && V16()) { turnBack(v); return; }
+      if (again && S.flipBack === 'b' && !V15()) { F.picked = false; F.flipOut = v; return; }
+      if (!again) turnTo(v, F.picked ? F.way : null);
     }
     F.way = v; F.picked = true;
     const ok = lensFor(story(), v);
@@ -1364,15 +1376,15 @@ const acts = {
     const s = story();
     if (setupAsCards(s)) {
       const id = (i) => `su-${s.setup[0].options[i].art}`, was = F.setupAns?.[qi];
-      if (was === oi && S.flipBack === 'b') { F.setupAns = { ...F.setupAns, [qi]: undefined }; F.flipOut = id(oi); return; }
-      if (was !== oi) { F.flipOut = was != null ? id(was) : null; F.flipIn = id(oi); }
+      if (was === oi && S.flipBack === 'b') { turnBack(id(oi)); return; }
+      if (was !== oi) turnTo(id(oi), was != null ? id(was) : null);
     }
     F.setupAns = { ...F.setupAns, [qi]: oi };
   },
   setupGo() { if (setupReady(story())) acts.go(); },
   hstart(v) {
-    if (F.hstart === v && S.flipBack === 'b') { F.hstart = null; F.flipOut = v; F.flipIn = null; return; }
-    if (F.hstart !== v) { F.flipOut = F.hstart || null; F.flipIn = v; }
+    if (F.hstart === v && S.flipBack === 'b') { turnBack(v); return; }
+    if (F.hstart !== v) turnTo(v, F.hstart || null);
     F.hstart = v;
   },
   hgo() {
