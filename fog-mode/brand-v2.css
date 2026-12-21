@@ -1,0 +1,56 @@
+/* V2: the app's current brand (mobile-rn design/Colors.js and TextStyles.js, Victoria's Approved UI):
+   Darker Grotesque everywhere, #170c35 night, cyan accent, cyan buttons with a violet wash.
+   Darker Grotesque runs small, so sizes step up and weights stay heavy. Loaded after app.css. */
+:root {
+  --bg: #170c35;
+  --raised: #1c133a;
+  --hud: rgba(28, 19, 58, 0.9);
+  --hud-clear: rgba(28, 19, 58, 0);
+  --bar-track: #2a2048;
+  --muted: rgba(255, 255, 255, 0.62);
+  --steps-label: rgba(255, 255, 255, 0.62);
+  --accent: #00c2ff;
+  --accent-deep: #0259a1;
+  --cyan-glow: rgba(0, 194, 255, 0.55);
+  --violet-wash: radial-gradient(ellipse 200% 70% at 50% 45%, rgba(179, 107, 255, 0.41), transparent 72%);
+  --app-font: 'Darker Grotesque', system-ui, sans-serif;
+}
+body { font: 600 17px/1.25 var(--app-font); }
+
+.appbar .title { font: 800 21px/1.2 var(--app-font); }
+.fogline .uncovered { font: 700 14px/1.2 var(--app-font); }
+.uncovered { color: #fff; }
+.uncovered::before { background: radial-gradient(circle, var(--accent) 30%, transparent 75%); }
+
+/* the card: the app's drawer with its cyan top edge */
+.app-card { background: var(--raised); border: 1px solid rgba(255, 255, 255, 0.08); border-top: 1.5px solid var(--accent); box-shadow: 0 -6px 24px rgba(0, 194, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.5); }
+.objective { font: 800 26px/28px var(--app-font); }
+.app-card .seg { font: 800 17px/1.2 var(--app-font); }
+.app-card .status { font: 600 16px/1.3 var(--app-font); }
+.steps b { font: 900 38px/38px var(--app-font); }
+.steps span { font: 700 18px/20px var(--app-font); }
+.app-card .status .done { font: 800 21px/1.2 var(--app-font); }
+.app-card .hint { font: 600 14px/1.3 var(--app-font); }
+.app-card .btn { font: 800 19px/1.2 var(--app-font); }
+@media (max-width: 400px) { .app-card .btn { font-size: 17px; } .app-card .btn.tester { font-size: 16px; } }
+.btn.primary { background-image: var(--violet-wash), linear-gradient(90deg, var(--accent-deep), var(--accent)); box-shadow: 0 0 18px var(--cyan-glow); }
+.btn.ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
+.recenter { background: var(--raised); border: 1px solid rgba(255, 255, 255, 0.14); }
+
+/* sheets and the opening chat */
+.sheet-card { background: var(--raised); border-top: 1.5px solid var(--accent); }
+.sheet h1 { font: 900 32px/1 var(--app-font); }
+.sheet p { font-size: 17px; }
+.kicker { font: 800 12px/1.2 var(--app-font); letter-spacing: 0.12em; color: var(--accent); }
+.bubble { font: 700 18px/1.25 var(--app-font); background: var(--raised); }
+.bubble-from { font: 800 13px/1 var(--app-font); }
+.me-reply { background-image: var(--violet-wash), linear-gradient(90deg, var(--accent-deep), var(--accent)); font-weight: 800; }
+.toast { font: 700 15px/1.25 var(--app-font); background: color-mix(in srgb, var(--raised) 94%, transparent); }
+
+/* home map */
+.hud-title { font: 900 24px/1.05 var(--app-font); }
+.week, .home-hint { font-size: 15px; }
+.near-label { font: 800 12px/1 var(--app-font); color: var(--accent); }
+.ns-name { font: 800 18px/1.05 var(--app-font); }
+.ns-meta { font-size: 13px; }
+.label { font-family: var(--app-font); font-weight: 700; }
