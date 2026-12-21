@@ -11,7 +11,7 @@ const params = new URLSearchParams(location.search);
 const W = 390;
 const H = 640;
 const START = [195, 380];
-const TRAIL_R = 30;
+let TRAIL_R = 30;
 const STEP_PX = 1.4;
 const PACE = 34;
 // Walks from earlier this week, already cleared when you open the map.
@@ -86,8 +86,18 @@ const mask = document.createElement('canvas');
 mask.width = W * RES;
 mask.height = H * RES;
 const mctx = mask.getContext('2d');
-const { createFogMask } = await import(`./fog-mask.js${window.CACHE_V || ''}`);
+const { createFogMask, EDGES } = await import(`./fog-mask.js${window.CACHE_V || ''}`);
+const { mountRail, WIDTHS } = await import(`./rail.js${window.CACHE_V || ''}`);
 const fogMask = createFogMask(mask, RES);
+let edge = EDGES[params.get('edge')] !== undefined ? params.get('edge') : 'soft';
+let width = WIDTHS[params.get('width')] ? params.get('width') : 'wide';
+fogMask.setEdge(EDGES[edge]);
+TRAIL_R = WIDTHS[width];
+function keepParam(k, v) {
+  const u = new URL(location.href);
+  u.searchParams.set(k, v);
+  history.replaceState(null, '', u);
+}
 let layerRes = 1;
 let rimVersion = 0;
 let fogDirty = true;
@@ -172,6 +182,8 @@ function drawFog() {
 window.addEventListener('resize', sizeFog);
 function setLook(k) {
   look = k;
+  document.querySelectorAll('[data-set="look"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
+  document.querySelectorAll('select.look').forEach((s) => { s.value = k; });
   const u = new URL(location.href);
   u.searchParams.set('fog', k);
   history.replaceState(null, '', u);
@@ -354,6 +366,15 @@ function reset() {
 
 $('lookSlot').innerHTML = `<select class="look" aria-label="${COPY.intro.look}">${Object.entries(LOOKS).map(([k, l]) => `<option value="${k}"${k === look ? ' selected' : ''}>${COPY.intro.look}: ${l.name}</option>`).join('')}</select>`;
 $('lookSlot').querySelector('select').addEventListener('change', (e) => setLook(e.target.value));
+mountRail({
+  looks: LOOKS,
+  look,
+  onLook: setLook,
+  edge,
+  onEdge: (v) => { edge = v; fogMask.setEdge(EDGES[v]); fogDirty = true; keepParam('edge', v); },
+  width,
+  onWidth: (v) => { width = v; TRAIL_R = WIDTHS[v]; keepParam('width', v); },
+});
 $('resetBtn').addEventListener('click', reset);
 document.body.dataset.look = look;
 paintLayer();

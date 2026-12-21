@@ -523,7 +523,8 @@
     "archived": false,
     "notionPageId": null,
     "jira": null,
-    "copy": "fog-mode/copy.js"
+    "copy": "fog-mode/copy.js",
+    "frame": "wide"
   },
   {
     "slug": "website-concept",

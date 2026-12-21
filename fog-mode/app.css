@@ -304,3 +304,19 @@ body[data-look="darkClouds"] .bubble-from { color: #c9bfff; }
 body:has(.app-card) .viewfinder { inset: 118px 14px calc(var(--card-h, 280px) + 44px); }
 /* the map, fog and markers move together to keep you centred (app.js frameMap) */
 body:has(.app-card) #map, body:has(.app-card) #fog, body:has(.app-card) #overlay { transform: translateY(var(--map-shift, 0px)); }
+
+/* Options panel beside the phone (rail.js, shared Gem Hub rail look) */
+.fog-rail { display: none; }
+.opt-toggle { display: none; }
+.fog-tip { position: fixed; z-index: 90; max-width: 240px; padding: 8px 12px; border-radius: 8px; background: #241b46; border: 1px solid rgba(255,255,255,.16); color: #fff; font: 400 12px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; box-shadow: 0 8px 20px rgba(0,0,0,.5); pointer-events: none; }
+.fog-tip[hidden] { display: none; }
+@media (min-width: 760px) {
+  body.has-rail { display: flex; justify-content: center; gap: 24px; padding-right: 40px; box-sizing: border-box; }
+  body.has-rail .phone { margin: 0; flex: 0 1 440px; width: 440px; }
+  body.has-rail .fog-rail { display: flex; flex-direction: column; flex: 0 0 240px; width: 240px; padding: 16px 0; box-sizing: border-box; }
+  body.has-rail #lookSlot { display: none; }
+}
+@media (max-width: 759px) {
+  .opt-toggle { display: inline-flex; }
+  body.rail-open .fog-rail { display: flex; flex-direction: column; position: fixed; left: 8px; right: 8px; bottom: 8px; top: auto; max-height: 60dvh; overflow-y: auto; z-index: 80; padding: 12px; border-radius: 16px; background: #120a2a; box-shadow: 0 8px 20px rgba(0,0,0,.6); }
+}

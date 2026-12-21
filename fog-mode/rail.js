@@ -1,0 +1,71 @@
+// The Options panel beside the phone, in the shared Gem Hub rail style (../shared/gem-hub-rail/rail.css), so the
+// shared Saved settings kit and Move tools find it (they look for an <aside> whose class has "rail").
+// Every heading and choice has a hover description; nothing in the panel is a visible paragraph.
+
+export const WIDTHS = { street: 20, wide: 30 };
+
+const COPY = {
+  panel: 'Options',
+  open: 'Options',
+  look: ['Fog look', 'How the fog itself looks. Vote on Looks compares them side by side.'],
+  edge: ['Fog edge', 'How soft the line is between fog and the map you\u2019ve uncovered. The cleared band stays the same width; only its edge changes. Everything you\u2019ve walked redraws.'],
+  width: ['Path width', 'How wide a band walking clears. Applies to new steps; Reset to see it from the start.'],
+};
+const EDGE_OPTS = [
+  ['misty', 'A Misty', 'Fades all the way from the middle of your path. The cleared band looks like breath on glass.'],
+  ['soft', 'B Soft', 'A wide, gentle fade. What the mockup has had so far.'],
+  ['clean', 'C Clean', 'A short fade. The band reads as a clear road through the fog.'],
+  ['crisp', 'D Crisp', 'Almost a hard line, like a cut-out. Easiest to see exactly where you\u2019ve been.'],
+];
+const WIDTH_OPTS = [
+  ['street', 'A Street', 'About 25 m each side of your path (20 px here): the street plus the house fronts, and the next street stays fogged. The research pick.'],
+  ['wide', 'B Wide', 'About 37 m each side (30 px). What the mockup has had so far. Clears most of each block.'],
+];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const pick = (set, opts, on) => `<div class="gh-pick" role="group">${opts.map(([v, label, tip]) => `<button type="button" data-set="${set}" data-v="${v}" aria-pressed="${v === on}" data-tip="${esc(tip)}">${label}</button>`).join('')}</div>`;
+const block = ([title, tip], body) => `<section class="gh-block"><h2 class="gh-title" data-tip="${esc(tip)}">${title}</h2>${body}</section>`;
+
+export function mountRail({ looks, look, onLook, edge, onEdge, width, onWidth }) {
+  const rail = document.createElement('aside');
+  rail.className = 'gh-rail fog-rail';
+  rail.setAttribute('aria-label', COPY.panel);
+  const lookOpts = Object.entries(looks).map(([k, l]) => [k, l.name, l.what || l.name]);
+  rail.innerHTML = block(COPY.look, pick('look', lookOpts, look)) + block(COPY.edge, pick('edge', EDGE_OPTS, edge)) + block(COPY.width, pick('width', WIDTH_OPTS, width));
+  document.body.appendChild(rail);
+  document.body.classList.add('has-rail');
+
+  const handlers = { look: onLook, edge: onEdge, width: onWidth };
+  rail.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-set]');
+    if (!b) return;
+    rail.querySelectorAll(`[data-set="${b.dataset.set}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    handlers[b.dataset.set](b.dataset.v);
+  });
+
+  const demo = document.querySelector('.demo');
+  if (demo) {
+    const t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'opt-toggle';
+    t.textContent = COPY.open;
+    t.addEventListener('click', () => document.body.classList.toggle('rail-open'));
+    demo.appendChild(t);
+  }
+
+  const tip = document.createElement('div');
+  tip.className = 'fog-tip';
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  rail.addEventListener('pointerover', (e) => {
+    const el = e.target.closest('[data-tip]');
+    if (!el) { tip.hidden = true; return; }
+    tip.textContent = el.dataset.tip;
+    tip.hidden = false;
+    const r = el.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.right - w))}px`;
+    tip.style.top = `${r.bottom + 8}px`;
+  });
+  rail.addEventListener('pointerleave', () => { tip.hidden = true; });
+}

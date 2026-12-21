@@ -3,8 +3,13 @@
 // taking the maximum makes the edge depend only on the distance to the walked path, so it is the same everywhere.
 // Stamps go onto an opaque grey canvas with "lighten" (a per-pixel max); sync() turns the changed area into the
 // white-with-alpha mask the fog drawing already uses.
+//
+// Edge: where the fade starts, as a share of the stamp's reach (0 = fades from the centre line, near 1 = a hard
+// line). The reach is stretched or shrunk so the fade's midpoint stays put: the band looks the same width at
+// every edge setting and only the edge itself changes.
 
-const SOFT_FROM = 0.45;
+export const EDGES = { misty: 0.05, soft: 0.45, clean: 0.72, crisp: 0.9 };
+const MID = (1 + EDGES.soft) / 2;
 
 export function createFogMask(mask, res) {
   const grey = document.createElement('canvas');
@@ -12,33 +17,54 @@ export function createFogMask(mask, res) {
   grey.height = mask.height;
   const gctx = grey.getContext('2d', { willReadFrequently: true });
   const mctx = mask.getContext('2d');
+  let edge = EDGES.soft;
+  let stamps = [];
   let dirty = null;
 
-  function reset() {
+  function clearGrey() {
     gctx.globalCompositeOperation = 'source-over';
     gctx.fillStyle = '#000';
     gctx.fillRect(0, 0, grey.width, grey.height);
+  }
+
+  function reset() {
+    clearGrey();
     mctx.clearRect(0, 0, mask.width, mask.height);
+    stamps = [];
     dirty = null;
   }
 
-  function stamp(x, y, r) {
+  function draw(x, y, r) {
+    const reach = (r * MID * 2) / (1 + edge);
     gctx.save();
     gctx.scale(res, res);
     gctx.globalCompositeOperation = 'lighten';
-    const g = gctx.createRadialGradient(x, y, r * SOFT_FROM, x, y, r);
+    const g = gctx.createRadialGradient(x, y, reach * edge, x, y, reach);
     g.addColorStop(0, '#fff');
     g.addColorStop(1, '#000');
     gctx.fillStyle = g;
     gctx.beginPath();
-    gctx.arc(x, y, r, 0, Math.PI * 2);
+    gctx.arc(x, y, reach, 0, Math.PI * 2);
     gctx.fill();
     gctx.restore();
-    const x0 = Math.max(0, Math.floor((x - r) * res) - 1);
-    const y0 = Math.max(0, Math.floor((y - r) * res) - 1);
-    const x1 = Math.min(grey.width, Math.ceil((x + r) * res) + 1);
-    const y1 = Math.min(grey.height, Math.ceil((y + r) * res) + 1);
+    const x0 = Math.max(0, Math.floor((x - reach) * res) - 1);
+    const y0 = Math.max(0, Math.floor((y - reach) * res) - 1);
+    const x1 = Math.min(grey.width, Math.ceil((x + reach) * res) + 1);
+    const y1 = Math.min(grey.height, Math.ceil((y + reach) * res) + 1);
     dirty = dirty ? [Math.min(dirty[0], x0), Math.min(dirty[1], y0), Math.max(dirty[2], x1), Math.max(dirty[3], y1)] : [x0, y0, x1, y1];
+  }
+
+  function stamp(x, y, r) {
+    stamps.push([x, y, r]);
+    draw(x, y, r);
+  }
+
+  function setEdge(v) {
+    if (v === edge) return;
+    edge = v;
+    clearGrey();
+    stamps.forEach(([x, y, r]) => draw(x, y, r));
+    dirty = [0, 0, grey.width, grey.height];
   }
 
   function sync() {
@@ -61,5 +87,5 @@ export function createFogMask(mask, res) {
   }
 
   reset();
-  return { stamp, sync, reset };
+  return { stamp, sync, reset, setEdge };
 }

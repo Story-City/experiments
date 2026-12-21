@@ -24,7 +24,7 @@ const APP_ICONS = {
 
 const GOAL = 240; // steps to unlock a chapter in Walk mode
 const RING_R = 110; // Walk ring radius at the start of a chapter (map px)
-const TRAIL_R = 30; // half-width of the band cleared as you walk (A)
+let TRAIL_R = 30; // half-width of the band cleared as you walk (A)
 const STEP_PX = 1.4; // map pixels per step
 const PACE = 34; // steps per second while "walking"
 const W = 390;
@@ -121,8 +121,18 @@ const mask = document.createElement('canvas');
 mask.width = W * RES;
 mask.height = H * RES;
 const mctx = mask.getContext('2d');
-const { createFogMask } = await import(`./fog-mask.js${window.CACHE_V || ''}`);
+const { createFogMask, EDGES } = await import(`./fog-mask.js${window.CACHE_V || ''}`);
+const { mountRail, WIDTHS } = await import(`./rail.js${window.CACHE_V || ''}`);
 const fogMask = createFogMask(mask, RES);
+let edge = EDGES[params.get('edge')] !== undefined ? params.get('edge') : 'soft';
+let width = WIDTHS[params.get('width')] ? params.get('width') : 'wide';
+fogMask.setEdge(EDGES[edge]);
+TRAIL_R = WIDTHS[width];
+function keepParam(k, v) {
+  const u = new URL(location.href);
+  u.searchParams.set(k, v);
+  history.replaceState(null, '', u);
+}
 let rimVersion = 0; // bumps whenever the mask changes, so the edge glow is re-tinted
 let layerRes = 1;
 const t0 = performance.now();
@@ -139,6 +149,7 @@ function paintLayer() {
 }
 function setLook(k) {
   look = k;
+  document.querySelectorAll('[data-set="look"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
   document.querySelectorAll('select.look').forEach((s) => { s.value = k; });
   const u = new URL(location.href);
   u.searchParams.set('fog', k);
@@ -675,6 +686,15 @@ if (APP) {
 }
 $('lookSlot').innerHTML = lookPicker();
 $('lookSlot').querySelector('select').addEventListener('change', (e) => setLook(e.target.value));
+mountRail({
+  looks: LOOKS,
+  look,
+  onLook: setLook,
+  edge,
+  onEdge: (v) => { edge = v; fogMask.setEdge(EDGES[v]); fogDirty = true; keepParam('edge', v); },
+  width,
+  onWidth: (v) => { width = v; TRAIL_R = WIDTHS[v]; keepParam('width', v); },
+});
 document.body.dataset.look = look;
 paintLayer();
 sizeFog();
