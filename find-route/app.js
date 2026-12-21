@@ -1840,6 +1840,10 @@ const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].
 const stayV16 = stayNavV === '16';
 document.body.classList.toggle('is-sas16', stayV16);
 const stayOutFor = (route) => stayOutApp || (stayOnMap && stayV16 && route?.by === 'drive');
+// Design sync, Dec 21 (Starting a Story V16): a route you drive to gets one Navigate to the start point card instead of the route card and Before you head out.
+const stayDriveCard = (route) => stayOnMap && stayV16 && route?.by === 'drive';
+// How far from the start pin you come back after the drive, in map percent, so the last bit is a walk.
+const PARKED_GAP = 6;
 let stayNav = null;
 let stayWalk = 0;
 let staySpoofing = false;
@@ -1964,10 +1968,10 @@ function clearStayWalk() {
 }
 
 // spoof-walk-v15: the dot travels from you to the start pin, then the arrival screen.
-function walkStayToStart() {
+function walkStayToStart(fromPt) {
   const token = ++stayWalk;
   const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
-  const from = [...(route?.you || [48, 64])];
+  const from = [...(fromPt || route?.you || [48, 64])];
   const to = [...(route?.stops?.[0] || from)];
   const guide = stayGuide();
   guide.classList.add('is-on');
@@ -2042,6 +2046,11 @@ function beginStayNav(cardEl, picked, btn) {
   showStayBack();
   const route = ROUTES.find((r) => r.id === stayNav.id) || picked || active;
   zoomOntoNav(route);
+  if (stayDriveCard(route)) {
+    showDriveNav();
+    syncOutBackDebug(true);
+    return;
+  }
   // Out of the app: expand the same route card; Before you head out first — banner only after dismiss.
   if (stayOutFor(route)) {
     expandStayCardApps(cardEl);
@@ -2129,6 +2138,47 @@ function restoreStayCardApps() {
   card.querySelectorAll('.desc, .travel, .info, .use').forEach((el) => { el.hidden = false; });
 }
 
+function showDriveNav() {
+  if ($('driveNav')) return;
+  document.querySelector('.dock')?.classList.add('is-drive-nav');
+  $('awayLink').classList.add('is-drive-nav');
+  $('phone').insertAdjacentHTML('beforeend', `<section class="drive-nav" id="driveNav" aria-labelledby="driveNavTitle">
+    <div class="drive-nav-head">
+      <h2 id="driveNavTitle">Navigate to the start point</h2>
+      <button type="button" class="drive-nav-close" data-act="driveNavCancel" aria-label="Cancel">×</button>
+    </div>
+    <ul class="drive-nav-tips">
+      <li><img src="../walking-today/assets/headout/before_you_head_out.png" alt=""><p>Grab some headphones and stay hydrated!</p></li>
+      <li><img src="../walking-today/assets/headout/navigation_app.png" alt=""><p>[<b>Come back</b> to Story City when you reach the start.]</p></li>
+    </ul>
+    ${STAY_APP_HTML}
+  </section>`);
+}
+
+function hideDriveNav() {
+  $('driveNav')?.remove();
+  document.querySelector('.dock')?.classList.remove('is-drive-nav');
+  $('awayLink').classList.remove('is-drive-nav');
+}
+
+// Back from the drive with the route still picked: you are parked a short way off, and the dot walks the rest to the start.
+function walkFromParking() {
+  if (!stayNav || !$('driveNav')) return;
+  hideDriveNav();
+  staySpoofing = true;
+  syncOutBackDebug(false);
+  const route = ROUTES.find((r) => r.id === stayNav.id) || active;
+  const start = route?.stops?.[0];
+  if (!start) { showStayArrival(); return; }
+  const you = route.you || start;
+  const dist = Math.hypot(you[0] - start[0], you[1] - start[1]) || 1;
+  const gap = Math.min(PARKED_GAP, dist);
+  const parked = [start[0] + ((you[0] - start[0]) / dist) * gap, start[1] + ((you[1] - start[1]) / dist) * gap];
+  $('awayLink').style.display = 'none';
+  showNavBanner();
+  walkStayToStart(parked);
+}
+
 function showStayHeadOut() {
   if ($('phone').querySelector('.stay-headout')) return;
   // Same Before you head out content as walking-today — larger card, dismissible; elf kept clear of the close control.
@@ -2193,6 +2243,7 @@ function stopStayNav() {
   if (!stayNav) return;
   staySpoofing = false;
   hideGoStart();
+  hideDriveNav();
   restoreStayCardApps();
   hideStayHeadOut(true);
   syncOutBackDebug(false);
@@ -2223,6 +2274,7 @@ function stopStayNav() {
 function showStayArrival() {
   stayWalk += 1;
   hideGoStart();
+  hideDriveNav();
   restoreStayCardApps();
   hideStayHeadOut(true);
   syncOutBackDebug(false);
@@ -2274,12 +2326,20 @@ function handOffToMaps(which) {
   </div>`);
   clearTimeout(mapsNoticeTimer);
   mapsNoticeTimer = setTimeout(() => {
-    $('mapsHandoff')?.insertAdjacentHTML('beforeend', `<button type="button" class="maps-notice" data-act="mapsBack"><span class="maps-notice-app">Story City · now</span><b>[You’re at the start of ${esc(story)}]</b><span>[Tap to come back and start your adventure.]</span></button>`);
+    const notice = stayDriveCard(route)
+      ? `<b>[You’re near the start of ${esc(story)}]</b><span>[Tap to come back and walk to the start.]</span>`
+      : `<b>[You’re at the start of ${esc(story)}]</b><span>[Tap to come back and start your adventure.]</span>`;
+    $('mapsHandoff')?.insertAdjacentHTML('beforeend', `<button type="button" class="maps-notice" data-act="mapsBack"><span class="maps-notice-app">Story City · now</span>${notice}</button>`);
   }, MAPS_NOTICE_MS);
 }
-function comeBackFromMaps() {
+function comeBackFromMaps(arrived = true) {
   clearTimeout(mapsNoticeTimer);
   $('mapsHandoff')?.remove();
+  // V16 drive: back before you get there, the Navigate card is still up as you left it.
+  if (stayNav && $('driveNav')) {
+    if (arrived) walkFromParking();
+    return;
+  }
   const route = ROUTES.find((r) => r.id === stayNav?.id) || active;
   const start = route?.stops?.[0];
   if (start && $('you')) { $('you').style.left = `${start[0]}%`; $('you').style.top = `${start[1]}%`; }
@@ -2287,7 +2347,7 @@ function comeBackFromMaps() {
 }
 
 function pickStayMaps(which) {
-  const root = stayNav?.card || $('cards')?.querySelector('.card.is-out-apps');
+  const root = $('driveNav') || stayNav?.card || $('cards')?.querySelector('.card.is-out-apps');
   if (!root) return;
   root.querySelectorAll('.card-app').forEach((b) => {
     const on = b.dataset.v === which;
@@ -2302,7 +2362,8 @@ $('phone').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="goStartCancel"]')) { stopStayNav(); return; }
   const maps = e.target.closest('[data-act="outMaps"]');
   if (maps) { pickStayMaps(maps.dataset.v || 'google'); if (stayV16) handOffToMaps(maps.dataset.v || 'google'); return; }
-  if (e.target.closest('[data-act="mapsBack"]')) { comeBackFromMaps(); return; }
+  if (e.target.closest('[data-act="mapsBack"]')) { comeBackFromMaps(!!$('mapsHandoff')?.querySelector('.maps-notice')); return; }
+  if (e.target.closest('[data-act="driveNavCancel"]')) { stopStayNav(); return; }
   if (e.target.closest('[data-act="headDismiss"]')) {
     // V16: closing the card leaves the Maps choice; the hand-off and its notice bring you back.
     if (stayV16) { hideStayHeadOut(false, { showBanner: true }); return; }
@@ -2310,6 +2371,7 @@ $('phone').addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-act="outBack"]')) {
+    if ($('driveNav')) { comeBackFromMaps(true); return; }
     beginSpoofWalk();
   }
   const mode = e.target.closest('[data-act="stayNavMode"]');

@@ -1177,3 +1177,33 @@ body.is-sas16 .map-snack,
 body.is-sas16 .sheet-card { border-radius: 12px; }
 body.is-sas16 .zoom button,
 body.is-sas16 .card img { border-radius: 8px; }
+
+/* Starting a Story V16, driving routes (design sync, Dec 21): one Navigate to the start point card in place of the route card and Before you head out.
+   It holds the Maps tiles, so 24 outside with 12 padding and 12 tiles; the heading and tips sit 4 further in. */
+.dock.is-drive-nav { visibility: hidden; }
+.away-link.is-drive-nav { display: none; }
+.drive-nav {
+  position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 12;
+  padding: 12px; border-radius: 24px;
+  background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  animation: driveNavUp 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes driveNavUp { from { opacity: 0; transform: translateY(24px); } }
+.drive-nav-head { position: relative; padding: 4px 40px 0 4px; }
+.drive-nav-head h2 { margin: 0; font-family: var(--font); font-size: 24px; line-height: 32px; font-weight: 600; color: #fff; text-wrap: balance; }
+.drive-nav-close {
+  position: absolute; top: 4px; right: 4px; width: 32px; height: 32px;
+  padding: 0; border: 0; border-radius: 8px; background: none;
+  color: #fff; font-size: 24px; line-height: 1;
+}
+.drive-nav-close:focus-visible { outline: 2px solid #fbf7ff; outline-offset: -2px; }
+.drive-nav-tips { list-style: none; margin: 16px 0 0; padding: 0 4px; display: grid; gap: 8px; }
+.drive-nav-tips li { display: flex; align-items: center; gap: 12px; }
+.drive-nav-tips img { flex: none; width: 88px; height: 40px; object-fit: contain; }
+.drive-nav-tips p { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; color: #fff; text-wrap: balance; }
+.drive-nav-tips b { font-weight: 800; }
+.drive-nav .card-apps { margin-top: 16px; }
+.drive-nav .card-app { border-radius: 12px; padding: 12px 8px; gap: 8px; }
+.drive-nav .stay-rec-tag { margin-top: 0; padding: 4px 8px 4px 4px; gap: 4px; }
+@media (prefers-reduced-motion: reduce) { .drive-nav { animation: none; } }
