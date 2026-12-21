@@ -37,6 +37,8 @@ const TIPS = [
   ['#vickyTools', 'Setup sheet', 'One standard layout for every story’s setup questions. The sheet grows to fit a note; cards, gaps and the button keep their sizes.', 'Tales from the Incident, The Coronet Caper or Squeaky: pick a way, then Next to the last step', 'sheet'],
   ['#vickyTools', 'Drum motion', 'How the drum moves to a pet when you let go after a swipe (B2 and B3 only).', 'Have You Seen Squeaky?, last step of the sheet', 'sheet'],
   ['#vickyTools', 'Name size', 'How big the pet’s name is as you type: 22, or 26 to match the heading.', 'Have You Seen Squeaky?, last step of the sheet', 'sheet'],
+  ['#vickyTools', 'Name placeholder', 'The grey words in the empty name field before you type.', 'Have You Seen Squeaky?, last step of the sheet', 'sheet'],
+  ['#vickyTools', 'Picking', 'Swipe gallery and drums: A picks whichever pet lands in the middle. B lets you swipe freely and picks a pet only when you tap it.', 'Have You Seen Squeaky?, last step of the sheet', 'sheet'],
   ['#vickyTools', 'Picked colour', 'The colour of the pet or answer you’ve picked on the setup page: green, blue to match the button, purple, or the colour of the way you chose.', 'Have You Seen Squeaky?, last step of the sheet', 'sheet'],
   ['#vickyTools', 'Name colour', 'The colour of the name you type: white, or the same as the picked pet.', 'Have You Seen Squeaky?, last step of the sheet', 'sheet'],
   ['#vickyTools', 'Name field', 'How you type your pet’s name: centred and growing out to both sides as you type, a size below the heading.', 'Have You Seen Squeaky?, last step of the sheet', 'sheet'],

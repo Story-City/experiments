@@ -126,9 +126,11 @@ const S = {
   petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
   drumMove: ['free', 'glide', 'one', 'heavy'].includes(Q.get('drumMove')) ? Q.get('drumMove') : 'free',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
-  pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'green',
+  pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'way',
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
   nameSize: Q.get('nameSize') === '26' ? '26' : '22',
+  namePh: Q.get('namePh') === 'nameit' ? 'nameit' : 'ask',
+  petPick: Q.get('petPick') === 'tap' ? 'tap' : 'middle',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
   recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
@@ -649,10 +651,14 @@ function syncSetupGo(s) {
   if (go) { const ready = setupReady(s); go.disabled = !ready; go.classList.toggle('start-adventure', ready); go.classList.toggle('is-pulse', ready); }
 }
 // The swipe gallery picks in place: a full render would restart its scroll and its smooth centring.
-function galPick(gal, el, centre) {
-  const [qi, oi] = el.dataset.gal.split(':').map(Number);
-  F.setupAns = { ...F.setupAns, [qi]: oi };
-  gal.querySelectorAll('.m16-pet').forEach((c) => { const on = c.dataset.gal === el.dataset.gal; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', String(on)); });
+// Picking B (tap to pick): swiping only brings a pet to the middle; it is picked only when tapped.
+const swipePicks = () => !(V16() && S.petPick === 'tap');
+function galPick(gal, el, centre, pick = true) {
+  if (pick) {
+    const [qi, oi] = el.dataset.gal.split(':').map(Number);
+    F.setupAns = { ...F.setupAns, [qi]: oi };
+    gal.querySelectorAll('.m16-pet').forEach((c) => { const on = c.dataset.gal === el.dataset.gal; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', String(on)); });
+  }
   const left = galCentre(gal, el);
   if (centre && Math.abs(left - gal.scrollLeft) > 1) {
     galTapped = true;
@@ -660,6 +666,15 @@ function galPick(gal, el, centre) {
     else gal.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   syncSetupGo(story());
+}
+// A · in a box: the box hugs the name, widening as you type, never narrower than NAME_BOX.min or wider than the sheet.
+const NAME_BOX = { side: 24, min: 120 };
+function nameFit(i) {
+  if (!i?.classList.contains('is-name-box')) return;
+  const cs = getComputedStyle(i), cx = document.createElement('canvas').getContext('2d');
+  cx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const text = cx.measureText(i.value || i.placeholder).width;
+  i.style.width = `${Math.max(NAME_BOX.min, Math.ceil(text) + 2 * (NAME_BOX.side + parseFloat(cs.borderLeftWidth)))}px`;
 }
 let galTimer = 0, galTapped = false;
 // Drum motion: how the row moves to the picked pet once you let go. Glide and Heavy ease out in one movement; One at a time moves one pet per swipe.
@@ -774,7 +789,7 @@ function m16Setup(s) {
       return `<div class="m16-set">${label}<div class="m13-times m16-rows" role="radiogroup" ${named} style="--cat-fill:${fill}">${q.options.map((o, oi) => `<button type="button" class="m13-time${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><span class="m13-time-art" aria-hidden="true"><img src="${setupArt(o.art, fill)}" alt=""></span><span class="m13-time-copy"><b>${esc(proof(o.name))}</b>${o.line ? `<span>${esc(proof(o.line))}</span>` : ''}</span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div></div>`;
     }
     // The placeholder already asks the question, so a typed answer has no line above it.
-    if (q.type === 'text') return `<div class="m16-set">${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}<input class="m16-text is-name-${S.nameLook}" type="text" data-setup="${qi}" aria-label="${esc(proof(q.q))}" placeholder="${esc(q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
+    if (q.type === 'text') return `<div class="m16-set">${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}<input class="m16-text is-name-${S.nameLook}" type="text" data-setup="${qi}" aria-label="${esc(proof(q.q))}" placeholder="${esc(V16() && S.namePh === 'nameit' ? 'Name it' : q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
     if (q.type === 'chips' && q.pics && S.petLook !== 'names') {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
       // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
@@ -1265,6 +1280,7 @@ function render() {
     else { const n = Number(galNow.dataset.n), at = galNow.querySelector('.m16-pet.is-on:not([aria-hidden])') || galNow.children[n]; galTapped = true; galNow.scrollLeft = galCentre(galNow, at); }
     galDrum(galNow);
   }
+  nameFit($('.m16-text'));
   F.animate = false;
   F.flipIn = null; F.flipOut = null;
   rail();
@@ -1447,7 +1463,7 @@ window.addEventListener('pointerup', () => {
   galDragged = true;
   gal.classList.remove('is-dragging');
   const mid = gal.scrollLeft + gal.clientWidth / 2;
-  if (!gal.classList.contains('is-held')) { galPick(gal, galNearest(gal, mid), true); return; }
+  if (!gal.classList.contains('is-held')) { galPick(gal, galNearest(gal, mid), true, swipePicks()); return; }
   const [[t0, x0]] = seen, [t1, x1] = seen[seen.length - 1], speed = t1 > t0 ? (x1 - x0) / (t1 - t0) : 0;
   let to;
   if (S.drumMove === 'one') {
@@ -1455,7 +1471,7 @@ window.addEventListener('pointerup', () => {
     const dir = Math.abs(dx) > DRUM_FLICK.px || Math.abs(speed) > DRUM_FLICK.speed ? -Math.sign(dx || speed) : 0;
     to = cards[Math.max(0, Math.min(cards.length - 1, at + dir))];
   } else to = galNearest(gal, mid - speed * DRUM_FLICK.carry);
-  galPick(gal, to, true);
+  galPick(gal, to, true, swipePicks());
 });
 $('#phone').addEventListener('click', (e) => {
   const card = e.target.closest('.m16-gal .m16-pet');
@@ -1475,7 +1491,7 @@ $('#phone').addEventListener('scroll', (e) => {
     if (galTapped) { galTapped = false; return; }
     const mid = gal.scrollLeft + gal.clientWidth / 2;
     const near = [...gal.children].reduce((a, c) => (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? c : a));
-    galPick(gal, near, gal.classList.contains('is-drum'));
+    galPick(gal, near, gal.classList.contains('is-drum'), swipePicks());
   }, 140);
 }, true);
 $('#phone').addEventListener('click', (e) => {
@@ -1501,6 +1517,7 @@ $('#phone').addEventListener('input', (e) => {
   if (e.target.dataset.setup) {
     F.setupAns = { ...F.setupAns, [Number(e.target.dataset.setup)]: e.target.value };
     syncSetupGo(s);
+    nameFit(e.target);
     return;
   }
   if (e.target.id === 'lenRange') {
@@ -1679,7 +1696,7 @@ function setState(k, v) {
   u.searchParams.set(k, v);
   if (k === 'v') { location.replace(u.href); return; } // the shared version switcher reads the address on load
   history.replaceState(null, '', u.href);
-  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k) || (V16() && ['recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook', 'pickColor', 'nameColor', 'nameSize', 'drumMove'].includes(k))) {
+  if (['cards', 'size', 'shape', 'gap', 'timeLook', 'into', 'face', 'cardArt', 'monoFit', 'monoFocus', 'monoWash', 'cardOn', 'startLook', 'startNav', 'goStart', 'sheetLook', 'titleAlign', 'portalFx', 'flip', 'flipBack', 'flipOpen', 'pips', 'treadUnit'].includes(k) || (V16() && ['recLook', 'pickLook', 'treadEst', 'setupLook', 'petLook', 'nameLook', 'pickColor', 'nameColor', 'nameSize', 'namePh', 'drumMove', 'petPick'].includes(k))) {
     if (k === 'flipOpen') { F.picked = false; m13Open(); }
     if (k === 'portalFx') {
       S.portalFx = v;
