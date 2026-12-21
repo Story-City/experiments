@@ -23,8 +23,9 @@ export const STREET_XS = [0, 40, 120, 195, 280, 360, 390];
 export const STREET_YS = [0, 90, 160, 230, 300, 380, 470, 560, 640];
 const STREET_SAMPLE = 6;
 const STREET_DONE = 0.8;
-// The most blocks one loop can clear, so a long walk doesn't clear blocks you never went near.
-const LOOP_MAX = 4;
+// How close to a street you must be to be walking it. Smaller than the fog you clear, or passing both ends of a
+// short street would count as walking along it.
+const STREET_REACH = 10;
 // Hexagons are 26 across their flat sides, so each covers at least as much map as a 24 px square.
 const CELL = 26;
 // Tiles overlap by a hair so no seam of fog shows between neighbours.
@@ -133,7 +134,8 @@ export function createFogMask(mask, res, { ox = 0, oy = 0, xs = STREET_XS, ys = 
     segs.forEach((g) => { g.hit.fill(0); g.done = false; });
     openBlocks = new Set();
   }
-  function walkBlocks(x, y, reach) {
+  function walkBlocks(x, y) {
+    const reach = STREET_REACH;
     let changed = false;
     segs.forEach((g) => {
       if (g.done) return;
@@ -149,30 +151,11 @@ export function createFogMask(mask, res, { ox = 0, oy = 0, xs = STREET_XS, ys = 
     if (changed) closeBlocks();
   }
   function closeBlocks() {
-    const nx = xs.length - 1;
-    const ny = ys.length - 1;
-    const seen = new Uint8Array(nx * ny);
-    for (let start = 0; start < nx * ny; start++) {
-      if (seen[start]) continue;
-      seen[start] = 1;
-      const area = [[start % nx, Math.floor(start / nx)]];
-      let edgeOfMap = false;
-      for (let k = 0; k < area.length; k++) {
-        const [i, j] = area[k];
-        if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) edgeOfMap = true;
-        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const a = i + di;
-          const b = j + dj;
-          if (a < 0 || b < 0 || a >= nx || b >= ny || seen[b * nx + a]) continue;
-          const wall = di ? segAt(true, xs[Math.max(i, a)], ys[j]) : segAt(false, ys[Math.max(j, b)], xs[i]);
-          if (wall && wall.done) continue;
-          seen[b * nx + a] = 1;
-          area.push([a, b]);
-        }
-      }
-      if (edgeOfMap || area.length > LOOP_MAX) continue;
-      for (const [i, j] of area) {
+    for (let i = 0; i < xs.length - 1; i++) {
+      for (let j = 0; j < ys.length - 1; j++) {
         if (openBlocks.has(i + ',' + j)) continue;
+        const sides = [segAt(true, xs[i], ys[j]), segAt(true, xs[i + 1], ys[j]), segAt(false, ys[j], xs[i]), segAt(false, ys[j + 1], xs[i])];
+        if (!sides.every((side) => side && side.done)) continue;
         openBlocks.add(i + ',' + j);
         fillBlock(xs[i], ys[j], xs[i + 1], ys[j + 1]);
         onBlock(xs[i], ys[j], xs[i + 1], ys[j + 1]);
@@ -349,7 +332,7 @@ export function createFogMask(mask, res, { ox = 0, oy = 0, xs = STREET_XS, ys = 
   function render(x, y, r) {
     if (shape === 'path') draw(x, y, r);
     else drawCells(x, y, r);
-    walkBlocks(x, y, r * MID);
+    walkBlocks(x, y);
     if (hexBox && !replaying) { smoothHex(hexBox); hexBox = null; }
   }
 
