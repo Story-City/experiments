@@ -12,14 +12,14 @@ const COPY = {
   width: ['Path width', 'How wide a band walking clears. Applies to new steps; Reset to see it from the start.'],
 };
 const EDGE_OPTS = [
-  ['misty', 'A Misty', 'Fades all the way from the middle of your path. The cleared band looks like breath on glass.'],
-  ['soft', 'B Soft', 'A wide, gentle fade. What the mockup has had so far.'],
-  ['clean', 'C Clean', 'A short fade. The band reads as a clear road through the fog.'],
-  ['crisp', 'D Crisp', 'Almost a hard line, like a cut-out. Easiest to see exactly where you\u2019ve been.'],
+  ['misty', 'Misty', 'Fades all the way from the middle of your path. The cleared band looks like breath on glass.'],
+  ['soft', 'Soft', 'A wide, gentle fade. What the mockup has had so far.'],
+  ['clean', 'Clean', 'A short fade. The band reads as a clear road through the fog.'],
+  ['crisp', 'Crisp', 'Almost a hard line, like a cut-out. Easiest to see exactly where you\u2019ve been.'],
 ];
 const WIDTH_OPTS = [
-  ['street', 'A Street', 'About 25 m each side of your path (20 px here): the street plus the house fronts, and the next street stays fogged. The research pick.'],
-  ['wide', 'B Wide', 'About 37 m each side (30 px). What the mockup has had so far. Clears most of each block.'],
+  ['street', 'Street', 'About 25 m each side of your path (20 px here): the street plus the house fronts, and the next street stays fogged. The research pick.'],
+  ['wide', 'Wide', 'About 37 m each side (30 px). What the mockup has had so far. Clears most of each block.'],
 ];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
