@@ -1897,3 +1897,14 @@ body.is-vicky .gh-workspace {
 /* The swipe note sits 4px under the middle pet you see (the drum's middle pet is scaled up, so it overhangs the row more). */
 .phone.v16 .m16-gal + .m16-galhint { margin-top: -12px; }
 .phone.v16 .m16-gal.is-drum + .m16-galhint { margin-top: -13px; }
+
+/* V16 Adventure Set Up, C (redone Dec 21): the question and its note as one group, then the two picture cards, like the other two-card pages. */
+.m16-setup.is-two { gap: 24px; align-content: start; }
+.m16-ask { display: grid; gap: 4px; }
+.m16-ask .m16-qnote { margin: 0; }
+
+/* frame=1 (the all-setups page): only the phone, filling its frame. */
+html.is-frame body { padding: 0; overflow: hidden; }
+html.is-frame .gh-workspace { display: block; width: auto; }
+html.is-frame .gh-rail, html.is-frame .design-rail { display: none; }
+html.is-frame .phone { box-shadow: none; }

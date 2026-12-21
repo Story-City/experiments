@@ -122,7 +122,8 @@ const S = {
   sitLook: 'two',
   pickLook: Q.get('pickLook') === 'strong' ? 'strong' : 'now',
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
-  setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
+  // C was redone on Dec 21 as two picture cards under the question; C2 keeps the Dec 18 plain boxes.
+  setupLook: ['cards', 'rows', 'page', 'pagetext'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
   petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
   drumMove: ['free', 'glide', 'one', 'heavy', 'spin'].includes(Q.get('drumMove')) ? Q.get('drumMove') : 'free',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
@@ -773,11 +774,14 @@ function m16SetupCards(s) {
   const go = F.way === 'tread' ? W.tread.go16 : 'Start Adventure';
   const under = S.pips === 'c' ? m13Pips(s) : '';
   const ready = setupReady(s);
-  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}" role="radiogroup" aria-label="${esc(proof(q.title || q.q))}">${cards}</div></div>${under}<button class="btn primary${ready ? ' start-adventure is-pulse' : ''}" id="go" data-act="setupGo" ${ready ? '' : 'disabled'}>${esc(proof(go))}</button>`;
+  const grid = `<div class="vicky-grid ${gridCls}" role="radiogroup" ${S.setupLook === 'page' ? 'aria-labelledby="m16q0"' : `aria-label="${esc(proof(q.title || q.q))}"`}>${cards}</div>`;
+  const body = S.setupLook === 'page' ? `<div class="vicky-body m16-setup is-two"><div class="m16-ask"><p class="m16-q" id="m16q0">${esc(proof(q.q))}</p>${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}</div>${grid}</div>` : `<div class="vicky-body">${grid}</div>`;
+  return `${vickyHead(s)}${body}${under}<button class="btn primary${ready ? ' start-adventure is-pulse' : ''}" id="go" data-act="setupGo" ${ready ? '' : 'disabled'}>${esc(proof(go))}</button>`;
 }
-const setupTitled = (s) => S.setupLook !== 'page' && !!s.setup?.length;
-const setupShort = (s) => setupTitled(s) && s.setup.every((q) => q.type === 'cards');
-const setupAsCards = (s) => S.setupLook === 'cards' && s.setup?.length === 1 && s.setup[0].type === 'cards' && s.setup[0].options.length === 2;
+const setupPage = () => S.setupLook === 'page' || S.setupLook === 'pagetext';
+const setupTitled = (s) => !setupPage() && !!s.setup?.length;
+const setupShort = (s) => (setupTitled(s) || S.setupLook === 'page') && !!s.setup?.length && s.setup.every((q) => q.type === 'cards');
+const setupAsCards = (s) => (S.setupLook === 'cards' || S.setupLook === 'page') && s.setup?.length === 1 && s.setup[0].type === 'cards' && s.setup[0].options.length === 2;
 function m16Setup(s) {
   if (setupAsCards(s)) return m16SetupCards(s);
   const ans = F.setupAns || {};
@@ -1170,6 +1174,8 @@ function fromLink() {
   if (V15() && s.sit && Q.get('sheet') === 'time' && onWays(s).includes('find')) acts.way('find');
   // V16: Back from finding where a Photo Hunt starts reopens that step, with Find still picked.
   if (V16() && Q.get('sheet') === 'hunt' && F.way === 'hunt' && s.huntStart) { F.sheet = true; F.picked = true; F.step = 'h'; F.hstart = 'find'; return; }
+  // The all-setups page opens each frame straight on Adventure Set Up.
+  if (V16() && Q.get('sheet') === 'setup' && s.setup && F.way) { F.sheet = true; F.picked = true; F.step = 'a'; return; }
   // V15: Back from Find a Route reopens the sheet on the step before it, with Route still picked.
   if (V15() && Q.get('sheet') === 'time' && F.way) {
     F.sheet = true; F.picked = true;
@@ -1751,7 +1757,7 @@ function onLookInput(e) {
 $('#rail').addEventListener('input', onLookInput);
 $('#rail').addEventListener('change', onLookInput);
 $('#storySelect')?.addEventListener('change', (e) => { if (byId[e.target.value] && e.target.value !== S.story) setState('story', e.target.value); });
-$('#jumpSelect')?.addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v) { acts.view(v); render(); } });
+$('#jumpSelect')?.addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v === 'setups') { location.href = 'setups.html'; return; } if (v) { acts.view(v); render(); } });
 $('#designRail')?.addEventListener('input', onLookInput);
 $('#designRail')?.addEventListener('change', onLookInput);
 function showAccent() {
@@ -1945,10 +1951,13 @@ if (vBlock) {
   vBlock.addEventListener('focusout', hideVTip);
 }
 
+// frame=1: just the phone, filling its frame (the all-setups page shows many side by side).
+const FRAME = Q.get('frame') === '1';
+if (FRAME) document.documentElement.classList.add('is-frame');
 function fit() {
   const wide = innerWidth > 760;
-  const s = Math.min(1, wide ? (innerHeight - 32) / 844 : (innerWidth - 32) / 390);
-  document.documentElement.style.setProperty('--s', Math.max(0.5, s).toFixed(3));
+  const s = FRAME ? innerWidth / 390 : Math.min(1, wide ? (innerHeight - 32) / 844 : (innerWidth - 32) / 390);
+  document.documentElement.style.setProperty('--s', (FRAME ? s : Math.max(0.5, s)).toFixed(3));
 }
 addEventListener('resize', fit);
 fit();

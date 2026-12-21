@@ -45,6 +45,10 @@
         "path": "walking-today/ways.html"
       },
       {
+        "label": "All setups",
+        "path": "walking-today/setups.html"
+      },
+      {
         "label": "Victoria",
         "path": "walking-today/?v=10"
       }
