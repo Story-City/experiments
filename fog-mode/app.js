@@ -7,6 +7,20 @@ const { MODES, COPY } = await import(`./copy.js${window.CACHE_V || ''}`);
 const { GEM_COLORS, gemMarkup, gemGhostMarkup } = await import(`./gems.js${window.CACHE_V || ''}`); // Victoria's gems
 
 const params = new URLSearchParams(location.search + location.hash.replace('#', '&'));
+// V2 (the bare page) builds the chapter card exactly as mobile-rn's FtueMap draws it today; V1 (?style=1) keeps the first pass.
+const APP = params.get('style') !== '1';
+// The tutorial map locks the modes it isn't using (FtueStory passes lockModes), so Path and Hunt show greyed out.
+const APP_LOCKED = APP;
+const APP_COPY = { walk: 'Walk', locked: 'Wait up. You\u2019ll learn about those modes later.', skip: 'Skip the Walk', tip: 'Show the tip again' };
+// Icons as the app draws them: Ionicons "walk" and "information-circle-outline", MaterialCommunityIcons "skip-forward",
+// and the app's own Path and Hunt strokes on a 24-unit grid.
+const APP_ICONS = {
+  walk: '<svg viewBox="0 0 512 512" class="ion"><path d="M312.55 479.9l-56.42-114-44.62-57a72.37 72.37 0 01-10.06-36.9V143.64H217a40 40 0 0140 40v182.21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M127.38 291.78v-74.07s37-74.07 74.07-74.07" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M368.09 291.78a18.49 18.49 0 01-10.26-3.11L297.7 250a21.18 21.18 0 01-9.7-17.79v-23.7a5.65 5.65 0 018.69-4.77l81.65 54.11a18.52 18.52 0 01-10.29 33.93zM171.91 493.47a18.5 18.5 0 01-14.83-7.41c-6.14-8.18-4-17.18 3.7-25.92l59.95-74.66a7.41 7.41 0 0110.76 2.06c1.56 2.54 3.38 5.65 5.19 9.09 5.24 9.95 6 16.11-1.68 25.7-8 10-52 67.44-52 67.44-2.62 2.98-7.23 3.7-11.09 3.7z"/><circle cx="257" cy="69.56" r="37.04" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" class="drawn"><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/></svg>',
+  hunt: '<svg viewBox="0 0 24 24" class="drawn"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><circle cx="12" cy="12" r="3"/></svg>',
+  info: '<svg viewBox="0 0 512 512" class="ion"><path d="M248 64C146.39 64 64 146.39 64 248s82.39 184 184 184 184-82.39 184-184S349.61 64 248 64z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M220 220h32v116"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M208 340h88"/><path d="M248 130a26 26 0 1026 26 26 26 0 00-26-26z"/></svg>',
+  skip: '<svg viewBox="0 0 24 24" class="mdi"><path d="M4,5V19L11,12M18,5V19H20V5M11,5V19L18,12"/></svg>',
+};
 
 const GOAL = 240; // steps to unlock a chapter in Walk mode
 const RING_R = 110; // Walk ring radius at the start of a chapter (map px)
@@ -332,7 +346,11 @@ function frameMap() {
 addEventListener('resize', frameMap);
 
 // The app's step readout: the count over a thick rounded bar, in the mode's colour.
-const stepsBar = (walked, goal, color) => `<div class="steps"><b>${Math.round(walked)}</b><span>${COPY.outOf(goal)}</span></div>
+const stepsBar = (walked, goal, color) => APP
+  ? `<div class="steps-block"><div class="steps"><b>${Math.round(walked)}</b><span>${COPY.outOf(goal)}</span></div>
+    <div class="bar-row"><div class="bar">${walked > 0 ? `<i style="width:${Math.min(100, (walked / goal) * 100)}%;background:${color}"></i>` : ''}</div>
+    <button class="skip-walk" type="button" data-skip aria-label="${APP_COPY.skip}">${APP_ICONS.skip}</button></div></div>`
+  : `<div class="steps"><b>${Math.round(walked)}</b><span>${COPY.outOf(goal)}</span></div>
   <div class="bar"><i style="width:${Math.min(100, (walked / goal) * 100)}%;background:${color}"></i></div>`;
 
 let switchKey = '';
@@ -353,9 +371,12 @@ function renderSwitch() {
     b.className = `seg seg-${k}`;
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(state.mode === k));
-    b.innerHTML = `<span class="seg-icon">${ICONS[k]}</span><span>${m.label}</span>`;
-    b.disabled = state.unlocked || (state.indoor && k !== 'walk');
-    b.addEventListener('click', () => switchTo(k));
+    const locked = APP_LOCKED && !state.unlocked && k !== state.mode;
+    b.innerHTML = APP
+      ? `${APP_ICONS[k]}<span>${k === 'walk' ? APP_COPY.walk : m.label}</span>${locked ? '<i class="seg-lock"></i>' : ''}`
+      : `<span class="seg-icon">${ICONS[k]}</span><span>${m.label}</span>`;
+    b.disabled = state.unlocked || (!APP_LOCKED && state.indoor && k !== 'walk');
+    b.addEventListener('click', () => (locked ? toast(APP_COPY.locked) : switchTo(k)));
     sw.append(b);
   });
 }
@@ -383,10 +404,21 @@ function renderCard() {
   };
   const walkLabel = state.walking ? COPY.walkBtn.pause : walked ? COPY.walkBtn.keep : COPY.walkBtn.start;
 
+  if (APP && rebuild && (state.unlocked || mode === 'hunt')) renderDemoWalk('');
   if (state.unlocked) {
     st.innerHTML = `<div class="done">✓ ${COPY.unlocked}</div><div class="row center">${COPY.unlockedToday(Math.max(0, cleared() - state.todayStart))}</div>`;
     if (state.day === 0) { btn(COPY.read, 'ghost', () => toast('(Chapter 2 plays here)')); btn(COPY.tomorrow, 'primary', dayTwo); }
     else btn(COPY.read, 'primary', showEnd);
+    return;
+  }
+  if (APP && mode !== 'hunt') {
+    // The app's card has no walk buttons: the walk is real. The mockup's pretend controls sit in the dashed row up top.
+    const total = mode === 'pin' ? Math.max(1, state.pinTotal || stepsToPin()) : GOAL;
+    st.innerHTML = mode === 'pin'
+      ? stepsBar(Math.max(0, total - stepsToPin()), total, css('--pin'))
+      : stepsBar(walked, GOAL, mix(css('--walk-start'), css('--walk-end'), Math.min(1, walked / GOAL)));
+    st.querySelector('[data-skip]').addEventListener('click', unlock);
+    if (rebuild) renderDemoWalk(walkLabel);
     return;
   }
   if (mode === 'walk') {
@@ -402,6 +434,17 @@ function renderCard() {
     st.innerHTML = ''; // as in the app: Hunt's card shows what to find (above) and the camera button, nothing else
     btn('', 'shutter', snap).setAttribute('aria-label', 'Take photo');
   }
+}
+
+// V2: Pretend to Walk and Walking Indoors move out of the card into the mockup's dashed controls.
+function renderDemoWalk(label) {
+  const slot = $('demoWalk');
+  if (!slot) return;
+  slot.innerHTML = '';
+  if (state.unlocked || !label) return;
+  const mk = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', fn); slot.append(b); };
+  mk(label, toggleWalk);
+  if (state.mode === 'walk' && !state.indoor && state.day === 0) mk(COPY.indoorBtn, goIndoor);
 }
 
 function toast(text) {
@@ -607,6 +650,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && closable
   requestAnimationFrame(frame);
 })();
 
+if (APP) {
+  document.body.classList.add('app-exact');
+  $('tipBtn').innerHTML = APP_ICONS.info;
+  $('tipBtn').setAttribute('aria-label', APP_COPY.tip);
+  $('tipBtn').addEventListener('click', () => toast(state.indoor ? COPY.hint.indoor : COPY.hint.walk));
+}
 $('lookSlot').innerHTML = lookPicker();
 $('lookSlot').querySelector('select').addEventListener('change', (e) => setLook(e.target.value));
 document.body.dataset.look = look;
