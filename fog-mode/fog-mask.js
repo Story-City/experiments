@@ -19,11 +19,12 @@ const DOT = 0.62;
 // City blocks: the streets both maps draw. A street segment counts as walked once most of it is inside your path;
 // a block clears when walked streets close it off from the edge of the map. Every shape does this, filling the block
 // with its own tiles.
-const STREET_XS = [0, 40, 120, 195, 280, 360, 390];
-const STREET_YS = [0, 90, 160, 230, 300, 380, 470, 560, 640];
+export const STREET_XS = [0, 40, 120, 195, 280, 360, 390];
+export const STREET_YS = [0, 90, 160, 230, 300, 380, 470, 560, 640];
 const STREET_SAMPLE = 6;
 const STREET_DONE = 0.8;
-const BLOCK_ROUND = 6;
+// The most blocks one loop can clear, so a long walk doesn't clear blocks you never went near.
+const LOOP_MAX = 4;
 // Hexagons are 26 across their flat sides, so each covers at least as much map as a 24 px square.
 const CELL = 26;
 // Tiles overlap by a hair so no seam of fog shows between neighbours.
@@ -35,9 +36,11 @@ const HEX = CELL / Math.sqrt(3);
 // stay put, outside corners shave off and inside corners fill in. BLUR is in mask pixels; SHARP sets how soft the
 // cut edge is.
 const BLUR = 6;
+const NO_OP = () => {};
 const SHARP = 4;
 
-export function createFogMask(mask, res) {
+// ox, oy: the map position of the mask's top left corner. xs, ys: the streets. onBlock: told about each cleared block.
+export function createFogMask(mask, res, { ox = 0, oy = 0, xs = STREET_XS, ys = STREET_YS, onBlock = NO_OP } = {}) {
   const grey = document.createElement('canvas');
   grey.width = mask.width;
   grey.height = mask.height;
@@ -72,7 +75,8 @@ export function createFogMask(mask, res) {
     dirty = null;
   }
 
-  function grow(x0, y0, x1, y1) {
+  function grow(ax0, ay0, ax1, ay1) {
+    const [x0, y0, x1, y1] = [ax0 - ox, ay0 - oy, ax1 - ox, ay1 - oy];
     const b = [Math.max(0, Math.floor(x0 * res) - 1), Math.max(0, Math.floor(y0 * res) - 1), Math.min(grey.width, Math.ceil(x1 * res) + 1), Math.min(grey.height, Math.ceil(y1 * res) + 1)];
     dirty = dirty ? [Math.min(dirty[0], b[0]), Math.min(dirty[1], b[1]), Math.max(dirty[2], b[2]), Math.max(dirty[3], b[3])] : b;
   }
@@ -81,6 +85,7 @@ export function createFogMask(mask, res) {
     const reach = (r * MID * 2) / (1 + edge);
     gctx.save();
     gctx.scale(res, res);
+    gctx.translate(-ox, -oy);
     gctx.globalCompositeOperation = 'lighten';
     const g = gctx.createRadialGradient(x, y, reach * edge, x, y, reach);
     g.addColorStop(0, '#fff');
@@ -96,6 +101,7 @@ export function createFogMask(mask, res) {
   function fillTile(pts, cx, cy, span) {
     hctx.save();
     hctx.scale(res, res);
+    hctx.translate(-ox, -oy);
     hctx.fillStyle = '#fff';
     hctx.beginPath();
     if (pts) pts.forEach(([px, py], k) => hctx[k ? 'lineTo' : 'moveTo'](px, py));
@@ -113,14 +119,15 @@ export function createFogMask(mask, res) {
   const fromUV = (u, v) => [(u - v) / Math.SQRT2, (u + v) / Math.SQRT2];
   // City blocks
   const segs = [];
-  STREET_XS.slice(1, -1).forEach((x) => STREET_YS.slice(0, -1).forEach((y, j) => segs.push({ v: true, x, y0: y, y1: STREET_YS[j + 1] })));
-  STREET_YS.slice(1, -1).forEach((y) => STREET_XS.slice(0, -1).forEach((x, i) => segs.push({ v: false, y, x0: x, x1: STREET_XS[i + 1] })));
+  xs.slice(1, -1).forEach((x) => ys.slice(0, -1).forEach((y, j) => segs.push({ v: true, x, y0: y, y1: ys[j + 1] })));
+  ys.slice(1, -1).forEach((y) => xs.slice(0, -1).forEach((x, i) => segs.push({ v: false, y, x0: x, x1: xs[i + 1] })));
   segs.forEach((g) => {
     const len = g.v ? g.y1 - g.y0 : g.x1 - g.x0;
     g.n = Math.max(2, Math.round(len / STREET_SAMPLE));
     g.hit = new Uint8Array(g.n + 1);
   });
-  const segAt = (v, a, b) => segs.find((g) => g.v === v && (v ? g.x === a && g.y0 === b : g.y === a && g.x0 === b));
+  const segMap = new Map(segs.map((g) => [g.v ? `v${g.x},${g.y0}` : `h${g.y},${g.x0}`, g]));
+  const segAt = (v, a, b) => segMap.get(`${v ? 'v' : 'h'}${a},${b}`);
   let openBlocks = new Set();
   function resetBlocks() {
     segs.forEach((g) => { g.hit.fill(0); g.done = false; });
@@ -142,28 +149,33 @@ export function createFogMask(mask, res) {
     if (changed) closeBlocks();
   }
   function closeBlocks() {
-    const nx = STREET_XS.length - 1;
-    const ny = STREET_YS.length - 1;
+    const nx = xs.length - 1;
+    const ny = ys.length - 1;
     const seen = new Uint8Array(nx * ny);
-    const queue = [];
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) { seen[j * nx + i] = 1; queue.push([i, j]); }
-    while (queue.length) {
-      const [i, j] = queue.pop();
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([di, dj]) => {
-        const a = i + di;
-        const b = j + dj;
-        if (a < 0 || b < 0 || a >= nx || b >= ny || seen[b * nx + a]) return;
-        const wall = di ? segAt(true, STREET_XS[Math.max(i, a)], STREET_YS[j]) : segAt(false, STREET_YS[Math.max(j, b)], STREET_XS[i]);
-        if (wall && wall.done) return;
-        seen[b * nx + a] = 1;
-        queue.push([a, b]);
-      });
-    }
-    for (let j = 0; j < ny; j++) {
-      for (let i = 0; i < nx; i++) {
-        if (seen[j * nx + i] || openBlocks.has(i + ',' + j)) continue;
+    for (let start = 0; start < nx * ny; start++) {
+      if (seen[start]) continue;
+      seen[start] = 1;
+      const area = [[start % nx, Math.floor(start / nx)]];
+      let edgeOfMap = false;
+      for (let k = 0; k < area.length; k++) {
+        const [i, j] = area[k];
+        if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) edgeOfMap = true;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const a = i + di;
+          const b = j + dj;
+          if (a < 0 || b < 0 || a >= nx || b >= ny || seen[b * nx + a]) continue;
+          const wall = di ? segAt(true, xs[Math.max(i, a)], ys[j]) : segAt(false, ys[Math.max(j, b)], xs[i]);
+          if (wall && wall.done) continue;
+          seen[b * nx + a] = 1;
+          area.push([a, b]);
+        }
+      }
+      if (edgeOfMap || area.length > LOOP_MAX) continue;
+      for (const [i, j] of area) {
+        if (openBlocks.has(i + ',' + j)) continue;
         openBlocks.add(i + ',' + j);
-        fillBlock(STREET_XS[i], STREET_YS[j], STREET_XS[i + 1], STREET_YS[j + 1]);
+        fillBlock(xs[i], ys[j], xs[i + 1], ys[j + 1]);
+        onBlock(xs[i], ys[j], xs[i + 1], ys[j + 1]);
       }
     }
   }
@@ -191,10 +203,10 @@ export function createFogMask(mask, res) {
 
   function smoothHex(box) {
     const pad = BLUR * 3;
-    const ix0 = Math.max(0, Math.floor(box[0] * res) - pad);
-    const iy0 = Math.max(0, Math.floor(box[1] * res) - pad);
-    const ix1 = Math.min(hexc.width, Math.ceil(box[2] * res) + pad);
-    const iy1 = Math.min(hexc.height, Math.ceil(box[3] * res) + pad);
+    const ix0 = Math.max(0, Math.floor((box[0] - ox) * res) - pad);
+    const iy0 = Math.max(0, Math.floor((box[1] - oy) * res) - pad);
+    const ix1 = Math.min(hexc.width, Math.ceil((box[2] - ox) * res) + pad);
+    const iy1 = Math.min(hexc.height, Math.ceil((box[3] - oy) * res) + pad);
     const sx0 = Math.max(0, ix0 - pad);
     const sy0 = Math.max(0, iy0 - pad);
     const sw = Math.min(hexc.width, ix1 + pad) - sx0;
@@ -233,6 +245,7 @@ export function createFogMask(mask, res) {
     const on = has(i, j);
     gctx.save();
     gctx.scale(res, res);
+    gctx.translate(-ox, -oy);
     gctx.fillStyle = '#fff';
     gctx.beginPath();
     for (const sx of [-1, 1]) {
@@ -272,10 +285,11 @@ export function createFogMask(mask, res) {
     if (shape === 'path') {
       gctx.save();
       gctx.scale(res, res);
+      gctx.translate(-ox, -oy);
       gctx.globalCompositeOperation = 'lighten';
       gctx.fillStyle = '#fff';
       gctx.beginPath();
-      gctx.roundRect(x0, y0, x1 - x0, y1 - y0, BLOCK_ROUND);
+      gctx.rect(x0, y0, x1 - x0, y1 - y0);
       gctx.fill();
       gctx.restore();
       grow(x0, y0, x1, y1);
@@ -357,6 +371,14 @@ export function createFogMask(mask, res) {
     render(x, y, r);
   }
 
+  // Many stamps at once (past walks): tile corners are smoothed once at the end instead of after every stamp.
+  function batch(fn) {
+    replaying = true;
+    fn();
+    replaying = false;
+    if (hexBox) { smoothHex(hexBox); hexBox = null; }
+  }
+
   function setEdge(v) {
     if (v === edge) return;
     edge = v;
@@ -389,5 +411,5 @@ export function createFogMask(mask, res) {
   }
 
   reset();
-  return { stamp, sync, reset, setEdge, setShape };
+  return { stamp, batch, sync, reset, setEdge, setShape };
 }

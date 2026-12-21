@@ -4,12 +4,23 @@
 // "Go for a Wander" clears more as you walk. Same fog looks as the story view.
 
 const { COPY, HOME, STORIES } = await import(`./copy.js${window.CACHE_V || ''}`);
-const { LOOKS } = await import(`./fog-looks.js${window.CACHE_V || ''}`);
+const { LOOKS, setFogView } = await import(`./fog-looks.js${window.CACHE_V || ''}`);
 const { GEM_COLORS, gemMarkup, gemGhostMarkup } = await import(`./gems.js${window.CACHE_V || ''}`); // Victoria's gems
 
 const params = new URLSearchParams(location.search);
 const W = 390;
 const H = 640;
+// The whole neighbourhood: three phone screens wide and tall, with the first screen in the middle.
+const WORLD = { x: -390, y: -640, w: 1170, h: 1920 };
+const XS = [-390, -340, -260, -180, -110, -35, 40, 120, 195, 280, 360, 440, 515, 600, 680, 740, 780];
+const YS = [-640, -590, -510, -440, -360, -290, -210, -130, -60, 15, 90, 160, 230, 300, 380, 470, 560, 640, 710, 790, 870, 940, 1020, 1100, 1170, 1230, 1280];
+const MAIN_XS = [-180, 195, 600];
+const MAIN_YS = [-290, 300, 870];
+// Parks, by their top left street corner.
+const PARKS = [[280, 90], [40, 380], [-260, -130], [-260, -60], [440, -360], [515, -360], [515, 640], [-110, 710], [-180, 1020], [360, 1020], [600, 380]];
+const ZOOM_MIN = 1 / 3; // the whole neighbourhood
+const ZOOM_MAX = 2;
+const ZOOM_STEP = 1.5;
 const START = [195, 380];
 let TRAIL_R = 30;
 const STEP_PX = 1.4;
@@ -28,6 +39,9 @@ const MONTH = [
   [[195, 470], [195, 560], [120, 560], [120, 470], [195, 470]],
   [[195, 230], [195, 160], [120, 160]],
   [[195, 300], [280, 300], [280, 230]],
+  [[195, 160], [195, -60], [280, -60], [280, 90], [195, 90]],
+  [[195, 560], [195, 710], [280, 710], [280, 560], [195, 560]],
+  [[40, 300], [-110, 300], [-110, 380], [40, 380]],
 ];
 const MONTHS = [
   [[280, 230], [360, 230], [360, 300], [280, 300]],
@@ -38,6 +52,20 @@ const MONTHS = [
   [[120, 380], [40, 380], [40, 470], [120, 470]],
   [[280, 470], [360, 470], [360, 560], [280, 560], [280, 470]],
   [[280, 160], [360, 160], [360, 230]],
+  [[195, -60], [195, -360], [360, -360], [360, -290], [195, -290]],
+  [[195, -290], [-180, -290], [-180, -60], [-35, -60]],
+  [[-110, 300], [-260, 300], [-260, 160], [-110, 160], [-110, 300]],
+  [[360, 300], [600, 300], [600, 160], [440, 160], [440, 300]],
+  [[600, 300], [600, 470], [515, 470], [515, 300]],
+  [[195, 710], [195, 870], [440, 870], [440, 790], [195, 790]],
+  [[195, 870], [-35, 870], [-35, 710], [120, 710], [120, 870]],
+  [[280, -60], [440, -60], [440, 90], [360, 90]],
+  [[40, 90], [40, -130], [-35, -130], [-35, 90], [40, 90]],
+  [[440, 870], [600, 870], [600, 940], [515, 940], [515, 870]],
+  [[600, 160], [680, 160], [680, -60], [600, -60], [600, 160]],
+  [[120, 870], [120, 1020], [195, 1020], [195, 870]],
+  [[-180, 160], [-180, -60]],
+  [[360, 560], [440, 560], [440, 640], [360, 640], [360, 560]],
 ];
 const SPANS = { week: 'This week', month: 'This month', months: 'Six months' };
 // Where "Go for a Wander" goes: a loop out east past Maple Park and back.
@@ -72,17 +100,17 @@ function pointAt(pts, d) {
 
 // --- base map (under the fog) --------------------------------------------------
 (function drawStreets() {
-  el('rect', { width: W, height: H, class: 'ground' }, svg);
-  const xs = [0, 40, 120, 195, 280, 360, 390];
-  const ys = [0, 90, 160, 230, 300, 380, 470, 560, 640];
-  for (let i = 0; i < xs.length - 1; i++) {
-    for (let j = 0; j < ys.length - 1; j++) {
-      const park = (i === 4 && j === 1) || (i === 1 && j === 5);
-      el('rect', { x: xs[i] + 8, y: ys[j] + 8, width: Math.max(0, xs[i + 1] - xs[i] - 16), height: Math.max(0, ys[j + 1] - ys[j] - 16), rx: 6, class: park ? 'park' : 'block' }, svg);
+  const right = WORLD.x + WORLD.w;
+  const bottom = WORLD.y + WORLD.h;
+  el('rect', { x: WORLD.x, y: WORLD.y, width: WORLD.w, height: WORLD.h, class: 'ground' }, svg);
+  for (let i = 0; i < XS.length - 1; i++) {
+    for (let j = 0; j < YS.length - 1; j++) {
+      const park = PARKS.some(([x, y]) => x === XS[i] && y === YS[j]);
+      el('rect', { x: XS[i] + 8, y: YS[j] + 8, width: XS[i + 1] - XS[i] - 16, height: YS[j + 1] - YS[j] - 16, rx: 6, class: park ? 'park' : 'block' }, svg);
     }
   }
-  xs.slice(1, -1).forEach((x) => el('line', { x1: x, y1: 0, x2: x, y2: H, class: x === 195 ? 'road main' : 'road' }, svg));
-  ys.slice(1, -1).forEach((y) => el('line', { x1: 0, y1: y, x2: W, y2: y, class: y === 300 ? 'road main' : 'road' }, svg));
+  XS.slice(1, -1).forEach((x) => el('line', { x1: x, y1: WORLD.y, x2: x, y2: bottom, class: MAIN_XS.includes(x) ? 'road main' : 'road' }, svg));
+  YS.slice(1, -1).forEach((y) => el('line', { x1: WORLD.x, y1: y, x2: right, y2: y, class: MAIN_YS.includes(y) ? 'road main' : 'road' }, svg));
   [[300, 110], [330, 130], [312, 145], [345, 112], [70, 400], [95, 430], [62, 448]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 9, class: 'tree' }, svg));
   const t1 = el('text', { x: 320, y: 104, class: 'label', 'text-anchor': 'middle' }, svg);
   t1.textContent = 'Maple Park';
@@ -103,19 +131,19 @@ const ctx = canvas.getContext('2d');
 const layer = document.createElement('canvas');
 const lctx = layer.getContext('2d');
 const mask = document.createElement('canvas');
-mask.width = W * RES;
-mask.height = H * RES;
+mask.width = WORLD.w * RES;
+mask.height = WORLD.h * RES;
 const mctx = mask.getContext('2d');
 const { createFogMask, EDGES, SHAPES } = await import(`./fog-mask.js${window.CACHE_V || ''}`);
 const { mountRail, WIDTHS } = await import(`./rail.js${window.CACHE_V || ''}`);
-const fogMask = createFogMask(mask, RES);
+const fogMask = createFogMask(mask, RES, { ox: WORLD.x, oy: WORLD.y, xs: XS, ys: YS, onBlock: (x0, y0, x1, y1) => markGrid(x0, y0, x1, y1, () => true) });
 let edge = EDGES[params.get('edge')] !== undefined ? params.get('edge') : 'soft';
 let width = WIDTHS[params.get('width')] ? params.get('width') : 'wide';
 fogMask.setEdge(EDGES[edge]);
 let shape = SHAPES.includes(params.get('shape')) ? params.get('shape') : 'path';
 fogMask.setShape(shape);
 TRAIL_R = WIDTHS[width];
-let walked = SPANS[params.get('history')] ? params.get('history') : 'week';
+let walked = SPANS[params.get('history')] ? params.get('history') : 'months';
 const pastWalks = () => HISTORY.concat(walked === 'week' ? [] : MONTH, walked === 'months' ? MONTHS : []);
 function keepParam(k, v) {
   const u = new URL(location.href);
@@ -125,46 +153,182 @@ function keepParam(k, v) {
 let layerRes = 1;
 let rimVersion = 0;
 let fogDirty = true;
-let view = { s: 1, ox: 0 };
+let view = { x: 0, y: 0, w: W, h: H, s: 1 }; // what's on screen, in map units, and canvas pixels per unit
 const t0 = performance.now();
 const CELL = 5;
-const GX = W / CELL;
-const GY = H / CELL;
+const GX = WORLD.w / CELL;
+const GY = WORLD.h / CELL;
 let grid = new Uint8Array(GX * GY);
 const cleared = () => Math.round((grid.reduce((s, v) => s + v, 0) / grid.length) * 100);
-const isClear = ([x, y]) => grid[Math.min(GY - 1, Math.floor(y / CELL)) * GX + Math.min(GX - 1, Math.floor(x / CELL))] === 1;
+const isClear = ([x, y]) => grid[Math.floor((y - WORLD.y) / CELL) * GX + Math.floor((x - WORLD.x) / CELL)] === 1;
+function markGrid(x0, y0, x1, y1, inside) {
+  for (let gy = Math.max(0, Math.floor((y0 - WORLD.y) / CELL)); gy <= Math.min(GY - 1, Math.floor((y1 - WORLD.y) / CELL)); gy++) {
+    for (let gx = Math.max(0, Math.floor((x0 - WORLD.x) / CELL)); gx <= Math.min(GX - 1, Math.floor((x1 - WORLD.x) / CELL)); gx++) {
+      if (inside(WORLD.x + (gx + 0.5) * CELL, WORLD.y + (gy + 0.5) * CELL)) grid[gy * GX + gx] = 1;
+    }
+  }
+}
 
 function paintLayer() {
   const L = LOOKS[look];
-  layerRes = L.animated ? 1 : RES;
-  if (layer.width !== W * layerRes) { layer.width = W * layerRes; layer.height = H * layerRes; }
-  lctx.setTransform(layerRes, 0, 0, layerRes, 0, 0);
-  lctx.clearRect(0, 0, W, H);
+  // Only the part on screen is painted, and never finer than it will be shown
+  layerRes = (L.animated ? 1 : RES) * Math.min(1, cam.z);
+  const lw = Math.ceil(view.w * layerRes);
+  const lh = Math.ceil(view.h * layerRes);
+  if (layer.width !== lw || layer.height !== lh) { layer.width = lw; layer.height = lh; }
+  lctx.setTransform(layerRes, 0, 0, layerRes, -view.x * layerRes, -view.y * layerRes);
+  lctx.clearRect(view.x, view.y, view.w, view.h);
+  setFogView(view);
   L.paint(lctx, (performance.now() - t0) / 1000, state.pos);
 }
 function clearAt(x, y, r) {
   fogMask.stamp(x, y, r);
   rimVersion++;
   const inner = r * 0.75;
-  for (let gy = Math.max(0, Math.floor((y - inner) / CELL)); gy <= Math.min(GY - 1, Math.floor((y + inner) / CELL)); gy++) {
-    for (let gx = Math.max(0, Math.floor((x - inner) / CELL)); gx <= Math.min(GX - 1, Math.floor((x + inner) / CELL)); gx++) {
-      if (Math.hypot(gx * CELL + CELL / 2 - x, gy * CELL + CELL / 2 - y) <= inner) grid[gy * GX + gx] = 1;
-    }
-  }
+  markGrid(x - inner, y - inner, x + inner, y + inner, (px, py) => Math.hypot(px - x, py - y) <= inner);
   fogDirty = true;
 }
 function clearPath(pts, r) {
   const len = pathLen(pts);
   for (let d = 0; d <= len; d += 4) { const [x, y] = pointAt(pts, d); clearAt(x, y, r); }
 }
+// --- camera: drag to move, pinch, scroll or the buttons to zoom ---
+// At zoom 1 with no dragging this is the view the map has always opened on.
+const cam = { x: START[0], y: null, z: 1 };
+let screen = { w: W, h: H, s: 1 };
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function applyCam() {
+  cam.z = clamp(cam.z, ZOOM_MIN, ZOOM_MAX);
+  const s = screen.s * cam.z;
+  const w = screen.w / s;
+  const h = screen.h / s;
+  if (cam.y === null) cam.y = h / 2;
+  cam.x = clamp(cam.x, WORLD.x + w / 2, WORLD.x + WORLD.w - w / 2);
+  cam.y = clamp(cam.y, WORLD.y + h / 2, WORLD.y + WORLD.h - h / 2);
+  view = { x: cam.x - w / 2, y: cam.y - h / 2, w, h, s: canvas.width / w };
+  const box = `${view.x} ${view.y} ${w} ${h}`;
+  svg.setAttribute('viewBox', box);
+  over.setAttribute('viewBox', box);
+  scaleMarkers();
+  const out = document.getElementById('zoomOut');
+  out.disabled = cam.z <= ZOOM_MIN + 0.001;
+  document.getElementById('zoomIn').disabled = cam.z >= ZOOM_MAX - 0.001;
+  if (!LOOKS[look].animated) paintLayer();
+  fogDirty = true;
+}
+// Pins, gems and your dot shrink less than the map does, so they stay readable zoomed out.
+const MARKER_SHRINK = 0.6;
+const markerScale = () => cam.z ** -MARKER_SHRINK;
+const spot = ([x, y]) => `translate(${x} ${y}) scale(${markerScale()})`;
+function scaleMarkers() {
+  gemEls.forEach((g) => g.n.setAttribute('transform', spot(g.at)));
+  over.querySelectorAll('[data-at]').forEach((n) => n.setAttribute('transform', spot(n.dataset.at.split(',').map(Number))));
+  svg.querySelectorAll('.label').forEach((n) => {
+    const [x, y] = [n.getAttribute('x'), n.getAttribute('y')];
+    n.setAttribute('transform', `translate(${x} ${y}) scale(${markerScale()}) translate(${-x} ${-y})`);
+  });
+  svg.style.setProperty('--marker', markerScale());
+  place();
+}
+// Zoom keeping whatever is under (px, py) on the phone where it is.
+function zoomTo(z, px = screen.w / 2, py = screen.h * 0.45) {
+  const wx = view.x + (px / screen.w) * view.w;
+  const wy = view.y + (py / screen.h) * view.h;
+  cam.z = clamp(z, ZOOM_MIN, ZOOM_MAX);
+  const s = screen.s * cam.z;
+  cam.x = wx + (screen.w / 2 - px) / s;
+  cam.y = wy + (screen.h / 2 - py) / s;
+  applyCam();
+}
+let glide = 0;
+const GLIDE_MS = 220;
+function glideTo(step) {
+  cancelAnimationFrame(glide);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { step(1); return; }
+  const from = performance.now();
+  (function next(now) {
+    const k = clamp((now - from) / GLIDE_MS, 0, 1);
+    step(1 - (1 - k) ** 3);
+    if (k < 1) glide = requestAnimationFrame(next);
+  })(from);
+}
+let zoomGoal = 1;
+function zoomBy(f) {
+  const from = cam.z;
+  zoomGoal = clamp((glide && performance.now() - zoomBy.at < GLIDE_MS ? zoomGoal : from) * f, ZOOM_MIN, ZOOM_MAX);
+  zoomBy.at = performance.now();
+  const goal = zoomGoal;
+  glideTo((k) => zoomTo(from * (goal / from) ** k));
+}
+function recenter() {
+  const from = { ...cam };
+  const y = state.pos[1] + (screen.h * 0.05) / screen.s;
+  glideTo((k) => { cam.x = lerp(from.x, state.pos[0], k); cam.y = lerp(from.y, y, k); cam.z = lerp(from.z, 1, k); applyCam(); });
+}
+const DRAG_START = 4;
+function bindCamera() {
+  const phone = $('phone');
+  const touches = new Map();
+  let moved = false;
+  let far = 0;
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const mid = () => { const p = [...touches.values()]; return [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]; };
+  const gap = () => { const p = [...touches.values()]; return dist(p[0], p[1]); };
+  phone.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.map') || touches.size > 1) return;
+    cancelAnimationFrame(glide);
+    if (!touches.size) { moved = false; far = 0; }
+    touches.set(e.pointerId, at(e));
+  });
+  window.addEventListener('pointermove', (e) => {
+    const was = touches.get(e.pointerId);
+    if (!was) return;
+    const now = at(e);
+    if (touches.size === 2) {
+      const g0 = gap();
+      const m0 = mid();
+      touches.set(e.pointerId, now);
+      const m1 = mid();
+      const s = screen.s * cam.z;
+      cam.x -= (m1[0] - m0[0]) / s;
+      cam.y -= (m1[1] - m0[1]) / s;
+      moved = true;
+      applyCam();
+      zoomTo(cam.z * (gap() / Math.max(1, g0)), m1[0], m1[1]);
+      return;
+    }
+    far += dist(was, now);
+    if (!moved && far < DRAG_START) return;
+    moved = true;
+    touches.set(e.pointerId, now);
+    const s = screen.s * cam.z;
+    cam.x -= (now[0] - was[0]) / s;
+    cam.y -= (now[1] - was[1]) / s;
+    applyCam();
+  });
+  const lift = (e) => touches.delete(e.pointerId);
+  window.addEventListener('pointerup', lift);
+  window.addEventListener('pointercancel', lift);
+  // A drag that ends on a story pin shouldn't open the story
+  phone.addEventListener('click', (e) => { if (moved && e.target.closest('.map')) { e.stopPropagation(); moved = false; } }, true);
+  phone.addEventListener('wheel', (e) => {
+    if (!e.target.closest('.map')) return;
+    e.preventDefault();
+    cancelAnimationFrame(glide);
+    const [x, y] = at(e);
+    zoomTo(cam.z * Math.exp(-clamp(e.deltaY, -60, 60) * (e.ctrlKey ? 0.01 : 0.004)), x, y);
+  }, { passive: false });
+  $('zoomIn').addEventListener('click', () => zoomBy(ZOOM_STEP));
+  $('zoomOut').addEventListener('click', () => zoomBy(1 / ZOOM_STEP));
+  $('recenter').addEventListener('click', recenter);
+}
 function sizeFog() {
   const r = canvas.getBoundingClientRect();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(r.width * dpr);
   canvas.height = Math.round(r.height * dpr);
-  const s = Math.max(r.width / W, r.height / H);
-  view = { s: s * dpr, ox: ((r.width - W * s) / 2) * dpr };
-  fogDirty = true;
+  screen = { w: r.width, h: r.height, s: Math.max(r.width / W, r.height / H) };
+  applyCam();
 }
 let rimKey = '';
 const rimOut = document.createElement('canvas');
@@ -189,10 +353,10 @@ function drawFog() {
   if (animated) paintLayer();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.setTransform(view.s / layerRes, 0, 0, view.s / layerRes, view.ox, 0);
+  ctx.setTransform(view.s / layerRes, 0, 0, view.s / layerRes, 0, 0);
   ctx.drawImage(layer, 0, 0);
   ctx.globalCompositeOperation = 'destination-out';
-  ctx.setTransform(view.s / RES, 0, 0, view.s / RES, view.ox, 0);
+  ctx.setTransform(view.s / RES, 0, 0, view.s / RES, (WORLD.x - view.x) * view.s, (WORLD.y - view.y) * view.s);
   ctx.drawImage(mask, 0, 0);
   const tint = LOOKS[look].rim;
   if (tint) {
@@ -232,7 +396,7 @@ el('circle', { r: 7, class: 'dot' }, me);
 function drawGlints() {
   glints.innerHTML = '';
   gemEls.filter((g) => !g.found).forEach((g) => {
-    const n = el('g', { class: 'fog-gem', transform: `translate(${g.at[0]} ${g.at[1]})`, style: `color:${g.color}` }, glints);
+    const n = el('g', { class: 'fog-gem', 'data-at': g.at.join(), transform: spot(g.at), style: `color:${g.color}` }, glints);
     el('circle', { r: 15, class: 'fog-gem-glow' }, n);
     el('g', { class: 'fog-gem-ghost' }, n).innerHTML = gemGhostMarkup();
   });
@@ -242,7 +406,7 @@ const storyState = STORIES.map((s) => ({ ...s, shown: !s.hidden }));
 function drawPins() {
   pins.innerHTML = '';
   storyState.filter((s) => s.shown).forEach((s) => {
-    const g = el('g', { class: `story-pin${s.id === selected ? ' on' : ''}`, transform: `translate(${s.at[0]} ${s.at[1]})`, 'data-id': s.id }, pins);
+    const g = el('g', { class: `story-pin${s.id === selected ? ' on' : ''}`, 'data-at': s.at.join(), transform: spot(s.at), 'data-id': s.id }, pins);
     el('circle', { r: 20, class: 'hit' }, g);
     el('circle', { r: 13, class: 'pin-ring' }, g);
     el('path', { d: BOOK, class: 'pin-book' }, g);
@@ -253,7 +417,7 @@ function drawPins() {
 // --- state + UI --------------------------------------------------------------------
 const state = { pos: START.slice(), walking: false, along: 0, walks: 3, lastClear: [-99, -99], lastFind: [-99, -99], lastDot: 0, stepped: 0 };
 let selected = null;
-function place() { me.setAttribute('transform', `translate(${state.pos[0]} ${state.pos[1]})`); }
+function place() { me.setAttribute('transform', spot(state.pos)); }
 
 function toast(text) {
   const t = $('toast');
@@ -271,6 +435,7 @@ function renderHud() {
 }
 function renderCard() {
   $('hint').textContent = HOME.hint;
+  $('hint').style.display = gemEls.find((g) => g.rarity === 'topaz').found ? 'none' : ''; // the hint is about that gem
   $('nearLabel').textContent = HOME.nearLabel;
   const near = $('near');
   near.innerHTML = '';
@@ -378,11 +543,13 @@ function reset() {
   gemEls.forEach((g) => { g.found = !!GEMS.find((x) => x.at === g.at).found; g.n.classList.remove('found'); });
   storyState.forEach((s) => { s.shown = !s.hidden; });
   // earlier walks: cleared, with a faint dotted line so you can see where you went
-  pastWalks().forEach((p, i) => {
+  fogMask.batch(() => pastWalks().forEach((p, i) => {
     clearPath(p, TRAIL_R);
     if (i >= HISTORY.length) return;
     el('path', { d: p.map((q, i) => `${i ? 'L' : 'M'}${q[0]} ${q[1]}`).join(' '), class: 'history-line' }, historyG);
-  });
+  }));
+  gemEls.forEach((g) => { g.found ||= isClear(g.at); });
+  storyState.forEach((s) => { s.shown ||= isClear(s.at); });
   selected = null;
   place();
   drawGlints();
@@ -409,7 +576,9 @@ mountRail({
 });
 $('resetBtn').addEventListener('click', reset);
 document.body.dataset.look = look;
-paintLayer();
+const askedZoom = Number(params.get('zoom'));
+if (askedZoom > 0) cam.z = askedZoom;
+bindCamera();
 sizeFog();
 reset();
 (function frame() { drawFog(); requestAnimationFrame(frame); })();

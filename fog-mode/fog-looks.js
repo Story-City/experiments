@@ -5,6 +5,24 @@
 const W = 390;
 const H = 640;
 
+// The part of the map being painted. The story map is always one 390 x 640 screen; the main map moves and zooms.
+let B = { x: 0, y: 0, w: W, h: H };
+export function setFogView(b) { B = b; }
+// Things drawn for one screen (contours, grain, stars) repeat across the map. Mirrored copies keep lines joined up.
+function eachTile(p, mirror, fn) {
+  for (let j = Math.floor(B.y / H); j * H < B.y + B.h; j++) {
+    for (let i = Math.floor(B.x / W); i * W < B.x + B.w; i++) {
+      const fx = mirror && i % 2 !== 0;
+      const fy = mirror && j % 2 !== 0;
+      p.save();
+      p.translate((i + (fx ? 1 : 0)) * W, (j + (fy ? 1 : 0)) * H);
+      p.scale(fx ? -1 : 1, fy ? -1 : 1);
+      fn();
+      p.restore();
+    }
+  }
+}
+
 const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 import { TERRAIN } from './terrain.js';
 
@@ -44,7 +62,7 @@ function drift(p, t, { ox = 0, oy = 0, rot = 0, scale = 1, alpha = 1, at = [W / 
   t.pat.setTransform(new DOMMatrix().translateSelf(at[0], at[1]).rotateSelf(rot).scaleSelf(scale).translateSelf(-at[0] + ox, -at[1] + oy));
   p.globalAlpha = alpha;
   p.fillStyle = t.pat;
-  p.fillRect(0, 0, W, H);
+  p.fillRect(B.x, B.y, B.w, B.h);
   p.globalAlpha = 1;
 }
 
@@ -124,16 +142,19 @@ function contourCanvas({ color, width, minor, major }) {
 }
 function contours(p, opts, alpha = 1) {
   p.globalAlpha = alpha;
-  p.drawImage(contourCanvas(opts), 0, 0, W, H);
+  const lines = contourCanvas(opts);
+  eachTile(p, true, () => p.drawImage(lines, 0, 0, W, H));
   p.globalAlpha = 1;
 }
 
 function grain(p, n, light, dark, seed) {
-  const r = rng(seed);
-  for (let i = 0; i < n; i++) {
-    p.fillStyle = r() > 0.5 ? light : dark;
-    p.fillRect(r() * W, r() * H, 0.8, 0.8);
-  }
+  eachTile(p, false, () => {
+    const r = rng(seed);
+    for (let i = 0; i < n; i++) {
+      p.fillStyle = r() > 0.5 ? light : dark;
+      p.fillRect(r() * W, r() * H, 0.8, 0.8);
+    }
+  });
 }
 
 let T = {}; // tiles, made on first use
@@ -151,7 +172,7 @@ export const LOOKS = {
       T.swMid ||= tile(320, 30, 40, 110, [[255, 255, 255, 0.45], [120, 100, 180, 0.18]], 23);
       T.swSmall ||= tile(220, 40, 20, 60, [[255, 255, 255, 0.35], [170, 155, 220, 0.15]], 37);
       p.fillStyle = '#e4ddf2';
-      p.fillRect(0, 0, W, H);
+      p.fillRect(B.x, B.y, B.w, B.h);
       contours(p, { color: '#8f84b8', width: 0.6, minor: 0.2, major: 0.36 }, 0.85 + 0.15 * Math.sin(t * 0.6));
       drift(p, T.swBig, { ox: t * 7, oy: t * 3, rot: Math.sin(t * 0.05) * 8 });
       drift(p, T.swMid, { ox: -t * 11, oy: t * 6, rot: -t * 0.8, alpha: 0.7 + 0.25 * Math.sin(t * 0.5) });
@@ -165,7 +186,7 @@ export const LOOKS = {
     paint(p) {
       T.paper ||= tile(512, 40, 30, 120, [[255, 255, 255, 0.35], [120, 105, 170, 0.16]], 7);
       p.fillStyle = '#ddd6ee';
-      p.fillRect(0, 0, W, H);
+      p.fillRect(B.x, B.y, B.w, B.h);
       drift(p, T.paper, {});
       contours(p, { color: '#8f84b8', width: 0.7, minor: 0.3, major: 0.6 });
       grain(p, 2600, 'rgba(255,255,255,0.25)', 'rgba(60,40,110,0.08)', 3);
@@ -180,7 +201,7 @@ export const LOOKS = {
       T.nBig ||= tile(512, 22, 90, 220, [[70, 56, 125, 0.55], [100, 80, 175, 0.25]], 5);
       T.nWisp ||= tile(300, 30, 40, 120, [[170, 150, 245, 0.28], [90, 160, 255, 0.16]], 9);
       p.fillStyle = '#140a2e';
-      p.fillRect(0, 0, W, H);
+      p.fillRect(B.x, B.y, B.w, B.h);
       drift(p, T.nBig, { ox: t * 6, oy: -t * 2, rot: Math.sin(t * 0.04) * 6 });
       drift(p, T.nWisp, { ox: -t * 14, oy: t * 4, scale: 1.4, alpha: 0.75 + 0.25 * Math.sin(t * 0.7) });
       contours(p, { color: '#9d8cff', width: 0.6, minor: 0.07, major: 0.14 });
@@ -196,11 +217,11 @@ export const LOOKS = {
       T.dLow ||= tile(512, 40, 40, 100, [[26, 20, 44, 1]], 13);
       T.dHighShade ||= tile(400, 26, 25, 70, [[0, 0, 0, 0.6]], 29);
       T.dHigh ||= tile(400, 26, 25, 70, [[28, 22, 46, 1]], 29);
-      const sky = p.createLinearGradient(0, 0, 0, H);
+      const sky = p.createLinearGradient(0, B.y, 0, B.y + B.h);
       sky.addColorStop(0, '#06040d');
       sky.addColorStop(1, '#030207');
       p.fillStyle = sky;
-      p.fillRect(0, 0, W, H);
+      p.fillRect(B.x, B.y, B.w, B.h);
       drift(p, T.dLowShade, { ox: t * 8 + 7, oy: t * 1.5 + 9 });
       drift(p, T.dLow, { ox: t * 8, oy: t * 1.5 });
       drift(p, T.dHighShade, { ox: t * 18 + 6, oy: t * 3 + 8, scale: 1.3 });
@@ -216,13 +237,13 @@ export const LOOKS = {
       T.neb ||= tile(512, 18, 80, 200, [[90, 45, 160, 0.16], [30, 70, 170, 0.12], [150, 60, 130, 0.07]], 41);
       T.starList ||= (() => { const r = rng(53); return Array.from({ length: 170 }, () => [r() * W, r() * H, 0.5 + r() * 1.2, r() * 6, 0.4 + r() * 1.6]); })();
       p.fillStyle = '#030108'; // near black, so the uncovered map reads lighter
-      p.fillRect(0, 0, W, H);
+      p.fillRect(B.x, B.y, B.w, B.h);
       drift(p, T.neb, { ox: t * 3, oy: t * 1.5, rot: t * 0.3 });
-      T.starList.forEach(([x, y, s, ph, sp]) => {
+      eachTile(p, false, () => T.starList.forEach(([x, y, s, ph, sp]) => {
         p.globalAlpha = 0.2 + 0.6 * Math.abs(Math.sin(t * sp + ph));
         p.fillStyle = '#fff';
         p.fillRect(x, y, s, s);
-      });
+      }));
       p.globalAlpha = 1;
     },
   },
@@ -237,7 +258,7 @@ export const LOOKS = {
       T.tdMid ||= tile(320, 30, 40, 110, [[255, 255, 255, 0.4], [90, 165, 160, 0.18]], 67);
       T.tdSmall ||= tile(220, 40, 20, 60, [[255, 255, 255, 0.32], [140, 205, 198, 0.15]], 71);
       p.fillStyle = '#d6ebe7';
-      p.fillRect(0, 0, W, H);
+      p.fillRect(B.x, B.y, B.w, B.h);
       contours(p, { color: '#6e9f99', width: 0.6, minor: 0.2, major: 0.36 }, 0.85 + 0.15 * Math.sin(t * 0.6));
       drift(p, T.tdBig, { ox: t * 6, oy: t * 3, rot: Math.sin(t * 0.05) * 8 });
       drift(p, T.tdMid, { rot: -t * 6, at: you, alpha: 0.7 + 0.2 * Math.sin(t * 0.5) });
@@ -247,7 +268,7 @@ export const LOOKS = {
       thin.addColorStop(0, 'rgba(0,0,0,0.5)');
       thin.addColorStop(1, 'rgba(0,0,0,0)');
       p.fillStyle = thin;
-      p.fillRect(0, 0, W, H);
+      p.fillRect(B.x, B.y, B.w, B.h);
       p.globalCompositeOperation = 'source-over';
       p.lineWidth = 2.5;
       for (let i = 0; i < RIPPLES; i++) {

@@ -42,6 +42,11 @@ if (!(new URLSearchParams(location.search).get('style') === '1')) document.write
   <div class="toast" id="toast" hidden></div>
 
   <section class="card home-card" id="card">
+    <button class="recenter" id="recenter" type="button" aria-label="Recenter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L14 21z"/></svg></button>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button id="zoomIn" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zoomOut" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    </div>
     <div class="home-hint" id="hint"></div>
     <div class="near-label" id="nearLabel"></div>
     <div class="near" id="near"></div>
