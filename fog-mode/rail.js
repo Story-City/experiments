@@ -15,6 +15,7 @@ const EDGE_OPTS = [
   ['soft', 'A Soft', 'A wide, gentle fade. What the mockup has had so far.'],
   ['clean', 'B Clean', 'A short fade. The band reads as a clear road through the fog.'],
   ['crisp', 'C Crisp', 'Almost a hard line, like a cut-out. Easiest to see exactly where you\u2019ve been.'],
+  ['sharp', 'D Sharp', 'A hard line with no fade: the fog stops exactly at the edge of your path.'],
 ];
 const WIDTH_OPTS = [
   ['street', 'A Street', 'About 25 m each side of your path (20 px here): the street plus the house fronts, and the next street stays fogged. The research pick.'],
