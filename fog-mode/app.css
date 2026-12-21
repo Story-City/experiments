@@ -163,7 +163,7 @@ body[data-mode="hunt"] .chip { background: var(--hunt); color: var(--text); }
   --fog: #ddd6ee; /* topographic paper */
   --fog-line: #8f84b8;
 }
-.fog { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fog { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: var(--fog-strength, 1); }
 .overlay { pointer-events: none; }
 .ring { stroke-width: 2; }
 .crumb { opacity: 0.9; }

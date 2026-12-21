@@ -10,6 +10,7 @@ const COPY = {
   look: ['Fog look', 'How the fog itself looks. Vote on Looks compares them side by side.'],
   shape: ['Fog shape', 'What walking clears: a smooth band along your path, or whole tiles of the map, like WanderHue\u2019s squares. Everything you\u2019ve walked redraws.'],
   edge: ['Fog edge', 'How soft the line is between fog and the map you\u2019ve uncovered (Path shape only). The cleared band stays the same width; only its edge changes. Everything you\u2019ve walked redraws.'],
+  strength: ['Fog strength', 'How solid the fog is: how much of the map you haven\u2019t walked shows through it.'],
   width: ['Path width', 'How wide a band walking clears. Applies to new steps; Reset to see it from the start.'],
 };
 const SHAPE_OPTS = [
@@ -22,6 +23,13 @@ const EDGE_OPTS = [
   ['clean', 'B Clean', 'A short fade. The band reads as a clear road through the fog.'],
   ['crisp', 'C Crisp', 'Almost a hard line, like a cut-out. Easiest to see exactly where you\u2019ve been.'],
   ['sharp', 'D Sharp', 'A hard line with no fade: the fog stops exactly at the edge of your path.'],
+];
+const STRENGTHS = { full: 1, strong: 0.85, medium: 0.65, light: 0.45 };
+const STRENGTH_OPTS = [
+  ['full', 'A Full', 'Solid fog. Nothing shows through until you walk there. What the mockup has had so far.'],
+  ['strong', 'B Strong', 'Mostly solid. Streets and parks show faintly underneath.'],
+  ['medium', 'C Medium', 'You can make out the streets and parks under the fog, but not the details.'],
+  ['light', 'D Light', 'A thin veil. You can read most of the map; walking just brightens it.'],
 ];
 const WIDTH_OPTS = [
   ['street', 'A Street', 'About 25 m each side of your path (20 px here): the street plus the house fronts, and the next street stays fogged. The research pick.'],
@@ -37,11 +45,20 @@ export function mountRail({ looks, look, onLook, shape, onShape, edge, onEdge, w
   rail.className = 'gh-rail fog-rail';
   rail.setAttribute('aria-label', COPY.panel);
   const lookOpts = Object.entries(looks).map(([k, l]) => [k, l.name, l.what || l.name]);
-  rail.innerHTML = block(COPY.look, pick('look', lookOpts, look)) + block(COPY.shape, pick('shape', SHAPE_OPTS, shape)) + block(COPY.edge, pick('edge', EDGE_OPTS, edge)) + block(COPY.width, pick('width', WIDTH_OPTS, width));
+  const q = new URLSearchParams(location.search);
+  const strength = STRENGTHS[q.get('strength')] ? q.get('strength') : 'full';
+  rail.innerHTML = block(COPY.look, pick('look', lookOpts, look)) + block(COPY.shape, pick('shape', SHAPE_OPTS, shape)) + block(COPY.edge, pick('edge', EDGE_OPTS, edge)) + block(COPY.strength, pick('strength', STRENGTH_OPTS, strength)) + block(COPY.width, pick('width', WIDTH_OPTS, width));
   document.body.appendChild(rail);
+  const setStrength = (v) => {
+    document.documentElement.style.setProperty('--fog-strength', STRENGTHS[v]);
+    const u = new URL(location.href);
+    u.searchParams.set('strength', v);
+    history.replaceState(null, '', u);
+  };
+  document.documentElement.style.setProperty('--fog-strength', STRENGTHS[strength]);
   document.body.classList.add('has-rail');
 
-  const handlers = { look: onLook, shape: onShape, edge: onEdge, width: onWidth };
+  const handlers = { look: onLook, shape: onShape, edge: onEdge, strength: setStrength, width: onWidth };
   rail.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-set]');
     if (!b) return;
