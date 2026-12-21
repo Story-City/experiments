@@ -9,8 +9,8 @@ const { GEM_COLORS, gemMarkup, gemGhostMarkup } = await import(`./gems.js${windo
 const params = new URLSearchParams(location.search + location.hash.replace('#', '&'));
 // V2 (the bare page) builds the chapter card exactly as mobile-rn's FtueMap draws it today; V1 (?style=1) keeps the first pass.
 const APP = params.get('style') !== '1';
-// The tutorial map locks the modes it isn't using (FtueStory passes lockModes), so Path and Hunt show greyed out.
-const APP_LOCKED = APP;
+// Shown as a full story's map: the tutorial locks the other modes (FtueStory passes lockModes), full stories don't.
+const APP_LOCKED = false;
 const APP_COPY = { walk: 'Walk', locked: 'Wait up. You\u2019ll learn about those modes later.', skip: 'Skip the Walk', tip: 'Show the tip again' };
 // Icons as the app draws them: Ionicons "walk" and "information-circle-outline", MaterialCommunityIcons "skip-forward",
 // and the app's own Path and Hunt strokes on a 24-unit grid.
