@@ -123,7 +123,7 @@ const S = {
   pickLook: Q.get('pickLook') === 'strong' ? 'strong' : 'now',
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
   setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
-  petLook: ['grid', 'gallery', 'drum', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
+  petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
   pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'green',
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
@@ -670,19 +670,22 @@ function galWrap(gal) {
   if (mid < cards[n].offsetLeft) gal.scrollLeft += span;
   else if (mid > cards[n * 2].offsetLeft) gal.scrollLeft -= span;
 }
-const DRUM = { grow: 1.08, shrink: 0.08, farShrink: 0.4, turn: 45, fade: 0.5, gap: 12, depth: 600 };
+const DRUM = { grow: 1.08, shrink: 0.08, farShrink: 0.4, turn: 45, steepTurn: 66, steepShrink: 0.18, steepDepth: 320, fade: 0.5, gap: 12, depth: 600 };
 // The pets either side of the middle stay nearly full size; the ones beyond them shrink faster, so the row curves away.
-const drumScale = (a) => (a <= 1 ? DRUM.grow - a * DRUM.shrink : DRUM.grow - DRUM.shrink - (Math.min(a, 1.5) - 1) * DRUM.farShrink);
+const drumScale = (a, steep) => (a <= 1 ? DRUM.grow - a * DRUM.shrink : DRUM.grow - DRUM.shrink - (Math.min(a, 1.5) - 1) * (steep ? DRUM.steepShrink : DRUM.farShrink));
+// B3 (steep) turns the pets beyond the neighbours further round, seen closer up, for a stronger drum.
+const drumTurn = (d, steep) => { const a = Math.abs(d); return Math.sign(d) * (a <= 1 ? a * DRUM.turn : DRUM.turn + (a - 1) * (steep ? DRUM.steepTurn : DRUM.turn)); };
 // Turned and shrunk cards look narrower than their slot, so each is moved until the gap you see to its neighbour is exactly DRUM.gap.
 // The two cards either side of the middle are spread by how far the swipe is between them, so the row moves smoothly.
 function drumLayout(gal) {
-  const cards = [...gal.children], mid = gal.scrollLeft + gal.clientWidth / 2;
+  const cards = [...gal.children], mid = gal.scrollLeft + gal.clientWidth / 2, steep = gal.classList.contains('is-steep');
   const box = cards.map((c) => {
     const w = c.offsetWidth, at = c.offsetLeft + w / 2;
-    const d = Math.max(-1.5, Math.min(1.5, (at - mid) / w)), h = (w * drumScale(Math.abs(d))) / 2;
-    const r = (d * DRUM.turn * Math.PI) / 180, flat = h * Math.cos(r), lean = h * Math.sin(r);
+    const d = Math.max(-1.5, Math.min(1.5, (at - mid) / w)), s = drumScale(Math.abs(d), steep), h = (w * s) / 2, deg = drumTurn(d, steep);
+    const P = steep && Math.abs(d) > 1 ? DRUM.depth - (Math.abs(d) - 1) * 2 * (DRUM.depth - DRUM.steepDepth) : DRUM.depth;
+    const r = (deg * Math.PI) / 180, flat = h * Math.cos(r), lean = h * Math.sin(r);
     const radius = w / 2 / Math.tan((DRUM.turn * Math.PI) / 360), z = -radius * (1 - Math.cos(r));
-    return { c, d, at, z, right: (flat * DRUM.depth) / (DRUM.depth - z + lean), left: (flat * DRUM.depth) / (DRUM.depth - z - lean) };
+    return { c, d, s, deg, at, z, P, right: (flat * P) / (P - z + lean), left: (flat * P) / (P - z - lean) };
   });
   let i = box.findLastIndex((b) => b.at <= mid);
   if (i < 0) i = 0;
@@ -699,13 +702,14 @@ function drumLayout(gal) {
 function galDrum(gal) {
   if (!gal.classList.contains('is-drum')) return;
   gal.style.setProperty('--drum-p', `${DRUM.depth}px`);
-  for (const { c, d, at, x, z } of drumLayout(gal)) {
+  for (const { c, d, s, deg, at, x, z, P } of drumLayout(gal)) {
     const a = Math.abs(d);
-    c.style.setProperty('--drum-s', drumScale(a).toFixed(3));
-    c.style.setProperty('--drum-r', `${(d * DRUM.turn).toFixed(2)}deg`);
+    c.style.setProperty('--drum-s', s.toFixed(3));
+    c.style.setProperty('--drum-r', `${deg.toFixed(2)}deg`);
     c.style.setProperty('--drum-o', (1 - Math.min(a, 1) * DRUM.fade).toFixed(3));
     c.style.setProperty('--drum-x', `${(x - at).toFixed(2)}px`);
     c.style.setProperty('--drum-z', `${z.toFixed(2)}px`);
+    c.style.setProperty('--drum-p', `${P.toFixed(0)}px`);
     c.style.zIndex = String(Math.round(10 - a * 4));
   }
 }
@@ -754,7 +758,7 @@ function m16Setup(s) {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
       // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
       const copy = (n) => q.options.map(pet).join('').replaceAll('<button type="button" class="m16-pet', n === 1 ? '<button type="button" class="m16-pet' : '<button type="button" tabindex="-1" aria-hidden="true" class="m16-pet');
-      if (S.petLook === 'gallery' || S.petLook === 'drum') return `<div class="m16-set">${label}<div class="m16-gal${S.petLook === 'drum' ? ' is-drum' : ''}" role="radiogroup" ${named} data-n="${q.options.length}">${copy(0)}${copy(1)}${copy(2)}</div><p class="m16-galhint">${esc(proof(W.setup16.swipe(q.options.length)))}</p></div>`;
+      if (['gallery', 'drum', 'steep'].includes(S.petLook)) return `<div class="m16-set">${label}<div class="m16-gal${S.petLook === 'gallery' ? '' : ' is-drum'}${S.petLook === 'steep' ? ' is-steep' : ''}" role="radiogroup" ${named} data-n="${q.options.length}">${copy(0)}${copy(1)}${copy(2)}</div><p class="m16-galhint">${esc(proof(W.setup16.swipe(q.options.length)))}</p></div>`;
       return `<div class="m16-set">${label}<div class="m16-pets" role="radiogroup" ${named}>${q.options.map(pet).join('')}</div></div>`;
     }
     if (q.type === 'chips') return `<div class="m16-set">${label}<div class="m16-chips" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-chip${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}">${esc(o)}</button>`).join('')}</div></div>`;

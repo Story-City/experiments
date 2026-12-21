@@ -160,6 +160,7 @@ const OPTS = {
   'nameColor=pick': 'The name you type is the same colour as the picked pet (set by Picked colour).',
   'nameLook=box': 'The name stays centred and grows out to both sides as you type, a size below the heading, in a box.',
   'nameLook=bare': 'The same centred, larger name with no box: just the words and the cursor.',
+  'petLook=steep': 'The drum with the pets beyond the neighbours turned further round, same sizes.',
   'petLook=grid': 'All 12 pets with their pictures, four across.',
   'petLook=gallery': 'One big pet at a time. Swipe either way, it loops; the pet in the middle is your pick.',
   'petLook=drum': 'The gallery on a drum: the pet in the middle is biggest and faces you, the others turn away and shrink as they leave.',
