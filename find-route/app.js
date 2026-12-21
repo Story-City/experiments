@@ -1844,6 +1844,11 @@ const stayOutFor = (route) => stayOutApp || (stayOnMap && stayV16 && route?.by =
 const stayDriveCard = (route) => stayOnMap && stayV16 && route?.by === 'drive';
 // How far from the start pin you come back after the drive, in map percent, so the last bit is a walk.
 const PARKED_GAP = 6;
+// Navigate card tips (Melissa, Dec 21): picture beside, above or below its line. The rail switches it in place.
+const DRIVE_TIPS = ['small', 'above', 'below', 'cols'];
+let driveTips = 'above';
+const DRIVE_FRAME_PAD = 32;
+const DRIVE_FRAME_MS = 1200;
 let stayNav = null;
 let stayWalk = 0;
 let staySpoofing = false;
@@ -2048,6 +2053,7 @@ function beginStayNav(cardEl, picked, btn) {
   zoomOntoNav(route);
   if (stayDriveCard(route)) {
     showDriveNav();
+    frameDriveLeg(route);
     syncOutBackDebug(true);
     return;
   }
@@ -2142,7 +2148,7 @@ function showDriveNav() {
   if ($('driveNav')) return;
   document.querySelector('.dock')?.classList.add('is-drive-nav');
   $('awayLink').classList.add('is-drive-nav');
-  $('phone').insertAdjacentHTML('beforeend', `<section class="drive-nav" id="driveNav" aria-labelledby="driveNavTitle">
+  $('phone').insertAdjacentHTML('beforeend', `<section class="drive-nav is-tips-${driveTips}" id="driveNav" aria-labelledby="driveNavTitle">
     <div class="drive-nav-head">
       <h2 id="driveNavTitle">Navigate to the start point</h2>
       <button type="button" class="drive-nav-close" data-act="driveNavCancel" aria-label="Cancel">×</button>
@@ -2154,6 +2160,33 @@ function showDriveNav() {
     ${STAY_APP_HTML}
   </section>`);
 }
+
+function setDriveTips(look) {
+  if (!DRIVE_TIPS.includes(look)) return;
+  driveTips = look;
+  document.querySelectorAll('[data-drive-tips]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.driveTips === look)));
+  const card = $('driveNav');
+  if (!card) return;
+  DRIVE_TIPS.forEach((t) => card.classList.toggle(`is-tips-${t}`, t === look));
+  frameDriveLeg(ROUTES.find((r) => r.id === stayNav?.id) || active);
+}
+
+// The you → start leg sits in the map left above the card, whatever the card's height.
+function frameDriveLeg(route) {
+  const map = $('map');
+  const card = $('driveNav');
+  const w = map.clientWidth;
+  const h = map.clientHeight;
+  if (!w || !h || !route || !card) return;
+  const b = navLegBounds(route, w, h);
+  const mapTop = map.getBoundingClientRect().top - $('phone').getBoundingClientRect().top;
+  const top = DRIVE_FRAME_PAD;
+  const bottom = Math.max(top + DRIVE_FRAME_PAD, card.offsetTop - mapTop - DRIVE_FRAME_PAD);
+  const z = Math.min(Z_MAX, Math.max(Z_MIN, Math.min((w - DRIVE_FRAME_PAD * 2) / (b.maxX - b.minX), (bottom - top) / (b.maxY - b.minY))));
+  animateViewTo({ z, x: w / 2 - ((b.minX + b.maxX) / 2) * z, y: (top + bottom) / 2 - ((b.minY + b.maxY) / 2) * z }, DRIVE_FRAME_MS);
+}
+document.querySelectorAll('[data-drive-tips]').forEach((b) => b.addEventListener('click', () => setDriveTips(b.dataset.driveTips)));
+if ($('driveTipsDebug')) $('driveTipsDebug').hidden = !(stayOnMap && stayV16);
 
 function hideDriveNav() {
   $('driveNav')?.remove();

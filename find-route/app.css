@@ -1198,12 +1198,20 @@ body.is-sas16 .card img { border-radius: 8px; }
   color: #fff; font-size: 24px; line-height: 1;
 }
 .drive-nav-close:focus-visible { outline: 2px solid #fbf7ff; outline-offset: -2px; }
-.drive-nav-tips { list-style: none; margin: 16px 0 0; padding: 0 4px; display: grid; gap: 8px; }
-.drive-nav-tips li { display: flex; align-items: center; gap: 12px; }
+.drive-nav-tips { list-style: none; margin: 16px 0 0; padding: 0 4px; display: grid; gap: 16px; }
+/* Each tip is its picture and its line 8 apart; the two tips sit 16 apart, double the space inside one. */
+.drive-nav-tips li { display: flex; align-items: center; gap: 8px; }
 .drive-nav-tips img { flex: none; width: 88px; height: 40px; object-fit: contain; }
+.drive-nav.is-tips-above .drive-nav-tips li { flex-direction: column; text-align: center; }
+.drive-nav.is-tips-below .drive-nav-tips li { flex-direction: column-reverse; text-align: center; }
+.drive-nav.is-tips-cols .drive-nav-tips { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.drive-nav.is-tips-cols .drive-nav-tips li { flex-direction: column; text-align: center; }
+.drive-nav:is(.is-tips-above, .is-tips-below, .is-tips-cols) .drive-nav-tips img { width: 100%; height: auto; }
 .drive-nav-tips p { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; color: #fff; text-wrap: balance; }
 .drive-nav-tips b { font-weight: 800; }
 .drive-nav .card-apps { margin-top: 16px; }
 .drive-nav .card-app { border-radius: 12px; padding: 12px 8px; gap: 8px; }
 .drive-nav .stay-rec-tag { margin-top: 0; padding: 4px 8px 4px 4px; gap: 4px; }
 @media (prefers-reduced-motion: reduce) { .drive-nav { animation: none; } }
+.gh-pick.is-rows { grid-template-columns: 1fr; }
+.gh-pick.is-rows button { text-align: left; padding-left: 12px; }
