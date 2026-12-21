@@ -124,7 +124,7 @@ const S = {
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
   setupLook: ['cards', 'rows', 'page'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
   petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
-  drumMove: ['free', 'glide', 'one', 'heavy'].includes(Q.get('drumMove')) ? Q.get('drumMove') : 'free',
+  drumMove: ['free', 'glide', 'one', 'heavy', 'spin'].includes(Q.get('drumMove')) ? Q.get('drumMove') : 'free',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
   pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'way',
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
@@ -677,9 +677,9 @@ function nameFit(i) {
   i.style.width = `${Math.max(NAME_BOX.min, Math.ceil(text) + 2 * (NAME_BOX.side + parseFloat(cs.borderLeftWidth)))}px`;
 }
 let galTimer = 0, galTapped = false;
-// Drum motion: how the row moves to the picked pet once you let go. Glide and Heavy ease out in one movement; One at a time moves one pet per swipe.
-const DRUM_MOVE = { glide: { ms: 360, ease: (p) => 1 - (1 - p) ** 3 }, one: { ms: 300, ease: (p) => 1 - (1 - p) ** 2 }, heavy: { ms: 620, ease: (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2) } };
-const DRUM_FLICK = { px: 24, speed: 0.35, carry: 220 };
+// Drum motion: how the row moves to the picked pet once you let go. Glide, Heavy and Spin ease out in one movement (Spin carries a flick a long way, like a prize wheel); One at a time moves one pet per swipe.
+const DRUM_MOVE = { glide: { ms: 360, ease: (p) => 1 - (1 - p) ** 3 }, one: { ms: 300, ease: (p) => 1 - (1 - p) ** 2 }, heavy: { ms: 620, ease: (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2) }, spin: { ms: 1600, ease: (p) => 1 - (1 - p) ** 4 } };
+const DRUM_FLICK = { px: 24, speed: 0.35, carry: 220, spinCarry: 900 };
 let galAnim = 0;
 function galGlide(gal, left) {
   const m = DRUM_MOVE[S.drumMove] || DRUM_MOVE.glide, from = gal.scrollLeft, t0 = performance.now();
@@ -1470,7 +1470,7 @@ window.addEventListener('pointerup', () => {
     const dx = x1 - x, cards = [...gal.children], at = cards.indexOf(from);
     const dir = Math.abs(dx) > DRUM_FLICK.px || Math.abs(speed) > DRUM_FLICK.speed ? -Math.sign(dx || speed) : 0;
     to = cards[Math.max(0, Math.min(cards.length - 1, at + dir))];
-  } else to = galNearest(gal, mid - speed * DRUM_FLICK.carry);
+  } else to = galNearest(gal, mid - speed * (S.drumMove === 'spin' ? DRUM_FLICK.spinCarry : DRUM_FLICK.carry));
   galPick(gal, to, true, swipePicks());
 });
 $('#phone').addEventListener('click', (e) => {

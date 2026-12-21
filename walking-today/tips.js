@@ -168,6 +168,7 @@ const OPTS = {
   'drumMove=free': 'As now: the row coasts after a swipe, then a moment later slides the nearest pet to the middle.',
   'drumMove=glide': 'One smooth movement: the row slows to a stop right on a pet, with no pause or second slide.',
   'drumMove=one': 'Each swipe turns the drum by exactly one pet, like a dial clicking round.',
+  'drumMove=spin': 'A hard flick spins the drum like a prize wheel; it slows and stops right on a pet, with no slide back. With Picking A, whichever pet it lands on is yours.',
   'drumMove=heavy': 'Like Glide but slower and weightier, as if the drum has some mass.',
   'nameSize=22': 'The name is 22px.',
   'nameSize=26': 'The name is 26px, the same size as the heading above the pets.',
