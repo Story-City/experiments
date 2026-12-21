@@ -670,14 +670,16 @@ function galWrap(gal) {
   if (mid < cards[n].offsetLeft) gal.scrollLeft += span;
   else if (mid > cards[n * 2].offsetLeft) gal.scrollLeft -= span;
 }
-const DRUM = { grow: 1.08, shrink: 0.22, turn: 45, fade: 0.5, gap: 12, depth: 600 };
+const DRUM = { grow: 1.08, shrink: 0.08, farShrink: 0.4, turn: 45, fade: 0.5, gap: 12, depth: 600 };
+// The pets either side of the middle stay nearly full size; the ones beyond them shrink faster, so the row curves away.
+const drumScale = (a) => (a <= 1 ? DRUM.grow - a * DRUM.shrink : DRUM.grow - DRUM.shrink - (Math.min(a, 1.5) - 1) * DRUM.farShrink);
 // Turned and shrunk cards look narrower than their slot, so each is moved until the gap you see to its neighbour is exactly DRUM.gap.
 // The two cards either side of the middle are spread by how far the swipe is between them, so the row moves smoothly.
 function drumLayout(gal) {
   const cards = [...gal.children], mid = gal.scrollLeft + gal.clientWidth / 2;
   const box = cards.map((c) => {
     const w = c.offsetWidth, at = c.offsetLeft + w / 2;
-    const d = Math.max(-1.5, Math.min(1.5, (at - mid) / w)), h = (w * (DRUM.grow - Math.min(Math.abs(d), 1) * DRUM.shrink)) / 2;
+    const d = Math.max(-1.5, Math.min(1.5, (at - mid) / w)), h = (w * drumScale(Math.abs(d))) / 2;
     const r = (d * DRUM.turn * Math.PI) / 180, flat = h * Math.cos(r), lean = h * Math.sin(r);
     const radius = w / 2 / Math.tan((DRUM.turn * Math.PI) / 360), z = -radius * (1 - Math.cos(r));
     return { c, d, at, z, right: (flat * DRUM.depth) / (DRUM.depth - z + lean), left: (flat * DRUM.depth) / (DRUM.depth - z - lean) };
@@ -699,7 +701,7 @@ function galDrum(gal) {
   gal.style.setProperty('--drum-p', `${DRUM.depth}px`);
   for (const { c, d, at, x, z } of drumLayout(gal)) {
     const a = Math.abs(d);
-    c.style.setProperty('--drum-s', (DRUM.grow - Math.min(a, 1) * DRUM.shrink).toFixed(3));
+    c.style.setProperty('--drum-s', drumScale(a).toFixed(3));
     c.style.setProperty('--drum-r', `${(d * DRUM.turn).toFixed(2)}deg`);
     c.style.setProperty('--drum-o', (1 - Math.min(a, 1) * DRUM.fade).toFixed(3));
     c.style.setProperty('--drum-x', `${(x - at).toFixed(2)}px`);
