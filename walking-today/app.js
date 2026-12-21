@@ -670,7 +670,7 @@ function galWrap(gal) {
   if (mid < cards[n].offsetLeft) gal.scrollLeft += span;
   else if (mid > cards[n * 2].offsetLeft) gal.scrollLeft -= span;
 }
-const DRUM = { grow: 1.08, shrink: 0.08, turn: 45, fade: 0.5, gap: 12, depth: 600 };
+const DRUM = { grow: 1.08, shrink: 0.22, turn: 45, fade: 0.5, gap: 12, depth: 600 };
 // Turned and shrunk cards look narrower than their slot, so each is moved until the gap you see to its neighbour is exactly DRUM.gap.
 // The two cards either side of the middle are spread by how far the swipe is between them, so the row moves smoothly.
 function drumLayout(gal) {
