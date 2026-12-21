@@ -8,7 +8,7 @@
 // line). The reach is stretched or shrunk so the fade's midpoint stays put: the band looks the same width at
 // every edge setting and only the edge itself changes.
 
-export const EDGES = { misty: 0.05, soft: 0.45, clean: 0.72, crisp: 0.9 };
+export const EDGES = { soft: 0.45, clean: 0.72, crisp: 0.9 };
 const MID = (1 + EDGES.soft) / 2;
 
 export function createFogMask(mask, res) {
