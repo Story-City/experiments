@@ -11,13 +11,11 @@
 export const EDGES = { soft: 0.45, clean: 0.72, crisp: 0.9, sharp: 0.985 };
 const MID = (1 + EDGES.soft) / 2;
 // Cell shapes clear whole tiles instead of a band: a cell clears once its centre is inside the band's midpoint.
-export const SHAPES = ['path', 'squares', 'hex', 'diamonds', 'circles', 'blocks', 'glass'];
+export const SHAPES = ['path', 'squares', 'hex', 'diamonds', 'circles', 'blocks'];
 // Diamonds are squares turned 45 degrees, the same size as the squares. Circles sit on the hexagon grid and overlap
-// their neighbours so they merge into blobs. Stained glass cells are irregular (Voronoi) around jittered points.
+// their neighbours so they merge into blobs.
 const DIA = 24;
 const DOT = 0.62;
-const GLASS = 28;
-const JITTER = 0.7;
 // City blocks: the streets both maps draw. A street segment counts as walked once most of it is inside your path;
 // a block clears when walked streets close it off from the edge of the map.
 const STREET_XS = [0, 40, 120, 195, 280, 360, 390];
@@ -112,40 +110,6 @@ export function createFogMask(mask, res) {
     return [cx + (HEX + SEAM) * Math.cos(a), cy + (HEX + SEAM) * Math.sin(a)];
   });
   const fromUV = (u, v) => [(u - v) / Math.SQRT2, (u + v) / Math.SQRT2];
-  const hash = (i, j, k) => {
-    const t = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453;
-    return t - Math.floor(t);
-  };
-  const seed = (i, j) => [(i + 0.5 + (hash(i, j, 1) - 0.5) * JITTER) * GLASS, (j + 0.5 + (hash(i, j, 2) - 0.5) * JITTER) * GLASS];
-  function glassPts(i, j) {
-    const [sx, sy] = seed(i, j);
-    let poly = [[sx - GLASS * 2, sy - GLASS * 2], [sx + GLASS * 2, sy - GLASS * 2], [sx + GLASS * 2, sy + GLASS * 2], [sx - GLASS * 2, sy + GLASS * 2]];
-    for (let dj = -2; dj <= 2; dj++) {
-      for (let di = -2; di <= 2; di++) {
-        if (!di && !dj) continue;
-        const [nx, ny] = seed(i + di, j + dj);
-        const mx = (sx + nx) / 2;
-        const my = (sy + ny) / 2;
-        const inside = ([px, py]) => (px - mx) * (nx - sx) + (py - my) * (ny - sy) <= 0;
-        const next = [];
-        poly.forEach((a, k) => {
-          const b = poly[(k + 1) % poly.length];
-          const ia = inside(a);
-          const ib = inside(b);
-          if (ia) next.push(a);
-          if (ia !== ib) {
-            const da = (a[0] - mx) * (nx - sx) + (a[1] - my) * (ny - sy);
-            const db = (b[0] - mx) * (nx - sx) + (b[1] - my) * (ny - sy);
-            const t = da / (da - db);
-            next.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-          }
-        });
-        poly = next;
-      }
-    }
-    return poly;
-  }
-
   // City blocks
   const segs = [];
   STREET_XS.slice(1, -1).forEach((x) => STREET_YS.slice(0, -1).forEach((y, j) => segs.push({ v: true, x, y0: y, y1: STREET_YS[j + 1] })));
@@ -348,13 +312,6 @@ export function createFogMask(mask, res) {
         for (let i = Math.floor((u - reach) / DIA) - 1; i <= Math.floor((u + reach) / DIA) + 1; i++) {
           const [cx, cy] = fromUV((i + 0.5) * DIA, (j + 0.5) * DIA);
           if (take(i + ',' + j, cx, cy)) fillTile([fromUV(i * DIA, j * DIA), fromUV((i + 1) * DIA, j * DIA), fromUV((i + 1) * DIA, (j + 1) * DIA), fromUV(i * DIA, (j + 1) * DIA)], cx, cy, DIA);
-        }
-      }
-    } else if (shape === 'glass') {
-      for (let j = Math.floor((y - reach) / GLASS) - 1; j <= Math.floor((y + reach) / GLASS) + 1; j++) {
-        for (let i = Math.floor((x - reach) / GLASS) - 1; i <= Math.floor((x + reach) / GLASS) + 1; i++) {
-          const [cx, cy] = seed(i, j);
-          if (take(i + ',' + j, cx, cy)) fillTile(glassPts(i, j), cx, cy, GLASS * 1.2);
         }
       }
     }
