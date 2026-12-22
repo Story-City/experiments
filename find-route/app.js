@@ -694,17 +694,20 @@ function tipIsOpen() {
   return !$('mapTip').hidden || !$('mapSnack').hidden;
 }
 
+// Map notes whose wording is approved; the rest show in [brackets] as placeholders.
+const SETTLED_TIPS = ['stop'];
+
 function mapTipCopy(kind) {
   const ends = (drawn.markers || []).filter((m) => m.role === 'end').length;
   const away = dbg.you !== 'off' && active?.away ? ` It’s ${active.away} from you.` : '';
   if (kind === 'start') return `Your story starts here, at the green pin.${away}`;
-  if (kind === 'stop') return 'A place the story sends you along the way.';
+  if (kind === 'stop') return 'A place the story could send you along the way.';
   if (kind === 'end') {
     return ends > 1
       ? 'You could finish here. Your choices decide which flag you end up at.'
       : 'Your story finishes here.';
   }
-  const stops = { dots: ' Each dot is a place the story sends you.', pins: ' Each pin is a place the story sends you.' }[dbg.stops] || '';
+  const stops = { dots: FROM_OLD_SAS ? ' Each dot is a place the story sends you.' : ' Each dot is a place the story could send you.', pins: ' Each pin is a place the story sends you.' }[dbg.stops] || '';
   const finish = ends > 1
     ? ', and your choices decide which flag you finish at.'
     : ends === 1 ? ' and finishes at the flag.' : '.';
@@ -717,7 +720,7 @@ function mapTipTitle(kind) {
   const ends = (drawn.markers || []).filter((m) => m.role === 'end').length;
   if (kind === 'start') return '[Starting point]';
   if (kind === 'end') return ends > 1 ? '[Possible endings]' : '[Ending]';
-  if (kind === 'stop') return '[Story Location]';
+  if (kind === 'stop') return 'Story Location';
   return '[Story area]';
 }
 
@@ -747,7 +750,7 @@ function openMapTip(kind) {
   $('mapSnack').hidden = true;
   if (useSnack) {
     $('mapSnackTitle').textContent = mapTipTitle(kind);
-    $('mapSnackCopy').textContent = `[${copy}]`;
+    $('mapSnackCopy').textContent = SETTLED_TIPS.includes(kind) ? copy : `[${copy}]`;
     $('mapSnack').hidden = false;
     $('mapSnack').classList.remove('is-drop');
     void $('mapSnack').offsetWidth;

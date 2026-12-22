@@ -1318,3 +1318,9 @@ body.is-sas16 .card .copy > .desc { margin-right: -32px; }
 body.is-sas16 .card .info { position: relative; z-index: 1; }
 /* The map note has the route cards' corner glow, in white (Melissa, Dec 22). */
 body.is-sas16 .map-snack { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, #fff 18%, transparent) 0%, transparent 55%), var(--surface); }
+/* The info symbol is slightly bolder and centred on the heading's letters, not its line box (Melissa, Dec 22). */
+body.is-sas16 :is(.snack-info, .card .info) svg { overflow: visible; }
+body.is-sas16 .snack-info svg { transform: translateY(1.15px); }
+body.is-sas16 .card .info svg { transform: translateY(-1.85px); }
+body.is-sas16 :is(.snack-info, .card .info) svg path[fill="none"] { stroke-width: 50; }
+body.is-sas16 :is(.snack-info, .card .info) svg :is(circle, path:not([fill="none"])) { stroke: currentColor; stroke-width: 14; }
