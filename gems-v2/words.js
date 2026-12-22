@@ -121,3 +121,58 @@ export const W2 = {
     addNote: 'Add a note', // TODAY
   },
 };
+
+// V2.2, making a gem from a photo already on the phone. Everything is NEW unless marked TODAY.
+export const W3 = {
+  choose: {
+    title: 'Make a gem',
+    take: 'Take a photo', // TODAY (gems.entry.takePhoto)
+    takeSub: "You're standing at it",
+    pick: 'Choose a photo',
+    pickSub: 'You found it earlier',
+    cancel: 'Cancel', // TODAY
+    holdHint: 'Tap for the camera. Hold for your photos.',
+  },
+  small: {
+    title: 'That photo is too small',
+    body: "It would look blurry as a gem. Screenshots and saved previews often are.",
+    again: 'Choose another',
+    today: "Your gem couldn't be saved. Please try again.", // TODAY
+  },
+  place: {
+    title: 'Where was this?',
+    noneLead: "This photo doesn't say where it was taken.",
+    drag: 'Drag the map to move your gem.',
+    here: 'Where I am',
+    search: 'Search for a place',
+    put: 'Put it here',
+    askTitle: 'Where does this gem go?',
+    askTaken: 'Where I took it',
+    askHere: 'Where I am now',
+    askMap: 'Pick on the map',
+    askMapSub: 'Drag to the exact spot',
+  },
+  form: {
+    change: 'Change',
+    changePhoto: 'Change photo',
+    fromTaken: 'Where you took it',
+    fromHere: 'Where you are now',
+    fromHand: 'Where you put it',
+    privateOnly: 'Only you can see this', // TODAY
+    farNote: 'Gems far from you stay private.',
+  },
+  saved: {
+    priv: 'Gem saved. Only you can see it.',
+    pub: 'Gem saved. Everyone can see it.',
+  },
+  places: { // sample places
+    taken: 'Downtown', here: '106 Ave NW', home: '107 Ave NW', far: 'SoHo, New York', park: 'The park on 106 Ave',
+  },
+  samples: { // sample gems
+    known: ['The TV wall', 'A whole wall of old TVs, still glowing.'],
+    none: ['The corner screens', 'Two old screens on a bare wall. Always on.'],
+    far: ['The green steps', 'The best people-watching seats on the block.'],
+    home: ['The giant on the corner', 'It turns gold before every other tree.'],
+    small: ['The red rocks', 'They glow for ten minutes at sunset.'],
+  },
+};

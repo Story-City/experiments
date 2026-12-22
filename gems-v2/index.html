@@ -11,7 +11,9 @@
 <link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
 <script>
 window.CACHE_V = '?v=' + Date.now();
+window.GEMS_PAGE = new URLSearchParams(location.search).get('v') === 'upload' ? 'upload' : 'app';
 document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
+if (window.GEMS_PAGE === 'upload') document.write(`<link rel="stylesheet" href="upload.css${CACHE_V}">`);
 </script>
 </head>
 <body>
@@ -27,8 +29,9 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </main>
   <aside class="gh-rail rail" id="rail" aria-label="Options"></aside>
 </div>
-<script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<script type="module">import(`./${window.GEMS_PAGE}.js${window.CACHE_V}`);</script>
 <script>window.SC_VERSIONS = {"slug": "gems-v2", "now": "gems-v2", "versions": [
+  {"id": "v2.2", "label": "V2.2", "note": "Upload a photo: make a gem from a photo already on the phone. A clickable flow from the create button to the map.", "url": "?v=upload"},
   {"id": "v2.1", "label": "V2.1", "note": "All 43 notes (Dec 20 field test, live-app captures, agent test round) as A/B/C options, one screen at a time. A is the app today.", "url": ""}
 ], "defaultId": "v2.1"};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
