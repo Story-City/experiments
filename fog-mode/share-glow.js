@@ -24,7 +24,7 @@ function trace(g, paths) {
   for (const p of paths) p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
 }
 
-export function paintGlow(canvas) {
+export function paintGlow(canvas, { grid = true } = {}) {
   canvas.width = W * PX; canvas.height = H * PX;
   const g = canvas.getContext('2d');
   g.scale(PX, PX);
@@ -38,12 +38,14 @@ export function paintGlow(canvas) {
   const k = Math.min((fx1 - fx0) / (x1 - x0), (fy1 - fy0) / (y1 - y0));
   const place = (c) => { c.translate((fx0 + fx1) / 2, (fy0 + fy1) / 2); c.scale(k, k); c.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); };
 
-  g.save();
-  place(g);
-  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1.5;
-  trace(g, [...GRID_X.map((x) => [[x, -200], [x, 700]]), ...GRID_Y.map((y) => [[-200, y], [600, y]])]);
-  g.stroke();
-  g.restore();
+  if (grid) {
+    g.save();
+    place(g);
+    g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1.5;
+    trace(g, [...GRID_X.map((x) => [[x, -200], [x, 700]]), ...GRID_Y.map((y) => [[-200, y], [600, y]])]);
+    g.stroke();
+    g.restore();
+  }
 
   const lit = document.createElement('canvas');
   lit.width = canvas.width; lit.height = canvas.height;

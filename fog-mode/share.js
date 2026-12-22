@@ -129,12 +129,14 @@ function centred(g, cx, cy, k, draw) {
 const DRAW = {
   now(g) { fill(g, INK); stamp(g, fogSheet(0.82, cleared())); caption(g); },
 
-  glow(g) {
+  glow(g, options) {
     const [c] = layer();
-    paintGlow(c);
+    paintGlow(c, options);
     stamp(g, c);
     caption(g);
   },
+
+  glowOnly(g) { DRAW.glow(g, { grid: false }); },
 
   map(g) { drawMap(g); stamp(g, fogSheet(0.97, cleared(22))); caption(g); },
 
