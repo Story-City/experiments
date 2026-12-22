@@ -1337,11 +1337,14 @@ function scrollToIndex(i) {
   cards.scrollTo({ left, behavior: 'smooth' });
 }
 
+// An arrow with nowhere to go disappears (Melissa, Dec 22). Opened from Starting a Story V10 to V15 it still greys out, as those versions had it.
+const NAV_HIDES = !(Number(new URLSearchParams(location.search).get('v')) < 16 && new URLSearchParams(location.search).get('from') === 'walking-today');
 function paintCardNav() {
   const i = centeredIndex();
   const last = cardNodes().length - 1;
   $('cardPrev').disabled = i <= 0;
   $('cardNext').disabled = i >= last;
+  for (const id of ['cardPrev', 'cardNext']) $(id).classList.toggle('is-gone', NAV_HIDES && $(id).disabled);
 }
 
 function settle() {
@@ -1890,7 +1893,7 @@ const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].
 const stayV16 = stayNavV === '16';
 document.body.classList.toggle('is-sas16', stayV16);
 const stayOutFor = (route) => stayOutApp || (stayOnMap && stayV16 && route?.by === 'drive');
-// Design sync, Dec 21 (Starting a Story V16): a route you drive to gets one Navigate to the start point card instead of the route card and Before you head out.
+// Design sync, Dec 21 (Starting a Story V16): a route you drive to gets one Navigate to the story start card instead of the route card and Before you head out.
 const stayDriveCard = (route) => stayOnMap && stayV16 && route?.by === 'drive';
 // How far from the start pin you come back after the drive, in map percent, so the last bit is a walk.
 const PARKED_GAP = 6;
@@ -2266,7 +2269,7 @@ function showDriveNav() {
   document.querySelector('.dock')?.classList.add('is-drive-nav');
   $('awayLink').classList.add('is-drive-nav');
   $('phone').insertAdjacentHTML('beforeend', `<section class="drive-nav is-tips-${driveTips}" id="driveNav" aria-labelledby="driveNavTitle">
-    <h2 id="driveNavTitle">Navigate to the start point</h2>
+    <h2 id="driveNavTitle">Navigate to the story start</h2>
     <ol class="drive-nav-tips">
       <li><img src="../walking-today/assets/headout/before_you_head_out.png" alt=""><p>Grab some headphones and stay hydrated!</p><p class="is-short">[Grab headphones and water.]</p></li>
       <li class="is-pick-step"><p>[Pick an app to navigate with.]</p><p class="is-short">[Pick a maps app.]</p></li>

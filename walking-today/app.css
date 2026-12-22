@@ -1965,13 +1965,13 @@ html.is-frame .gh-workspace { display: block; width: auto; }
 html.is-frame .gh-rail, html.is-frame .design-rail { display: none; }
 html.is-frame .phone { box-shadow: none; }
 
-/* V16 picked card (Melissa, Dec 22: "needs to be more dramatic"): a 3px ring in a brightened card colour and a wide glow, the same on every
+/* V16 picked card (Melissa, Dec 22: "needs to be more dramatic"): a 3px ring in the card's colour and a wide glow, every colour at one lightness so green doesn't outshine blue, the same on every
    question's cards. The card's 1px border plus a 2px ring outside it, so nothing inside moves and Recommended's lines stay whole. */
 .phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-on,
 .phone.v16.pick-ring .sheet.vicky :is(.m13-time, .m13-tcard, .m16-card, .m16-pet).is-on {
-  --hue: var(--cat-fill, #3ddc84); --ring: color-mix(in srgb, var(--hue) 72%, #fff);
+  --hue: var(--cat-fill, #3ddc84); --ring: oklch(from var(--hue) 0.76 0.13 h);
   border-color: var(--ring);
-  box-shadow: 0 0 0 2px var(--ring), 0 0 28px 6px color-mix(in srgb, var(--hue) 70%, transparent);
+  box-shadow: 0 0 0 2px var(--ring), 0 0 28px 6px color-mix(in srgb, var(--ring) 60%, transparent);
 }
 .phone.v16.pick-ring .sheet.vicky :is(.m16-card, .m16-pet).is-on { --hue: var(--pick, var(--cat-fill, #3ddc84)); }
 .phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-on .m13-face { border-color: var(--ring); box-shadow: none; }
@@ -1981,3 +1981,8 @@ html.is-frame .phone { box-shadow: none; }
 .phone.v16.pick-ring .sheet.vicky .vicky-grid.is-squares { overflow: visible; }
 /* D: the cards you didn't pick step back. */
 .phone.v16.pick-spot .sheet.vicky :is(.vicky-grid, .m13-times, .m13-tcards, .m16-cards):has(> .is-on) > :not(.is-on) { opacity: 0.5; transition: opacity 200ms ease-out; }
+/* Picked looks the same on every card: Recommended's extras go quiet, so it isn't brighter than the others (Melissa, Dec 22). */
+.phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-best.is-on { animation: none; }
+.phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-best.is-on .rec-in { border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 38%, rgba(255, 255, 255, 0.14)); }
+.phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-best.is-on .rec-in::after { display: none; }
+.phone.v16.pick-ring .sheet.vicky .vicky-grid.is-rec-sat .vicky-sq.m13.is-on .m13-front .vicky-mono-img { filter: none; }
