@@ -130,7 +130,7 @@ const S = {
   pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'way',
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
   nameSize: Q.get('nameSize') === '26' ? '26' : '22',
-  namePh: Q.get('namePh') === 'nameit' ? 'nameit' : 'ask',
+  namePh: ['ask', 'nameit', 'theirs'].includes(Q.get('namePh')) ? Q.get('namePh') : 'theirs',
   petPick: Q.get('petPick') === 'tap' ? 'tap' : 'middle',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
   recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
@@ -668,6 +668,7 @@ function galPick(gal, el, centre, pick = true) {
   }
   syncSetupGo(story());
 }
+const NAME_PH = { nameit: 'Name them', theirs: 'What’s their name?' };
 // A · in a box: the box hugs the name, widening as you type, never narrower than NAME_BOX.min or wider than the sheet.
 const NAME_BOX = { side: 24, min: 120 };
 function nameFit(i) {
@@ -793,7 +794,7 @@ function m16Setup(s) {
       return `<div class="m16-set">${label}<div class="m13-times m16-rows" role="radiogroup" ${named} style="--cat-fill:${fill}">${q.options.map((o, oi) => `<button type="button" class="m13-time${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><span class="m13-time-art" aria-hidden="true"><img src="${setupArt(o.art, fill)}" alt=""></span><span class="m13-time-copy"><b>${esc(proof(o.name))}</b>${o.line ? `<span>${esc(proof(o.line))}</span>` : ''}</span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div></div>`;
     }
     // The placeholder already asks the question, so a typed answer has no line above it.
-    if (q.type === 'text') return `<div class="m16-set">${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}<input class="m16-text is-name-${S.nameLook}" type="text" data-setup="${qi}" aria-label="${esc(proof(q.q))}" placeholder="${esc(V16() && S.namePh === 'nameit' ? 'Name them' : q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
+    if (q.type === 'text') return `<div class="m16-set">${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}<input class="m16-text is-name-${S.nameLook}" type="text" data-setup="${qi}" aria-label="${esc(proof(q.q))}" placeholder="${esc((V16() && NAME_PH[S.namePh]) || q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
     if (q.type === 'chips' && q.pics && S.petLook !== 'names') {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
       // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
