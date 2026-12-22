@@ -136,16 +136,14 @@ let view = 'new';
 const DRAW = {
   now(g) { fill(g, INK); stamp(g, fogSheet(0.82, cleared())); caption(g); },
 
-  glow(g, options) {
+  glow(g) {
     const [c] = layer();
-    paintGlow(c, { ...options, view });
+    paintGlow(c, { view });
     stamp(g, c);
     const cap = view === 'all' ? C.capAll : C.cap;
     words(g, cap.sub, cap);
   },
 
-  glowOnly(g) { DRAW.glow(g, { grid: false }); },
-  glowThick(g) { DRAW.glow(g, { grid: false, thick: true }); },
 
   map(g) { drawMap(g); stamp(g, fogSheet(0.97, cleared(22))); caption(g); },
 
@@ -280,7 +278,6 @@ for (const [id, [letter, name, what]] of [...Object.entries(C.looks), ['now', C.
   $('looks').append(f);
 }
 
-const VIEW_LOOKS = ['glow', 'glowOnly', 'glowThick'];
 $('showLabel').textContent = C.show.label;
 $('showHint').textContent = C.show.hint;
 $('show').innerHTML = ['new', 'all'].map((v) => `<button type="button" data-view="${v}" aria-pressed="${v === view}">${C.show[v]}</button>`).join('');
@@ -290,11 +287,9 @@ $('show').addEventListener('click', (e) => {
   view = b.dataset.view;
   $('show').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
   const cap = view === 'all' ? C.capAll : C.cap;
-  for (const id of VIEW_LOOKS) {
-    const [c, g] = layer();
-    DRAW[id](g);
-    c.setAttribute('role', 'img');
-    c.setAttribute('aria-label', `${C.looks[id][1]}: ${cap.big} ${cap.sub}`);
-    document.querySelector(`[data-look="${id}"] canvas`).replaceWith(c);
-  }
+  const [c, g] = layer();
+  DRAW.glow(g);
+  c.setAttribute('role', 'img');
+  c.setAttribute('aria-label', `${C.looks.glow[1]}: ${cap.big} ${cap.sub}`);
+  document.querySelector('[data-look="glow"] canvas').replaceWith(c);
 });

@@ -124,7 +124,7 @@ export const PLAN = {
       { n: 'Your fog sheet', d: 'Today, week, year and all time, with area, streets and whole blocks. One street means one side of one block.', on: '', when: 'later', q: 4 },
       { n: 'Watch it clear', d: 'A few seconds of your map clearing. A shared copy clears in a mixed-up order and hides home, so it never shows where walks start.', on: '', when: 'later' },
       { n: 'New streets or everywhere', d: 'Share only the fog you cleared this week, or every street you walked as a heatmap. Starts on new streets. Streets beside home always show the coolest colour, so the heat never points to where you live.', on: 'Share sheet', when: 'later' },
-      { n: 'Share card', d: 'Your streets lit up in amethyst and one number, zoomed so the whole walk fits inside. No street or neighbourhood names.', on: 'Share sheet', when: 'later' },
+      { n: 'Share card', d: 'The exact shape you cleared in the fog, lit up in amethyst, and one number. Zoomed so all of it fits inside. No street or neighbourhood names.', on: 'Share sheet', when: 'later' },
       { n: 'Walking heatmap', d: 'The streets you walk most glow hottest. A second view of the same walks.', on: '', when: 'later' },
       { n: 'Import screens', d: 'Bring in walks from another app. Worked through on the Import tab.', on: '', when: 'later' },
     ] },
