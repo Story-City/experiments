@@ -1241,7 +1241,7 @@ body.is-sas16 .card img { border-radius: 8px; }
 .drive-nav:is(.is-tips-above, .is-tips-below) .drive-nav-tips img { width: 100%; height: 80px; }
 .drive-nav.is-tips-cols .drive-nav-tips img { width: 100%; height: 72px; }
 /* The same text as the way cards' descriptions (16/20 at 500); the picture-free lists use the note under a heading (18/24 at 500). */
-.drive-nav-tips p { margin: 0; font-size: 16px; line-height: 20px; font-weight: 500; color: rgba(255, 255, 255, 0.9); text-wrap: balance; }
+.drive-nav-tips p { margin: 0; font-size: 16px; line-height: 1.15; font-weight: 500; color: rgba(255, 255, 255, 0.9); text-wrap: balance; }
 .drive-nav-tips b { font-weight: 600; }
 /* 24px above a button, the same as the setup sheets. */
 .drive-pick > * { margin-top: 24px; }
@@ -1311,7 +1311,7 @@ body.is-sas16 .card img { border-radius: 8px; }
 .gh-pick.is-rows button { text-align: left; padding-left: 12px; }
 
 /* Starting a Story V16: route card descriptions are set like the way cards' (Melissa, Dec 22: 14px bold was too small on a phone). */
-body.is-sas16 :is(.card .desc, .snack-copy, .sheet-card p) { font-size: 16px; line-height: 20px; font-weight: 500; color: rgba(255, 255, 255, 0.9); }
+body.is-sas16 :is(.card .desc, .snack-copy, .sheet-card p) { font-size: 16px; line-height: 1.15; font-weight: 500; color: rgba(255, 255, 255, 0.9); }
 /* The line runs under the info button, so it keeps to two lines. */
 body.is-sas16 .card .copy { overflow: visible; }
 body.is-sas16 .card .copy > .desc { margin-right: -32px; }
