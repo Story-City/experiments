@@ -2149,10 +2149,7 @@ function showDriveNav() {
   document.querySelector('.dock')?.classList.add('is-drive-nav');
   $('awayLink').classList.add('is-drive-nav');
   $('phone').insertAdjacentHTML('beforeend', `<section class="drive-nav is-tips-${driveTips}" id="driveNav" aria-labelledby="driveNavTitle">
-    <div class="drive-nav-head">
-      <h2 id="driveNavTitle">Navigate to the start point</h2>
-      <button type="button" class="drive-nav-close" data-act="driveNavCancel" aria-label="Cancel">×</button>
-    </div>
+    <h2 id="driveNavTitle">Navigate to the start point</h2>
     <ul class="drive-nav-tips">
       <li><img src="../walking-today/assets/headout/before_you_head_out.png" alt=""><p>Grab some headphones and stay hydrated!</p></li>
       <li><img src="../walking-today/assets/headout/navigation_app.png" alt=""><p>[<b>Come back</b> to Story City when you reach the start.]</p></li>
@@ -2396,7 +2393,6 @@ $('phone').addEventListener('click', (e) => {
   const maps = e.target.closest('[data-act="outMaps"]');
   if (maps) { pickStayMaps(maps.dataset.v || 'google'); if (stayV16) handOffToMaps(maps.dataset.v || 'google'); return; }
   if (e.target.closest('[data-act="mapsBack"]')) { comeBackFromMaps(!!$('mapsHandoff')?.querySelector('.maps-notice')); return; }
-  if (e.target.closest('[data-act="driveNavCancel"]')) { stopStayNav(); return; }
   if (e.target.closest('[data-act="headDismiss"]')) {
     // V16: closing the card leaves the Maps choice; the hand-off and its notice bring you back.
     if (stayV16) { hideStayHeadOut(false, { showBanner: true }); return; }
@@ -2410,6 +2406,21 @@ $('phone').addEventListener('click', (e) => {
   const mode = e.target.closest('[data-act="stayNavMode"]');
   if (mode) setStayNavMode(mode.dataset.v);
 });
+
+// The Navigate card has no close button (Melissa, Dec 22): a tap outside it, or Escape, goes back to the route cards.
+// Dragging the map or using its buttons leaves it up, and so does the tap that opened it.
+const DRIVE_TAP_PX = 8;
+let driveTap = null;
+let driveWasUp = false;
+$('phone').addEventListener('pointerdown', (e) => { driveTap = [e.clientX, e.clientY]; }, true);
+$('phone').addEventListener('click', (e) => {
+  driveWasUp = !!$('driveNav') && !$('mapsHandoff');
+  if (driveWasUp && e.detail && driveTap && Math.hypot(e.clientX - driveTap[0], e.clientY - driveTap[1]) > DRIVE_TAP_PX) driveWasUp = false;
+}, true);
+$('phone').addEventListener('click', (e) => {
+  if (driveWasUp && $('driveNav') && !e.target.closest('#driveNav, .zoom, .head, .rail')) stopStayNav();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('driveNav') && !$('mapsHandoff')) stopStayNav(); });
 
 function setStayNavMode(mode) {
   if (mode !== 'in' && mode !== 'out') return;
