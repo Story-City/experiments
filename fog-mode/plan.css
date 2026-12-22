@@ -169,7 +169,7 @@
 
 /* share card */
 .ph .sharecard { position: relative; height: 440px; border-radius: 24px; overflow: hidden; background: #0e0a22; }
-.ph .sharecard .cap2 { position: absolute; left: 0; right: 0; bottom: 0; padding: 72px 20px 20px; background: linear-gradient(transparent, #0e0a22 50%); }
+.ph .sharecard .cap2 { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px; }
 .ph .sharecard .cap2 b { display: block; font-size: 36px; font-weight: 800; line-height: 1; margin: 4px 0; }
 .ph .sharecard .cap2 span { font-size: 17px; }
 

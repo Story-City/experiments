@@ -110,8 +110,14 @@ function drawMap(g) {
   lines(g, ROAD_Y.slice(1, -1).map((y) => [[-10, y], [W + 10, y]]), 5);
 }
 function caption(g, sub = C.cap.sub) {
+  shade(g);
+  words(g, sub);
+}
+function shade(g) {
   g.fillStyle = fade(g, [0, 270], [0, H], [0, 'rgba(14,10,34,0)'], [0.42, 'rgba(14,10,34,.9)'], [1, INK]);
   g.fillRect(0, 270, W, H - 270);
+}
+function words(g, sub = C.cap.sub) {
   text(g, C.cap.week, 20, 360, 17, 600, '#fff');
   text(g, C.cap.big, 20, 393, 36, 800, '#fff');
   text(g, sub, 20, 416, 17, 600, '#fff');
@@ -133,10 +139,11 @@ const DRAW = {
     const [c] = layer();
     paintGlow(c, options);
     stamp(g, c);
-    caption(g);
+    words(g);
   },
 
   glowOnly(g) { DRAW.glow(g, { grid: false }); },
+  glowThick(g) { DRAW.glow(g, { grid: false, thick: true }); },
 
   map(g) { drawMap(g); stamp(g, fogSheet(0.97, cleared(22))); caption(g); },
 
