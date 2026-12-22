@@ -1324,3 +1324,7 @@ body.is-sas16 .snack-info svg { transform: translateY(1.15px); }
 body.is-sas16 .card .info svg { transform: translateY(-1.85px); }
 body.is-sas16 :is(.snack-info, .card .info) svg path[fill="none"] { stroke-width: 50; }
 body.is-sas16 :is(.snack-info, .card .info) svg :is(circle, path:not([fill="none"])) { stroke: currentColor; stroke-width: 14; }
+/* A name and the line under it sit 4 apart on route cards, map notes and the info pop-up, like the way cards (Melissa, Dec 22; were 0, 8 and 8). */
+body.is-sas16 .card.is-pad-roomy.is-gaps-grid4 .copy > .mark-row:not(.is-corner) + .desc { margin-top: 4px; }
+body.is-sas16 .map-snack { gap: 4px; }
+body.is-sas16 .sheet-card h2 { margin-bottom: 4px; }
