@@ -6,6 +6,7 @@ const H = 440;
 const PX = 3; // canvas pixels per point
 const INK = '#0e0a22';
 const AMETHYST = '#b36bff';
+const SOFT = '#d2b0ff'; // thick lines in pure white overpower the blocks
 const GRID_X = [-60, 0, 60, 120, 180, 240, 300, 360, 420];
 const GRID_Y = [-70, 0, 60, 130, 250, 330, 440, 560];
 const WALKS = [
@@ -25,7 +26,7 @@ const FIT = [32, 62, 310, 286]; // where it may sit: centred between the top edg
 const GRID_FADE = [200, 340]; // the grid is gone before the words start
 // Each pass: width, colour, glow
 const THIN = [[9, 'rgba(179,107,255,.5)', 26], [6, AMETHYST, 12], [3, '#fff', 4]];
-const THICK = [[21, 'rgba(179,107,255,.5)', 26], [18, AMETHYST, 12], [13, '#fff', 4]]; // as wide as the Poster look
+const THICK = [[21, 'rgba(179,107,255,.5)', 26], [18, AMETHYST, 12], [13, SOFT, 4]]; // as wide as the Poster look
 
 function trace(g, paths) {
   g.beginPath();

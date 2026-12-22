@@ -7,7 +7,7 @@ export const SHARE_COPY = {
   looks: {
     glow: ['A', 'Glowing Streets', 'Melissa’s favourite, and now in the plan. Your streets light up in amethyst.'],
     glowOnly: ['A2', 'Glowing Streets, No Grid', 'Only the streets you walked. Nothing else is drawn.'],
-    glowThick: ['A3', 'Glowing Streets, Thick', 'A2 with lines as thick as the Poster in C.'],
+    glowThick: ['A3', 'Glowing Streets, Thick', 'A2 with lines as thick as the Poster in C, in soft lavender instead of white.'],
     map: ['B', 'Real Map', 'The map shows through where you walked. Easiest to recognise, so the least private.'],
     poster: ['C', 'Poster', 'Your walk as a print, big and centred.'],
     fresh: ['D', 'New This Week', 'This week shines. Older walks stay soft behind it.'],
