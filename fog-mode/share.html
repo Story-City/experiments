@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Story City · Fog mode share looks</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌫️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400..800&family=Darker+Grotesque:wght@500;600;700;800;900&family=Barlow:wght@400;600;700&display=swap">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+for (const f of ['import.css', 'import-v2.css', 'plan.css', 'share.css']) document.write(`<link rel="stylesheet" href="${f}${CACHE_V}">`);
+</script>
+</head>
+<body>
+<main class="page plan">
+  <a class="back" href="./">‹ Back to the Map</a>
+  <p class="kicker" id="kicker"></p>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="looks" id="looks"></div>
+</main>
+<script type="module">import(`./share.js${window.CACHE_V}`);</script>
+</body>
+</html>

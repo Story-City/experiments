@@ -540,6 +540,10 @@
       {
         "label": "Import",
         "path": "fog-mode/import.html"
+      },
+      {
+        "label": "Share",
+        "path": "fog-mode/share.html"
       }
     ],
     "title": "Fog Mode: Walking Clears the Map",

@@ -1,0 +1,9 @@
+/* Share looks page. Loaded after plan.css. */
+.plan .lead { text-wrap: balance; }
+.looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 32px 24px; margin-top: 32px; }
+.looks figure { margin: 0; max-width: 342px; }
+.looks canvas { display: block; width: 100%; aspect-ratio: 342 / 440; border-radius: 24px; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+.looks figcaption { margin-top: 12px; }
+.looks b { display: block; font: 800 22px/24px var(--f-head); color: #fff; }
+.looks b i { font-style: normal; color: var(--glow); margin-right: 8px; }
+.looks figcaption span { display: block; margin-top: 4px; font-size: 17px; line-height: 20px; color: var(--mist); text-wrap: balance; }
