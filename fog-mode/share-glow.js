@@ -13,6 +13,7 @@ const WALKS = [
   [[120, 60], [120, 250], [342, 250]], [[240, 60], [240, 250]],
 ];
 const BLOCKS = [[180, 130, 240, 250], [120, 60, 180, 130]];
+const BLOCK_FILL = 'rgba(179,107,255,.55)';
 const HOME = [84, 290, 64];
 const WALK_BOX = [0, 60, 342, 330]; // left, top, right, bottom of everything walked
 const FIT = [32, 44, 310, 268]; // where it may sit in the picture
@@ -49,7 +50,7 @@ export function paintGlow(canvas) {
   const l = lit.getContext('2d');
   l.scale(PX, PX);
   place(l);
-  l.fillStyle = 'rgba(179,107,255,.34)';
+  l.fillStyle = BLOCK_FILL;
   for (const [a, b, c, d] of BLOCKS) l.fillRect(a, b, c - a, d - b);
   l.lineCap = l.lineJoin = 'round';
   trace(l, WALKS);
