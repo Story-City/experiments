@@ -1827,12 +1827,22 @@ body.is-vicky .gh-workspace {
 .phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .info { top: 32px; right: 12px; }
 /* The description covers the picture only, so the gap and Recommended stay put. */
 .phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .m13-back .rec-in { justify-content: center; background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 34%, #170c35), color-mix(in srgb, var(--cat-fill, #3ddc84) 12%, #170c35)); }
-.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .m13-back { background: #170c35; }
+/* The gap is the sheet's colour: in the card's own navy, the picture's dark bottom ran into it. */
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best :is(.m13-front, .m13-back) { background: #241b46; }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .m13-front .rec-in { background: #170c35; }
 .phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-b .m13-back::before { inset: 25px 5px 5px; border-radius: 7px; }
 .phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-b .m13-back .rec-in { background: none; }
 .phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-c .m13-back { background: none; }
 .phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-c .m13-back .vicky-rec-tag { display: none; }
 .phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-c .m13-back .rec-in { justify-content: flex-end; background: linear-gradient(180deg, rgba(23, 12, 53, 0.78), color-mix(in srgb, var(--cat-fill, #3ddc84) 26%, #170c35)); }
+/* E: the second outline runs 2px inside the first on all four sides, and Recommended is A's band inside it. */
+.phone.v16 .vicky-grid.is-rec-inset .vicky-sq.m13.is-best .rec-in { inset: 2px; padding: 13px; border-radius: 9px; }
+.phone.v16 .vicky-grid.is-rec-inset .vicky-sq.m13.is-best.is-on .rec-in::after { border-radius: 8px; }
+.phone.v16 .vicky-grid.is-rec-inset .vicky-sq.m13.is-best .vicky-rec-tag {
+  left: 0; right: 0; z-index: 2; height: 24px; padding: 0 13px; gap: 5px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 86%, transparent) 0%, color-mix(in srgb, var(--cat-fill, #3ddc84) 52%, transparent) 55%, transparent 100%);
+}
+.phone.v16 .vicky-grid.is-rec-inset .vicky-sq.m13.is-best.is-flip-b .m13-back::before { inset: 3px; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best { animation: none; box-shadow: 0 0 16px 2px color-mix(in srgb, var(--cat-fill, #3ddc84) 64%, transparent); }
 }

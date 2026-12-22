@@ -132,7 +132,7 @@ const S = {
   namePh: ['ask', 'nameit', 'theirs'].includes(Q.get('namePh')) ? Q.get('namePh') : 'theirs',
   petPick: Q.get('petPick') === 'middle' ? 'middle' : 'tap',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
-  recLook: ['tag', 'band', 'caps', 'glow', 'sat', 'ring'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
+  recLook: ['tag', 'band', 'caps', 'glow', 'sat', 'ring', 'inset'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
   // Steps: pips top right for V13 and later, decided (Melissa, Dec 17); the switch is gone, so saved or linked values are ignored.
   pips: ASKED_V13 ? 'b' : 'a',
@@ -589,9 +589,10 @@ function vickySquare(s, w, label, nameOf) {
     const turn = F.flipIn === id ? ' is-turning-in' : F.flipOut === id ? ' is-turning-out' : '';
     const flipInfo = on && S.infoBtn !== 'off' ? `<button type="button" class="info" data-act="wayinfo" data-v="${id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>` : '';
     const lineHtml = m.line ? `<small>${esc(proof(m.line))}</small>` : '';
-    // Recommended look D: the picture and words sit in a second outline inside the card's own, with the word above it.
-    const inner = (html) => (rec && V16() && S.recLook === 'ring' ? `<span class="rec-in">${html}</span>` : html);
-    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${on && F.turnedBack === id ? ' is-back' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${cardFill(id)}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${recTag}${inner(`${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span><b>${esc(label(w.id))}</b>`)}</span><span class="m13-face m13-back">${recTag}${inner(`${S.flip === 'b' ? monoImg : ''}<b>${esc(label(w.id))}</b>${lineHtml}`)}</span></span></button>${flipInfo}</div>`;
+    // Recommended looks D and E: the picture and words sit in a second outline inside the card's own, with the word above it (D) or inside it too (E).
+    const ringed = rec && V16() && ['ring', 'inset'].includes(S.recLook);
+    const face = (html) => (!ringed ? recTag + html : S.recLook === 'ring' ? `${recTag}<span class="rec-in">${html}</span>` : `<span class="rec-in">${recTag}${html}</span>`);
+    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${on && F.turnedBack === id ? ' is-back' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${cardFill(id)}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${face(`${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span><b>${esc(label(w.id))}</b>`)}</span><span class="m13-face m13-back">${face(`${S.flip === 'b' ? monoImg : ''}<b>${esc(label(w.id))}</b>${lineHtml}`)}</span></span></button>${flipInfo}</div>`;
   }
   let face;
   if (mono && S.face === 'c' && !rowLayout) {
@@ -759,7 +760,7 @@ function setupReady(s) {
   return (s.setup || []).every((q, i) => (q.type === 'text' ? String(F.setupAns?.[i] ?? '').trim() !== '' : Number.isInteger(F.setupAns?.[i])));
 }
 // A2 is band with capitals and no tick, so it takes the band's rules plus its own.
-const recCls = () => (S.recLook === 'caps' ? 'is-rec-band is-rec-caps' : `is-rec-${S.recLook}`);
+const recCls = () => (S.recLook === 'caps' ? 'is-rec-band is-rec-caps' : S.recLook === 'inset' ? 'is-rec-ring is-rec-inset' : `is-rec-${S.recLook}`);
 // A setup that is one two-way choice is laid out like the experiment's other two-card pages (Start Here, the Photo Hunt start).
 function m16SetupCards(s) {
   const q = s.setup[0];

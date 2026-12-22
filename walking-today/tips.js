@@ -181,6 +181,7 @@ const OPTS = {
   'recLook=glow': 'A slow glow around the card, in the way’s colour.',
   'recLook=sat': 'Its picture 10% more saturated, the others 10% less.',
   'recLook=ring': 'A second outline inside the card’s own: 4px in at the sides and bottom, 24px at the top, where Recommended sits.',
+  'recLook=inset': 'A second outline 2px inside the card’s own on all four sides. Recommended sits inside it, across the top.',
   'recLook=tag': 'V15’s small tag only.',
   'pickLook=now': 'The card turns over with a tint.',
   'pickLook=strong': 'Also a 2px border and a glow in the card’s own colour.',

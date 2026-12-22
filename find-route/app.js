@@ -1896,7 +1896,7 @@ const stayDriveCard = (route) => stayOnMap && stayV16 && route?.by === 'drive';
 const PARKED_GAP = 6;
 // Navigate card tips (Melissa, Dec 21): picture beside, above or below its line. The rail switches it in place.
 // Text only (Dec 22): numbered steps, or a flow with arrows, down or across.
-const DRIVE_TIPS = ['small', 'above', 'below', 'cols', 'none', 'steps', 'flow', 'across'];
+const DRIVE_TIPS = ['small', 'above', 'below', 'cols', 'none', 'steps', 'flow', 'across', 'cards'];
 let driveTips = DRIVE_TIPS.includes(stayQ.get('navTips')) ? stayQ.get('navTips') : 'above';
 // Choosing the maps app (Melissa, Dec 22): on the card (plain list, rows with icons), or a button that opens a drawer (like the Google app's, the iPhone's own menu), or straight to the app you used last. No icon tiles in V16: she dropped them.
 const DRIVE_PICKS = ['list', 'rows', 'google', 'menu', 'last'];
