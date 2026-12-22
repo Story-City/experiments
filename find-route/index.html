@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../shared/gem-hub-rail/rail.css?v=1">
 <script>
 if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('is-embed');
+if (new URLSearchParams(location.search).get('frame') === '1') document.documentElement.classList.add('is-frame');
 window.CACHE_V = '?v=' + Date.now();
 document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </script>
@@ -136,6 +137,19 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-drive-tips="above" aria-pressed="true" title="Each picture as wide as the card's text, its line centred underneath.">B · Large, above the text</button>
           <button type="button" data-drive-tips="below" aria-pressed="false" title="Each picture as wide as the card's text, its line centred on top.">C · Large, below the text</button>
           <button type="button" data-drive-tips="cols" aria-pressed="false" title="B and C stack two full-width pictures, so on a 390 × 844 phone the card covers most of the map. This puts the two tips side by side, picture above its line, so the start pin stays in view.">D · Large, side by side</button>
+          <button type="button" data-drive-tips="none" aria-pressed="false" title="The two lines only, so the maps app icons are the only pictures.">E · No pictures</button>
+        </div>
+      </section>
+      <section class="gh-block" id="drivePickDebug" hidden>
+        <h2 class="gh-title" title="Starting a Story V16: how you choose Google Maps or Apple Maps on the Navigate to the start point card. Changes the card in place.">Choosing the maps app</h2>
+        <div class="gh-pick is-rows" role="group" aria-label="Choosing the maps app">
+          <button type="button" data-drive-pick="tiles" aria-pressed="true" title="Two tiles with the app icons, on the card.">A · Tiles on the card</button>
+          <button type="button" data-drive-pick="list" aria-pressed="false" title="The iPhone menu's plain names, on the card under the Come back line.">B · Plain list on the card</button>
+          <button type="button" data-drive-pick="rows" aria-pressed="false" title="The Google app's rows, on the card: icon, name and Open.">C · Icon rows on the card</button>
+          <button type="button" data-drive-pick="dtiles" aria-pressed="false" title="Take Me There brings up a drawer with the two tiles from A.">D · Button, then tiles drawer</button>
+          <button type="button" data-drive-pick="google" aria-pressed="false" title="Take Me There brings up a drawer like the Google app's: icon, name and Open.">E · Button, then Google drawer</button>
+          <button type="button" data-drive-pick="menu" aria-pressed="false" title="Take Me There brings up the iPhone's own menu: names only, then Cancel. The phone draws this one, so it changes with the iPhone version, and Android would need its own.">F · Button, then iPhone menu</button>
+          <button type="button" data-drive-pick="last" aria-pressed="false" title="For your second trip on: Take Me There goes straight to the app you used last. Change brings up the Google drawer.">G · Button, straight to your last app</button>
         </div>
       </section>
       <section class="gh-block final-only">

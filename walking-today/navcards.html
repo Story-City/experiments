@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Starting a Story · every Navigate card</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400..800&display=swap">
+<style>
+@font-face { font-family: Erode; src: url(fonts/erode-var-normal.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+:root { --ink: #0b0620; --midnight: #1a0b3d; --line: #46337e; --starlight: #fbf7ff; --mist: #d9cef5; --lilac: #a493d6; --glow: #c49bff; --frame-w: 312px; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ink); color: var(--mist); font: 400 16px/1.5 Karla, system-ui, sans-serif; padding: 32px 24px 96px; }
+main { max-width: 1400px; margin: 0 auto; }
+.kicker { font: 700 12px/16px Karla, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); }
+.kicker a { color: inherit; text-underline-offset: 3px; }
+h1 { margin-top: 8px; font: 600 36px/40px Erode, Georgia, serif; color: var(--starlight); text-wrap: balance; }
+.lede { margin-top: 8px; max-width: 640px; color: var(--mist); text-wrap: balance; }
+section { margin-top: 48px; }
+h2 { font: 600 24px/28px Erode, Georgia, serif; color: var(--starlight); text-wrap: balance; }
+h2 small { display: block; margin-top: 4px; font: 500 16px/20px Karla, sans-serif; color: var(--lilac); }
+h3 { margin-top: 24px; font: 700 12px/16px Karla, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); }
+.row { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 12px; }
+figure { display: grid; gap: 8px; width: var(--frame-w); }
+figcaption { display: flex; gap: 8px; align-items: baseline; min-height: 40px; font: 600 14px/20px Karla, sans-serif; color: var(--starlight); text-wrap: balance; }
+figcaption b { flex: none; min-width: 32px; white-space: nowrap; height: 24px; padding: 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .1); font: 800 13px/24px Karla, sans-serif; text-align: center; color: var(--starlight); }
+figure.is-new figcaption b { background: color-mix(in srgb, var(--glow) 40%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--glow) 48%, transparent); }
+.phone-frame { width: var(--frame-w); height: calc(var(--frame-w) * 844 / 390); border-radius: 29px; overflow: hidden; background: var(--ink); }
+/* A real 390 × 844 phone, scaled down, so lines break where they would on the phone. */
+iframe { display: block; width: 390px; height: 844px; border: 0; transform: scale(.8); transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker"><a href="index.html?v=16">Starting a Story V16</a> · Navigate to the start point</p>
+  <h1>Every Navigate card</h1>
+  <p class="lede">Each phone is the live mockup. Tap one to try it. Letters match the side panel: tips first, then how you choose the maps app.</p>
+  <div id="sections"></div>
+</main>
+<script>
+const SECTIONS = [
+  { title: 'Choose on the card', sub: 'One step: tap an app and it opens.', rows: [
+    { head: 'With pictures', frames: [
+      { l: 'B + A', t: 'Tiles, how it is now', q: 'navTips=above&navPick=tiles' },
+      { l: 'B + B', t: 'Plain list, like the iPhone menu', q: 'navTips=above&navPick=list', isNew: true },
+      { l: 'B + C', t: 'Icon rows, like the Google app', q: 'navTips=above&navPick=rows', isNew: true },
+    ] },
+    { head: 'No pictures', frames: [
+      { l: 'E + A', t: 'Tiles', q: 'navTips=none&navPick=tiles', isNew: true },
+      { l: 'E + B', t: 'Plain list', q: 'navTips=none&navPick=list', isNew: true },
+      { l: 'E + C', t: 'Icon rows', q: 'navTips=none&navPick=rows', isNew: true },
+    ] },
+  ] },
+  { title: 'Take Me There, then a drawer', sub: 'Two steps: read the tips, then choose. Tap above a drawer to see its card.', rows: [
+    { head: 'With pictures', frames: [
+      { l: 'B', t: 'The card, before you tap the button', q: 'navTips=above&navPick=google', isNew: true },
+      { l: 'B + D', t: 'Tiles drawer', q: 'navTips=above&navPick=dtiles&navOpen=1', isNew: true },
+      { l: 'B + E', t: 'Google app drawer', q: 'navTips=above&navPick=google&navOpen=1', isNew: true },
+      { l: 'B + F', t: 'iPhone menu', q: 'navTips=above&navPick=menu&navOpen=1', isNew: true },
+    ] },
+    { head: 'No pictures', frames: [
+      { l: 'E', t: 'The card, before you tap the button', q: 'navTips=none&navPick=google', isNew: true },
+      { l: 'E + D', t: 'Tiles drawer', q: 'navTips=none&navPick=dtiles&navOpen=1', isNew: true },
+      { l: 'E + E', t: 'Google app drawer', q: 'navTips=none&navPick=google&navOpen=1', isNew: true },
+      { l: 'E + F', t: 'iPhone menu', q: 'navTips=none&navPick=menu&navOpen=1', isNew: true },
+    ] },
+  ] },
+  { title: 'Take Me There, straight to your last app', sub: 'For your second trip on. Change brings up the Google app drawer.', rows: [
+    { head: '', frames: [
+      { l: 'B + G', t: 'With pictures', q: 'navTips=above&navPick=last', isNew: true },
+      { l: 'E + G', t: 'No pictures', q: 'navTips=none&navPick=last', isNew: true },
+    ] },
+  ] },
+];
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const src = (f) => `../find-route/?story=incident&len=written&from=walking-today&startNav=in&navBanner=on&into=portal&v=16&embed=1&frame=1&nav=1&route=Best%20spots&${f.q}`;
+const frame = (f) => `<figure${f.isNew ? ' class="is-new"' : ''}><figcaption>${f.l ? `<b>${esc(f.l)}</b>` : ''}<span>${esc(f.t)}</span></figcaption><div class="phone-frame"><iframe src="${src(f)}" title="${esc(f.t)}" loading="lazy"></iframe></div></figure>`;
+document.getElementById('sections').innerHTML = SECTIONS.map((s) => `<section><h2>${esc(s.title)}<small>${esc(s.sub)}</small></h2>${s.rows.map((r) => `${r.head ? `<h3>${esc(r.head)}</h3>` : ''}<div class="row">${r.frames.map(frame).join('')}</div>`).join('')}</section>`).join('');
+</script>
+</body>
+</html>

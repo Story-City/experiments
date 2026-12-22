@@ -1884,9 +1884,18 @@ const stayDriveCard = (route) => stayOnMap && stayV16 && route?.by === 'drive';
 // How far from the start pin you come back after the drive, in map percent, so the last bit is a walk.
 const PARKED_GAP = 6;
 // Navigate card tips (Melissa, Dec 21): picture beside, above or below its line. The rail switches it in place.
-const DRIVE_TIPS = ['small', 'above', 'below', 'cols'];
-let driveTips = 'above';
+const DRIVE_TIPS = ['small', 'above', 'below', 'cols', 'none'];
+let driveTips = DRIVE_TIPS.includes(stayQ.get('navTips')) ? stayQ.get('navTips') : 'above';
+// Choosing the maps app (Melissa, Dec 22): on the card (tiles, plain list, rows with icons), or a button that opens a drawer (tiles, like the Google app's, the iPhone's own menu), or straight to the app you used last.
+const DRIVE_PICKS = ['tiles', 'list', 'rows', 'dtiles', 'google', 'menu', 'last'];
+let drivePick = DRIVE_PICKS.includes(stayQ.get('navPick')) ? stayQ.get('navPick') : 'tiles';
+const DRAWER_OUT_MS = 200;
+let lastMaps = 'google';
+// &navOpen=1 opens the drawer with the card, for the side-by-side page.
+let driveOpenOnce = stayQ.get('navOpen') === '1';
 const DRIVE_FRAME_PAD = 32;
+const DRIVE_SHORT_STRIP = 200;
+const DRIVE_PIN_H = 40;
 const DRIVE_FRAME_MS = 1200;
 let stayNav = null;
 let stayWalk = 0;
@@ -2171,6 +2180,52 @@ const DRIVE_APP_HTML = STAY_APP_HTML
   .replace('aria-pressed="true"', 'aria-pressed="false"')
   .replace(/<span class="stay-rec-tag".*?<\/span><\/span>/, '');
 
+const DRIVE_APPS = [['google', 'Google Maps'], ['apple', 'Apple Maps']];
+const driveRows = (inner) => DRIVE_APPS.map(([id, name]) => `<button type="button" data-act="outMaps" data-v="${id}">${inner(id, name)}</button>`).join('');
+const plainRows = () => driveRows((id, name) => name);
+const iconRows = () => driveRows((id, name) => `<img src="../walking-today/assets/headout/${id}_maps.png" alt=""><b>${name}</b><span class="drive-open">Open</span>`);
+const DRIVE_GO = 'Take Me There';
+
+function drivePickHtml() {
+  if (drivePick === 'tiles') return DRIVE_APP_HTML;
+  if (drivePick === 'list') return `<div class="drive-list" role="group" aria-label="Choose your navigation app">${plainRows()}</div>`;
+  if (drivePick === 'rows') return `<div class="drive-list is-icons" role="group" aria-label="Choose your navigation app">${iconRows()}</div>`;
+  if (drivePick === 'last') {
+    const name = DRIVE_APPS.find(([id]) => id === lastMaps)[1];
+    return `<button type="button" class="use drive-go" data-act="outMaps" data-v="${lastMaps}">${DRIVE_GO}</button>
+      <p class="drive-last">[Opens ${name}.] <button type="button" data-act="driveGo" aria-haspopup="dialog">Change</button></p>`;
+  }
+  return `<button type="button" class="use drive-go" data-act="driveGo" aria-haspopup="dialog">${DRIVE_GO}</button>`;
+}
+
+const DRIVE_DRAWERS = {
+  dtiles: () => DRIVE_APP_HTML,
+  google: () => `<div class="drive-rows">${iconRows()}</div>`,
+};
+
+function openDriveDrawer() {
+  if ($('driveDrawer') || !$('driveNav')) return;
+  const kind = drivePick === 'last' ? 'google' : drivePick;
+  const body = kind === 'menu'
+    ? `<div class="drive-menu-group">${plainRows()}</div><button type="button" class="drive-menu-cancel" data-act="driveDrawerClose">Cancel</button>`
+    : `<div class="drive-grab" aria-hidden="true"></div><h3>[Open directions with]</h3>${DRIVE_DRAWERS[kind]()}`;
+  $('phone').insertAdjacentHTML('beforeend', `<div class="drive-drawer ${kind === 'menu' ? 'is-menu' : 'is-sheet'}" id="driveDrawer">
+    <div class="drive-drawer-scrim" data-act="driveDrawerClose"></div>
+    <div class="drive-drawer-panel" role="dialog" aria-modal="true" aria-label="Choose your navigation app" tabindex="-1">${body}</div>
+  </div>`);
+  $('driveDrawer').querySelector('.drive-drawer-panel').focus({ preventScroll: true });
+}
+
+function closeDriveDrawer(now = false) {
+  const drawer = $('driveDrawer');
+  if (!drawer) return;
+  drawer.id = '';
+  if (now) { drawer.remove(); return; }
+  drawer.classList.add('is-leaving');
+  setTimeout(() => drawer.remove(), DRAWER_OUT_MS);
+  $('driveNav')?.querySelector('[data-act="driveGo"]')?.focus({ preventScroll: true });
+}
+
 function expandStayCardApps(cardEl) {
   const card = cardEl || stayNav?.card || $('cards')?.querySelector('.card');
   if (!card || card.classList.contains('is-out-apps')) return;
@@ -2208,14 +2263,41 @@ function showDriveNav() {
       <li><img src="../walking-today/assets/headout/before_you_head_out.png" alt=""><p>Grab some headphones and stay hydrated!</p></li>
       <li><img src="../walking-today/assets/headout/navigation_app.png" alt=""><p>[<b>Come back</b> to Story City when you reach the start.]</p></li>
     </ul>
-    ${DRIVE_APP_HTML}
+    <div class="drive-pick">${drivePickHtml()}</div>
   </section>`);
+  if (driveOpenOnce && $('driveNav').querySelector('[data-act="driveGo"]')) openDriveDrawer();
+  driveOpenOnce = false;
+}
+
+// The rail's choice goes in the link too, so a reload or a shared link opens the same card.
+function keepDriveChoice(key, value) {
+  const url = new URL(location.href);
+  url.searchParams.set(key, value);
+  history.replaceState(null, '', url);
+}
+
+function markDriveChoices() {
+  document.querySelectorAll('[data-drive-tips]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.driveTips === driveTips)));
+  document.querySelectorAll('[data-drive-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.drivePick === drivePick)));
+}
+
+function setDrivePick(look) {
+  if (!DRIVE_PICKS.includes(look)) return;
+  drivePick = look;
+  keepDriveChoice('navPick', look);
+  markDriveChoices();
+  closeDriveDrawer(true);
+  const slot = $('driveNav')?.querySelector('.drive-pick');
+  if (!slot) return;
+  slot.innerHTML = drivePickHtml();
+  frameDriveLeg(ROUTES.find((r) => r.id === stayNav?.id) || active);
 }
 
 function setDriveTips(look) {
   if (!DRIVE_TIPS.includes(look)) return;
   driveTips = look;
-  document.querySelectorAll('[data-drive-tips]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.driveTips === look)));
+  keepDriveChoice('navTips', look);
+  markDriveChoices();
   const card = $('driveNav');
   if (!card) return;
   DRIVE_TIPS.forEach((t) => card.classList.toggle(`is-tips-${t}`, t === look));
@@ -2231,15 +2313,21 @@ function frameDriveLeg(route) {
   if (!w || !h || !route || !card) return;
   const b = navLegBounds(route, w, h);
   const mapTop = map.getBoundingClientRect().top - $('phone').getBoundingClientRect().top;
-  const top = DRIVE_FRAME_PAD;
-  const bottom = Math.max(top + DRIVE_FRAME_PAD, card.offsetTop - mapTop - DRIVE_FRAME_PAD);
+  // On a short phone the strip above the card is thin, so the margin shrinks with it; the start pin stands above its point.
+  const strip = Math.max(1, card.offsetTop - mapTop);
+  const pad = Math.min(DRIVE_FRAME_PAD, strip * 0.16);
+  const top = pad + (strip < DRIVE_SHORT_STRIP ? DRIVE_PIN_H : 0);
+  const bottom = Math.max(top + 1, strip - pad);
   const z = Math.min(Z_MAX, Math.max(Z_MIN, Math.min((w - DRIVE_FRAME_PAD * 2) / (b.maxX - b.minX), (bottom - top) / (b.maxY - b.minY))));
   animateViewTo({ z, x: w / 2 - ((b.minX + b.maxX) / 2) * z, y: (top + bottom) / 2 - ((b.minY + b.maxY) / 2) * z }, DRIVE_FRAME_MS);
 }
 document.querySelectorAll('[data-drive-tips]').forEach((b) => b.addEventListener('click', () => setDriveTips(b.dataset.driveTips)));
-if ($('driveTipsDebug')) $('driveTipsDebug').hidden = !(stayOnMap && stayV16);
+document.querySelectorAll('[data-drive-pick]').forEach((b) => b.addEventListener('click', () => setDrivePick(b.dataset.drivePick)));
+markDriveChoices();
+for (const id of ['driveTipsDebug', 'drivePickDebug']) if ($(id)) $(id).hidden = !(stayOnMap && stayV16);
 
 function hideDriveNav() {
+  closeDriveDrawer(true);
   $('driveNav')?.remove();
   document.querySelector('.dock')?.classList.remove('is-drive-nav');
   $('awayLink').classList.remove('is-drive-nav');
@@ -2444,7 +2532,14 @@ $('phone').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="beginStay"]')) { finishStayNav(); return; }
   if (e.target.closest('[data-act="goStartHere"]')) { goStartHere(); return; }
   if (e.target.closest('[data-act="goStartCancel"]')) { stopStayNav(); return; }
+  if (e.target.closest('[data-act="driveGo"]')) { openDriveDrawer(); return; }
+  if (e.target.closest('[data-act="driveDrawerClose"]')) { closeDriveDrawer(); return; }
   const maps = e.target.closest('[data-act="outMaps"]');
+  if (maps && $('driveNav')) {
+    closeDriveDrawer(true);
+    lastMaps = maps.dataset.v;
+    if (drivePick === 'last') $('driveNav').querySelector('.drive-pick').innerHTML = drivePickHtml();
+  }
   if (maps) { pickStayMaps(maps.dataset.v || 'google'); if (stayV16) handOffToMaps(maps.dataset.v || 'google'); return; }
   if (e.target.closest('[data-act="mapsBack"]')) { comeBackFromMaps(!!$('mapsHandoff')?.querySelector('.maps-notice')); return; }
   if (e.target.closest('[data-act="headDismiss"]')) {
@@ -2468,13 +2563,17 @@ let driveTap = null;
 let driveWasUp = false;
 $('phone').addEventListener('pointerdown', (e) => { driveTap = [e.clientX, e.clientY]; }, true);
 $('phone').addEventListener('click', (e) => {
-  driveWasUp = !!$('driveNav') && !$('mapsHandoff');
+  // Judged before anything redraws: a tapped button can be gone by the time the click bubbles up.
+  driveWasUp = !!$('driveNav') && !$('mapsHandoff') && !e.target.closest('#driveNav, .drive-drawer, .zoom, .head, .rail');
   if (driveWasUp && e.detail && driveTap && Math.hypot(e.clientX - driveTap[0], e.clientY - driveTap[1]) > DRIVE_TAP_PX) driveWasUp = false;
 }, true);
 $('phone').addEventListener('click', (e) => {
-  if (driveWasUp && $('driveNav') && !e.target.closest('#driveNav, .zoom, .head, .rail')) stopStayNav();
+  if (driveWasUp && $('driveNav')) stopStayNav();
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('driveNav') && !$('mapsHandoff')) stopStayNav(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !$('driveNav') || $('mapsHandoff')) return;
+  if ($('driveDrawer')) closeDriveDrawer(); else stopStayNav();
+});
 
 function setStayNavMode(mode) {
   if (mode !== 'in' && mode !== 'out') return;

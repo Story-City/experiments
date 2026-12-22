@@ -49,6 +49,10 @@
         "path": "walking-today/setups.html"
       },
       {
+        "label": "Navigate cards",
+        "path": "walking-today/navcards.html"
+      },
+      {
         "label": "Victoria",
         "path": "walking-today/?v=10"
       }

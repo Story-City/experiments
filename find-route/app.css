@@ -959,6 +959,8 @@ body.is-v1 .edition-pill {
   padding: 0 12px;
   height: 34px;
 }
+/* Once you navigate, the back button on top of the header takes over, so the header's own would show as a doubled arrow. */
+body.is-sas16 #phone:has(#stayBack) .head .back { visibility: hidden; }
 body.is-sas16 .zoom { gap: 8px; user-select: none; -webkit-user-select: none; }
 /* The arrival screen covers the map, so its buttons would sit dead on top of the heading. */
 body.is-sas16 #phone:has(.stay-arrive) .zoom { visibility: hidden; }
@@ -1050,6 +1052,7 @@ html.is-embed body { padding: 0; }
 html.is-embed .stage { width: 100%; height: 100%; }
 html.is-embed .phone { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
 html.is-embed .head { padding-top: 48px; }
+html.is-embed.is-frame .head { padding-top: 24px; }
 html.is-embed .gh-rail,
 html.is-embed .rail-tab,
 html.is-embed .scd-tab,
@@ -1209,9 +1212,52 @@ body.is-sas16 .card img { border-radius: 8px; }
 .drive-nav.is-tips-cols .drive-nav-tips img { width: 100%; height: auto; }
 .drive-nav-tips p { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; color: #fff; text-wrap: balance; }
 .drive-nav-tips b { font-weight: 800; }
-.drive-nav .card-apps { margin-top: 16px; }
-.drive-nav .card-app { border-radius: 12px; padding: 12px 8px; gap: 8px; }
+:is(.drive-nav, .drive-drawer) .card-apps { gap: 12px; }
+.drive-pick > * { margin-top: 16px; }
+/* Same border, and name size and weight, as the choice cards on the setup sheets. */
+:is(.drive-nav, .drive-drawer) .card-app { border-radius: 12px; padding: 12px 8px; gap: 8px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); font-size: 18px; line-height: 20px; font-weight: 600; }
+:is(.drive-nav, .drive-drawer) .card-app.is-on { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
 .drive-nav .stay-rec-tag { margin-top: 0; padding: 4px 8px 4px 4px; gap: 4px; }
-@media (prefers-reduced-motion: reduce) { .drive-nav { animation: none; } }
+@media (max-height: 700px) { .drive-nav:is(.is-tips-above, .is-tips-below) .drive-nav-tips img { height: 56px; } }
+.drive-nav.is-tips-none .drive-nav-tips { gap: 8px; }
+.drive-nav.is-tips-none .drive-nav-tips li { justify-content: center; text-align: center; }
+.drive-nav.is-tips-none .drive-nav-tips img { display: none; }
+.drive-nav.is-tips-none .drive-nav-tips p { font-size: 18px; line-height: 24px; }
+.drive-pick button, .drive-drawer button { font-family: var(--font); cursor: pointer; }
+.drive-go { display: block; width: 100%; height: 48px; font-size: 18px; }
+.drive-last { margin: 4px 0 0; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 20px; font-weight: 500; color: rgba(255, 255, 255, 0.78); }
+.drive-last button { min-height: 32px; padding: 0 8px; border: 0; background: none; color: #fff; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.drive-list { border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.drive-list button { display: block; width: 100%; height: 48px; border: 0; background: none; color: #fff; font-size: 18px; line-height: 20px; font-weight: 600; }
+.drive-list button + button { border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.drive-list button:active { background: rgba(255, 255, 255, 0.08); }
+:is(.drive-list.is-icons, .drive-rows) button { display: flex; align-items: center; gap: 12px; width: 100%; height: auto; padding: 12px; border: 0; background: none; color: #fff; text-align: left; }
+:is(.drive-list.is-icons, .drive-rows) button + button { border-top: 1px solid rgba(255, 255, 255, 0.16); }
+:is(.drive-list.is-icons, .drive-rows) img { width: 40px; height: 40px; object-fit: contain; }
+:is(.drive-list.is-icons, .drive-rows) b { flex: 1; font-size: 18px; line-height: 20px; font-weight: 600; }
+.drive-rows button { padding: 12px 0; }
+.drive-rows button:first-child { padding-top: 0; }
+.drive-rows button:last-child { padding-bottom: 0; }
+.drive-open { display: grid; place-items: center; height: 32px; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); font-size: 16px; font-weight: 700; }
+/* The drawer is the setup sheets' sheet: same surface, corners, padding, handle, heading, and dimmed, blurred page behind. */
+.drive-drawer { position: absolute; inset: 0; z-index: 25; }
+.drive-drawer-scrim { position: absolute; inset: 0; background: rgba(11, 6, 32, 0.62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: driveFade 240ms ease both; }
+.drive-drawer-panel { position: absolute; left: 0; right: 0; bottom: 0; outline: none; animation: driveDrawerUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.drive-drawer.is-leaving { pointer-events: none; }
+.drive-drawer.is-leaving .drive-drawer-scrim { opacity: 0; animation: none; transition: opacity 200ms ease; }
+.drive-drawer.is-leaving .drive-drawer-panel { animation: driveDrawerDown 200ms ease-in both; }
+@keyframes driveFade { from { opacity: 0; } }
+@keyframes driveDrawerUp { from { transform: translateY(100%); } }
+@keyframes driveDrawerDown { to { transform: translateY(100%); } }
+.drive-drawer.is-sheet .drive-drawer-panel { padding: 16px 24px 24px; border-radius: 24px 24px 0 0; background: var(--surface); border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.drive-grab { width: 36px; height: 4px; margin: 0 auto 16px; border-radius: 999px; background: #3a3163; }
+.drive-drawer h3 { margin: 0 0 24px; font-size: 26px; line-height: 28px; font-weight: 800; color: #fff; text-align: center; text-wrap: balance; }
+/* The phone draws its own menu, so this one keeps the iPhone's dark colours, type and corners. */
+.drive-drawer.is-menu .drive-drawer-panel { padding: 0 8px 24px; }
+.drive-menu-group { border-radius: 14px; overflow: hidden; background: #2c2c2e; }
+.drive-drawer.is-menu button { display: block; width: 100%; height: 56px; border: 0; background: none; color: #0a84ff; font: 400 20px/24px -apple-system, "SF Pro Text", system-ui, sans-serif; }
+.drive-drawer.is-menu .drive-menu-group button + button { border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.drive-drawer.is-menu .drive-menu-cancel { margin-top: 8px; border-radius: 14px; background: #2c2c2e; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .drive-nav, .drive-drawer-scrim, .drive-drawer .drive-drawer-panel { animation: none; } }
 .gh-pick.is-rows { grid-template-columns: 1fr; }
 .gh-pick.is-rows button { text-align: left; padding-left: 12px; }

@@ -1762,7 +1762,7 @@ function onLookInput(e) {
 $('#rail').addEventListener('input', onLookInput);
 $('#rail').addEventListener('change', onLookInput);
 $('#storySelect')?.addEventListener('change', (e) => { if (byId[e.target.value] && e.target.value !== S.story) setState('story', e.target.value); });
-$('#jumpSelect')?.addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v === 'setups') { location.href = 'setups.html'; return; } if (v) { acts.view(v); render(); } });
+$('#jumpSelect')?.addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v === 'setups' || v === 'navcards') { location.href = `${v}.html`; return; } if (v) { acts.view(v); render(); } });
 $('#designRail')?.addEventListener('input', onLookInput);
 $('#designRail')?.addEventListener('change', onLookInput);
 function showAccent() {
