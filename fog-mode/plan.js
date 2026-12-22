@@ -156,11 +156,11 @@ const weeksMap = (id) => ground(id, at(LANE, 520, 'pin', gem) + at(362, 250, 'pi
 
 // PermissionAccessGuide as the app draws it: close, 72pt icon, title, line, one open checklist row.
 const guide = (t, b, row, steps) => `${status}<div class="pg gd"><div class="cl">${I.close}</div><i class="ic">${I.pin}</i><h4>${nw(t)}</h4><p>${nw(b)}</p><div class="ck"><div class="ckh">${I.ring}<div><b>${esc(row)}</b><small>${esc(U.guideStatus)}</small></div>${I.up}</div><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${cta(U.guideGo)}</div></div>`;
-const lock = (date, time, t, b) => `<div class="lock"><p class="d">${esc(date)}</p><p class="h">${esc(time)}</p></div><div class="note"><i>${I.fog}</i><div><b>${esc(t)}</b>${nw(b)}</div></div>`;
+const lock = (date, time, t, b, shine = '') => `<div class="lock"><p class="d">${esc(date)}</p><p class="h">${esc(time)}</p></div><div class="note"><i>${I.fog}</i><div><b class="${shine}">${esc(t)}</b>${nw(b)}</div></div>`;
 
 const SCREENS = {
   guide: () => guide(U.guideT, U.guideB, U.guideRow, U.guideSteps),
-  back5: () => lock(U.backDate, U.backTime, U.backT, U.backB),
+  back5: () => lock(U.backDate, U.backTime, U.backT, U.backB, 'shine'),
   rural: () => mapTab('rural', at(LANE, A106 + 30, 'dot'), progress(U.ruralBig, U.ruralSub, U.ruralFine)),
   declined: () => plainMap(at(LANE, 520, 'pin', gem) + at(362, 250, 'pin', gem), toast(U.noT, U.noS)),
   oneleft: () => mapTab('oneleft', `<div class="side" style="left:${LANE - 3}px;top:${A106 + CLEAR_R + 6}px;height:${MID - A106 - CLEAR_R * 2 - 12}px"></div>${at(362, 250, 'pin ghost', gem)}${at(150, A106, 'dot')}`, toast(U.sideT, U.sideS) + progress('2.8%', U.hood)),
