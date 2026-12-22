@@ -300,3 +300,15 @@ body.wide-frame .panel { max-width: 340px; }
 .copy-form { display: grid; gap: 6px; margin: 8px 10px 10px; }
 .copy-form textarea, .copy-form input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
 .copy-send { justify-self: end; }
+
+/* phone mode (shared/phone-mode): the experiment is the whole screen; the bar and comments button are in its drawer */
+body.phone-mode { height: 100dvh; }
+body.phone-mode .bar, body.phone-mode .fab { display: none !important; }
+/* a phone on its side is wider than the 820px breakpoint above, so these repeat its layout */
+body.phone-mode .stage { display: flex; padding: 0; gap: 0; }
+body.phone-mode .top-tabs { display: none !important; }
+body.phone-mode .frame-wrap { flex: 1; width: 100%; height: 100%; border: 0; border-radius: 0; }
+body.phone-mode .panel { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 70dvh; max-width: none; border-radius: 24px 24px 0 0; z-index: 10; transform: translateY(105%); transition: transform .2s ease; }
+body.phone-mode.open .panel { transform: none; }
+body.phone-mode .icon { display: block; }
+body.phone-mode .minimise { display: none; }

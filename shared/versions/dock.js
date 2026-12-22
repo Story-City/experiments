@@ -173,4 +173,13 @@ html.scd-push{margin-right:0!important}
   if (wasOpen) toggle(true, true);
 }
 
+// on a real phone: the mockup fills the screen and the settings move to a side drawer (shared/phone-mode)
+if (!document.querySelector('script[data-sc-phone]')) {
+  const phoneMode = document.createElement('script');
+  phoneMode.type = 'module';
+  phoneMode.dataset.scPhone = '';
+  phoneMode.src = new URL('../phone-mode/phone.js', import.meta.url).href;
+  document.head.append(phoneMode);
+}
+
 if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

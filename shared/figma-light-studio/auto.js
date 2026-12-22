@@ -87,6 +87,15 @@
     for (const b of host.querySelectorAll('.fls-block')) if (!before.has(b)) b.classList.add('fls-auto');
   }
 
+  // on a real phone: the mockup fills the screen and the settings move to a side drawer (shared/phone-mode)
+  if (!document.querySelector('script[data-sc-phone]')) {
+    const phoneMode = document.createElement('script');
+    phoneMode.type = 'module';
+    phoneMode.dataset.scPhone = '';
+    phoneMode.src = new URL('../phone-mode/phone.js', BASE).href;
+    document.head.append(phoneMode);
+  }
+
   const s = document.createElement('script');
   s.src = `${BASE}studio.js?v=1`;
   s.onload = () => setTimeout(start, START_WAIT_MS);

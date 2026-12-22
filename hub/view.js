@@ -1,6 +1,7 @@
 import * as store from './store.js';
 import { mountCopy } from './copy-pane.js';
 import { stageOf, normalizeSpec, specMarkdown, notionUrl, applyStatusChanges, STATUS_SLUG, STATES, stateKey, notionIdFrom } from './handoff.js';
+import { isPhone } from '../shared/phone-mode/is-phone.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -50,6 +51,42 @@ $('title').textContent = entry.title;
 // "frame": "wide" in experiments.json: a wider frame for pages that aren't phone-sized (e.g. a library with a side panel)
 if (entry.frame === 'wide') document.body.classList.add('wide-frame');
 const startPath = params.get('u') || entry.path;
+// On a real phone the experiment fills the screen (shared/phone-mode) and this page's bar, tabs and
+// comments button wait in the drawer that phone mode adds. A page that can't start it keeps the bar.
+const PHONE_WAIT_MS = 5000;
+if (isPhone()) {
+  const { classList } = document.body;
+  window.scViewer = {
+    title: entry.title,
+    get back() { return document.querySelector('a.back').href; },
+    get tabs() {
+      return [...document.querySelectorAll('.bar-tabs button')].map(b => ({
+        label: b.textContent, isOn: () => b.getAttribute('aria-selected') === 'true', open: () => b.click(),
+      }));
+    },
+    panelLabel: () => {
+      const n = $('fab-count').textContent.trim();
+      const spec = !$('tab-spec').hidden && !$('panel-tabs').hidden;
+      return `${spec ? 'Spec & questions' : 'Comments'}${n ? ` (${n})` : ''}`;
+    },
+    openPanel: () => $('fab').click(),
+    ready: () => classList.add('phone-mode'),
+  };
+  classList.add('phone-mode');
+  frame.addEventListener('load', () => {
+    const doc = sameOriginDoc();
+    if (doc?.head && !doc.querySelector('script[data-sc-phone]')) {
+      const s = doc.createElement('script');
+      s.type = 'module';
+      s.dataset.scPhone = '';
+      s.src = new URL('shared/phone-mode/phone.js', root).href;
+      doc.head.append(s);
+    }
+    setTimeout(() => {
+      if (!sameOriginDoc()?.documentElement.classList.contains('sc-phone')) classList.remove('phone-mode');
+    }, PHONE_WAIT_MS);
+  });
+}
 frame.src = new URL(startPath, root).href;
 $('direct').href = new URL(startPath, root).href;
 

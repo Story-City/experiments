@@ -54,7 +54,7 @@ let watched = null;
 const mo = new MutationObserver(() => handle?.refresh());
 function watchFrame() {
   const doc = frame()?.contentDocument;
-  if (!handle || !doc || doc === watched) return;
+  if (!handle || !doc?.documentElement || doc === watched) return;
   watched = doc;
   mo.disconnect();
   mo.observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class'] });
