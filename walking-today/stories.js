@@ -24,7 +24,7 @@ export const PACKS = { short: [0.85, 1.15], written: [1.7, 2.3], long: [2.55, 3.
 export const STORIES = [
   { id: 'incident', title: 'Tales from the Incident', by: 'Story City Stories', episodes: true, unit: 'episode', chapters: 10, legs: 5, storyMin: 26, packs: ['short', 'written', 'long'], routeSeen: '1.2 to 3.3 km', best: 'door',
     // Today a chapter choice at the start of each episode, not Adventure Set Up.
-    setup: [{ type: 'cards', title: 'How do you want to experience this story?', q: 'You can experience this story two ways:', options: [{ art: 'narrative', name: 'Narrative Mode', line: 'One continuous audio with fewer interruptions.' }, { art: 'interactive', name: 'Interactive Mode', line: 'Interact with the story to earn badges. Expect 2–\u20603\u00a0check-ins per chapter.' }] }] },
+    setup: [{ type: 'cards', title: 'How do you want to experience this story?', q: 'You can experience this story two ways:', options: [{ art: 'interactive', name: 'Interactive Mode', line: 'Interact with the story to earn badges. Expect 2–\u20603\u00a0check-ins per chapter.' }, { art: 'narrative', name: 'Narrative Mode', line: 'One continuous audio with fewer interruptions.' }] }] },
   { id: 'squeaky', title: 'Have You Seen Squeaky?', by: 'Story City', unit: 'story', chapters: 6, legs: 5, storyMin: 8, packs: ['short', 'long'], packsKnown: true, camera: true, best: 'route',
     // The app's Adventure Set Up today: a dropdown of pets, then a name. The pet changes the pictures and @pet_name the words; the route is the same.
     setup: [

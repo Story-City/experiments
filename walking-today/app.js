@@ -119,7 +119,8 @@ const S = {
   flipOpen: Q.get('flipOpen') === 'b' ? 'b' : 'a',
   // Story in one place: two cards, decided (Melissa, Dec 17). Victoria's one landscape card ('wide') is archived; its code stays for the record.
   sitLook: 'two',
-  pickLook: Q.get('pickLook') === 'strong' ? 'strong' : 'now',
+  // V16 opens on the bright ring: the picked card has to beat Recommended at a glance (Melissa, Dec 22).
+  pickLook: ['now', 'strong', ...(ASKED_V === 16 ? ['ring', 'spot'] : [])].includes(Q.get('pickLook')) ? Q.get('pickLook') : (ASKED_V === 16 ? 'ring' : 'now'),
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
   // C was redone on Dec 21 as two picture cards under the question; C2 keeps the Dec 18 plain boxes.
   setupLook: ['cards', 'textside', 'textrows', 'rows', 'page', 'pagetext'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
@@ -1286,6 +1287,8 @@ function render() {
   $('#phone').classList.toggle('v15', V15());
   $('#phone').classList.toggle('v16', V16());
   ['green', 'blue', 'purple'].forEach((c) => $('#phone').classList.toggle(`pick-${c}`, V16() && S.pickColor === c));
+  $('#phone').classList.toggle('pick-ring', V16() && ['ring', 'spot'].includes(S.pickLook));
+  $('#phone').classList.toggle('pick-spot', V16() && S.pickLook === 'spot');
   $('#phone').classList.toggle('name-pick', S.nameColor === 'pick');
   $('#phone').classList.toggle('name-26', V16() && S.nameSize === '26');
   $('#phone').dataset.gap = S.gap;
@@ -1323,7 +1326,9 @@ function fitShortPhone() {
   sh.classList.remove('is-short-phone');
   grid.style.width = '';
   const last = grid.lastElementChild;
-  const over = () => last.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom;
+  // The glow's room runs under the button, so it doesn't count. Boxes are measured after the phone frame's scaling, padding before it.
+  const room = (parseFloat(getComputedStyle(body).paddingBottom) || 0) * (body.getBoundingClientRect().height / body.offsetHeight);
+  const over = () => last.getBoundingClientRect().bottom - (body.getBoundingClientRect().bottom - room);
   if (over() <= 1) return;
   sh.classList.add('is-short-phone');
   for (let pct = 98; over() > 1 && pct >= 60; pct -= 2) grid.style.width = `${pct}%`;

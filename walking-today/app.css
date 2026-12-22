@@ -1964,3 +1964,20 @@ html.is-frame body { padding: 0; overflow: hidden; }
 html.is-frame .gh-workspace { display: block; width: auto; }
 html.is-frame .gh-rail, html.is-frame .design-rail { display: none; }
 html.is-frame .phone { box-shadow: none; }
+
+/* V16 picked card (Melissa, Dec 22: "needs to be more dramatic"): a 3px ring in a brightened card colour and a wide glow, the same on every
+   question's cards. The card's 1px border plus a 2px ring outside it, so nothing inside moves and Recommended's lines stay whole. */
+.phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-on,
+.phone.v16.pick-ring .sheet.vicky :is(.m13-time, .m13-tcard, .m16-card, .m16-pet).is-on {
+  --hue: var(--cat-fill, #3ddc84); --ring: color-mix(in srgb, var(--hue) 72%, #fff);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px var(--ring), 0 0 28px 6px color-mix(in srgb, var(--hue) 70%, transparent);
+}
+.phone.v16.pick-ring .sheet.vicky :is(.m16-card, .m16-pet).is-on { --hue: var(--pick, var(--cat-fill, #3ddc84)); }
+.phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-on .m13-face { border-color: var(--ring); box-shadow: none; }
+.phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-on { z-index: 2; border-radius: 12px; }
+/* The sheet's body and grid clip their edges: 24px of room that their negative margins take back lets the glow show without moving anything. */
+.phone.v16.pick-ring .sheet.vicky .vicky-body:has(.vicky-grid.is-squares) { padding: 24px; margin: -24px; }
+.phone.v16.pick-ring .sheet.vicky .vicky-grid.is-squares { overflow: visible; }
+/* D: the cards you didn't pick step back. */
+.phone.v16.pick-spot .sheet.vicky :is(.vicky-grid, .m13-times, .m13-tcards, .m16-cards):has(> .is-on) > :not(.is-on) { opacity: 0.5; transition: opacity 200ms ease-out; }

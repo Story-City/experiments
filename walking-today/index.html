@@ -91,8 +91,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="flipBack" data-v="a">A · Stays turned</button>
           <button type="button" data-set="flipBack" data-v="b">B · Turns back</button>
         </div>
-        <p class="gh-sub">When the sheet opens (A is Melissa’s pick)</p>
-        <div class="gh-pick is-1" role="group" aria-label="On open">
+        <p class="gh-sub" data-not-v16>When the sheet opens (A is Melissa’s pick)</p>
+        <div class="gh-pick is-1" role="group" aria-label="On open" data-not-v16>
           <button type="button" data-set="flipOpen" data-v="a">A · All pictures</button>
           <button type="button" data-set="flipOpen" data-v="b">B · Best one turned</button>
         </div>
@@ -177,8 +177,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <div class="gh-set" data-v15 hidden>
         <p class="gh-group">Picked card (V15)</p>
         <div class="gh-pick is-1" role="group" aria-label="Picked card">
-          <button type="button" data-set="pickLook" data-v="now">A · As now</button>
+          <button type="button" data-set="pickLook" data-v="now">A · Tint only</button>
           <button type="button" data-set="pickLook" data-v="strong">B · Stronger card colour</button>
+          <button type="button" data-set="pickLook" data-v="ring" data-v16 hidden>C · Bright ring and glow</button>
+          <button type="button" data-set="pickLook" data-v="spot" data-v16 hidden>D · Bright ring, others dim</button>
         </div>
       </div>
       <div class="gh-set" data-v15 hidden>
@@ -275,8 +277,8 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <input type="range" id="sheetHubH" min="72" max="94" value="86" aria-label="Training hub sheet height">
           <span class="tool-value" id="sheetHubHValue">86%</span>
         </label>
-        <p class="gh-sub">Title</p>
-        <div class="gh-pick is-3" role="group" aria-label="Sheet title">
+        <p class="gh-sub" data-not-v16>Title</p>
+        <div class="gh-pick is-3" role="group" aria-label="Sheet title" data-not-v16>
           <button type="button" data-set="titleAlign" data-v="current">Current</button>
           <button type="button" data-set="titleAlign" data-v="left">Left</button>
           <button type="button" data-set="titleAlign" data-v="center">Center</button>
@@ -293,7 +295,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
             <span class="switch-knob" aria-hidden="true"></span>
           </button>
         </div>
-        <div class="tool-toggle">
+        <div class="tool-toggle" data-not-v16>
           <span>Explanation</span>
           <button type="button" class="switch" id="explainSwitch" role="switch" aria-checked="false" aria-label="Selected explanation">
             <span class="switch-knob" aria-hidden="true"></span>
@@ -322,7 +324,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
           <button type="button" data-set="timeLook" data-v="e">B · Three cards (V13)</button>
         </div>
       </div>
-      <div class="gh-set">
+      <div class="gh-set" data-not-v16>
         <p class="gh-group">Start point</p>
         <div class="gh-pick is-1">
           <button type="button" id="startJump">Go to start</button>
