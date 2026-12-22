@@ -1895,7 +1895,8 @@ const stayDriveCard = (route) => stayOnMap && stayV16 && route?.by === 'drive';
 // How far from the start pin you come back after the drive, in map percent, so the last bit is a walk.
 const PARKED_GAP = 6;
 // Navigate card tips (Melissa, Dec 21): picture beside, above or below its line. The rail switches it in place.
-const DRIVE_TIPS = ['small', 'above', 'below', 'cols', 'none'];
+// Text only (Dec 22): numbered steps, or a flow with arrows, down or across.
+const DRIVE_TIPS = ['small', 'above', 'below', 'cols', 'none', 'steps', 'flow', 'across'];
 let driveTips = DRIVE_TIPS.includes(stayQ.get('navTips')) ? stayQ.get('navTips') : 'above';
 // Choosing the maps app (Melissa, Dec 22): on the card (plain list, rows with icons), or a button that opens a drawer (like the Google app's, the iPhone's own menu), or straight to the app you used last. No icon tiles in V16: she dropped them.
 const DRIVE_PICKS = ['list', 'rows', 'google', 'menu', 'last'];
@@ -2266,10 +2267,11 @@ function showDriveNav() {
   $('awayLink').classList.add('is-drive-nav');
   $('phone').insertAdjacentHTML('beforeend', `<section class="drive-nav is-tips-${driveTips}" id="driveNav" aria-labelledby="driveNavTitle">
     <h2 id="driveNavTitle">Navigate to the start point</h2>
-    <ul class="drive-nav-tips">
-      <li><img src="../walking-today/assets/headout/before_you_head_out.png" alt=""><p>Grab some headphones and stay hydrated!</p></li>
-      <li><img src="../walking-today/assets/headout/navigation_app.png" alt=""><p>[<b>Come back</b> to Story City when you reach the start.]</p></li>
-    </ul>
+    <ol class="drive-nav-tips">
+      <li><img src="../walking-today/assets/headout/before_you_head_out.png" alt=""><p>Grab some headphones and stay hydrated!</p><p class="is-short">[Grab headphones and water.]</p></li>
+      <li class="is-pick-step"><p>[Pick an app to navigate with.]</p><p class="is-short">[Pick a maps app.]</p></li>
+      <li><img src="../walking-today/assets/headout/navigation_app.png" alt=""><p>[<b>Come back</b> to Story City when you reach the start.]</p><p class="is-short">[<b>Come back</b> at the start.]</p></li>
+    </ol>
     <div class="drive-pick">${drivePickHtml()}</div>
   </section>`);
   if (driveOpenOnce && $('driveNav').querySelector('[data-act="driveGo"]')) openDriveDrawer();

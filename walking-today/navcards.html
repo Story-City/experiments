@@ -43,6 +43,13 @@ iframe { display: block; width: 390px; height: 844px; border: 0; transform: scal
 </main>
 <script>
 const SECTIONS = [
+  { title: 'Text only', sub: 'New: the steps numbered, or joined by arrows. Tap an app and it opens.', rows: [
+    { head: '', frames: [
+      { l: 'F + A', t: 'Numbered steps', q: 'navTips=steps&navPick=list', isNew: true },
+      { l: 'G + A', t: 'Flow, top to bottom', q: 'navTips=flow&navPick=list', isNew: true },
+      { l: 'H + A', t: 'Flow, left to right', q: 'navTips=across&navPick=list', isNew: true },
+    ] },
+  ] },
   { title: 'Choose on the card', sub: 'One step: tap an app and it opens.', rows: [
     { head: 'With pictures', frames: [
       { l: 'B + A', t: 'Plain list, how it is now', q: 'navTips=above&navPick=list' },

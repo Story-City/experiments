@@ -1246,6 +1246,21 @@ body.is-sas16 .card img { border-radius: 8px; }
 .drive-nav.is-tips-none .drive-nav-tips li { justify-content: center; text-align: center; }
 .drive-nav.is-tips-none .drive-nav-tips img { display: none; }
 .drive-nav.is-tips-none .drive-nav-tips p { font-size: 18px; line-height: 24px; }
+.drive-nav:not(.is-tips-steps, .is-tips-flow, .is-tips-across) .is-pick-step { display: none; }
+.drive-nav:is(.is-tips-steps, .is-tips-flow, .is-tips-across) .drive-nav-tips img { display: none; }
+.drive-nav:is(.is-tips-steps, .is-tips-flow) .drive-nav-tips p { font-size: 18px; line-height: 24px; }
+.drive-nav.is-tips-steps .drive-nav-tips { counter-reset: step; gap: 12px; }
+.drive-nav.is-tips-steps .drive-nav-tips li { align-items: flex-start; gap: 12px; }
+.drive-nav.is-tips-steps .drive-nav-tips li::before { counter-increment: step; content: counter(step); flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 16px; line-height: 24px; font-weight: 700; text-align: center; transform: translateY(2px); }
+.drive-nav.is-tips-flow .drive-nav-tips { gap: 4px; }
+.drive-nav.is-tips-flow .drive-nav-tips li { flex-direction: column; gap: 4px; text-align: center; }
+.drive-nav:is(.is-tips-flow, .is-tips-across) .drive-nav-tips li + li::before { content: ''; flex: none; width: 24px; height: 24px; background: #c49bff; -webkit-mask: var(--drive-arrow) center / 24px no-repeat; mask: var(--drive-arrow) center / 24px no-repeat; }
+.drive-nav { --drive-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E"); }
+.drive-nav.is-tips-flow .drive-nav-tips li + li::before { transform: rotate(90deg); }
+.drive-nav.is-tips-across .drive-nav-tips { display: flex; gap: 4px; align-items: center; }
+.drive-nav.is-tips-across .drive-nav-tips li { flex: 1 1 0; gap: 4px; justify-content: center; text-align: center; }
+.drive-nav.is-tips-across .drive-nav-tips li + li { flex-basis: 28px; }
+.drive-nav:not(.is-tips-across) .drive-nav-tips .is-short, .drive-nav.is-tips-across .drive-nav-tips p:not(.is-short) { display: none; }
 .drive-pick button, .drive-drawer button { font-family: var(--font); cursor: pointer; }
 .drive-go { display: block; width: 100%; height: 48px; font-size: 18px; }
 .drive-last { margin: 4px 0 0; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 20px; font-weight: 500; color: rgba(255, 255, 255, 0.78); }
