@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permission prompts: where each one comes from</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<header class="band">
+  <span class="draft">Draft</span>
+  <h1>Permission prompts: where each one comes from, and where it should go</h1>
+  <p>A working copy of Brett’s SC-4116 page (<a href="https://github.com/Story-City/suite-city/pull/185">draft PR 185</a>). It adds a title for every flow, a timeline of the player’s journey, the flowcharts from the permissions page, and a space for your solution and why. Recorded on Android except F7, which was on an iPhone.</p>
+  <div class="sum" id="sum"></div>
+</header>
+
+<nav class="nav" id="nav" aria-label="Sections"></nav>
+
+<section class="band" id="rules">
+  <h2>Rule book</h2>
+  <p class="lead">A starter drawn from Brett’s PR and what the phones allow. Click any line to edit it; changes save in this browser only.</p>
+  <ol class="rules" id="rulesList"></ol>
+  <details class="limits">
+    <summary>What iPhone and Android allow when we ask again</summary>
+    <div class="limit-cols" id="limits"></div>
+    <p class="dim">Worth a check with the developers before the rule book relies on these.</p>
+  </details>
+</section>
+
+<section class="band" id="timeline">
+  <h2>The player’s journey</h2>
+  <p class="lead">Click a point to see what happens there, with the video and its flowchart.</p>
+  <div class="tl-wrap"><ol class="tl" id="tl"></ol></div>
+  <p class="legend"><span class="dot rec"></span> has a recording <span class="dot pic"></span> has a screenshot or flowchart only <span class="dot add"></span> added to Brett’s list</p>
+</section>
+
+<main id="viewer" class="band"></main>
+
+<section class="band" id="capture">
+  <h2>Still to capture</h2>
+  <p class="lead">Found, but with no picture or recording yet. They join the timeline once they have one.</p>
+  <ul class="cap" id="capList"></ul>
+</section>
+
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

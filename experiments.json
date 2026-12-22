@@ -1,5 +1,20 @@
 [
   {
+    "slug": "permission-prompts",
+    "path": "permission-prompts/?v=1",
+    "area": "finding",
+    "title": "Permission prompts: where each one comes from",
+    "what": "A working copy of Brett’s SC-4116 page with a title for every flow, a clickable timeline of the player’s journey, an info button on each flow that shows its flowchart, and space for Victoria’s solution and why. A starter rule book sits at the top. Brett’s before and after recordings are kept; the extra findings without a picture are listed under Still to capture. Edits save in your browser only.",
+    "author": "victoria",
+    "authorName": "Victoria",
+    "date": "2026-12",
+    "archived": false,
+    "notionPageId": "43266b10-71fa-8109-a51e-c1b6fdb13323",
+    "jira": "SC-4116",
+    "frame": "wide",
+    "draft": true
+  },
+  {
     "slug": "copy-review",
     "path": "copy-review/",
     "area": "design",
