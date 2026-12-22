@@ -131,7 +131,7 @@ const S = {
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
   nameSize: Q.get('nameSize') === '26' ? '26' : '22',
   namePh: ['ask', 'nameit', 'theirs'].includes(Q.get('namePh')) ? Q.get('namePh') : 'theirs',
-  petPick: Q.get('petPick') === 'tap' ? 'tap' : 'middle',
+  petPick: Q.get('petPick') === 'middle' ? 'middle' : 'tap',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
   recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
