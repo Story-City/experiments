@@ -1502,6 +1502,9 @@ body.is-vicky .gh-workspace {
 .vicky-sq.m13.is-flip-c .m13-back { justify-content: flex-end; }
 .vicky-sq.m13.is-flip-c.is-on .m13-back { opacity: 1; }
 .vicky-sq.m13.is-flip-c.is-on .m13-front b { opacity: 0; }
+/* The back slides up over the front, so the front's tag is the only one; a second one would show through the see-through band, offset while it slides. */
+.vicky-sq.m13.is-flip-c .m13-back .vicky-rec-tag { display: none; }
+.vicky-sq.m13.is-flip-c .m13-front .vicky-rec-tag { z-index: 5; }
 .vicky-sq.m13.is-flip-c.is-turning-in .m13-back { animation: m13Rise 340ms ease-out both; }
 .vicky-sq.m13.is-flip-c.is-turning-out .m13-back { animation: m13Sink 260ms ease-in both; }
 /* V16 (Dec 21): tapping the picked card again turns it back to its picture and keeps the pick, so the frame shows the pick. */
