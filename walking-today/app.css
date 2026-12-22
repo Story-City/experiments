@@ -1854,6 +1854,7 @@ body.is-vicky .gh-workspace {
 
 /* V16: way cards keep their 41:53 shape on every page. */
 /* V16: a head note grows the sheet; nothing inside it shrinks or moves apart to make room. */
+.phone.v16 .sheet.vicky .vicky-time-note { font-size: 18px; line-height: 24px; }
 .phone.v16 .sheet.vicky:has(.vicky-time-note) { height: auto; max-height: 92%; }
 .phone.v16 .sheet.vicky.is-m13-short:has(.vicky-time-note) { min-height: 0; }
 .phone.v16 .sheet.vicky .vicky-grid.is-squares.is-shape-rect:not(.is-sit-two) { flex: none; grid-template-rows: auto; grid-auto-rows: auto; align-content: start; }
