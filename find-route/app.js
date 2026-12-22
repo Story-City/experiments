@@ -698,6 +698,7 @@ function mapTipCopy(kind) {
   const ends = (drawn.markers || []).filter((m) => m.role === 'end').length;
   const away = dbg.you !== 'off' && active?.away ? ` It’s ${active.away} from you.` : '';
   if (kind === 'start') return `Your story starts here, at the green pin.${away}`;
+  if (kind === 'stop') return 'A place the story sends you along the way.';
   if (kind === 'end') {
     return ends > 1
       ? 'You could finish here. Your choices decide which flag you end up at.'
@@ -716,7 +717,26 @@ function mapTipTitle(kind) {
   const ends = (drawn.markers || []).filter((m) => m.role === 'end').length;
   if (kind === 'start') return '[Starting point]';
   if (kind === 'end') return ends > 1 ? '[Possible endings]' : '[Ending]';
+  if (kind === 'stop') return '[Story Location]';
   return '[Story area]';
+}
+
+// The dots are 8px, so a tap within DOT_REACH of one counts as tapping it. A pin wins where its picture is, and a dot under a pin's picture doesn't count.
+const DOT_REACH = 22;
+function onPinArt(x, y) {
+  return [...document.querySelectorAll('#pins .pin svg')].some((el) => {
+    const b = el.getBoundingClientRect();
+    return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+  });
+}
+function dotAt(x, y) {
+  if (FROM_OLD_SAS || onPinArt(x, y)) return false;
+  return [...document.querySelectorAll('#pins .dot')].some((el) => {
+    const b = el.getBoundingClientRect();
+    const cx = b.left + b.width / 2;
+    const cy = b.top + b.height / 2;
+    return Math.hypot(cx - x, cy - y) <= DOT_REACH && !onPinArt(cx, cy);
+  });
 }
 
 function openMapTip(kind) {
@@ -1823,7 +1843,7 @@ function onTipActivate(e) {
   e.stopPropagation();
   const ghost = tip.dataset.tip === 'area' ? ghostAt(e.clientX, e.clientY) : null;
   if (ghost) { selectGhost(ghost); return; }
-  openMapTip(tip.dataset.tip);
+  openMapTip(dotAt(e.clientX, e.clientY) ? 'stop' : tip.dataset.tip);
 }
 
 $('pins').addEventListener('pointerup', onTipActivate);
@@ -2755,7 +2775,8 @@ map.addEventListener('pointerup', (e) => {
   if (!mapDragged) {
     const tip = tipFromEvent(e);
     const ghost = tip ? null : ghostAt(e.clientX, e.clientY);
-    if (ghost) selectGhost(ghost);
+    if (dbg.tips && dotAt(e.clientX, e.clientY)) openMapTip('stop');
+    else if (ghost) selectGhost(ghost);
     else if (tip) openMapTip(tip.dataset.tip);
     else if (tipIsOpen() && !tipJustOpened) closeMapTip();
   }

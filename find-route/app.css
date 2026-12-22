@@ -1311,8 +1311,10 @@ body.is-sas16 .card img { border-radius: 8px; }
 .gh-pick.is-rows button { text-align: left; padding-left: 12px; }
 
 /* Starting a Story V16: route card descriptions are set like the way cards' (Melissa, Dec 22: 14px bold was too small on a phone). */
-body.is-sas16 .card .desc { font-size: 16px; line-height: 20px; font-weight: 500; color: rgba(255, 255, 255, 0.9); }
+body.is-sas16 :is(.card .desc, .snack-copy, .sheet-card p) { font-size: 16px; line-height: 20px; font-weight: 500; color: rgba(255, 255, 255, 0.9); }
 /* The line runs under the info button, so it keeps to two lines. */
 body.is-sas16 .card .copy { overflow: visible; }
 body.is-sas16 .card .copy > .desc { margin-right: -32px; }
 body.is-sas16 .card .info { position: relative; z-index: 1; }
+/* The map note has the route cards' corner glow, in white (Melissa, Dec 22). */
+body.is-sas16 .map-snack { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, #fff 18%, transparent) 0%, transparent 55%), var(--surface); }
