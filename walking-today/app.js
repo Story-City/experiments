@@ -173,6 +173,7 @@ const P = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.500"/>',
   badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77a4 4 0 0 1 6.74 0a4 4 0 0 1 4.78 4.78a4 4 0 0 1 0 6.74a4 4 0 0 1-4.77 4.78a4 4 0 0 1-6.75 0a4 4 0 0 1-4.78-4.77a4 4 0 0 1 0-6.76"/><path d="m16 9l-5.5 5.5L8 12"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
+  chevBack16: '<path d="M9 19l7-7-7-7"/>',
   book: '<path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 21H20"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
 };
@@ -479,7 +480,7 @@ function m13Pips(s) {
 }
 function v15Back(s) {
   const steps = m13Steps(s), at = steps.indexOf(F.step);
-  return V15() && at > 0 ? `<button type="button" class="v15-back" data-act="vstep" data-v="${steps[at - 1]}" aria-label="Back">${ic('chev')}</button>` : '';
+  return V15() && at > 0 ? `<button type="button" class="v15-back" data-act="vstep" data-v="${steps[at - 1]}" aria-label="Back">${ic(V16() ? 'chevBack16' : 'chev')}</button>` : '';
 }
 function vickyHead(s) {
   const back = v15Back(s);

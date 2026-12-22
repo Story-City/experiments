@@ -991,6 +991,8 @@ body.is-v1 .edition-pill {
 }
 /* Once you navigate, the back button on top of the header takes over, so the header's own would show as a doubled arrow. */
 body.is-sas16 #phone:has(#stayBack) .head .back { visibility: hidden; }
+/* One back arrow on every screen: 44 to tap, 8 from the edge, the same glow (Melissa, Dec 22). The title stays where it was. */
+body.is-sas16 .head .back { width: 44px; height: 44px; margin: -2px 4px -2px -8px; filter: drop-shadow(0 0 6px rgba(0, 194, 255, 0.55)); }
 body.is-sas16 .zoom { gap: 8px; user-select: none; -webkit-user-select: none; }
 /* The arrival screen covers the map, so its buttons would sit dead on top of the heading. */
 body.is-sas16 #phone:has(.stay-arrive) .zoom { visibility: hidden; }
@@ -1316,6 +1318,8 @@ body.is-sas16 :is(.card .desc, .snack-copy, .sheet-card p) { font-size: 16px; li
 body.is-sas16 .card .copy { overflow: visible; }
 body.is-sas16 .card .copy > .desc { margin-right: -32px; }
 body.is-sas16 .card .info { position: relative; z-index: 1; }
+/* 44 to tap; the symbol stays 24 (Melissa, Dec 22). */
+body.is-sas16 .card .info::after { content: ''; position: absolute; inset: -10px; }
 /* The map note has the route cards' corner glow, in white (Melissa, Dec 22). */
 body.is-sas16 .map-snack { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, #fff 18%, transparent) 0%, transparent 55%), var(--surface); }
 /* The info symbol is slightly bolder and centred on the heading's letters, not its line box (Melissa, Dec 22). */

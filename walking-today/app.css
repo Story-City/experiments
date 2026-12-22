@@ -1609,6 +1609,8 @@ body.is-vicky .gh-workspace {
 .v15-back::after { content: ''; position: absolute; inset: -6px; }
 .v15-back svg.ic { width: 24px; height: 24px; stroke-width: 2.4; transform: rotate(180deg); }
 .v15-back:focus-visible { outline: 2px solid #fbf7ff; outline-offset: 2px; border-radius: 8px; }
+/* V16: the same arrow, place and glow as Find a Route's: its 44 tap area starts 8 from the edge (Melissa, Dec 22). */
+.phone.v16 .v15-back { left: -11px; filter: drop-shadow(0 0 6px rgba(0, 194, 255, 0.55)); }
 .phone.v15 .sheet.vicky .vicky-top:has(+ .vicky-time-note) { margin-bottom: 4px; }
 .phone.v15 .sheet.vicky .vicky-time-note { margin: 0 0 var(--around15); text-align: center; text-wrap: balance; font: 500 15px/20px var(--f-body); }
 
