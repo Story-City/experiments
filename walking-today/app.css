@@ -1810,6 +1810,29 @@ body.is-vicky .gh-workspace {
 /* C: the recommended picture 10% more saturated, the others 10% less. */
 .phone.v16 .vicky-grid.is-rec-sat .vicky-sq.m13 .m13-front .vicky-mono-img { filter: saturate(0.9); }
 .phone.v16 .vicky-grid.is-rec-sat .vicky-sq.m13.is-best .m13-front .vicky-mono-img { filter: saturate(1.1); }
+/* D: a second outline inside the card's own, 4px in at the sides and bottom and 24px at the top, where Recommended sits. */
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .rec-in {
+  position: absolute; inset: 24px 4px 4px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  padding: 11px; border: 1px solid; border-color: inherit; border-radius: 8px; overflow: hidden;
+}
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .vicky-rec-tag {
+  top: 0; left: 16px; right: 16px; height: 24px; max-width: none; justify-content: flex-start; padding: 0; gap: 4px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .vicky-rec-tag .ic { width: 14px; height: 14px; stroke: #fff; stroke-width: 2; }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .vicky-rec-shine { background: none; color: #fff; -webkit-text-fill-color: #fff; animation: none; font-weight: 700; }
+/* A picked card's outline is 2px, so both are. */
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-on.is-back .rec-in::after,
+.phone.v16 .vicky-grid.is-rec-ring.is-pick-strong .vicky-sq.m13.is-best.is-on .rec-in::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--cat-fill, #3ddc84); }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .info { top: 32px; right: 12px; }
+/* The description covers the picture only, so the gap and Recommended stay put. */
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .m13-back .rec-in { justify-content: center; background: linear-gradient(165deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 34%, #170c35), color-mix(in srgb, var(--cat-fill, #3ddc84) 12%, #170c35)); }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best .m13-back { background: #170c35; }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-b .m13-back::before { inset: 25px 5px 5px; border-radius: 7px; }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-b .m13-back .rec-in { background: none; }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-c .m13-back { background: none; }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-c .m13-back .vicky-rec-tag { display: none; }
+.phone.v16 .vicky-grid.is-rec-ring .vicky-sq.m13.is-best.is-flip-c .m13-back .rec-in { justify-content: flex-end; background: linear-gradient(180deg, rgba(23, 12, 53, 0.78), color-mix(in srgb, var(--cat-fill, #3ddc84) 26%, #170c35)); }
 @media (prefers-reduced-motion: reduce) {
   .phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best { animation: none; box-shadow: 0 0 16px 2px color-mix(in srgb, var(--cat-fill, #3ddc84) 64%, transparent); }
 }

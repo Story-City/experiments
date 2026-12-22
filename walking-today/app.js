@@ -132,7 +132,7 @@ const S = {
   namePh: ['ask', 'nameit', 'theirs'].includes(Q.get('namePh')) ? Q.get('namePh') : 'theirs',
   petPick: Q.get('petPick') === 'middle' ? 'middle' : 'tap',
   // V16 (Dec 18 design review): ways to make Recommended stand out without looking picked. A band, B glow, C saturation; 'tag' is V15's.
-  recLook: ['tag', 'band', 'caps', 'glow', 'sat'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
+  recLook: ['tag', 'band', 'caps', 'glow', 'sat', 'ring'].includes(Q.get('recLook')) ? Q.get('recLook') : 'band',
   treadEst: Q.get('treadEst') === 'below' ? 'below' : 'under',
   // Steps: pips top right for V13 and later, decided (Melissa, Dec 17); the switch is gone, so saved or linked values are ignored.
   pips: ASKED_V13 ? 'b' : 'a',
@@ -589,7 +589,9 @@ function vickySquare(s, w, label, nameOf) {
     const turn = F.flipIn === id ? ' is-turning-in' : F.flipOut === id ? ' is-turning-out' : '';
     const flipInfo = on && S.infoBtn !== 'off' ? `<button type="button" class="info" data-act="wayinfo" data-v="${id}" aria-label="${esc(m.name)}">${INFO_ICON}</button>` : '';
     const lineHtml = m.line ? `<small>${esc(proof(m.line))}</small>` : '';
-    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${on && F.turnedBack === id ? ' is-back' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${cardFill(id)}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span>${recTag}<b>${esc(label(w.id))}</b></span><span class="m13-face m13-back">${S.flip === 'b' ? monoImg : ''}${recTag}<b>${esc(label(w.id))}</b>${lineHtml}</span></span></button>${flipInfo}</div>`;
+    // Recommended look D: the picture and words sit in a second outline inside the card's own, with the word above it.
+    const inner = (html) => (rec && V16() && S.recLook === 'ring' ? `<span class="rec-in">${html}</span>` : html);
+    return `<div class="vicky-sq is-mono m13 is-flip-${S.flip}${on ? ' is-on' : ''}${on && F.turnedBack === id ? ' is-back' : ''}${rec ? ' is-best' : ''}${turn}" style="--cat-fill:${cardFill(id)}"><button type="button" class="vicky-pick m13-pick" role="radio" aria-checked="${on}" data-act="way" data-v="${id}"><span class="m13-turn"><span class="m13-face m13-front">${recTag}${inner(`${monoImg}<span class="vicky-mono-scrim" aria-hidden="true"></span><b>${esc(label(w.id))}</b>`)}</span><span class="m13-face m13-back">${recTag}${inner(`${S.flip === 'b' ? monoImg : ''}<b>${esc(label(w.id))}</b>${lineHtml}`)}</span></span></button>${flipInfo}</div>`;
   }
   let face;
   if (mono && S.face === 'c' && !rowLayout) {
