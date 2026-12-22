@@ -1992,3 +1992,8 @@ html.is-frame .phone { box-shadow: none; }
 .phone.v16 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face small,
 .phone.v16 .m13-tcard > span:last-child,
 .phone.v16 .m13-time-copy span { font-size: 16px; line-height: 1.15; }
+
+/* Handle to question 16, speed number to its unit 4 (Melissa, Dec 22). The question sits 2px down in its row, which is as tall as the back arrow. */
+.phone.v15.v16 .sheet.vicky .vicky-top.vicky-top { margin-top: 2px; }
+.phone.v16 .m13-speed .m13-speed-val,
+.phone.v16 .m13-speed output:not(:has(.m13-speed-val)) { gap: 4px; }
