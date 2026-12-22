@@ -221,8 +221,13 @@ function mk(s, lo, hi, kmh, exact) {
 // V13 treadmill page: the app's own limits (useWalkMapTreadmill on feature/SC-3737-treadmill-mode). Kept in tenths of a mph.
 const MPH10_MIN = 20, MPH10_MAX = 40, MPH10_DEFAULT = 30, KM_PER_MILE = 1.60934;
 let treadMph10 = MPH10_DEFAULT;
-const treadKmh = () => (M13() ? treadMph10 / 10 * KM_PER_MILE : TREAD_KMH);
-const treadSpeedTxt = () => (S.treadUnit === 'kmh' ? `${(treadMph10 / 10 * KM_PER_MILE).toFixed(1)} km/h` : `${(treadMph10 / 10).toFixed(1)} mph`);
+// V16 (Melissa, Dec 22): the belt goes down to 1 km/h and opens at 4, in even tenths. Kept in tenths of a km/h; mph shows the same speed.
+const KMH10 = { min: 10, max: 64, start: 40 }, MPH10_V16 = { min: 6, max: 40 };
+let treadKmh10 = KMH10.start;
+const tread16 = () => (S.treadUnit === 'kmh' ? { ...KMH10, now: Math.round(treadKmh10) } : { ...MPH10_V16, now: Math.round(treadKmh10 / KM_PER_MILE) });
+const treadAt = () => (V16() ? tread16() : { min: MPH10_MIN, max: MPH10_MAX, now: treadMph10 });
+const treadKmh = () => (V16() ? treadKmh10 / 10 : M13() ? treadMph10 / 10 * KM_PER_MILE : TREAD_KMH);
+const treadSpeedTxt = () => (V16() ? `${(tread16().now / 10).toFixed(1)} ${S.treadUnit === 'kmh' ? 'km/h' : 'mph'}` : S.treadUnit === 'kmh' ? `${(treadMph10 / 10 * KM_PER_MILE).toFixed(1)} km/h` : `${(treadMph10 / 10).toFixed(1)} mph`);
 // The honest length of one sitting. Steps and treadmill are exact (we count them); a route is a range the engine aims for.
 export function lenOf(s, way, key = F.len, k) {
   if (s.sit || !way) return { exact: true, km: [0, 0], walkMin: 0, storyMin: s.storyMin, total: [r5(s.storyMin), r5(s.storyMin)], steps: [0, 0] };
@@ -877,7 +882,7 @@ function m13Tread(s) {
     ? `<output aria-live="polite"><div class="m13-speed-val"><b>${esc(num)}</b><span>${esc(unit)}</span></div><small class="m13-speed-est">${esc(proof(W.tread.estimateUnder15(mins)))}</small></output>`
     : `<output aria-live="polite"><b>${esc(num)}</b><span>${esc(unit)}</span></output>`;
   const estLine = under ? '' : `<p class="m13-estimate">${esc(proof((V15() ? W.tread.estimate15 : W.tread.estimate)(mins, treadSpeedTxt())))}</p>`;
-  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed${under ? ' is-est-under' : ''}" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadMph10 <= MPH10_MIN ? 'disabled' : ''}>${STEP_ICON(false)}</button>${speedOut}<button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadMph10 >= MPH10_MAX ? 'disabled' : ''}>${STEP_ICON(true)}</button></div>${estLine}</div>${S.pips === 'c' ? m13Pips(s) : ''}${treadSpeedLast() ? (setupDue(s) ? `<button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button>` : `<button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof(V16() ? W.tread.go16 : 'Start Adventure'))}</button>`) : `<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button>`}<p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
+  return `${vickyHead(s)}<div class="vicky-body m13-tread" style="--cat-fill:${COL.tread}"><div class="m13-speed${under ? ' is-est-under' : ''}" role="group" aria-label="${esc(W.tread.iconLabel)}"><img class="m13-speed-art" src="${MONO_ART.tread}" alt="" decoding="async"><button type="button" data-act="mph" data-v="down" aria-label="${esc(W.tread.down)}" ${treadAt().now <= treadAt().min ? 'disabled' : ''}>${STEP_ICON(false)}</button>${speedOut}<button type="button" data-act="mph" data-v="up" aria-label="${esc(W.tread.up)}" ${treadAt().now >= treadAt().max ? 'disabled' : ''}>${STEP_ICON(true)}</button></div>${estLine}</div>${S.pips === 'c' ? m13Pips(s) : ''}${treadSpeedLast() ? (setupDue(s) ? `<button class="btn primary" id="go" data-act="go">${esc(proof('Next'))}</button>` : `<button class="btn primary start-adventure is-pulse" id="go" data-act="go">${esc(proof(V16() ? W.tread.go16 : 'Start Adventure'))}</button>`) : `<button class="btn primary" id="go" data-act="treadNext">${esc(proof(S.lengthStep === 'on' ? 'Next' : 'Start Adventure'))}</button>`}<p class="lockline m13-later">${esc(proof(W.tread.later))}</p>`;
 }
 function vickyAfterMode(s, chosen, again) {
   if (F.way === 'find') { vickyRoute(s); return; }
@@ -1438,7 +1443,11 @@ const acts = {
     if (F.hstart === 'find') { vickyRoute(s, { huntStart: s.huntStart, way: 'hunt' }); return; }
     vickyStarted(s);
   },
-  mph(v) { treadMph10 = Math.min(MPH10_MAX, Math.max(MPH10_MIN, treadMph10 + (v === 'up' ? 1 : -1))); },
+  mph(v) {
+    const { min, max, now } = treadAt(), next = Math.min(max, Math.max(min, now + (v === 'up' ? 1 : -1)));
+    if (!V16()) treadMph10 = next;
+    else treadKmh10 = S.treadUnit === 'kmh' ? next : next * KM_PER_MILE;
+  },
   treadNext() { if (S.lengthStep === 'on' && lensFor(story(), 'tread').length) F.step = 2; else acts.go(); },
   headGo() { F.headOutDone = true; F.headOut = false; F.startPoint = false; F.forceStart = false; vickyStarted(); },
   navStart() { F.navPhase = 'going'; },
