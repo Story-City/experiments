@@ -126,7 +126,7 @@ const S = {
   setupLook: ['cards', 'textside', 'textrows', 'rows', 'page', 'pagetext'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
   petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
   drumMove: ['free', 'glide', 'one', 'heavy', 'spin'].includes(Q.get('drumMove')) ? Q.get('drumMove') : 'free',
-  nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'box',
+  nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'bare',
   pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'way',
   nameColor: Q.get('nameColor') === 'pick' ? 'pick' : 'white',
   nameSize: Q.get('nameSize') === '26' ? '26' : '22',
@@ -708,7 +708,7 @@ function galWrap(gal) {
   if (mid < cards[n].offsetLeft) gal.scrollLeft += span;
   else if (mid > cards[n * 2].offsetLeft) gal.scrollLeft -= span;
 }
-const DRUM = { grow: 1.08, shrink: 0.08, farShrink: 0.4, turn: 45, steepTurn: 66, steepShrink: 0.18, steepDepth: 320, fade: 0.5, gap: 12, depth: 600 };
+const DRUM = { grow: 1.08, shrink: 0.08, farShrink: 0.24, turn: 45, steepTurn: 66, steepShrink: 0.02, steepDepth: 320, fade: 0.5, gap: 12, depth: 600 };
 // The pets either side of the middle stay nearly full size; the ones beyond them shrink faster, so the row curves away.
 const drumScale = (a, steep) => (a <= 1 ? DRUM.grow - a * DRUM.shrink : DRUM.grow - DRUM.shrink - (Math.min(a, 1.5) - 1) * (steep ? DRUM.steepShrink : DRUM.farShrink));
 // B3 (steep) turns the pets beyond the neighbours further round, seen closer up, for a stronger drum.
@@ -794,7 +794,7 @@ function m16Setup(s) {
       return `<div class="m16-set">${label}<div class="m13-times m16-rows" role="radiogroup" ${named} style="--cat-fill:${fill}">${q.options.map((o, oi) => `<button type="button" class="m13-time${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}"><span class="m13-time-art" aria-hidden="true"><img src="${setupArt(o.art, fill)}" alt=""></span><span class="m13-time-copy"><b>${esc(proof(o.name))}</b>${o.line ? `<span>${esc(proof(o.line))}</span>` : ''}</span><i class="m13-time-mark" aria-hidden="true"></i></button>`).join('')}</div></div>`;
     }
     // The placeholder already asks the question, so a typed answer has no line above it.
-    if (q.type === 'text') return `<div class="m16-set">${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}<input class="m16-text is-name-${S.nameLook}" type="text" data-setup="${qi}" aria-label="${esc(proof(q.q))}" placeholder="${esc((V16() && NAME_PH[S.namePh]) || q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
+    if (q.type === 'text') return `<div class="m16-set">${q.note ? `<p class="m16-qnote">${esc(proof(q.note))}</p>` : ''}<input class="m16-text is-name-${V16() ? S.nameLook : 'box'}" type="text" data-setup="${qi}" aria-label="${esc(proof(q.q))}" placeholder="${esc((V16() && NAME_PH[S.namePh]) || q.placeholder || '')}" value="${esc(ans[qi] ?? '')}" maxlength="24"></div>`;
     if (q.type === 'chips' && q.pics && S.petLook !== 'names') {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
       // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
