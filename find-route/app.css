@@ -766,7 +766,7 @@ body.is-v1 .edition-pill {
   color: #fff;
   font-size: 16px;
   font-weight: 800;
-  background: var(--btn);
+  background: radial-gradient(ellipse 212% 76% at 50% 45%, rgba(179, 107, 255, 0.41), transparent 67%), linear-gradient(90deg, #0087b3, #00c2ff);
 }
 .use.is-on { opacity: 0.72; }
 .use.is-cancel { background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.55); }
