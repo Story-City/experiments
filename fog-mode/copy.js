@@ -25,7 +25,7 @@ export const COPY = {
     allow: 'Allow While Using App',
     deny: 'Not Now',
     allowed: 'There you are.',
-    denied: 'No problem. Play from home: indoor steps still count, and the fog lifts where the story is headed.',
+    denied: 'No problem. Play from home: indoor steps still count. The fog clears when you walk outside.',
   },
   storyName: 'The Summons',
   days: [
@@ -43,15 +43,15 @@ export const COPY = {
   uncovered: (pct) => `${pct}% uncovered`,
   hint: {
     walk: 'The fog lifts wherever you walk. Your steps always count.',
-    indoor: 'Steps from home count. Fog only lifts round the story, not round you.',
+    indoor: 'Your steps count. Fog clears when you’re outside.',
   },
   walkBtn: { start: 'Pretend to Walk', keep: 'Keep Walking', pause: 'Pause' },   // tester buttons (dashed): the app counts real steps
   indoorBtn: 'Walking Indoors?',
   outOf: (goal) => `out of ${goal} steps`,   // the app's step readout under the big count
   huntObjective: (find) => `Find ${find}`,
   recentered: 'The map follows you again',
-  indoorOn: 'Indoor steps count. The fog lifts around the clock tower while you walk.',
-  indoorStatus: (left) => `<b>${left} indoor steps</b> to unlock. The fog is lifting where you're headed.`,
+  indoorOn: 'Your steps count. Fog clears when you’re outside.',
+  indoorStatus: (left) => `<b>${left} indoor steps</b> to unlock.`,
   switchToast: (n) => `You've walked ${n} steps. They still count.`,
   gemFound: 'You found a gem the fog was hiding ✨',
   storyFound: 'A story was hiding under the fog 📖',

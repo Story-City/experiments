@@ -201,7 +201,6 @@ body.asking .card, body.asking .top, body.asking .overlay { visibility: hidden; 
 .os p { margin: 0 16px 14px; font-size: 13px; color: #333; }
 .os-btn { display: block; width: 100%; border: 0; border-top: 1px solid #c8c7cc; background: none; padding: 12px; font-size: 17px; color: #007aff; }
 .sheet-card:has(.os) { background: transparent; border: 0; box-shadow: none; padding: 0 30px; margin-bottom: 30vh; }
-body.indoor .me, body.indoor .ring { display: none; }
 
 /* fog look picker (mockup control) */
 select.look { font: inherit; font-size: 11px; color: var(--text); border: 1px dashed rgba(255, 255, 255, 0.3); background: rgba(7, 8, 15, 0.6); border-radius: 999px; padding: 4px 10px; max-width: 60vw; }

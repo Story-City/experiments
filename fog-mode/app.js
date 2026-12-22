@@ -550,12 +550,7 @@ function tick(now) {
   const stepPx = pace * dt * STEP_PX;
   state.walked += stepPx / STEP_PX;
   if (state.indoor) {
-    // indoor steps: you stay put; the fog lifts in a slow spiral round the
-    // place the chapter is headed
-    const a = state.walked * 0.11;
-    const r = 8 + state.walked * 0.22;
-    clearAt(CLOCK[0] + Math.cos(a) * r, CLOCK[1] + Math.sin(a) * r * 0.8, TRAIL_R);
-    checkFinds();
+    // Indoor steps count toward the chapter but never clear fog (Melissa, Dec 22).
     if (state.walked >= GOAL) return unlock();
     update();
     raf = requestAnimationFrame(tick);
