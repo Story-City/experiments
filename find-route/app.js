@@ -36,6 +36,8 @@ const CUSTOM_CTA = '[fine-tune and generate your own route]';
 const LINKED_TAG = '[From your Eventbrite link]';
 const LINK_ICON = '<svg class="linked-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>';
 
+// Opened from Starting a Story V10 to V15, this page keeps the look and words those versions had.
+const FROM_OLD_SAS = new URLSearchParams(location.search).get('from') === 'walking-today' && Number(new URLSearchParams(location.search).get('v')) < 16;
 const COPY = {
   mine: {
     admin: {
@@ -87,7 +89,7 @@ COPY.melissa = {
   close: {
     title: 'Most convenient',
     // Design review, Dec 18 (option C, with "quite"): the card says what you give up for the convenience.
-    desc: 'Starts and ends near you, but locations may not match the story quite as well.',
+    desc: `Starts and ends near you${FROM_OLD_SAS ? ', but' : ';'} locations may not match the story quite as well.`,
     info: '[explain this walk starts and ends near you]',
   },
   admin: {
@@ -1338,7 +1340,7 @@ function scrollToIndex(i) {
 }
 
 // An arrow with nowhere to go disappears (Melissa, Dec 22). Opened from Starting a Story V10 to V15 it still greys out, as those versions had it.
-const NAV_HIDES = !(Number(new URLSearchParams(location.search).get('v')) < 16 && new URLSearchParams(location.search).get('from') === 'walking-today');
+const NAV_HIDES = !FROM_OLD_SAS;
 function paintCardNav() {
   const i = centeredIndex();
   const last = cardNodes().length - 1;

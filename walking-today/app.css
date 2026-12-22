@@ -1986,3 +1986,8 @@ html.is-frame .phone { box-shadow: none; }
 .phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-best.is-on .rec-in { border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 38%, rgba(255, 255, 255, 0.14)); }
 .phone.v16.pick-ring .sheet.vicky .vicky-grid .vicky-sq.m13.is-best.is-on .rec-in::after { display: none; }
 .phone.v16.pick-ring .sheet.vicky .vicky-grid.is-rec-sat .vicky-sq.m13.is-on .m13-front .vicky-mono-img { filter: none; }
+
+/* Card descriptions are 16/20 everywhere in V16 (Melissa, Dec 22: 15 read small on a phone). */
+.phone.v16 .sheet.vicky .vicky-grid .vicky-sq.m13 .m13-face small,
+.phone.v16 .m13-tcard > span:last-child,
+.phone.v16 .m13-time-copy span { font-size: 16px; line-height: 20px; }
