@@ -78,7 +78,7 @@
 .ph .by { color: #57b4ff !important; font-weight: 700 !important; font-size: 14px !important; }
 
 .ph .shade { position: absolute; inset: 0; background: rgba(8,4,22,.62); }
-.ph .psheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 24px 40px; border-radius: 28px 28px 0 0; background: var(--raised); border-top: .5px solid var(--hair); }
+.ph .psheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 24px 40px; border-radius: 24px 24px 0 0; background: var(--raised); border-top: .5px solid var(--hair); }
 .ph .psheet .g { display: block; width: 40px; height: 4px; border-radius: 4px; margin: 0 auto 16px; background: rgba(255,255,255,.3); }
 .ph .seg4 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 16px; background: rgba(7,8,15,.55); }
 .ph .seg4 span { display: grid; place-items: center; min-height: 34px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #b2b5b4; }
@@ -127,7 +127,9 @@
 .ph .box h4 { font-size: 24px; font-weight: 800; line-height: 1.1; }
 .ph .box p { margin-top: 8px; font-size: 17px; font-weight: 500; line-height: 1.3; color: rgba(255,255,255,.82); }
 .ph .box .pair { gap: 8px; } .ph .box .cta { padding: 0 8px; }
-.ph .hc { position: absolute; border-radius: 50%; border: 3px dashed #fff; background: rgba(255,255,255,.14); backdrop-filter: blur(7px); display: grid; place-items: center; }
+.ph .hc { position: absolute; border-radius: 50%; border: 3px dashed #fff; background: rgba(255,255,255,.14); backdrop-filter: blur(7px); }
+.ph .hm { position: absolute; margin: -15px 0 0 -15px; line-height: 0; }
+.ph .far .m { inset: 70px auto auto 97px; width: 195px; height: 422px; box-shadow: 0 0 0 600px #34445f; }
 
 /* settings header, and the live permission guide (PermissionAccessGuide, ChecklistRow) */
 .ph .hd { position: relative; height: 40px; margin-bottom: 16px; display: flex; align-items: center; }
@@ -156,6 +158,8 @@
 .ph .sharecard .cap2 { position: absolute; left: 0; right: 0; bottom: 0; padding: 72px 20px 20px; background: linear-gradient(transparent, #0e0a22 50%); }
 .ph .sharecard .cap2 b { display: block; font-size: 36px; font-weight: 800; line-height: 1; margin: 4px 0; }
 .ph .sharecard .cap2 span { font-size: 17px; }
+
+.ph .side { position: absolute; width: 0; border-left: 6px dotted #fff; filter: drop-shadow(0 0 6px #b36bff) drop-shadow(0 0 3px #b36bff); }
 
 /* list extras */
 .plan .items .badges { grid-column: 2; grid-row: 1; justify-content: flex-end; }

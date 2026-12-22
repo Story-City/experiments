@@ -167,7 +167,10 @@ const CELL = 5;
 const GX = W / CELL;
 const GY = H / CELL;
 let grid = new Uint8Array(GX * GY);
-const cleared = () => Math.round((grid.reduce((s, v) => s + v, 0) / grid.length) * 100);
+// Counted against the same neighbourhood as the main map (home.js WORLD), so both maps show the same number.
+const HOOD_AREA = 1170 * 1920;
+const percent = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
+const cleared = () => percent((grid.reduce((s, v) => s + v, 0) * CELL * CELL * 100) / HOOD_AREA);
 const isClear = ([x, y]) => grid[Math.min(GY - 1, Math.floor(y / CELL)) * GX + Math.min(GX - 1, Math.floor(x / CELL))] === 1;
 
 function clearAt(x, y, r) {
@@ -395,8 +398,12 @@ function renderSwitch() {
     b.innerHTML = APP
       ? `${APP_ICONS[k]}<span>${k === 'walk' ? APP_COPY.walk : m.label}</span>${locked ? '<i class="seg-lock"></i>' : ''}`
       : `<span class="seg-icon">${ICONS[k]}</span><span>${m.label}</span>`;
-    b.disabled = state.unlocked || (!APP_LOCKED && state.indoor && k !== 'walk');
-    b.addEventListener('click', () => (locked ? toast(APP_COPY.locked) : switchTo(k)));
+    b.disabled = state.unlocked;
+    b.addEventListener('click', () => {
+      if (locked) toast(APP_COPY.locked);
+      else if (state.indoor && k !== 'walk') toast(COPY.indoorModes);
+      else switchTo(k);
+    });
     sw.append(b);
   });
 }
@@ -434,7 +441,7 @@ function renderCard() {
     return;
   }
   if (state.unlocked) {
-    st.innerHTML = `<div class="done">✓ ${COPY.unlocked}</div><div class="row center">${COPY.unlockedToday(Math.max(0, cleared() - state.todayStart))}</div>`;
+    st.innerHTML = `<div class="done">✓ ${COPY.unlocked}</div><div class="row center">${COPY.unlockedToday(percent(Math.max(0, cleared() - state.todayStart)))}</div>`;
     if (state.day === 0) { btn(COPY.read, 'ghost', () => toast('(Chapter 2 plays here)')); btn(COPY.tomorrow, 'primary', dayTwo); }
     else btn(COPY.read, 'primary', showEnd);
     return;
@@ -453,7 +460,7 @@ function renderCard() {
     st.innerHTML = stepsBar(walked, GOAL, mix(css('--walk-start'), css('--walk-end'), Math.min(1, walked / GOAL)))
       + (state.indoor ? `<div class="row center">${COPY.indoorStatus(left)}</div>` : '');
     btn(walkLabel, 'tester', toggleWalk);
-    if (!state.indoor && state.day === 0) btn(COPY.indoorBtn, 'ghost', goIndoor);
+    btn(state.indoor ? COPY.outdoorBtn : COPY.indoorBtn, 'ghost', toggleIndoor);
   } else if (mode === 'pin') {
     const total = Math.max(1, state.pinTotal || stepsToPin());
     st.innerHTML = stepsBar(Math.max(0, total - stepsToPin()), total, css('--pin'));
@@ -472,7 +479,7 @@ function renderDemoWalk(label) {
   if (state.unlocked || !label) return;
   const mk = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', fn); slot.append(b); };
   mk(label, toggleWalk);
-  if (state.mode === 'walk' && !state.indoor && state.day === 0) mk(COPY.indoorBtn, goIndoor);
+  if (state.mode === 'walk') mk(state.indoor ? COPY.outdoorBtn : COPY.indoorBtn, toggleIndoor);
 }
 
 function toast(text) {
@@ -517,11 +524,11 @@ function startWander() {
   last = performance.now();
   raf = requestAnimationFrame(tick);
 }
-function goIndoor() {
+function toggleIndoor() {
   stopWalking();
-  state.indoor = true;
-  document.body.classList.add('indoor');
-  toast(COPY.indoorOn);
+  state.indoor = !state.indoor;
+  document.body.classList.toggle('indoor', state.indoor);
+  toast(state.indoor ? COPY.indoorOn : COPY.outdoorOn);
   drawMode();
 }
 
@@ -636,7 +643,7 @@ function startDay(n) {
 }
 
 function dayTwo() {
-  const pct = cleared();
+  const pct = percent(Math.max(0, cleared() - state.todayStart));
   startDay(1);
   sheet(`<div class="kicker">${COPY.dayTwo.kicker}</div><h1>${COPY.dayTwo.title}</h1><p>${COPY.dayTwo.body(pct)}</p>
     <button class="btn primary" id="go">${COPY.dayTwo.start}</button>`, (s) => {
@@ -645,7 +652,7 @@ function dayTwo() {
 }
 
 function showEnd() {
-  sheet(`<div class="kicker">${COPY.end.kicker}</div><h1>${COPY.end.title(cleared())}</h1><p>${COPY.end.body}</p>
+  sheet(`<div class="kicker">${COPY.end.kicker}</div><h1>${COPY.end.title(cleared())}</h1><p>${COPY.end.body(hiddenEls.filter((h) => h.found && h.kind === 'gem').length)}</p>
     <button class="btn primary" id="remind">${COPY.end.remind}</button><button class="btn ghost" id="again">${COPY.end.again}</button>`, (s) => {
     s.querySelector('#remind').addEventListener('click', () => { closeSheet(); toast('(The reminder picker opens here)'); });
     s.querySelector('#again').addEventListener('click', () => { closeSheet(); reset(); });

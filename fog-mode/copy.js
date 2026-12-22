@@ -47,6 +47,9 @@ export const COPY = {
   },
   walkBtn: { start: 'Pretend to Walk', keep: 'Keep Walking', pause: 'Pause' },   // tester buttons (dashed): the app counts real steps
   indoorBtn: 'Walking Indoors?',
+  outdoorBtn: 'Back Outside',
+  outdoorOn: 'You’re outside again. The fog clears as you walk.',
+  indoorModes: 'Path and Hunt need you outside. Your indoor steps count in Walk.',
   outOf: (goal) => `out of ${goal} steps`,   // the app's step readout under the big count
   huntObjective: (find) => `Find ${find}`,
   recentered: 'The map follows you again',
@@ -63,13 +66,13 @@ export const COPY = {
   dayTwo: {
     kicker: 'The next day',
     title: 'Welcome back',
-    body: (pct) => `Yesterday you cleared ${pct}% of your map, and it's still clear. Something is glinting at the edge of the fog.`,
+    body: (pct) => (pct > 0 ? `Yesterday you cleared ${pct}% of your map, and it’s still clear. Something is glinting at the edge of the fog.` : 'You finished a chapter yesterday. Something is glinting in the fog, for the next time you’re outside.'),
     start: 'Go look',
   },
   end: {
     kicker: 'Your map so far',
     title: (pct) => `${pct}% of your neighbourhood uncovered`,
-    body: 'Two walks, two gems. The fog is thinnest to the east. Want a reminder for your next walk?',
+    body: (gems) => `Two chapters${gems ? `, ${gems} gem${gems === 1 ? '' : 's'}` : ' done'}. The fog is thinnest to the east. Want a reminder for your next walk?`,
     remind: 'Remind me tomorrow',
     again: 'Start over',
   },
@@ -83,7 +86,7 @@ export const COPY = {
 export const HOME = {
   chip: 'Your map',
   title: 'Your neighbourhood',
-  week: (walks, gems, span = 'This week') => `${span}: ${walks} walks · ${gems} gem${gems === 1 ? '' : 's'} found`,
+  week: (walks, gems, span = 'This week', fresh = false) => (fresh ? 'Walk any street and it clears for good.' : `${span}: ${walks} walks · ${gems} gem${gems === 1 ? '' : 's'} found`),
   hint: 'The fog is thinnest by Maple Park. Something golden is glowing there.',
   nearLabel: 'Stories near you',
   wander: '▶ Go for a Wander',

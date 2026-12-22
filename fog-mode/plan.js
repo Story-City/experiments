@@ -12,6 +12,11 @@ const PX = 2; // canvas pixels per point
 const FOG_T = 6; // a still frame of the drifting fog
 const CLEAR_R = 32; // about 25 m each side at this map's scale
 const FOG_ALPHA = 0.82;
+const RIM = 'rgba(236,240,255,.95)';
+const RIM_BLUR = 7;
+const STREET_NAMES = [[172, 370, 92, 15], [98, 174, 15, 82]]; // where the names sit in img/app-map.jpg
+const NAME_CLEAR = 0.8;
+const NAME_BLUR = 3;
 const DEFAULT_LOOK = 'night';
 const PLAN_LOOK = new URLSearchParams(location.search).get('fog');
 let look = LOOKS[PLAN_LOOK] ? PLAN_LOOK : DEFAULT_LOOK;
@@ -34,17 +39,33 @@ const BLOCK_WALK = [[S102, MID], [S102, A106], [LANE, A106], [LANE, MID], [S102,
 const BLOCK = [S102, A106, LANE, MID];
 const GEM_WALK = [[S102, A106], [S101, A106], [S101, 260]];
 
+// Zoomed-out views, true to scale: CLEAR_R is 25 m, so 200 m is 8 times that.
+const HIDE_R = CLEAR_R * 8;
+const HOME_VIEW = { k: 0.5, x: 97, y: 70 };
+const HOME_SPOT = [150, 290]; // the circle sits off-centre from the home
+const HOME_AT = [196, 262];
+const SHARE_W = 342;
+const SHARE_H = 440;
+const SHARE = {
+  size: [SHARE_W, SHARE_H],
+  width: 16,
+  walks: [[[60, 340], [60, 60], [180, 60], [180, 130], [300, 130], [300, 250], [240, 250], [240, 60]], [[120, 60], [120, 250], [300, 250]], [[180, 130], [180, 330]], [[0, 130], [180, 130]], [[240, 250], [342, 250]]],
+  blocks: [[180, 130, 240, 250], [120, 60, 180, 130]],
+  hide: [84, 290, 64],
+};
+
 const SCENES = {
   first: { spots: [[LANE, 470, 58]] },
   ask: {},
   walk: { walks: [FIRST, STREET] },
+  oneleft: { walks: [[[LANE, A106], [S102, A106], [S102, MID], [LANE, MID]]] },
   map: { walks: WEEKS, blocks: [BLOCK] },
   block: { walks: [BLOCK_WALK], blocks: [BLOCK] },
   gem: { walks: [GEM_WALK] },
   progress: { walks: WEEKS, blocks: [BLOCK] },
   story: { walks: [[[LANE, 640], [LANE, A106 + 20]]], spots: [[S101, 240, 46]] },
-  share: { walks: WEEKS, blocks: [BLOCK] },
-  home: { walks: WEEKS, blocks: [BLOCK] },
+  share: SHARE,
+  home: { walks: WEEKS, blocks: [BLOCK], view: HOME_VIEW },
   erase: { walks: WEEKS, blocks: [BLOCK] },
   gps: { walks: [[[S102, 860], [S102, A106], [LANE, A106]]] },
   indoor: { walks: WEEKS.slice(0, 2) },
@@ -63,20 +84,38 @@ function paintStill() {
 }
 function paintFog(canvas) {
   const scene = SCENES[canvas.dataset.fog];
-  canvas.width = W * PX; canvas.height = H * PX;
+  const [w, h] = scene.size || [W, H];
+  canvas.width = w * PX; canvas.height = h * PX;
   const mask = document.createElement('canvas');
   mask.width = canvas.width; mask.height = canvas.height;
   const m = mask.getContext('2d');
   m.scale(PX, PX);
   m.lineCap = m.lineJoin = 'round';
-  m.lineWidth = CLEAR_R * 2;
+  if (scene.view) { m.translate(scene.view.x, scene.view.y); m.scale(scene.view.k, scene.view.k); }
+  m.lineWidth = scene.width || CLEAR_R * 2;
   for (const p of scene.walks || []) { m.beginPath(); p.forEach(([x, y], i) => (i ? m.lineTo(x, y) : m.moveTo(x, y))); m.stroke(); }
   for (const [x0, y0, x1, y1] of scene.blocks || []) m.fillRect(x0, y0, x1 - x0, y1 - y0);
   for (const [x, y, r] of scene.spots || []) { m.beginPath(); m.arc(x, y, r, 0, Math.PI * 2); m.fill(); }
+  if (scene.hide) { const [x, y, r] = scene.hide; m.globalCompositeOperation = 'destination-out'; m.beginPath(); m.arc(x, y, r, 0, Math.PI * 2); m.fill(); }
   const g = canvas.getContext('2d');
   g.globalAlpha = FOG_ALPHA;
   g.drawImage(fogStill, 0, 0);
   g.globalAlpha = 1;
+  // Street names stay readable through the fog, and a pale rim marks where it stops.
+  if (!scene.size && !scene.view) {
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    g.scale(PX, PX);
+    g.filter = `blur(${NAME_BLUR * PX}px)`;
+    g.fillStyle = `rgba(0,0,0,${NAME_CLEAR})`;
+    for (const [x, y, w2, h2] of STREET_NAMES) g.fillRect(x, y, w2, h2);
+    g.restore();
+  }
+  g.save();
+  g.shadowColor = RIM;
+  g.shadowBlur = RIM_BLUR * PX;
+  g.drawImage(mask, 0, 0);
+  g.restore();
   g.globalCompositeOperation = 'destination-out';
   g.drawImage(mask, 0, 0);
 }
@@ -107,6 +146,7 @@ const dial = `<div class="avatar">${I.person}</div><div class="dial"><b>${esc(U.
 const tabs = '<img class="tabbar" src="img/app-tabbar.png" alt="">';
 const fogBtn = `<div class="fogbtn on">${I.fog}</div>`;
 const mapTab = (id, over, front) => `${status}${ground(id, over)}${dial}${fogBtn}${front}${tabs}`;
+const plainMap = (over, front) => `${status}<div class="m"></div>${over}<div class="tint"></div>${dial}<div class="fogbtn">${I.fog}</div>${front}${tabs}`;
 const toast = (t, s) => `<div class="toast"><b>${nw(t)}</b>${s ? `<small>${nw(s)}</small>` : ''}</div>`;
 const progress = (n, sub, fine) => `<div class="card"><div class="prog"><b>${esc(n)}</b><span>${esc(sub)}</span></div>${n.endsWith('%') ? `<span class="meter"><i style="width:${esc(n)}"></i></span>` : ''}${fine ? `<p class="fine">${esc(fine)}</p>` : ''}</div>`;
 const cta = (t, cls = '') => `<div class="cta ${cls}">${esc(t)}</div>`;
@@ -116,26 +156,28 @@ const weeksMap = (id) => ground(id, at(LANE, 520, 'pin', gem) + at(362, 250, 'pi
 
 // PermissionAccessGuide as the app draws it: close, 72pt icon, title, line, one open checklist row.
 const guide = (t, b, row, steps) => `${status}<div class="pg gd"><div class="cl">${I.close}</div><i class="ic">${I.pin}</i><h4>${nw(t)}</h4><p>${nw(b)}</p><div class="ck"><div class="ckh">${I.ring}<div><b>${esc(row)}</b><small>${esc(U.guideStatus)}</small></div>${I.up}</div><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${cta(U.guideGo)}</div></div>`;
-const lock = (date, t, b) => `<div class="lock"><p class="d">${esc(date)}</p><p class="h">${esc(U.recapTime)}</p></div><div class="note"><i>${I.fog}</i><div><b>${esc(t)}</b>${nw(b)}</div></div>`;
+const lock = (date, time, t, b) => `<div class="lock"><p class="d">${esc(date)}</p><p class="h">${esc(time)}</p></div><div class="note"><i>${I.fog}</i><div><b>${esc(t)}</b>${nw(b)}</div></div>`;
 
 const SCREENS = {
   guide: () => guide(U.guideT, U.guideB, U.guideRow, U.guideSteps),
-  back5: () => lock(U.backDate, U.backT, U.backB),
-  rural: () => mapTab('rural', at(LANE, A106 + 30, 'dot'), progress(U.ruralBig, U.ruralSub)),
+  back5: () => lock(U.backDate, U.backTime, U.backT, U.backB),
+  rural: () => mapTab('rural', at(LANE, A106 + 30, 'dot'), progress(U.ruralBig, U.ruralSub, U.ruralFine)),
+  declined: () => plainMap(at(LANE, 520, 'pin', gem) + at(362, 250, 'pin', gem), toast(U.noT, U.noS)),
+  oneleft: () => mapTab('oneleft', `<div class="side" style="left:${LANE - 3}px;top:${A106 + CLEAR_R + 6}px;height:${MID - A106 - CLEAR_R * 2 - 12}px"></div>${at(362, 250, 'pin ghost', gem)}${at(150, A106, 'dot')}`, toast(U.sideT, U.sideS) + progress('2.8%', U.hood)),
   first: () => mapTab('first', ghosts + at(LANE, 470, 'dot'), `<div class="elf"><span>${esc(U.firstTip)}</span><img src="img/gem-elf.svg" alt=""></div>`),
   ask: () => mapTab('ask', '', `<div class="card"><h4>${nw(U.askT)}</h4><p>${nw(U.askB)}</p>${cta(U.askGo)}${cta(U.askNo, 'quiet')}</div>`),
-  walk: () => mapTab('walk', at(362, 250, 'pin ghost', gem) + at(S102, 300, 'dot'), toast(U.walkToast) + progress('2%', U.hood)),
+  walk: () => mapTab('walk', at(362, 250, 'pin ghost', gem) + at(S102, 300, 'dot'), toast(U.walkToast, U.walkSub) + progress('1.1%', U.hood)),
   map: () => mapTab('map', at(LANE, 520, 'pin', gem) + at(362, 250, 'pin ghost', gem) + at(S102, 440, 'dot'), progress('18%', U.hood, U.todayLine)),
-  block: () => mapTab('block', at(362, 250, 'pin ghost', gem) + at(S102, MID - 60, 'dot'), toast(U.blockToast, U.blockSub) + progress('6%', U.hood)),
+  block: () => mapTab('block', at(362, 250, 'pin ghost', gem) + at(S102, MID - 60, 'dot'), toast(U.blockToast, U.blockSub) + progress('3.7%', U.hood)),
   gem: () => mapTab('gem', at(S101, 260, 'pin new', gem) + at(S101, 330, 'dot'), `<div class="card"><div class="grow"><div><p style="margin:0;font-weight:700;color:#fff">${esc(U.gemT)}</p><h4>${esc(U.gemName)}</h4><p>${nw(U.gemD)}</p><p class="by">${esc(U.gemBy)}</p></div><img src="img/gem-photo.jpg" alt=""></div>${cta(U.gemGo)}</div>`),
   progress: () => `${status}${weeksMap('progress')}<div class="shade"></div><div class="psheet"><i class="g"></i><h4>${esc(U.progT)}</h4><div class="seg4">${U.ranges.map((r, i) => `<span class="${i === 3 ? 'on' : ''}">${esc(r)}</span>`).join('')}</div><p class="huge">${esc(U.progBig)}</p><p>${esc(U.progSub)}</p><div class="stats">${U.stats.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div><div class="pair">${cta(U.progReplay, 'quiet')}${cta(U.progShare)}</div></div>`,
   story: () => `${status}${ground('story', `${at(S101, 240, 'pin', '<svg viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12Z" fill="#fff"/><circle cx="12" cy="10" r="3" fill="#2f8bff"/></svg>')}${at(LANE, A106 + 20, 'dot')}`)}<div class="stop"><span>${I.back}${I.book}</span>${esc(U.storyTitle)}<span>${I.fog}${I.layers}</span></div><div class="scard"><h4>${nw(U.objective)}</h4><div class="seg4">${U.modes.map((r, i) => `<span class="${i === 0 ? 'on' : ''}">${esc(r)}</span>`).join('')}</div><div class="n"><b>${esc(U.steps[0])}</b> <span>${esc(U.steps[1])}</span><span class="meter"><i style="width:40%"></i></span></div><small>${esc(U.storyHint)}</small></div>`,
-  recap: () => lock(U.recapDate, U.recapT, U.recapB),
+  recap: () => lock(U.recapDate, U.recapTime, U.recapT, U.recapB),
   share: () => `${status}<div class="pg"><div class="bk">${I.back}</div><h4>${esc(U.progShare)}</h4><div class="sharecard"><canvas data-fog="share" data-share="1"></canvas><div class="cap2"><span>${esc(U.shareK)}</span><b>${esc(U.shareBig)}</b><span>${nw(U.shareSub)}</span></div></div><p style="margin-top:16px">${nw(U.shareNote)}</p><div class="end">${cta(U.shareGo)}</div></div>`,
   settings: () => `${status}<div class="pg"><div class="hd">${I.back}<b>${esc(U.settings)}</b></div>${U.rows.map(([t, v, isNew]) => `<div class="r${isNew ? ' new' : ''}"><div><b>${esc(t)}</b></div>${v === 'on' || v === 'off' ? sw(v === 'on') : `<span class="v">${esc(v)}</span>${I.go}`}</div>`).join('')}</div>`,
   fogset: () => `${status}<div class="pg"><div class="hd">${I.back}<b>${esc(U.fogT)}</b></div>${U.fogRows.map(([t, s, v]) => `<div class="r"><div><b>${nw(t)}</b>${s ? `<small>${nw(s)}</small>` : ''}</div>${v === 'on' || v === 'off' ? sw(v === 'on') : `${v === 'go' ? '' : `<span class="v">${esc(v)}</span>`}${I.go}`}</div>`).join('')}<div class="end">${cta(U.fogErase, 'red')}</div></div>`,
   always: () => guide(U.alwaysT, U.alwaysB, U.alwaysRow, U.alwaysSteps),
-  home: () => `${status}${ground('home')}<div class="hc" style="left:24px;top:297px;width:160px;height:160px">${I.home}</div><div class="psheet"><i class="g"></i><h4>${esc(U.homeT)}</h4><p>${nw(U.homeB)}</p><div class="seg4">${U.sizes.map((r, i) => `<span class="${i === 0 ? 'on' : ''}">${esc(r)}</span>`).join('')}</div>${cta(U.homeGo)}</div>`,
+  home: () => `${status}<div class="far">${ground('home')}</div><div class="hc" style="left:${HOME_SPOT[0] - HIDE_R / 2 + 40}px;top:${HOME_SPOT[1] - HIDE_R / 2}px;width:${HIDE_R}px;height:${HIDE_R}px"></div>${at(HOME_AT[0], HOME_AT[1], 'hm', I.home)}<div class="psheet"><i class="g"></i><h4>${esc(U.homeT)}</h4><p>${nw(U.homeB)}</p><div class="seg4">${U.sizes.map((r, i) => `<span class="${i === 0 ? 'on' : ''}">${esc(r)}</span>`).join('')}</div>${cta(U.homeGo)}</div>`,
   erase: () => `${status}${weeksMap('erase')}<div class="shade"></div><div class="box"><h4>${nw(U.eraseT)}</h4><p>${nw(U.eraseB)}</p><div class="pair">${cta(U.eraseGo, 'red')}${cta(U.eraseNo)}</div></div>`,
   gps: () => mapTab('gps', at(LANE, A106, 'dot'), toast(U.gpsT, U.gpsS) + progress('11%', U.hood)),
   indoor: () => mapTab('indoor', at(LANE - 40, 520, 'dot'), toast(U.indoorT, U.indoorS) + progress('11%', U.hood)),

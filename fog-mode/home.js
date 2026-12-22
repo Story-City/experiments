@@ -67,7 +67,7 @@ const MONTHS = [
   [[-180, 160], [-180, -60]],
   [[360, 560], [440, 560], [440, 640], [360, 640], [360, 560]],
 ];
-const SPANS = { week: 'This week', month: 'This month', months: 'Six months' };
+const SPANS = { new: 'New here', week: 'This week', month: 'This month', months: 'Six months' };
 // Where "Go for a Wander" goes: a loop out east past Maple Park and back.
 const WANDER = [[195, 380], [280, 380], [280, 230], [280, 160], [360, 160], [360, 380], [280, 380], [195, 380]];
 const GEMS = [
@@ -144,7 +144,7 @@ let shape = SHAPES.includes(params.get('shape')) ? params.get('shape') : 'path';
 fogMask.setShape(shape);
 TRAIL_R = WIDTHS[width];
 let walked = SPANS[params.get('history')] ? params.get('history') : 'months';
-const pastWalks = () => HISTORY.concat(walked === 'week' ? [] : MONTH, walked === 'months' ? MONTHS : []);
+const pastWalks = () => (walked === 'new' ? [] : HISTORY.concat(walked === 'week' ? [] : MONTH, walked === 'months' ? MONTHS : []));
 function keepParam(k, v) {
   const u = new URL(location.href);
   u.searchParams.set(k, v);
@@ -159,7 +159,9 @@ const CELL = 5;
 const GX = WORLD.w / CELL;
 const GY = WORLD.h / CELL;
 let grid = new Uint8Array(GX * GY);
-const cleared = () => Math.round((grid.reduce((s, v) => s + v, 0) / grid.length) * 100);
+// One decimal under 10%, so a first walk moves the number.
+const percent = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
+const cleared = () => percent((grid.reduce((s, v) => s + v, 0) / grid.length) * 100);
 const isClear = ([x, y]) => grid[Math.floor((y - WORLD.y) / CELL) * GX + Math.floor((x - WORLD.x) / CELL)] === 1;
 function markGrid(x0, y0, x1, y1, inside) {
   for (let gy = Math.max(0, Math.floor((y0 - WORLD.y) / CELL)); gy <= Math.min(GY - 1, Math.floor((y1 - WORLD.y) / CELL)); gy++) {
@@ -260,10 +262,20 @@ function zoomBy(f) {
   const goal = zoomGoal;
   glideTo((k) => zoomTo(from * (goal / from) ** k));
 }
-function recenter() {
+function recenter() { free = false; glideHome(1); }
+// While you walk the map keeps up, unless you've dragged it somewhere else.
+let free = false;
+const KEEP_IN = { left: 0.15, right: 0.85, top: 0.2, bottom: 0.6 };
+function keepUp() {
+  if (free) return;
+  const x = (state.pos[0] - view.x) / view.w;
+  const y = (state.pos[1] - view.y) / view.h;
+  if (x < KEEP_IN.left || x > KEEP_IN.right || y < KEEP_IN.top || y > KEEP_IN.bottom) glideHome(cam.z);
+}
+function glideHome(z) {
   const from = { ...cam };
-  const y = state.pos[1] + (screen.h * 0.05) / screen.s;
-  glideTo((k) => { cam.x = lerp(from.x, state.pos[0], k); cam.y = lerp(from.y, y, k); cam.z = lerp(from.z, 1, k); applyCam(); });
+  const y = state.pos[1] + (screen.h * 0.05) / (screen.s * z);
+  glideTo((k) => { cam.x = lerp(from.x, state.pos[0], k); cam.y = lerp(from.y, y, k); cam.z = lerp(from.z, z, k); applyCam(); });
 }
 const DRAG_START = 4;
 function bindCamera() {
@@ -300,6 +312,7 @@ function bindCamera() {
     far += dist(was, now);
     if (!moved && far < DRAG_START) return;
     moved = true;
+    free = true;
     touches.set(e.pointerId, now);
     const s = screen.s * cam.z;
     cam.x -= (now[0] - was[0]) / s;
@@ -431,7 +444,7 @@ function renderHud() {
   $('chip').textContent = HOME.chip;
   $('hudTitle').textContent = HOME.title;
   $('uncovered').textContent = COPY.uncovered(cleared());
-  $('week').textContent = HOME.week(state.walks, gemEls.filter((g) => g.found).length, SPANS[walked]);
+  $('week').textContent = HOME.week(state.walks, gemEls.filter((g) => g.found).length, SPANS[walked], walked === 'new');
 }
 function renderCard() {
   $('hint').textContent = HOME.hint;
@@ -488,6 +501,7 @@ function toggleWander() {
   if (state.walking) { state.walking = false; cancelAnimationFrame(raf); renderActions(); return; }
   if (!state.stepped) toast(HOME.wanderToast);
   state.walking = true;
+  free = false;
   last = performance.now();
   raf = requestAnimationFrame(tick);
   renderActions();
@@ -498,6 +512,7 @@ function checkFinds() {
     g.found = true;
     g.n.classList.add('found');
     toast(HOME.gemFound);
+    renderCard();
   });
   storyState.forEach((s) => {
     if (s.shown || !isClear(s.at)) return;
@@ -528,6 +543,7 @@ function tick(now) {
   if (gap > 0) state.lastClear = state.pos.slice();
   if (dist(state.pos, state.lastFind || [-99, -99]) > 4) { state.lastFind = state.pos.slice(); checkFinds(); }
   place();
+  keepUp();
   renderHud();
   raf = requestAnimationFrame(tick);
 }
@@ -540,7 +556,7 @@ function reset() {
   fogMask.reset();
   trails.innerHTML = '';
   historyG.innerHTML = '';
-  gemEls.forEach((g) => { g.found = !!GEMS.find((x) => x.at === g.at).found; g.n.classList.remove('found'); });
+  gemEls.forEach((g) => { g.found = walked !== 'new' && !!GEMS.find((x) => x.at === g.at).found; g.n.classList.remove('found'); });
   storyState.forEach((s) => { s.shown = !s.hidden; });
   // earlier walks: cleared, with a faint dotted line so you can see where you went
   fogMask.batch(() => pastWalks().forEach((p, i) => {
@@ -548,6 +564,7 @@ function reset() {
     if (i >= HISTORY.length) return;
     el('path', { d: p.map((q, i) => `${i ? 'L' : 'M'}${q[0]} ${q[1]}`).join(' '), class: 'history-line' }, historyG);
   }));
+  if (walked === 'new') clearAt(START[0], START[1], TRAIL_R);
   gemEls.forEach((g) => { g.found ||= isClear(g.at); });
   storyState.forEach((s) => { s.shown ||= isClear(s.at); });
   selected = null;

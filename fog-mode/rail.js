@@ -21,9 +21,10 @@ const SCREEN_OPTS = [
 ];
 const SCREEN_PAGES = { story: 'index.html', main: 'home.html' };
 const HISTORY_OPTS = [
-  ['week', 'A This week', 'Three walks near home.'],
-  ['month', 'B A month', 'Eleven walks: the streets near home and a few blocks walked all the way round.'],
-  ['months', 'C Six months', 'Thirty-three walks, reaching well past the first screen, with many whole blocks cleared. Zoom out to see them all.'],
+  ['new', 'A Brand new', 'Your first look: fog everywhere except right where you are.'],
+  ['week', 'B This week', 'Three walks near home.'],
+  ['month', 'C A month', 'Eleven walks: the streets near home and a few blocks walked all the way round.'],
+  ['months', 'D Six months', 'Thirty-three walks, reaching well past the first screen, with many whole blocks cleared. Zoom out to see them all.'],
 ];
 const SHAPE_OPTS = [
   ['path', 'A Path', 'A smooth band that follows exactly where you walked.'],
