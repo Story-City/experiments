@@ -1909,10 +1909,12 @@ body.is-vicky .gh-workspace {
 
 /* V16 two choices, text only (Dec 21): centred names, side by side or stacked, 12px apart like every other card. */
 .m16-cards.is-text { gap: 12px; }
-.m16-cards.is-textrows { grid-template-columns: 1fr; }
+.m16-cards.is-textrows { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
 .m16-cards.is-text .m16-card { align-content: center; justify-items: center; min-height: 64px; padding: 16px 12px; text-align: center; }
 .m16-cards.is-textside .m16-card { min-height: 96px; }
-.m16-cards.is-text .m16-card b { text-wrap: balance; }
+.m16-cards.is-textside .m16-card:has(small) { align-content: start; }
+.m16-cards.is-text .m16-card b { font-size: 22px; line-height: 28px; text-wrap: balance; }
+.m16-cards.is-text .m16-card small { font-size: 16px; line-height: 20px; }
 
 /* frame=1 (the all-setups page): only the phone, filling its frame. */
 html.is-frame body { padding: 0; overflow: hidden; }
