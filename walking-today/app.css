@@ -2001,3 +2001,8 @@ html.is-frame .phone { box-shadow: none; }
 .phone.v16 .m13-speed output:not(:has(.m13-speed-val)) { gap: 4px; }
 /* The ways sheet has a fixed height, so it gives those 2px back: 24 stays above Next. */
 .phone.v16 .sheet.vicky:not(.is-m13-short, .is-short-phone):has(.vicky-grid.is-shape-rect:not(.is-sit-two)):not(:has(.vicky-time-note)) { height: calc(78% - 2px); min-height: calc(78% - 2px); }
+/* Time captions are as bright as every other card description (Melissa, Dec 22; were 72%). */
+.phone.v16 .m13-tcard > span:last-child,
+.phone.v16 .m13-time-copy span { color: rgba(255, 255, 255, 0.9); }
+/* The time per chapter under the treadmill speed reads like every other card description (Melissa, Dec 22; was 16/24 at 600, 80%). */
+.phone.v16 .m13-speed.is-est-under .m13-speed-est { font-size: 16px; line-height: 1.15; font-weight: 500; color: rgba(255, 255, 255, 0.9); }
