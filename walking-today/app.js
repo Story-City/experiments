@@ -124,7 +124,7 @@ const S = {
   setup: Q.get('setup') === 'off' ? 'off' : 'on',
   // C was redone on Dec 21 as two picture cards under the question; C2 keeps the Dec 18 plain boxes.
   setupLook: ['cards', 'textside', 'textrows', 'rows', 'page', 'pagetext'].includes(Q.get('setupLook')) ? Q.get('setupLook') : 'cards',
-  petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'gallery',
+  petLook: ['grid', 'gallery', 'drum', 'steep', 'names'].includes(Q.get('petLook')) ? Q.get('petLook') : 'drum',
   drumMove: ['free', 'glide', 'one', 'heavy', 'spin'].includes(Q.get('drumMove')) ? Q.get('drumMove') : 'free',
   nameLook: ['box', 'bare'].includes(Q.get('nameLook')) ? Q.get('nameLook') : 'bare',
   pickColor: ['green', 'blue', 'purple', 'way'].includes(Q.get('pickColor')) ? Q.get('pickColor') : 'way',
