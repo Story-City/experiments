@@ -171,6 +171,7 @@ const P = {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.500"/>',
+  badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77a4 4 0 0 1 6.74 0a4 4 0 0 1 4.78 4.78a4 4 0 0 1 0 6.74a4 4 0 0 1-4.77 4.78a4 4 0 0 1-6.75 0a4 4 0 0 1-4.78-4.77a4 4 0 0 1 0-6.76"/><path d="m16 9l-5.5 5.5L8 12"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   book: '<path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 21H20"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
@@ -559,7 +560,7 @@ function vickySquare(s, w, label, nameOf) {
   const mono = wantMono;
   const monoImg = mono ? `<img class="vicky-mono-img" src="${cardMono(id)}" alt="" decoding="async">` : '';
   const iconMark = showIcon ? `<span class="vicky-art">${ic(!w.on && S.off !== 'tap' ? 'lock' : id)}</span>` : '';
-  const recTag = rec ? `<span class="vicky-rec-tag">${ic('check')}<span class="vicky-rec-shine">${esc(W.recTag15 || 'Recommended')}</span></span>` : '';
+  const recTag = rec ? `<span class="vicky-rec-tag">${ic(V16() ? 'badge' : 'check')}<span class="vicky-rec-shine">${esc(W.recTag15 || 'Recommended')}</span></span>` : '';
   const bothCls = S.cardArt === 'both' && mono ? ' is-both' : '';
   if (!w.on && V15() && M13()) {
     const told = F.told === w.id;

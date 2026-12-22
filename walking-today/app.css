@@ -1782,16 +1782,17 @@ body.is-vicky .gh-workspace {
 
 /* V16: three ways to make Recommended stand out without looking picked (Dec 18 design review). */
 /* A: a band across the top of the card in the way's colour. */
+/* Left-aligned, the way's colour fading out to the right; the card's own outline stays like every other card so it doesn't read as picked. */
 .phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-tag {
-  top: 0; left: 0; right: 0; max-width: none; justify-content: center;
-  padding: 4px 8px; border: 0; border-radius: 0;
-  background: var(--cat-fill, #3ddc84); box-shadow: none;
+  top: 0; left: 0; right: 0; max-width: none; justify-content: flex-start;
+  padding: 5px 10px; gap: 5px; border: 0; border-radius: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 72%, transparent) 0%, color-mix(in srgb, var(--cat-fill, #3ddc84) 36%, transparent) 55%, transparent 100%);
+  box-shadow: none;
 }
-.phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-tag .ic { stroke: #170c35; }
+.phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-tag .ic { width: 14px; height: 14px; stroke: #fff; stroke-width: 2; }
 .phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-shine {
-  background: none; color: #170c35; -webkit-text-fill-color: #170c35; animation: none; font-weight: 700;
+  background: none; color: #fff; -webkit-text-fill-color: #fff; animation: none; font-weight: 700;
 }
-.phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .m13-face { border-color: var(--cat-fill, #3ddc84); }
 /* B: a slow glow that breathes, in the way's colour. */
 .phone.v16 .vicky-grid.is-rec-glow .vicky-sq.m13.is-best .m13-face { border-color: color-mix(in srgb, var(--cat-fill, #3ddc84) 80%, #fff); }
 /* On the card, not its face: the face sits in the flip's 3D layer, which drops its shadow. */
