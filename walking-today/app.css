@@ -1999,3 +1999,5 @@ html.is-frame .phone { box-shadow: none; }
 .phone.v15.v16 .sheet.vicky .vicky-top.vicky-top { margin-top: 2px; }
 .phone.v16 .m13-speed .m13-speed-val,
 .phone.v16 .m13-speed output:not(:has(.m13-speed-val)) { gap: 4px; }
+/* The ways sheet has a fixed height, so it gives those 2px back: 24 stays above Next. */
+.phone.v16 .sheet.vicky:not(.is-m13-short, .is-short-phone):has(.vicky-grid.is-shape-rect:not(.is-sit-two)):not(:has(.vicky-time-note)) { height: calc(78% - 2px); min-height: calc(78% - 2px); }
