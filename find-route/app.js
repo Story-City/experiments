@@ -1365,7 +1365,45 @@ function applyView() {
   $('world').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
   $('world').style.setProperty('--unscale', String(1 / view.z));
   paintAwayOverlay();
+  syncLocate();
 }
+
+// Center on me (Starting a Story V16; Melissa, Dec 22): shows once you have zoomed well out from where the map opened, or your dot is out of sight.
+// Two taps on the minus is "well out".
+const LOCATE_OUT = 0.65;
+const LOCATE_MS = 700;
+let homeZ = 0;
+let movingView = 0;
+function mapSpace() {
+  const map = $('map');
+  const box = map.getBoundingClientRect();
+  const cover = $('driveNav') || document.querySelector('.dock');
+  const top = cover ? cover.getBoundingClientRect().top - box.top : map.clientHeight;
+  return { w: map.clientWidth, h: map.clientHeight, bottom: top > 0 ? Math.min(map.clientHeight, top) : map.clientHeight };
+}
+function youOnMap({ w, h }) {
+  return [(parseFloat($('you').style.left) / 100) * w, (parseFloat($('you').style.top) / 100) * h];
+}
+function syncLocate() {
+  if (movingView && movingView === viewAnim) return;
+  const space = mapSpace();
+  const [ux, uy] = youOnMap(space);
+  const x = view.x + ux * view.z;
+  const y = view.y + uy * view.z;
+  const away = x < 0 || x > space.w || y < 0 || y > space.bottom;
+  const far = view.z < Math.max(homeZ * LOCATE_OUT, Z_MIN * 1.1) && view.z < homeZ * 0.98;
+  $('locate').hidden = !stayV16 || $('you').hidden || !(away || far);
+}
+function centerOnMe() {
+  const space = mapSpace();
+  const [ux, uy] = youOnMap(space);
+  const z = Math.max(view.z, homeZ);
+  if (z === homeZ) userZ = null;
+  const opened = homeZ;
+  animateViewTo({ z, x: space.w / 2 - ux * z, y: space.bottom / 2 - uy * z }, LOCATE_MS);
+  homeZ = opened;
+}
+$('locate').addEventListener('click', centerOnMe);
 
 function zoomAt(clientX, clientY, nextZ) {
   const rect = $('map').getBoundingClientRect();
@@ -1415,6 +1453,7 @@ function frameRoute(route) {
   const z = dbg.mapZoom === 'each'
     ? fitZ(own)
     : Math.min(...[...visibleRoutes(), ...(onePlace() ? SAMPLE_ROUTES : [])].map((r) => fitZ(whole(r))));
+  homeZ = Math.min(Z_MAX, Math.max(Z_MIN, z));
   view.z = Math.min(Z_MAX, Math.max(Z_MIN, userZ ?? z));
   view.x = w / 2 - ((own.minX + own.maxX) / 2) * view.z;
   view.y = (top + bottom) / 2 - ((own.minY + own.maxY) / 2) * view.z;
@@ -1916,6 +1955,9 @@ function viewForBounds(b, extraTop = 0) {
 function animateViewTo(target, ms = 900) {
   const token = ++viewAnim;
   const from = { x: view.x, y: view.y, z: view.z };
+  movingView = token;
+  $('locate').hidden = true;
+  homeZ = target.z;
   const t0 = performance.now();
   const tick = (now) => {
     if (token !== viewAnim) return;
@@ -1925,6 +1967,7 @@ function animateViewTo(target, ms = 900) {
     view.x = from.x + (target.x - from.x) * e;
     view.y = from.y + (target.y - from.y) * e;
     view.z = from.z + (target.z - from.z) * e;
+    if (u === 1) movingView = 0;
     applyView();
     if (u < 1) requestAnimationFrame(tick);
   };
@@ -2036,6 +2079,11 @@ function showStayBack() {
 function beginStayNav(cardEl, picked, btn) {
   // One route at a time: starting another hands its button back from Cancel first.
   if (stayNav) stopStayNav();
+  // V16: Use This Route on the half-visible next card brings that card and its pin and dot forward first.
+  if (stayV16 && cardEl && picked && picked !== active) {
+    scrollToIndex(cardNodes().indexOf(cardEl));
+    show(picked, true);
+  }
   stayNav = {
     id: picked?.id || '',
     name: cardEl?.querySelector('.mark')?.textContent || picked?.id || '',
@@ -2117,6 +2165,12 @@ const STAY_APP_HTML = `<div class="card-apps" role="group" aria-label="Choose yo
   </button>
 </div>`;
 
+// Driving routes: neither app is marked (Melissa, Dec 22). Google Maps is recommended for walking only, because Apple Maps moves pins to the nearest road.
+const DRIVE_APP_HTML = STAY_APP_HTML
+  .replace(' is-rec is-on', '')
+  .replace('aria-pressed="true"', 'aria-pressed="false"')
+  .replace(/<span class="stay-rec-tag".*?<\/span><\/span>/, '');
+
 function expandStayCardApps(cardEl) {
   const card = cardEl || stayNav?.card || $('cards')?.querySelector('.card');
   if (!card || card.classList.contains('is-out-apps')) return;
@@ -2154,7 +2208,7 @@ function showDriveNav() {
       <li><img src="../walking-today/assets/headout/before_you_head_out.png" alt=""><p>Grab some headphones and stay hydrated!</p></li>
       <li><img src="../walking-today/assets/headout/navigation_app.png" alt=""><p>[<b>Come back</b> to Story City when you reach the start.]</p></li>
     </ul>
-    ${STAY_APP_HTML}
+    ${DRIVE_APP_HTML}
   </section>`);
 }
 

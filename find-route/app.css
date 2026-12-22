@@ -959,6 +959,12 @@ body.is-v1 .edition-pill {
   padding: 0 12px;
   height: 34px;
 }
+body.is-sas16 .zoom { gap: 8px; user-select: none; -webkit-user-select: none; }
+/* The arrival screen covers the map, so its buttons would sit dead on top of the heading. */
+body.is-sas16 #phone:has(.stay-arrive) .zoom { visibility: hidden; }
+.zoom .locate { width: 36px; padding: 0; display: grid; place-items: center; }
+.zoom .locate[hidden] { display: none; }
+.zoom .locate svg { width: 18px; height: 18px; fill: currentColor; }
 .sheet {
   position: absolute;
   inset: 0;
