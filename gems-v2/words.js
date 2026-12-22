@@ -127,9 +127,15 @@ export const W3 = {
   choose: {
     title: 'Make a gem',
     take: 'Take a photo', // TODAY (gems.entry.takePhoto)
-    takeSub: "You're standing at it",
+    takeShort: 'Take photo',
+    takeSub: "You're<br>standing at it",
     pick: 'Choose a photo',
-    pickSub: 'You found it earlier',
+    pickShort: 'Choose photo',
+    pickSub: 'You found<br>it earlier',
+    none: 'Private gem, no photo',
+    noneShort: 'Private gem',
+    noneSub: 'No photo,<br>just for you',
+    noneSkip: 'No photo',
     cancel: 'Cancel', // TODAY
     holdHint: 'Tap for the camera. Hold for your photos.',
   },
@@ -142,6 +148,7 @@ export const W3 = {
   },
   place: {
     title: 'Where was this?',
+    titleNone: 'Where is this?',
     noneLead: "This photo doesn't say where it was taken.",
     drag: 'Drag the map to move your gem.',
     here: 'Where I am',
@@ -156,6 +163,8 @@ export const W3 = {
   form: {
     change: 'Change',
     changePhoto: 'Change photo',
+    addPhoto: 'Add a photo',
+    noPhotoNote: 'Add a photo if you want to share it.',
     fromTaken: 'Where you took it',
     fromHere: 'Where you are now',
     fromHand: 'Where you put it',
@@ -174,6 +183,7 @@ export const W3 = {
     none: ['The corner screens', 'Two old screens on a bare wall. Always on.'],
     far: ['The green steps', 'The best people-watching seats on the block.'],
     home: ['The giant on the corner', 'It turns gold before every other tree.'],
+    no: ['My thinking bench', 'Where I sit when I need ten quiet minutes.'],
     small: ['The red rocks', 'They glow for ten minutes at sunset.'],
   },
 };

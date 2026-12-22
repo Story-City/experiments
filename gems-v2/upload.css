@@ -40,7 +40,7 @@
 .pmap { position: absolute; inset: 0; background: #34445f url(img/map.jpg) no-repeat; cursor: grab; touch-action: none; }
 .dragging .pmap { cursor: grabbing; }
 .pmap.still { cursor: default; }
-.pmap.far, .mini.far { background-color: #3d4d6c; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Crect width='220' height='220' fill='%233d4d6c'/%3E%3Cg fill='%23516990'%3E%3Crect x='24' y='24' width='76' height='38'/%3E%3Crect x='24' y='70' width='34' height='40'/%3E%3Crect x='66' y='70' width='34' height='26'/%3E%3Crect x='130' y='22' width='34' height='88'/%3E%3Crect x='172' y='22' width='34' height='50'/%3E%3Crect x='24' y='134' width='40' height='66'/%3E%3Crect x='72' y='134' width='28' height='30'/%3E%3Crect x='130' y='134' width='76' height='28'/%3E%3Crect x='130' y='170' width='46' height='32'/%3E%3C/g%3E%3Cg stroke='%2329344c' stroke-width='10'%3E%3Cpath d='M115 0V220M0 122H220M5 0V220M0 5H220'/%3E%3C/g%3E%3C/svg%3E"); background-repeat: repeat; }
+.pmap.far, .mini.far, .form.v22 .ph.formmap.far { background-color: #3d4d6c; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Crect width='220' height='220' fill='%233d4d6c'/%3E%3Cg fill='%23516990'%3E%3Crect x='24' y='24' width='76' height='38'/%3E%3Crect x='24' y='70' width='34' height='40'/%3E%3Crect x='66' y='70' width='34' height='26'/%3E%3Crect x='130' y='22' width='34' height='88'/%3E%3Crect x='172' y='22' width='34' height='50'/%3E%3Crect x='24' y='134' width='40' height='66'/%3E%3Crect x='72' y='134' width='28' height='30'/%3E%3Crect x='130' y='134' width='76' height='28'/%3E%3Crect x='130' y='170' width='46' height='32'/%3E%3C/g%3E%3Cg stroke='%2329344c' stroke-width='10'%3E%3Cpath d='M115 0V220M0 122H220M5 0V220M0 5H220'/%3E%3C/g%3E%3C/svg%3E"); background-repeat: repeat; }
 .ptop { position: absolute; left: 0; right: 0; top: 0; height: 200px; background: linear-gradient(#211a45 0%, rgba(33, 26, 69, 0.8) 50%, rgba(33, 26, 69, 0)); pointer-events: none; }
 button.back { border: 0; background: none; cursor: pointer; width: 44px; height: 44px; top: 58px; left: 12px; }
 .pttl { position: absolute; top: 58px; left: 56px; right: 56px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; z-index: 20; }
@@ -124,3 +124,21 @@ button.back { border: 0; background: none; cursor: pointer; width: 44px; height:
 .ourbar .oflip { justify-self: end; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: center; }
 .ourbar .shutter3 { width: 76px; height: 76px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px #000; }
 .ourbar .oflip path { stroke: #fff; }
+
+/* the choices, side by side */
+.tiles { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
+.bsheet .tiles { margin-top: 12px; }
+.tile { min-width: 0; min-height: 132px; padding: 16px 4px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+.tile b { margin-top: 12px; font-size: 17px; line-height: 1.2; white-space: nowrap; }
+.tile small { margin-top: 4px; font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--text2); }
+.ph.empty.tiles { display: grid; grid-template-columns: none; }
+.ph.empty .tile b { margin-top: 12px; font-size: 17px; }
+
+/* a private gem with no photo: the map takes the photo's place */
+.form.v22 .ph.formmap { position: relative; background-color: #34445f; background-image: url(img/map.jpg); background-repeat: no-repeat; }
+.gempin { position: absolute; left: 179px; top: 107px; transform: translate(-50%, -50%); display: flex; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+.addph, .camnone { position: absolute; border: 0; color: #fff; display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+.addph { right: 12px; top: 12px; height: 34px; padding: 0 12px; border-radius: 17px; background: rgba(14, 10, 34, 0.78); font-size: 15px; }
+.addph::after { content: ''; position: absolute; inset: -6px; }
+.camnone { right: 16px; top: 60px; height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(0, 0, 0, 0.45); font-size: 16px; }
+.aim .bub.gem { display: flex; align-items: center; justify-content: center; background: var(--raised); }

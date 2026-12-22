@@ -16,6 +16,8 @@ const DETAILS_MAX = 120;
 const FAR_TILE = 220;
 const ZOOMS = ['.5', '1x', '2'];
 const MINI_PIN = 24;
+const NO_PHOTO = 'no';
+const FORM_MAP = { x: 179, y: 107 };
 
 const PHOTOS = {
   known: { img: 'img/photo-tvs.jpg', spot: { x: 445, y: 884 }, place: W3.places.taken },
@@ -40,16 +42,16 @@ const STEPS = [
 ];
 const PANELS = [
   { id: 'photo', title: 'Photo picked', on: ['photos', 'place', 'gem', 'saved'], tip: 'What the phone knows about the photo. You can also pick one in the photo grid.',
-    options: [['known', 'Knows where', 'The photo carries the spot it was taken.'], ['none', 'No place', 'No location in it: common on Android, and for screenshots or photos sent by a friend.'], ['far', 'Far away', 'Taken in another city.'], ['home', 'Near home', 'Taken where you usually start your walks.'], ['small', 'Too small', 'Under 300 pixels: the server refuses it.']] },
+    options: [['known', 'Knows where', 'The photo carries the spot it was taken.'], ['none', 'No place', 'No location in it: common on Android, and for screenshots or photos sent by a friend.'], ['far', 'Far away', 'Taken in another city.'], ['home', 'Near home', 'Taken where you usually start your walks.'], ['small', 'Too small', 'Under 300 pixels: the server refuses it.'], ['no', 'No photo', 'A private gem with no photo. The server needs a photo today, so this needs dev work.']] },
   { id: 'entry', title: 'Way in', on: ['map', 'choose'], tip: 'What the create button does.', pick: 'b',
-    options: [['a', 'Camera only', 'Today: the phone\'s own camera opens. No way to use an older photo.'], ['b', 'Choice sheet', 'Two big choices. One extra tap for everyone who takes a photo.'], ['c', 'Hold for photos', 'Tap stays the camera; press and hold opens your photos. Fast, but hidden.'], ['d', 'Form first', 'The New gem form opens empty, with both choices in the photo space.'], ['e', 'In the camera', 'Our own camera, with your photos in the bottom left, like Google Lens. The phone\'s own camera has no such button, so our in-app camera would have to come back.']] },
+    options: [['a', 'Camera only', 'Today: the phone\'s own camera opens. No way to use an older photo.'], ['b', 'Choice sheet', 'Three choices, side by side. One extra tap for everyone who takes a photo.'], ['c', 'Hold for photos', 'Tap stays the camera; press and hold opens your photos. Fast, but hidden.'], ['d', 'Form first', 'The New gem form opens empty, with the same choices in the photo space.'], ['e', 'In the camera', 'Our own camera, with your photos in the bottom left, like Google Lens. The phone\'s own camera has no such button, so our in-app camera would have to come back.']] },
   { id: 'lib', title: 'Photos button', on: ['choose'], when: () => picks.entry === 'e', tip: 'The button at the bottom left of the camera.', pick: 'b',
     options: [['a', 'Latest photo', 'A small picture of your newest photo. The most familiar, but the phone has to ask for access to your photos first.'], ['b', 'Photos symbol', 'No permission needed: the phone only shares the photo you pick.'], ['c', 'Symbol and word', 'Same, with the word Photos under it. The clearest for first-timers.']] },
-  { id: 'where', title: 'Where it goes', on: ['place', 'gem'], tip: 'How the gem gets its place on the map.', pick: 'a',
+  { id: 'where', title: 'Where it goes', on: ['place', 'gem'], when: () => !noPhoto(), tip: 'How the gem gets its place on the map.', pick: 'a',
     options: [['a', 'Set for you', 'Goes where the photo was taken; you only see the map if the photo has no place.'], ['b', 'Always check', 'The map step shows every time, already on the right spot.'], ['c', 'Ask each time', 'Where I took it, where I am now, or pick on the map.']] },
-  { id: 'line', title: 'Place on the form', on: ['gem'], tip: 'How the form shows where the gem will be.', pick: 'b',
+  { id: 'line', title: 'Place on the form', on: ['gem'], when: () => !noPhoto(), tip: 'How the form shows where the gem will be.', pick: 'b',
     options: [['a', 'On the photo', 'Today\'s place label, with Change beside it.'], ['b', 'Map row', 'A small map, the place and how it was set, with Change.']] },
-  { id: 'who', title: 'Starts as', on: ['gem'], tip: 'Which choice is picked when the form opens.', pick: 'b',
+  { id: 'who', title: 'Starts as', on: ['gem'], when: () => !noPhoto(), tip: 'Which choice is picked when the form opens.', pick: 'b',
     options: [['a', 'Public', 'Today: Public is picked.'], ['b', 'Private', 'Photos on a phone are often of home and family, so sharing is a deliberate tap.']] },
   { id: 'homeAsk', title: 'Public near home', on: ['gem'], only: 'home', tip: 'Tap Public, then Save, to see it.', pick: 'b',
     options: [['a', 'Just saves', 'Today: no warning.'], ['b', 'Asks first', 'Says it\'s close to home and offers to keep it private.']] },
@@ -62,10 +64,10 @@ const PANELS = [
 ];
 const NOTES = {
   map: ['The app opens the phone\'s own camera now, so an Upload button can\'t sit inside it. The choice has to come first.'],
-  choose: ['The second line says which one to pick: you\'re there now, or you found it earlier.'],
+  choose: ['The second line says which one to pick.', 'A gem with no photo stays private, so the map everyone sees is always photos.'],
   photos: ['This screen belongs to the phone; we can\'t design it. It shows the app only the photo you pick.', 'One photo, as decided in the field test.'],
   place: ['Never quietly pins the gem where you\'re standing: you may be on the couch.', 'Search is for photos from another part of town, or another town.'],
-  gem: ['Today\'s form, with the place made visible.', 'The round button on the photo offers both choices again.'],
+  gem: ['Today\'s form, with the place made visible.', 'The photo button lets you take or choose another, and your words stay.'],
   saved: ['The map opens on the new gem, even if you\'re somewhere else.'],
 };
 
@@ -76,11 +78,12 @@ const CAMERA_NOTES = [
 
 const params = new URLSearchParams(location.search);
 const picks = Object.fromEntries(PANELS.map(p => [p.id, p.pick || p.options[0][0]]));
+if (params.get('photo') === NO_PHOTO || PHOTOS[params.get('photo')]) picks.photo = params.get('photo');
 const state = {
   step: STEPS.some(([k]) => k === params.get('step')) ? params.get('step') : 'map',
   hasPhoto: true, spot: null, place: '', far: false, from: 'taken', placed: false, usedPlaceStep: false,
   changing: false, askMap: false, choosing: false, camera: false, small: false, ask: false, saving: false, error: false, search: false, zoom: '1x',
-  who: 'priv', text: {}, draft: ['', ''], timer: 0,
+  who: 'priv', text: {}, draft: ['', ''], keep: null, timer: 0,
 };
 
 const phone = document.getElementById('phone');
@@ -88,16 +91,19 @@ const rail = document.getElementById('rail');
 const notesBox = document.getElementById('notesFor');
 const pickNote = document.getElementById('pickNote');
 
-const photo = () => PHOTOS[picks.photo];
+const noPhoto = () => picks.photo === NO_PHOTO;
+const photo = () => PHOTOS[picks.photo] || {};
 const knows = () => !!photo().spot;
-const lockedPrivate = () => state.far && picks.farAsk === 'b';
+const lockedPrivate = () => noPhoto() || (state.far && picks.farAsk === 'b');
+const needsPlaceStep = () => !noPhoto() && (picks.where !== 'a' || !knows());
 const text = () => {
   if (!state.text[picks.photo]) state.text[picks.photo] = picks.words === 'full' ? [...W3.samples[picks.photo]] : ['', ''];
   return state.text[picks.photo];
 };
 const placeFrom = (from, spot, place, far = false) => Object.assign(state, { from, spot: { ...spot }, place, far, placed: true });
 const placeForPhoto = () => {
-  if (knows()) placeFrom('taken', photo().spot, photo().place, !!photo().far);
+  if (noPhoto()) placeFrom('here', YOU, W3.places.here);
+  else if (knows()) placeFrom('taken', photo().spot, photo().place, !!photo().far);
   else Object.assign(state, { from: 'hand', spot: { ...YOU }, place: W3.places.here, far: false, placed: false });
 };
 const nameOf = ({ x, y }) => {
@@ -109,7 +115,10 @@ const nameOf = ({ x, y }) => {
 
 // ---- screens -------------------------------------------------------------------------------
 const option = (act, icon, title, sub) => `<button class="opt" data-act="${act}"><span class="ic">${icon}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
-const chooseSheet = () => `<div class="sheet-dim" data-act="closeChoose"></div><div class="bsheet up" role="dialog" aria-label="${W3.choose.title}"><div class="grab"></div><h3>${W3.choose.title}</h3><div class="opts24">${option('take', camIcon('#57b4ff', 24), W3.choose.take, W3.choose.takeSub)}${option('pick', photosIcon('#57b4ff', 24), W3.choose.pick, W3.choose.pickSub)}</div><button class="later" data-act="closeChoose">${W3.choose.cancel}</button></div>`;
+const tile = (act, icon, label, title, sub) => `<button class="tile" data-act="${act}" aria-label="${label}">${icon}<b>${title}</b><small>${sub}</small></button>`;
+const photoTiles = () => tile('take', camIcon('#57b4ff', 28), W3.choose.take, W3.choose.takeShort, W3.choose.takeSub) + tile('pick', photosIcon('#57b4ff', 28), W3.choose.pick, W3.choose.pickShort, W3.choose.pickSub);
+const allTiles = () => photoTiles() + tile('noPhoto', outline('#57b4ff', 28), W3.choose.none, W3.choose.noneShort, W3.choose.noneSub);
+const chooseSheet = (title = W3.choose.title, tiles = allTiles()) => `<div class="sheet-dim" data-act="closeChoose"></div><div class="bsheet up" role="dialog" aria-label="${title}"><div class="grab"></div><h3>${title}</h3><div class="tiles">${tiles}</div><button class="later" data-act="closeChoose">${W3.choose.cancel}</button></div>`;
 const createHit = '<button class="createhit" data-act="create" aria-label="Make a gem"></button>';
 const homeMap = extra => `${statusBar()}${mapLayer()}${dial()}${tabBar()}${createHit}${extra || ''}`;
 const LIB_LOOK = {
@@ -117,7 +126,7 @@ const LIB_LOOK = {
   b: `<i class="osym">${photosIcon('#fff', 26)}</i>`,
   c: `<i class="osym">${photosIcon('#fff', 26)}</i><small>${W3.camera.photos}</small>`,
 };
-const appCamera = () => `${statusBar()}<div class="ourcam"><div class="live" style="background-image:url(img/photo-tree.jpg)"></div><button class="camx" data-act="${state.camera ? 'camCancel' : 'closeChoose'}" aria-label="${W3.choose.cancel}">${xIcon}</button>
+const appCamera = () => `${statusBar()}<div class="ourcam"><div class="live" style="background-image:url(img/photo-tree.jpg)"></div><button class="camx" data-act="${state.camera ? 'camCancel' : 'closeChoose'}" aria-label="${W3.choose.cancel}">${xIcon}</button>${state.camera ? '' : `<button class="camnone" data-act="noPhoto">${outline('#fff', 18)}${W3.choose.noneSkip}</button>`}
   <div class="ozoom" role="group" aria-label="${W3.camera.zoom}">${ZOOMS.map(z => `<button data-zoom="${z}" aria-pressed="${state.zoom === z}">${z}</button>`).join('')}</div>
   <div class="ourbar"><button class="olib" data-act="pick" aria-label="${W3.choose.pick}">${LIB_LOOK[picks.lib]}</button><button class="shutter3" data-act="shoot" aria-label="${W3.choose.take}"></button><button class="oflip" aria-label="${W3.camera.flip}">${flipIcon}</button></div></div>`;
 const cameraScreen = () => picks.entry === 'e' ? appCamera() : `${statusBar()}<div class="phonecam"><div class="live" style="background-image:url(${IMG.photo})"></div><div class="cambar"><button data-act="camCancel">${W3.choose.cancel}</button><button class="shutter2" data-act="shoot" aria-label="${W3.choose.take}"></button><span></span></div></div>`;
@@ -144,29 +153,32 @@ const youAt = pan => `left:${YOU.x + pan.x}px;top:${YOU.y + pan.y}px`;
 
 const placeMap = () => {
   const pan = panFor(state.spot);
-  const lead = !knows() && state.from !== 'taken' && !state.placed ? W3.place.noneLead : '';
+  const lead = !noPhoto() && !knows() && state.from !== 'taken' && !state.placed ? W3.place.noneLead : '';
   const results = state.search ? `<div class="results">${SEARCH.map((s, i) => `<button data-result="${i}">${pinIcon}${s.place}</button>`).join('')}</div>` : '';
   return `${statusBar()}<div class="pmap${state.far ? ' far' : ''}" id="pmap" style="${mapStyle(pan)}">${state.far ? '' : `<div class="youdot" style="${youAt(pan)}"></div>`}</div><div class="ptop"></div>
-    <button class="back" data-act="back" aria-label="Back">${chevron}</button><div class="pttl">${W3.place.title}</div>${state.changing ? '' : pips(1)}
+    <button class="back" data-act="back" aria-label="Back">${chevron}</button><div class="pttl">${noPhoto() ? W3.place.titleNone : W3.place.title}</div>${state.changing || noPhoto() ? '' : pips(1)}
     <div class="find"><button class="findbox" data-act="search" aria-expanded="${state.search}">${searchIcon}${W3.place.search}</button>${results}</div>
-    <div class="aim"><div class="bub" style="background-image:url(${photo().img})"></div><div class="tail"></div><div class="dot"></div></div>
+    <div class="aim"><div class="bub${noPhoto() ? ' gem' : ''}"${noPhoto() ? '' : ` style="background-image:url(${photo().img})"`}>${noPhoto() ? outline(MINE_TINT, 44) : ''}</div><div class="tail"></div><div class="dot"></div></div>
     <button class="herebtn" data-act="here">${hereIcon}${W3.place.here}</button>
     <div class="bsheet pl"><p class="lead"${lead ? '' : ' hidden'}>${lead}</p><h3 id="placeName">${state.place}</h3><p>${W3.place.drag}</p><button class="btn-grad big main" data-act="put">${W3.place.put}</button></div>`;
 };
 const placeAsk = () => `${statusBar()}<div class="askphoto" style="background-image:url(${photo().img})"></div><button class="back" data-act="back" aria-label="Back">${chevron}</button>${pips(1)}<div class="bsheet"><div class="grab"></div><h3>${W3.place.askTitle}</h3>${knows() ? '' : `<p>${W3.place.noneLead}</p>`}<div class="opts24">${knows() ? option('goTaken', photosIcon('#57b4ff', 24), W3.place.askTaken, photo().place) : ''}${option('goHere', hereIcon.replace('#fff', '#57b4ff'), W3.place.askHere, W3.places.here)}${option('goMap', pinIcon.replace('#fff', '#57b4ff'), W3.place.askMap, W3.place.askMapSub)}</div></div>`;
-const placeScreen = () => (picks.where === 'c' && !state.askMap && !state.changing ? placeAsk() : placeMap());
+const placeScreen = () => (picks.where === 'c' && !noPhoto() && !state.askMap && !state.changing ? placeAsk() : placeMap());
 
 const fromWord = () => ({ taken: W3.form.fromTaken, here: W3.form.fromHere, hand: W3.form.fromHand })[state.from];
 const formScreen = () => {
   const head = `<div class="hd"><button class="hb" data-act="back" aria-label="Back">${chevron}</button>${W.form.header}${state.hasPhoto && state.usedPlaceStep ? pips(2) : ''}</div>`;
   const [name, details] = state.hasPhoto ? text() : state.draft;
-  const frame = state.hasPhoto
+  const mapPan = state.spot && { x: FORM_MAP.x - state.spot.x, y: FORM_MAP.y - state.spot.y };
+  const frame = state.hasPhoto && noPhoto()
+    ? `<div class="ph formmap${state.far ? ' far' : ''}" style="${mapStyle(mapPan)}"><div class="gempin">${outline(MINE_TINT, 33)}</div><button class="addph" data-act="changePhoto">${camIcon('#fff', 18)}${W3.form.addPhoto}</button><div class="onph">${pinIcon}<span>${state.place}</span><button data-act="changePlace">${W3.form.change}</button></div></div>`
+    : state.hasPhoto
     ? `<div class="ph" style="background-image:url(${photo().img})"><button class="chph" data-act="changePhoto" aria-label="${W3.form.changePhoto}">${photosIcon('#fff', 22)}</button>${picks.line === 'a' ? `<div class="onph">${pinIcon}<span>${state.place}</span><button data-act="changePlace">${W3.form.change}</button></div>` : ''}</div>`
-    : `<div class="ph empty"><button data-act="take">${camIcon('#57b4ff', 28)}<b>${W3.choose.take}</b><small>${W3.choose.takeSub}</small></button><button data-act="pick">${photosIcon('#57b4ff', 28)}<b>${W3.choose.pick}</b><small>${W3.choose.pickSub}</small></button></div>`;
-  const row = state.hasPhoto && picks.line === 'b' ? `<div class="placerow"><div class="mini${state.far ? ' far' : ''}" style="${miniStyle()}">${pinIcon}</div><div class="tx"><b>${state.place}</b><small>${fromWord()}</small></div><button data-act="changePlace">${W3.form.change}</button></div>` : '';
+    : `<div class="ph empty tiles">${allTiles()}</div>`;
+  const row = state.hasPhoto && !noPhoto() && picks.line === 'b' ? `<div class="placerow"><div class="mini${state.far ? ' far' : ''}" style="${miniStyle()}">${pinIcon}</div><div class="tx"><b>${state.place}</b><small>${fromWord()}</small></div><button data-act="changePlace">${W3.form.change}</button></div>` : '';
   const who = lockedPrivate() ? 'priv' : state.who;
   const whoBox = lockedPrivate()
-    ? `<div class="lab"><span>${W3.form.privateOnly}</span></div><p class="cap">${W3.form.farNote}</p>`
+    ? `<div class="lab"><span>${W3.form.privateOnly}</span></div><p class="cap">${noPhoto() ? W3.form.noPhotoNote : W3.form.farNote}</p>`
     : `<div class="lab"><span>${W.form.whoLabel}</span></div><div class="who" role="group" aria-label="${W.form.whoLabel}">${whoSeg(who, false).replace('<span class="', '<span role="button" tabindex="0" data-who="priv" class="').replace(/<span class="(on)?">(?=(?:(?!<span).)*Public)/, (_, on) => `<span role="button" tabindex="0" data-who="pub" class="${on || ''}">`)}</div><p class="cap">${who === 'priv' ? W2.who.privateNote : W.form.publicNote}</p>`;
   const err = state.error ? `<p class="err">${W3.small.today}</p>` : '';
   const ready = state.hasPhoto && name.trim() && details.trim();
@@ -175,7 +187,7 @@ const formScreen = () => {
     <input class="in" id="gname" maxlength="${NAME_MAX}" placeholder="${W.form.namePh}" value="${name.replace(/"/g, '&quot;')}" autocomplete="off">
     <div class="lab"><label for="gdet">${W.form.detailsLabel}</label><small id="dc">${details.length}/${DETAILS_MAX}</small></div>
     <textarea class="in area" id="gdet" maxlength="${DETAILS_MAX}" placeholder="${W.form.detailsPh.a}">${details}</textarea>
-    ${whoBox}${err}<button class="btn-grad big save" data-act="save"${ready && !state.saving ? '' : ' disabled'}>${state.saving ? `<span class="spin-s"></span>${W.form.saving}` : W.form.save}</button></div>${state.choosing ? chooseSheet() : ''}${state.ask ? homeSheet() : ''}`;
+    ${whoBox}${err}<button class="btn-grad big save" data-act="save"${ready && !state.saving ? '' : ' disabled'}>${state.saving ? `<span class="spin-s"></span>${W.form.saving}` : W.form.save}</button></div>${state.choosing ? chooseSheet(noPhoto() ? W3.form.addPhoto : W3.form.changePhoto, photoTiles()) : ''}${state.ask ? homeSheet() : ''}`;
 };
 const homeSheet = () => `<div class="sheet-dim"></div><div class="bsheet up" role="dialog" aria-label="${W2.publicCheck.homeTitle}"><div class="grab"></div><div class="warn">${pinIcon.replace('#fff', '#ffcf5c')}${W2.publicCheck.homeTitle}</div><h3>${W2.publicCheck.title}</h3><p>${W2.publicCheck.homeBody}</p><button class="btn-grad big main" data-act="keepPrivate">${W2.publicCheck.keep}</button><button class="later" data-act="sharePublic">${W2.publicCheck.share}</button></div>`;
 
@@ -208,9 +220,6 @@ const CLEAR = { choosing: false, camera: false, small: false, ask: false, saving
 function go(step, extra = {}) {
   clearTimeout(state.timer);
   Object.assign(state, CLEAR, { step, hasPhoto: !(step === 'choose' && picks.entry === 'd') }, extra);
-  const u = new URL(location.href);
-  u.searchParams.set('step', step);
-  history.replaceState(null, '', u);
   render();
 }
 const startWho = () => (picks.who === 'a' ? 'pub' : 'priv');
@@ -219,11 +228,15 @@ const useDraft = () => {
   state.draft.forEach((words, i) => { if (words.trim()) t[i] = words; });
   state.draft = ['', ''];
 };
+const useKeptPlace = () => {
+  if (state.keep) Object.assign(state, state.keep, { usedPlaceStep: false, keep: null });
+};
 function photoPicked() {
   if (picks.photo === 'small' && picks.smallAsk === 'b') return go('photos', { small: true });
   placeForPhoto();
   useDraft();
-  state.usedPlaceStep = picks.where !== 'a' || !knows();
+  state.usedPlaceStep = needsPlaceStep();
+  useKeptPlace();
   return go(state.usedPlaceStep ? 'place' : 'gem');
 }
 function save() {
@@ -237,17 +250,19 @@ function save() {
   render();
   state.timer = setTimeout(() => go('saved'), SAVE_MS);
 }
+const toChoices = () => (['b', 'd', 'e'].includes(picks.entry) ? go('choose') : go('map'));
 const backTo = () => (picks.entry === 'd' || picks.entry === 'e' ? go('choose') : go('map'));
 const ACT = {
   create: () => {
-    Object.assign(state, { who: startWho(), draft: ['', ''] });
+    Object.assign(state, { who: startWho(), draft: ['', ''], keep: null });
     if (['b', 'd', 'e'].includes(picks.entry)) return go('choose');
     return go('map', { camera: true });
   },
   closeChoose: () => (state.step === 'gem' ? go('gem') : go('map')),
   take: () => go(state.step, { camera: true }),
   camCancel: () => go(state.step),
-  shoot: () => { picks.photo = 'known'; useDraft(); placeFrom('here', YOU, W3.places.here); state.usedPlaceStep = false; go('gem'); },
+  shoot: () => { picks.photo = 'known'; useDraft(); placeFrom('here', YOU, W3.places.here); state.usedPlaceStep = false; useKeptPlace(); go('gem'); },
+  noPhoto: () => { picks.photo = NO_PHOTO; useDraft(); placeForPhoto(); state.usedPlaceStep = false; go('gem'); },
   pick: () => go('photos'),
   closePhotos: backTo,
   again: () => go('photos'),
@@ -259,7 +274,10 @@ const ACT = {
   goHere: () => { placeFrom('here', YOU, W3.places.here); go('gem'); },
   goMap: () => go('place', { askMap: true }),
   changePlace: () => go('place', { changing: true }),
-  changePhoto: () => go('gem', { choosing: true }),
+  changePhoto: () => {
+    const { from, spot, place, far, placed } = state;
+    go('gem', { choosing: true, draft: [...text()], keep: from === 'hand' ? { from, spot, place, far, placed } : null });
+  },
   save: () => {
     if (state.who === 'pub' && picks.photo === 'home' && picks.homeAsk === 'b' && state.from === 'taken') { state.ask = true; return render(); }
     return save();
@@ -271,7 +289,7 @@ const ACT = {
     if (state.step === 'place' && state.askMap) return go('place');
     if (state.step === 'gem' && state.usedPlaceStep) return go('place');
     if (state.step === 'choose') return go('map');
-    return go('photos');
+    return noPhoto() ? toChoices() : go('photos');
   },
 };
 
@@ -342,9 +360,9 @@ function setPick(id, k, redraw = true) {
     if (redraw) state.who = startWho();
     placeForPhoto();
     if (state.step === 'photos' && redraw && k === 'small' && picks.smallAsk === 'b') state.small = true;
-    state.usedPlaceStep = picks.where !== 'a' || !knows();
+    state.usedPlaceStep = needsPlaceStep();
   }
-  if (id === 'where') { state.askMap = false; state.usedPlaceStep = k !== 'a' || !knows(); }
+  if (id === 'where') { state.askMap = false; state.usedPlaceStep = needsPlaceStep(); }
   if (id === 'who') state.who = startWho();
   if (id === 'words') state.text = {};
   if (id === 'smallAsk') Object.assign(state, { error: false, small: k === 'b' && state.step === 'photos' });
@@ -364,6 +382,7 @@ function buildRail() {
     b.className = 'gh-block';
     b.dataset.panelbox = p.id;
     b.title = p.tip;
+    if (p.id === 'photo') b.dataset.skSkip = '';
     b.innerHTML = `<h2 class="gh-title">${p.title}</h2><div class="gh-pick opts" role="group" aria-label="${p.title}">${p.options.map(([k, label, note], i) => `<button type="button" data-panel="${p.id}" data-k="${k}" title="${note.replace(/"/g, '&quot;')}"><span class="k">${String.fromCharCode(65 + i)}</span><span class="nm">${label}</span>${p.pick === k ? '<em>Suggested</em>' : ''}</button>`).join('')}</div>`;
     rail.append(b);
   }
@@ -377,7 +396,16 @@ function buildRail() {
   });
 }
 
+function keepInLink() {
+  const u = new URL(location.href);
+  if (u.searchParams.get('step') === state.step && u.searchParams.get('photo') === picks.photo) return;
+  u.searchParams.set('step', state.step);
+  u.searchParams.set('photo', picks.photo);
+  history.replaceState(null, '', u);
+}
+
 function render() {
+  keepInLink();
   const scroll = phone.querySelector('.form')?.scrollTop || 0;
   phone.innerHTML = draw();
   const form = phone.querySelector('.form');
@@ -396,7 +424,7 @@ function render() {
 document.querySelector('.page-head p').textContent = 'V2.2: make a gem from a photo already on your phone. Tap through it, or jump to a step.';
 fitPhone();
 placeForPhoto();
-state.usedPlaceStep = !knows();
+state.usedPlaceStep = needsPlaceStep();
 if (state.step === 'choose' && picks.entry === 'd') state.hasPhoto = false;
 buildRail();
 render();
