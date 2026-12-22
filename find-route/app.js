@@ -710,6 +710,13 @@ function mapTipCopy(kind) {
   return `The highlighted area is where this story plays out.${stops} It starts at the green pin${finish}${line}${you}`;
 }
 
+function mapTipTitle(kind) {
+  const ends = (drawn.markers || []).filter((m) => m.role === 'end').length;
+  if (kind === 'start') return '[Starting point]';
+  if (kind === 'end') return ends > 1 ? '[Possible endings]' : '[Ending]';
+  return '[Story area]';
+}
+
 function openMapTip(kind) {
   if (!dbg.tips) return;
   const copy = mapTipCopy(kind);
@@ -717,7 +724,8 @@ function openMapTip(kind) {
   $('mapTip').hidden = true;
   $('mapSnack').hidden = true;
   if (useSnack) {
-    $('mapSnackCopy').textContent = copy;
+    $('mapSnackTitle').textContent = mapTipTitle(kind);
+    $('mapSnackCopy').textContent = `[${copy}]`;
     $('mapSnack').hidden = false;
     $('mapSnack').classList.remove('is-drop');
     void $('mapSnack').offsetWidth;

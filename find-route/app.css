@@ -341,30 +341,54 @@ body.is-v1 .edition-pill {
   pointer-events: none;
 }
 /* App MapSnackbar — mobile-rn MapSnackbarStyles (hudSurface + tabBar) */
+/* Built like a route card (.card): same width, surface, edge, corners, padding and heading/line spacing. */
 .map-snack {
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 7%;
+  right: 7%;
   top: 10px;
   z-index: 21;
   margin: 0;
-  padding: 8px 16px;
-  /* Same surface, edge and corners as the route cards (.card), so the tip and the cards read as one family. */
+  display: grid;
+  gap: 8px;
+  padding: 12px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 18px;
   background: var(--surface);
   color: #fff;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  text-align: center;
+  font-family: var(--font);
+  text-align: left;
   cursor: pointer;
 }
 .map-snack[hidden] { display: none; }
-.map-snack span {
+.snack-head { display: flex; align-items: center; gap: 8px; }
+.snack-info {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.snack-info svg { width: 18px; height: 18px; display: block; }
+.snack-title {
+  min-width: 0;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #fff;
+}
+.snack-copy {
   display: block;
-  font-size: 15px;
-  font-weight: 600;
+  padding-left: 28px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.25;
-  text-wrap: balance;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
 }
 .accent-pick {
   display: flex;

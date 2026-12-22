@@ -91,7 +91,11 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
         <p class="map-tip-copy" id="mapTipCopy"></p>
       </button>
       <button type="button" class="map-snack" id="mapSnack" hidden>
-        <span id="mapSnackCopy"></span>
+        <span class="snack-head">
+          <span class="snack-info" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-width="36" d="M256 48a208 208 0 1 0 0 416 208 208 0 0 0 0-416z"/><circle cx="256" cy="176" r="22" fill="currentColor"/><path fill="currentColor" d="M232 224h48v168h-48z"/></svg></span>
+          <span class="snack-title" id="mapSnackTitle"></span>
+        </span>
+        <span class="snack-copy" id="mapSnackCopy"></span>
       </button>
     </main>
     <aside class="gh-rail" id="rail" aria-label="Debug">
