@@ -129,8 +129,8 @@ export const W3 = {
     take: 'Take a photo', // TODAY (gems.entry.takePhoto)
     takeShort: 'Take photo',
     takeSub: "You're<br>standing at it",
-    pick: 'Choose a photo',
-    pickShort: 'Choose photo',
+    pick: 'Upload a photo',
+    pickShort: 'Upload photo',
     pickSub: 'You found<br>it earlier',
     none: 'Private gem, no photo',
     noneShort: 'Private gem',
@@ -143,7 +143,7 @@ export const W3 = {
   small: {
     title: 'That photo is too small',
     body: "It would look blurry as a gem. Screenshots and saved previews often are.",
-    again: 'Choose another',
+    again: 'Upload another',
     today: "Your gem couldn't be saved. Please try again.", // TODAY
   },
   place: {

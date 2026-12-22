@@ -38,7 +38,7 @@ const hereIcon = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="t
 const pips = at => `<div class="pips" role="img" aria-label="Step ${at} of 2"><i class="${at === 1 ? 'on' : ''}"></i><i class="${at === 2 ? 'on' : ''}"></i></div>`;
 
 const STEPS = [
-  ['map', 'Create button'], ['choose', 'Take or choose'], ['photos', 'Your photos'], ['place', 'Place'], ['gem', 'New gem'], ['saved', 'Saved'],
+  ['map', 'Create button'], ['choose', 'Take or upload'], ['photos', 'Your photos'], ['place', 'Place'], ['gem', 'New gem'], ['saved', 'Saved'],
 ];
 const PANELS = [
   { id: 'photo', title: 'Photo picked', on: ['photos', 'place', 'gem', 'saved'], tip: 'What the phone knows about the photo. You can also pick one in the photo grid.',
@@ -58,7 +58,7 @@ const PANELS = [
   { id: 'farAsk', title: 'Far-away gems', on: ['gem'], only: 'far', tip: 'A gem in a city you are not in.', pick: 'a',
     options: [['a', 'Allowed', 'It goes where the photo was taken, public or private.'], ['b', 'Private only', 'You can keep it, but not share it until you are nearby.']] },
   { id: 'smallAsk', title: 'Too small', on: ['photos', 'gem'], only: 'small', tip: 'When the player finds out.', pick: 'b',
-    options: [['a', 'After Save', 'Today: you fill in the form, then "Please try again".'], ['b', 'Right away', 'Says so before the form, with Choose another.']] },
+    options: [['a', 'After Save', 'Today: you fill in the form, then "Please try again".'], ['b', 'Right away', 'Says so before the form, with Upload another.']] },
   { id: 'words', title: 'Sample words', on: ['gem'], tip: 'Fill the form in, or start empty and type. Save needs both boxes, as today.',
     options: [['full', 'Filled', ''], ['empty', 'Empty', '']] },
 ];
@@ -67,7 +67,7 @@ const NOTES = {
   choose: ['The second line says which one to pick.', 'A gem with no photo stays private, so the map everyone sees is always photos.'],
   photos: ['This screen belongs to the phone; we can\'t design it. It shows the app only the photo you pick.', 'One photo, as decided in the field test.'],
   place: ['Never quietly pins the gem where you\'re standing: you may be on the couch.', 'Search is for photos from another part of town, or another town.'],
-  gem: ['Today\'s form, with the place made visible.', 'The photo button lets you take or choose another, and your words stay.'],
+  gem: ['Today\'s form, with the place made visible.', 'The photo button lets you take or upload another, and your words stay.'],
   saved: ['The map opens on the new gem, even if you\'re somewhere else.'],
 };
 
