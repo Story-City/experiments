@@ -1900,6 +1900,9 @@ body.is-vicky .gh-workspace {
 .phone.v16 .m16-text.is-name-bare { height: 36px; margin-top: -13.5px; }
 .phone.v16 .m16-text.is-name-box { margin-bottom: 4px; }
 /* The swipe note sits 4px under the middle pet you see (the drum's middle pet is scaled up, so it overhangs the row more). */
+/* 136 by 176 is the way cards' 41:53. */
+.phone.v16 .m16-gal .m16-pet { height: 176px; }
+.phone.v16 .m16-gal .m16-pet img { height: 118px; }
 .phone.v16 .m16-gal + .m16-galhint { margin-top: -12px; }
 .phone.v16 .m16-gal.is-drum + .m16-galhint { margin-top: -13px; }
 
