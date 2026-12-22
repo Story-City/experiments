@@ -140,7 +140,7 @@ const DRAW = {
     const [c] = layer();
     paintGlow(c, { view });
     stamp(g, c);
-    const cap = view === 'all' ? C.capAll : C.cap;
+    const cap = view === 'new' ? C.cap : C.capAll;
     words(g, cap.sub, cap);
   },
 
@@ -280,13 +280,13 @@ for (const [id, [letter, name, what]] of [...Object.entries(C.looks), ['now', C.
 
 $('showLabel').textContent = C.show.label;
 $('showHint').textContent = C.show.hint;
-$('show').innerHTML = ['new', 'all'].map((v) => `<button type="button" data-view="${v}" aria-pressed="${v === view}">${C.show[v]}</button>`).join('');
+$('show').innerHTML = ['new', 'all', 'heat'].map((v) => `<button type="button" data-view="${v}" aria-pressed="${v === view}">${C.show[v]}</button>`).join('');
 $('show').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   view = b.dataset.view;
   $('show').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-  const cap = view === 'all' ? C.capAll : C.cap;
+  const cap = view === 'new' ? C.cap : C.capAll;
   const [c, g] = layer();
   DRAW.glow(g);
   c.setAttribute('role', 'img');

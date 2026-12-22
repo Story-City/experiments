@@ -1,7 +1,8 @@
 // The Glowing Streets share picture. Used by the plan's share screen and look A on the Share tab.
 // The shape is the real one: the week's walks go through the map's own fog clearing (fog-mask.js) at the map's own
 // width, so the picture shows exactly what cleared, whole blocks included.
-// Two views of the same week: 'new' (fog cleared for the first time) and 'all' (everywhere walked, as a heatmap).
+// Three views of the same week: 'new' (fog cleared for the first time), 'all' (everywhere walked, in purple) and
+// 'heat' (everywhere walked, coloured by how often).
 
 const { createFogMask, EDGES } = await import(`./fog-mask.js${window.CACHE_V || ''}`);
 
@@ -70,7 +71,7 @@ function clearFog(streets) {
   return { mask, blocks };
 }
 
-function colourNew(c, blocks) {
+function colourPurple(c, blocks) {
   c.fillStyle = STREET; c.fillRect(WORLD.x, WORLD.y, WORLD.w, WORLD.h);
   // A soft glow from the middle: the cleared shape stays one piece, with its full blocks brighter.
   // The block itself is drawn off the sheet, so only its blurred shadow lands here.
@@ -95,14 +96,14 @@ function colourHeat(c, streets) {
 }
 
 export function paintGlow(canvas, { view = 'new' } = {}) {
-  const all = view === 'all';
-  const streets = STREETS.filter((s) => all || s.fresh);
+  const heat = view === 'heat';
+  const streets = STREETS.filter((s) => view !== 'new' || s.fresh);
   const { mask, blocks } = clearFog(streets);
 
   const lit = sheet(WORLD.w, WORLD.h, RES);
   const c = lit.getContext('2d');
   c.scale(RES, RES); c.translate(-WORLD.x, -WORLD.y);
-  if (all) colourHeat(c, streets); else colourNew(c, blocks);
+  if (heat) colourHeat(c, streets); else colourPurple(c, blocks);
   c.globalCompositeOperation = 'destination-in';
   c.drawImage(mask, WORLD.x, WORLD.y, WORLD.w, WORLD.h);
 
@@ -124,9 +125,9 @@ export function paintGlow(canvas, { view = 'new' } = {}) {
   const put = (sheetToDraw) => g.drawImage(sheetToDraw, WORLD.x, WORLD.y, WORLD.w, WORLD.h);
   g.save();
   g.imageSmoothingQuality = 'high';
-  g.shadowColor = all ? 'rgba(180,92,255,.8)' : AMETHYST; g.shadowBlur = 18 * PX;
+  g.shadowColor = heat ? 'rgba(180,92,255,.8)' : AMETHYST; g.shadowBlur = 18 * PX;
   put(lit);
-  g.shadowColor = EDGE_LIGHT; g.shadowBlur = all ? 0 : 3 * PX;
+  g.shadowColor = EDGE_LIGHT; g.shadowBlur = heat ? 0 : 3 * PX;
   put(lit);
   g.restore();
 }

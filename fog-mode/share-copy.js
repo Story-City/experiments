@@ -3,7 +3,7 @@ export const SHARE_COPY = {
   kicker: 'Fog Mode',
   title: 'Eight Looks for the Share Picture',
   lead: 'The same made-up week in every picture: 14 new streets, 2 whole blocks, home hidden. Only the look changes.',
-  show: { label: 'Show', new: 'New Streets', all: 'Everywhere', hint: 'Changes A. Everywhere is a heatmap: the brighter the street, the more you walked it.' },
+  show: { label: 'Show', new: 'New Streets', all: 'Everywhere', heat: 'Heatmap', hint: 'Changes A. Heatmap is everywhere you walked, brighter where you walked more.' },
   now: ['Before', 'Fog Cut-outs', 'The first version, to compare with.'],
   looks: {
     glow: ['A', 'Glowing Streets', 'Melissa’s favourite, and now in the plan. The exact shape you cleared in the fog.'],
