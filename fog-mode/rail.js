@@ -46,8 +46,8 @@ const STRENGTH_OPTS = [
   ['light', 'D Light', 'A thin veil. You can read most of the map; walking just brightens it.'],
 ];
 const WIDTH_OPTS = [
-  ['street', 'A Street', 'About 25 m each side of your path (20 px here): the street plus the house fronts, and the next street stays fogged. The research pick.'],
-  ['wide', 'B Wide', 'About 37 m each side (30 px). What the mockup has had so far. Clears most of each block.'],
+  ['street', 'A Street', 'About 25 m each side of your path (20 px here): the street plus the house fronts, and the next street stays fogged. Decided Dec 22.'],
+  ['wide', 'B Wide', 'About 37 m each side (30 px), the mockup\u2019s first width. Clears most of each block. Kept to compare.'],
 ];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

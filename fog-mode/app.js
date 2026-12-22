@@ -125,7 +125,7 @@ const { createFogMask, EDGES, SHAPES } = await import(`./fog-mask.js${window.CAC
 const { mountRail, WIDTHS } = await import(`./rail.js${window.CACHE_V || ''}`);
 const fogMask = createFogMask(mask, RES);
 let edge = EDGES[params.get('edge')] !== undefined ? params.get('edge') : 'soft';
-let width = WIDTHS[params.get('width')] ? params.get('width') : 'wide';
+let width = WIDTHS[params.get('width')] ? params.get('width') : 'street';
 fogMask.setEdge(EDGES[edge]);
 let shape = SHAPES.includes(params.get('shape')) ? params.get('shape') : 'path';
 fogMask.setShape(shape);

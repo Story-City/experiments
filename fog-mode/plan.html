@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Story City · Fog mode plan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌫️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400..800&family=Darker+Grotesque:wght@500;600;700;800;900&family=Barlow:wght@400;600;700&display=swap">
+<script>
+window.CACHE_V = '?v=' + Date.now();
+for (const f of ['import.css', 'import-v2.css', 'plan.css']) document.write(`<link rel="stylesheet" href="${f}${CACHE_V}">`);
+</script>
+</head>
+<body>
+<main class="page plan">
+  <a class="back" href="./">‹ Back to the Map</a>
+  <p class="kicker" id="kicker"></p>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <nav class="jump" id="nav" aria-label="On this page"></nav>
+
+  <section id="first"><h2 id="firstTitle"></h2><p class="muted" id="firstLead"></p><ol class="cuts" id="firstItems"></ol></section>
+
+  <section id="screens"><h2 id="screensTitle"></h2><p class="muted" id="screensLead"></p>
+    <div class="chips" id="looks" role="group" aria-label="Fog look"></div>
+    <div id="journeys"></div>
+    <p class="play" id="play"></p>
+  </section>
+
+  <section id="list"><h2 id="listTitle"></h2><p class="muted" id="listLead"></p>
+    <div class="chips" id="filter" role="group" aria-label="Show"></div>
+    <div class="groups" id="groups"></div></section>
+
+  <section id="decided"><h2 id="decidedTitle"></h2><ul class="decided" id="decidedList"></ul></section>
+
+  <section id="questions"><h2 id="questionsTitle"></h2><p class="muted" id="questionsLead"></p><ol class="questions" id="questionList"></ol></section>
+</main>
+<script type="module">import(`./plan.js${window.CACHE_V}`);</script>
+</body>
+</html>
