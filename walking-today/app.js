@@ -897,6 +897,11 @@ function vickyRoute(s, extra) {
   const q = new URLSearchParams({ story: s.id, len: F.len || 'written', from: 'walking-today', v: String(S.v), startNav: S.startNav, navBanner: S.navBanner, into: S.into, ...(M13() ? { goStart: S.goStart } : {}), ...(extra || {}) });
   if (s.linked || Q.get('linked')) q.set('linked', s.linked || Q.get('linked'));
   if (Q.get('v2f')) q.set('v2f', Q.get('v2f'));
+  if ($('#accentColor')?.value && $('#accentColor').value.toLowerCase() !== '#00c2ff') q.set('ac', $('#accentColor').value);
+  if ($('#accentAlpha')?.value && $('#accentAlpha').value !== '100') q.set('aa', $('#accentAlpha').value);
+  if ($('#radialColor')?.value && $('#radialColor').value.toLowerCase() !== '#b36bff') q.set('rc', $('#radialColor').value);
+  if ($('#radialAmount')?.value && $('#radialAmount').value !== '55') q.set('ra', $('#radialAmount').value);
+  if ($('#radialImpact')?.value && $('#radialImpact').value !== '60') q.set('ri', $('#radialImpact').value);
   sessionStorage.setItem('wt-into', S.into);
   if (V16()) sessionStorage.setItem('wt-setup', JSON.stringify({ story: s.id, ans: F.setupAns || {} }));
   location.href = `../find-route/?${q}`;
@@ -1660,6 +1665,15 @@ function publishLook() {
   root.setProperty('--btn-radial-wash', `radial-gradient(ellipse ${spreadX}% ${spreadY}% at 50% 45%, rgba(${rad.r}, ${rad.g}, ${rad.b}, ${radAlpha}), transparent ${fade}%)`);
   root.setProperty('--btn-radius', radiusPx);
   root.setProperty('--space-scale', String(spacePct / 100));
+  try {
+    localStorage.setItem('wt-btn-look', JSON.stringify({
+      accentColor: hex,
+      accentAlpha: String($('#accentAlpha')?.value || 100),
+      radialColor: $('#radialColor')?.value || '#b36bff',
+      radialAmount: String($('#radialAmount')?.value || 55),
+      radialImpact: String($('#radialImpact')?.value || 60),
+    }));
+  } catch {}
   publishMonoOp();
 }
 function publishMonoOp() {

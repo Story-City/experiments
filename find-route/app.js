@@ -2803,6 +2803,58 @@ for (const b of document.querySelectorAll('[data-edition]')) {
 }
 syncEditionChrome();
 
+function syncModeSelectionButtonLook() {
+  const q = new URLSearchParams(location.search);
+  const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+  const flsLook = readJson('walking-today-design:look') || {};
+  const skLast = readJson('sk:last:walking-today')?.v || {};
+  const wtLook = readJson('wt-btn-look') || {};
+  const skStars = {};
+  const rawDocs = readJson('sk:walking-today');
+  if (Array.isArray(rawDocs)) {
+    for (const d of rawDocs) {
+      try {
+        const s = JSON.parse(d.text);
+        if (s?.kind === 'star' && s.on && s.value !== undefined) skStars[s.key] = s.value;
+      } catch {}
+    }
+  }
+  const pick = (qp, hashKey, propKey, fallback) => {
+    if (q.get(qp) !== null) return q.get(qp);
+    if (skStars[hashKey] !== undefined) return skStars[hashKey];
+    if (wtLook[propKey] !== undefined) return wtLook[propKey];
+    const a = skLast[hashKey];
+    const b = flsLook[propKey];
+    if (a !== undefined && String(a).toLowerCase() !== String(fallback).toLowerCase()) return a;
+    if (b !== undefined && String(b).toLowerCase() !== String(fallback).toLowerCase()) return b;
+    return a ?? b ?? fallback;
+  };
+  const parseHex = (hex) => {
+    const h = String(hex || '').replace('#', '');
+    const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    return { r: parseInt(n.slice(0, 2), 16), g: parseInt(n.slice(2, 4), 16), b: parseInt(n.slice(4, 6), 16) };
+  };
+  const num = (v, fb) => { const n = Number(v); return v !== '' && v !== null && v !== undefined && Number.isFinite(n) ? n : fb; };
+  const hex = String(pick('ac', '#accentColor', 'accentColor', '#00c2ff')).toLowerCase();
+  const alpha = num(pick('aa', '#accentAlpha', 'accentAlpha', 100), 100) / 100;
+  const { r, g, b } = parseHex(hex);
+  const deep = hex === '#00c2ff' ? '#0087b3' : hex === '#009eff' ? '#0259a1' : `rgb(${Math.max(0, r - 40)}, ${Math.max(0, g - 50)}, ${Math.max(0, b - 20)})`;
+  const accent = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  const rad = parseHex(pick('rc', '#radialColor', 'radialColor', '#b36bff'));
+  const amount = num(pick('ra', '#radialAmount', 'radialAmount', 55), 55) / 100;
+  const impact = num(pick('ri', '#radialImpact', 'radialImpact', 60), 60) / 100;
+  const radAlpha = 0.35 * amount + 0.65 * amount * impact;
+  const spreadX = 140 + Math.round(120 * impact);
+  const spreadY = 55 + Math.round(35 * impact);
+  const fade = 58 + Math.round(22 * (1 - impact));
+  const root = document.documentElement.style;
+  root.setProperty('--accent', accent);
+  root.setProperty('--accent-deep', deep);
+  root.setProperty('--btn-radial-wash', `radial-gradient(ellipse ${spreadX}% ${spreadY}% at 50% 45%, rgba(${rad.r}, ${rad.g}, ${rad.b}, ${radAlpha}), transparent ${fade}%)`);
+}
+syncModeSelectionButtonLook();
+window.addEventListener('storage', syncModeSelectionButtonLook);
+
 paint();
 paintCardNav();
 show(visibleRoutes()[0], true);
