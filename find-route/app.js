@@ -1917,6 +1917,7 @@ const stayGoStart = stayOnMap && !stayOutApp && stayNavV === '13' && ['b', 'c'].
 // Design review, Dec 18 (Starting a Story V16): a route you drive to always hands off to a maps app, then a notice brings you back.
 const stayV16 = stayNavV === '16';
 document.body.classList.toggle('is-sas16', stayV16);
+if (stayV16) { const fit = document.querySelector('.zoom [data-zoom="fit"]'); fit.parentElement.prepend(fit); }
 const stayOutFor = (route) => stayOutApp || (stayOnMap && stayV16 && route?.by === 'drive');
 // Design sync, Dec 21 (Starting a Story V16): a route you drive to gets one Navigate to the story start card instead of the route card and Before you head out.
 const stayDriveCard = (route) => stayOnMap && stayV16 && route?.by === 'drive';

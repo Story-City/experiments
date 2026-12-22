@@ -1340,3 +1340,8 @@ body.is-sas16 .map-snack { top: 24px; left: 24px; right: 24px; }
 body.is-sas16 .card > .card-top + .use { margin-top: 8px; align-self: end; }
 body.is-sas16 .sheet-card p { margin-bottom: 24px; }
 body.is-sas16 #phone:has(#stayBack) .stay-arrive .start-adventure { top: 125.5px; }
+/* Whole route sits above + and −, its two words stacked at 14 (Melissa, Dec 22). */
+body.is-sas16 .zoom button[data-zoom="fit"] { height: 48px; padding: 0 8px; font-size: 14px; line-height: 16px; white-space: normal; width: min-content; }
+/* Small labels are 14 at 800: the chips on route cards and the minutes on the map (Melissa, Dec 22; were 13). */
+body.is-sas16 .travel:not(.is-caps) .time-chip > .pair { font-size: 14px; font-weight: 800; }
+body.is-sas16 .away-label { font-size: 14px; font-weight: 800; }
