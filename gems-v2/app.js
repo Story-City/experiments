@@ -1,5 +1,5 @@
-import { W, W2 } from './words.js';
-import { IMG, FORM_TEXT, CONTINUE_TEXT, LIKED_TINT, MINE_TINT, NEW_TINT, diamond, outline, heart, sparkle, chevron, chev, dotsIcon, pinIcon, camIcon, flipIcon, retakeIcon, xIcon, sendIcon, flagIcon, blockIcon, whoSeg, statusBar, dial, tabBar, elf, likePill, gemCard, mapScreen, fitPhone } from './parts.js';
+const { W, W2 } = await import(`./words.js${window.CACHE_V || ''}`);
+const { IMG, FORM_TEXT, CONTINUE_TEXT, LIKED_TINT, MINE_TINT, NEW_TINT, diamond, outline, heart, sparkle, chevron, chev, dotsIcon, pinIcon, camIcon, flipIcon, retakeIcon, xIcon, sendIcon, flagIcon, blockIcon, whoSeg, statusBar, dial, tabBar, elf, likePill, gemCard, mapScreen, fitPhone } = await import(`./parts.js${window.CACHE_V || ''}`);
 
 // ---- screens -------------------------------------------------------------------------------
 const SCREENS = [

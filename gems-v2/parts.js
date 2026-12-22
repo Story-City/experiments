@@ -1,5 +1,5 @@
 // Drawing helpers shared by every Gems V2 version: icons, map, dial, bar, gem card.
-import { W, W2 } from './words.js';
+const { W, W2 } = await import(`./words.js${window.CACHE_V || ''}`);
 
 export const IMG = {
   photo: 'img/photo-tvs.jpg', photo2: 'img/photo-stairs.jpg', elf: 'img/gem-elf.svg',

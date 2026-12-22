@@ -1,7 +1,7 @@
 // Gems V2.2: make a gem from a photo already on the phone. A clickable flow:
 // create button, choose, the phone's own picker, place, New gem form, saved.
-import { W, W2, W3 } from './words.js';
-import { IMG, MINE_TINT, outline, diamond, chevron, pinIcon, camIcon, flipIcon, xIcon, whoSeg, statusBar, mapLayer, dial, tabBar, fitPhone } from './parts.js';
+const { W, W2, W3 } = await import(`./words.js${window.CACHE_V || ''}`);
+const { IMG, MINE_TINT, outline, diamond, chevron, pinIcon, camIcon, flipIcon, xIcon, whoSeg, statusBar, mapLayer, dial, tabBar, fitPhone } = await import(`./parts.js${window.CACHE_V || ''}`);
 
 const HOLD_MS = 450;
 const SAVE_MS = 900;
