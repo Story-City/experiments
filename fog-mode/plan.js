@@ -4,6 +4,7 @@
 const V = window.CACHE_V || '';
 const { PLAN: C } = await import(`./plan-copy.js${V}`);
 const { LOOKS, setFogView } = await import(`./fog-looks.js${V}`);
+const { paintGlow } = await import(`./share-glow.js${V}`);
 const U = C.ui;
 
 const W = 390;
@@ -44,16 +45,6 @@ const HIDE_R = CLEAR_R * 8;
 const HOME_VIEW = { k: 0.5, x: 97, y: 70 };
 const HOME_SPOT = [150, 290]; // the circle sits off-centre from the home
 const HOME_AT = [196, 262];
-const SHARE_W = 342;
-const SHARE_H = 440;
-const SHARE = {
-  size: [SHARE_W, SHARE_H],
-  width: 16,
-  walks: [[[60, 340], [60, 60], [180, 60], [180, 130], [300, 130], [300, 250], [240, 250], [240, 60]], [[120, 60], [120, 250], [300, 250]], [[180, 130], [180, 330]], [[0, 130], [180, 130]], [[240, 250], [342, 250]]],
-  blocks: [[180, 130, 240, 250], [120, 60, 180, 130]],
-  hide: [84, 290, 64],
-};
-
 const SCENES = {
   first: { spots: [[LANE, 470, 58]] },
   ask: {},
@@ -64,7 +55,6 @@ const SCENES = {
   gem: { walks: [GEM_WALK] },
   progress: { walks: WEEKS, blocks: [BLOCK] },
   story: { walks: [[[LANE, 640], [LANE, A106 + 20]]], spots: [[S101, 240, 46]] },
-  share: SHARE,
   home: { walks: WEEKS, blocks: [BLOCK], view: HOME_VIEW },
   erase: { walks: WEEKS, blocks: [BLOCK] },
   gps: { walks: [[[S102, 860], [S102, A106], [LANE, A106]]] },
@@ -84,25 +74,23 @@ function paintStill() {
 }
 function paintFog(canvas) {
   const scene = SCENES[canvas.dataset.fog];
-  const [w, h] = scene.size || [W, H];
-  canvas.width = w * PX; canvas.height = h * PX;
+  canvas.width = W * PX; canvas.height = H * PX;
   const mask = document.createElement('canvas');
   mask.width = canvas.width; mask.height = canvas.height;
   const m = mask.getContext('2d');
   m.scale(PX, PX);
   m.lineCap = m.lineJoin = 'round';
   if (scene.view) { m.translate(scene.view.x, scene.view.y); m.scale(scene.view.k, scene.view.k); }
-  m.lineWidth = scene.width || CLEAR_R * 2;
+  m.lineWidth = CLEAR_R * 2;
   for (const p of scene.walks || []) { m.beginPath(); p.forEach(([x, y], i) => (i ? m.lineTo(x, y) : m.moveTo(x, y))); m.stroke(); }
   for (const [x0, y0, x1, y1] of scene.blocks || []) m.fillRect(x0, y0, x1 - x0, y1 - y0);
   for (const [x, y, r] of scene.spots || []) { m.beginPath(); m.arc(x, y, r, 0, Math.PI * 2); m.fill(); }
-  if (scene.hide) { const [x, y, r] = scene.hide; m.globalCompositeOperation = 'destination-out'; m.beginPath(); m.arc(x, y, r, 0, Math.PI * 2); m.fill(); }
   const g = canvas.getContext('2d');
   g.globalAlpha = FOG_ALPHA;
   g.drawImage(fogStill, 0, 0);
   g.globalAlpha = 1;
   // Street names stay readable through the fog, and a pale rim marks where it stops.
-  if (!scene.size && !scene.view) {
+  if (!scene.view) {
     g.save();
     g.globalCompositeOperation = 'destination-out';
     g.scale(PX, PX);
@@ -173,7 +161,7 @@ const SCREENS = {
   progress: () => `${status}${weeksMap('progress')}<div class="shade"></div><div class="psheet"><i class="g"></i><h4>${esc(U.progT)}</h4><div class="seg4">${U.ranges.map((r, i) => `<span class="${i === 3 ? 'on' : ''}">${esc(r)}</span>`).join('')}</div><p class="huge">${esc(U.progBig)}</p><p>${esc(U.progSub)}</p><div class="stats">${U.stats.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div><div class="pair">${cta(U.progReplay, 'quiet')}${cta(U.progShare)}</div></div>`,
   story: () => `${status}${ground('story', `${at(S101, 240, 'pin', '<svg viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12Z" fill="#fff"/><circle cx="12" cy="10" r="3" fill="#2f8bff"/></svg>')}${at(LANE, A106 + 20, 'dot')}`)}<div class="stop"><span>${I.back}${I.book}</span>${esc(U.storyTitle)}<span>${I.fog}${I.layers}</span></div><div class="scard"><h4>${nw(U.objective)}</h4><div class="seg4">${U.modes.map((r, i) => `<span class="${i === 0 ? 'on' : ''}">${esc(r)}</span>`).join('')}</div><div class="n"><b>${esc(U.steps[0])}</b> <span>${esc(U.steps[1])}</span><span class="meter"><i style="width:40%"></i></span></div><small>${esc(U.storyHint)}</small></div>`,
   recap: () => lock(U.recapDate, U.recapTime, U.recapT, U.recapB),
-  share: () => `${status}<div class="pg"><div class="bk">${I.back}</div><h4>${esc(U.progShare)}</h4><div class="sharecard"><canvas data-fog="share" data-share="1"></canvas><div class="cap2"><span>${esc(U.shareK)}</span><b>${esc(U.shareBig)}</b><span>${nw(U.shareSub)}</span></div></div><p style="margin-top:16px">${nw(U.shareNote)}</p><div class="end">${cta(U.shareGo)}</div></div>`,
+  share: () => `${status}<div class="pg"><div class="bk">${I.back}</div><h4>${esc(U.progShare)}</h4><div class="sharecard"><canvas id="shareGlow"></canvas><div class="cap2"><span>${esc(U.shareK)}</span><b>${esc(U.shareBig)}</b><span>${nw(U.shareSub)}</span></div></div><p style="margin-top:16px">${nw(U.shareNote)}</p><div class="end">${cta(U.shareGo)}</div></div>`,
   settings: () => `${status}<div class="pg"><div class="hd">${I.back}<b>${esc(U.settings)}</b></div>${U.rows.map(([t, v, isNew]) => `<div class="r${isNew ? ' new' : ''}"><div><b>${esc(t)}</b></div>${v === 'on' || v === 'off' ? sw(v === 'on') : `<span class="v">${esc(v)}</span>${I.go}`}</div>`).join('')}</div>`,
   fogset: () => `${status}<div class="pg"><div class="hd">${I.back}<b>${esc(U.fogT)}</b></div>${U.fogRows.map(([t, s, v]) => `<div class="r"><div><b>${nw(t)}</b>${s ? `<small>${nw(s)}</small>` : ''}</div>${v === 'on' || v === 'off' ? sw(v === 'on') : `${v === 'go' ? '' : `<span class="v">${esc(v)}</span>`}${I.go}`}</div>`).join('')}<div class="end">${cta(U.fogErase, 'red')}</div></div>`,
   always: () => guide(U.alwaysT, U.alwaysB, U.alwaysRow, U.alwaysSteps),
@@ -193,7 +181,7 @@ const badges = (it) => `<span class="badges"><span class="when ${it.when}">${esc
 $('journeys').innerHTML = C.journeys.map((j) => `<h3>${esc(j.t)}</h3><div class="phones">${j.screens.map((s) => `<figure class="shot"><div class="ph${s.id === 'story' ? ' story' : ''}" data-screen="${s.id}" role="img" aria-label="${esc(s.cap)}">${SCREENS[s.id]()}</div><figcaption><p class="cap">${nw(s.cap)}</p><p class="on"><b>${esc(C.onLabel)}:</b> ${esc(s.on)}</p>${badges(s)}</figcaption></figure>`).join('')}</div>`).join('');
 $('play').innerHTML = C.play.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('');
 
-function repaint() { paintStill(); document.querySelectorAll('canvas[data-fog]').forEach(paintFog); }
+function repaint() { paintGlow($('shareGlow')); paintStill(); document.querySelectorAll('canvas[data-fog]').forEach(paintFog); }
 $('looks').innerHTML = Object.entries(LOOKS).map(([k, l], i) => `<button type="button" data-look="${k}" aria-pressed="${k === look}">${'ABCDEF'[i]} ${esc(l.name)}</button>`).join('');
 $('looks').addEventListener('click', (e) => {
   const b = e.target.closest('button');

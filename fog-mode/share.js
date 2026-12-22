@@ -2,6 +2,7 @@
 
 const V = window.CACHE_V || '';
 const { SHARE_COPY: C } = await import(`./share-copy.js${V}`);
+const { paintGlow } = await import(`./share-glow.js${V}`);
 const { LOOKS, setFogView } = await import(`./fog-looks.js${V}`);
 
 const W = 342;
@@ -13,7 +14,6 @@ const FONT = "'Darker Grotesque', system-ui, sans-serif";
 const INK = '#0e0a22';
 const MIDNIGHT = '#170c35';
 const STARLIGHT = '#fbf7ff';
-const AMETHYST = '#b36bff';
 const GOLD = '#ffe08a';
 const MINT = '#8af0c8';
 const RIM = 'rgba(236,240,255,.95)';
@@ -130,23 +130,8 @@ const DRAW = {
   now(g) { fill(g, INK); stamp(g, fogSheet(0.82, cleared())); caption(g); },
 
   glow(g) {
-    fill(g, INK);
-    glowAt(g, 180, 170, 260, 'rgba(110,60,200,.42)');
-    g.strokeStyle = 'rgba(255,255,255,.07)';
-    lines(g, ROAD_X.map((x) => [[x, 0], [x, H]]), 1.5);
-    lines(g, ROAD_Y.map((y) => [[0, y], [W, y]]), 1.5);
-    const [c, l] = layer();
-    l.fillStyle = 'rgba(179,107,255,.34)';
-    blocks(l);
-    for (const [width, color, blur] of [[9, 'rgba(179,107,255,.5)', 26], [6, AMETHYST, 12], [3, '#fff', 4]]) {
-      l.strokeStyle = color; l.shadowColor = AMETHYST; l.shadowBlur = blur * PX;
-      lines(l, WALKS, width);
-    }
-    l.shadowBlur = 0;
-    l.globalCompositeOperation = 'destination-out';
-    const [x, y, r] = HOME;
-    const q = l.createRadialGradient(x, y, r * 0.8, x, y, r * 1.2); q.addColorStop(0, '#000'); q.addColorStop(1, 'transparent');
-    fill(l, q);
+    const [c] = layer();
+    paintGlow(c);
     stamp(g, c);
     caption(g);
   },

@@ -3,9 +3,9 @@ export const SHARE_COPY = {
   kicker: 'Fog Mode',
   title: 'Eight Looks for the Share Picture',
   lead: 'The same made-up week in every picture: 14 new streets, 2 whole blocks, home hidden. Only the look changes.',
-  now: ['Now', 'Fog Cut-outs', 'The look in the plan today, to compare with.'],
+  now: ['Before', 'Fog Cut-outs', 'The first version, to compare with.'],
   looks: {
-    glow: ['A', 'Glowing Streets', 'Your streets light up in amethyst. No fog.'],
+    glow: ['A', 'Glowing Streets', 'Melissa’s favourite, and now in the plan. Your streets light up in amethyst.'],
     map: ['B', 'Real Map', 'The map shows through where you walked. Easiest to recognise, so the least private.'],
     poster: ['C', 'Poster', 'Your walk as a print, big and centred.'],
     fresh: ['D', 'New This Week', 'This week shines. Older walks stay soft behind it.'],

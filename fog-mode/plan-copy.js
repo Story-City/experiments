@@ -122,7 +122,7 @@ export const PLAN = {
       { n: 'Story uncovered', d: 'A story start appears once you walk near it.', on: '', when: 'later' },
       { n: 'Your fog sheet', d: 'Today, week, year and all time, with area, streets and whole blocks. One street means one side of one block.', on: '', when: 'later', q: 4 },
       { n: 'Watch it clear', d: 'A few seconds of your map clearing. A shared copy clears in a mixed-up order and hides home, so it never shows where walks start.', on: '', when: 'later' },
-      { n: 'Share card', d: 'Your cleared shape and one number. No street or neighbourhood names.', on: 'Share sheet', when: 'later' },
+      { n: 'Share card', d: 'Your streets lit up in amethyst and one number, zoomed so the whole walk fits inside. No street or neighbourhood names.', on: 'Share sheet', when: 'later' },
       { n: 'Walking heatmap', d: 'The streets you walk most glow hottest. A second view of the same walks.', on: '', when: 'later' },
       { n: 'Import screens', d: 'Bring in walks from another app. Worked through on the Import tab.', on: '', when: 'later' },
     ] },
