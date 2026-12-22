@@ -56,14 +56,13 @@ const COL = new Proxy({}, { get: (_, k) => (isVicky() ? VICKY_COL : COLS[appLook
 const MONO_ASSET_V = '21';
 const monoSrc = (file) => `assets/mono/${file}?v=${MONO_ASSET_V}`;
 const MONO_ART = { door: monoSrc('walk-card.png'), route: monoSrc('route-card.png'), there: monoSrc('route-card.png'), hunt: monoSrc('hunt-card.png'), tread: monoSrc('tread.png'), sit: monoSrc('sit-card.png'), find: monoSrc('find-card.png') };
-// Stand-in pictures for the setup choices until Victoria draws them: the choice's icon on its card colour.
+const SETUP_PIC = { narrative: monoSrc('narrative-card.png'), interactive: monoSrc('interact-card.png') };
+// Stand-in pictures for the setup choices Victoria has not drawn yet: the choice's icon on its card colour.
 const SETUP_ICON = {
-  narrative: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1z"/><path d="M20 14h-3v6h2a1 1 0 0 0 1-1z"/>',
-  interactive: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
   under: '<circle cx="12" cy="9" r="3"/><path d="M8 20v-2a4 4 0 0 1 8 0v2"/>',
   over: '<path d="M5 16l1.5-4.5A2 2 0 0 1 8.4 10h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v3H4z"/><circle cx="7.5" cy="19.5" r="1.5"/><circle cx="16.5" cy="19.5" r="1.5"/>',
 };
-const setupArt = (art, fill) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 424"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fill}" stop-opacity="0.42"/><stop offset="1" stop-color="#170c35" stop-opacity="0"/></linearGradient></defs><rect width="328" height="424" fill="#170c35"/><rect width="328" height="424" fill="url(#g)"/><g transform="translate(92 80) scale(6)" fill="none" stroke="${fill}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${SETUP_ICON[art] || ''}</g></svg>`)}`;
+const setupArt = (art, fill) => SETUP_PIC[art] || `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 424"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fill}" stop-opacity="0.42"/><stop offset="1" stop-color="#170c35" stop-opacity="0"/></linearGradient></defs><rect width="328" height="424" fill="#170c35"/><rect width="328" height="424" fill="url(#g)"/><g transform="translate(92 80) scale(6)" fill="none" stroke="${fill}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${SETUP_ICON[art] || ''}</g></svg>`)}`;
 const cardMono = (id) => (id === 'sit' && S.sitLook !== 'wide' ? monoSrc('home-card.png') : MONO_ART[id]);
 const HOME_FILL = '#F2C230';
 const cardFill = (id) => (id === 'sit' && S.sitLook !== 'wide' ? HOME_FILL : COL[id]);
