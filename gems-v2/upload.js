@@ -1,7 +1,7 @@
 // Gems V2.2: make a gem from a photo already on the phone. A clickable flow:
 // create button, choose, the phone's own picker, place, New gem form, saved.
 import { W, W2, W3 } from './words.js';
-import { IMG, MINE_TINT, outline, diamond, chevron, pinIcon, camIcon, xIcon, whoSeg, statusBar, mapLayer, dial, tabBar, fitPhone } from './parts.js';
+import { IMG, MINE_TINT, outline, diamond, chevron, pinIcon, camIcon, flipIcon, xIcon, whoSeg, statusBar, mapLayer, dial, tabBar, fitPhone } from './parts.js';
 
 const HOLD_MS = 450;
 const SAVE_MS = 900;
@@ -14,6 +14,7 @@ const PARK = { x: 230, y: 860 };
 const NAME_MAX = 40;
 const DETAILS_MAX = 120;
 const FAR_TILE = 220;
+const ZOOMS = ['.5', '1x', '2'];
 const MINI_PIN = 24;
 
 const PHOTOS = {
@@ -41,7 +42,9 @@ const PANELS = [
   { id: 'photo', title: 'Photo picked', on: ['photos', 'place', 'gem', 'saved'], tip: 'What the phone knows about the photo. You can also pick one in the photo grid.',
     options: [['known', 'Knows where', 'The photo carries the spot it was taken.'], ['none', 'No place', 'No location in it: common on Android, and for screenshots or photos sent by a friend.'], ['far', 'Far away', 'Taken in another city.'], ['home', 'Near home', 'Taken where you usually start your walks.'], ['small', 'Too small', 'Under 300 pixels: the server refuses it.']] },
   { id: 'entry', title: 'Way in', on: ['map', 'choose'], tip: 'What the create button does.', pick: 'b',
-    options: [['a', 'Camera only', 'Today: the phone\'s own camera opens. No way to use an older photo.'], ['b', 'Choice sheet', 'Two big choices. One extra tap for everyone who takes a photo.'], ['c', 'Hold for photos', 'Tap stays the camera; press and hold opens your photos. Fast, but hidden.'], ['d', 'Form first', 'The New gem form opens empty, with both choices in the photo space.']] },
+    options: [['a', 'Camera only', 'Today: the phone\'s own camera opens. No way to use an older photo.'], ['b', 'Choice sheet', 'Two big choices. One extra tap for everyone who takes a photo.'], ['c', 'Hold for photos', 'Tap stays the camera; press and hold opens your photos. Fast, but hidden.'], ['d', 'Form first', 'The New gem form opens empty, with both choices in the photo space.'], ['e', 'In the camera', 'Our own camera, with your photos in the bottom left, like Google Lens. The phone\'s own camera has no such button, so our in-app camera would have to come back.']] },
+  { id: 'lib', title: 'Photos button', on: ['choose'], when: () => picks.entry === 'e', tip: 'The button at the bottom left of the camera.', pick: 'b',
+    options: [['a', 'Latest photo', 'A small picture of your newest photo. The most familiar, but the phone has to ask for access to your photos first.'], ['b', 'Photos symbol', 'No permission needed: the phone only shares the photo you pick.'], ['c', 'Symbol and word', 'Same, with the word Photos under it. The clearest for first-timers.']] },
   { id: 'where', title: 'Where it goes', on: ['place', 'gem'], tip: 'How the gem gets its place on the map.', pick: 'a',
     options: [['a', 'Set for you', 'Goes where the photo was taken; you only see the map if the photo has no place.'], ['b', 'Always check', 'The map step shows every time, already on the right spot.'], ['c', 'Ask each time', 'Where I took it, where I am now, or pick on the map.']] },
   { id: 'line', title: 'Place on the form', on: ['gem'], tip: 'How the form shows where the gem will be.', pick: 'b',
@@ -66,12 +69,17 @@ const NOTES = {
   saved: ['The map opens on the new gem, even if you\'re somewhere else.'],
 };
 
+const CAMERA_NOTES = [
+  'Taking a photo stays one tap away, and the photos button is where Google Lens has it. TikTok and iNaturalist use the right side.',
+  'It needs our own camera again. The Dec 20 testers missed zoom, so it\'s here too.',
+];
+
 const params = new URLSearchParams(location.search);
 const picks = Object.fromEntries(PANELS.map(p => [p.id, p.pick || p.options[0][0]]));
 const state = {
   step: STEPS.some(([k]) => k === params.get('step')) ? params.get('step') : 'map',
   hasPhoto: true, spot: null, place: '', far: false, from: 'taken', placed: false, usedPlaceStep: false,
-  changing: false, askMap: false, choosing: false, camera: false, small: false, ask: false, saving: false, error: false, search: false,
+  changing: false, askMap: false, choosing: false, camera: false, small: false, ask: false, saving: false, error: false, search: false, zoom: '1x',
   who: 'priv', text: {}, draft: ['', ''], timer: 0,
 };
 
@@ -104,7 +112,15 @@ const option = (act, icon, title, sub) => `<button class="opt" data-act="${act}"
 const chooseSheet = () => `<div class="sheet-dim" data-act="closeChoose"></div><div class="bsheet up" role="dialog" aria-label="${W3.choose.title}"><div class="grab"></div><h3>${W3.choose.title}</h3><div class="opts24">${option('take', camIcon('#57b4ff', 24), W3.choose.take, W3.choose.takeSub)}${option('pick', photosIcon('#57b4ff', 24), W3.choose.pick, W3.choose.pickSub)}</div><button class="later" data-act="closeChoose">${W3.choose.cancel}</button></div>`;
 const createHit = '<button class="createhit" data-act="create" aria-label="Make a gem"></button>';
 const homeMap = extra => `${statusBar()}${mapLayer()}${dial()}${tabBar()}${createHit}${extra || ''}`;
-const cameraScreen = () => `${statusBar()}<div class="phonecam"><div class="live" style="background-image:url(${IMG.photo})"></div><div class="cambar"><button data-act="camCancel">${W3.choose.cancel}</button><button class="shutter2" data-act="shoot" aria-label="${W3.choose.take}"></button><span></span></div></div>`;
+const LIB_LOOK = {
+  a: `<i class="othumb" style="background-image:url(${PHOTOS.known.img})"></i>`,
+  b: `<i class="osym">${photosIcon('#fff', 26)}</i>`,
+  c: `<i class="osym">${photosIcon('#fff', 26)}</i><small>${W3.camera.photos}</small>`,
+};
+const appCamera = () => `${statusBar()}<div class="ourcam"><div class="live" style="background-image:url(img/photo-tree.jpg)"></div><button class="camx" data-act="${state.camera ? 'camCancel' : 'closeChoose'}" aria-label="${W3.choose.cancel}">${xIcon}</button>
+  <div class="ozoom" role="group" aria-label="${W3.camera.zoom}">${ZOOMS.map(z => `<button data-zoom="${z}" aria-pressed="${state.zoom === z}">${z}</button>`).join('')}</div>
+  <div class="ourbar"><button class="olib" data-act="pick" aria-label="${W3.choose.pick}">${LIB_LOOK[picks.lib]}</button><button class="shutter3" data-act="shoot" aria-label="${W3.choose.take}"></button><button class="oflip" aria-label="${W3.camera.flip}">${flipIcon}</button></div></div>`;
+const cameraScreen = () => picks.entry === 'e' ? appCamera() : `${statusBar()}<div class="phonecam"><div class="live" style="background-image:url(${IMG.photo})"></div><div class="cambar"><button data-act="camCancel">${W3.choose.cancel}</button><button class="shutter2" data-act="shoot" aria-label="${W3.choose.take}"></button><span></span></div></div>`;
 
 const photosScreen = () => {
   const tiles = Object.entries(PHOTOS).map(([k, p]) => `<button data-photo="${k}" style="background-image:url(${p.img})" aria-label="Photo: ${W3.samples[k][0]}"></button>`).join('');
@@ -177,6 +193,7 @@ const draw = () => {
     case 'choose':
       if (picks.entry === 'b') return homeMap(chooseSheet());
       if (picks.entry === 'd') return formScreen();
+      if (picks.entry === 'e') return appCamera();
       return homeMap(picks.entry === 'c' ? `<div class="holdtip">${W3.choose.holdHint}</div>` : '');
     case 'photos': return photosScreen();
     case 'place': return placeScreen();
@@ -220,11 +237,11 @@ function save() {
   render();
   state.timer = setTimeout(() => go('saved'), SAVE_MS);
 }
-const backTo = () => (picks.entry === 'd' ? go('choose') : go('map'));
+const backTo = () => (picks.entry === 'd' || picks.entry === 'e' ? go('choose') : go('map'));
 const ACT = {
   create: () => {
     Object.assign(state, { who: startWho(), draft: ['', ''] });
-    if (picks.entry === 'b' || picks.entry === 'd') return go('choose');
+    if (['b', 'd', 'e'].includes(picks.entry)) return go('choose');
     return go('map', { camera: true });
   },
   closeChoose: () => (state.step === 'gem' ? go('gem') : go('map')),
@@ -268,9 +285,9 @@ phone.addEventListener('pointerdown', e => {
 });
 phone.addEventListener('click', e => {
   if (heldAt) { heldAt = 0; return; }
-  const b = e.target.closest('[data-act],[data-photo],[data-who],[data-result]');
+  const b = e.target.closest('[data-act],[data-photo],[data-who],[data-result],[data-zoom]');
   if (!b || !phone.contains(b)) return;
-  if (b.dataset.photo) { setPick('photo', b.dataset.photo, false); photoPicked(); } else if (b.dataset.who) { state.who = b.dataset.who; render(); } else if (b.dataset.result) {
+  if (b.dataset.zoom) { state.zoom = b.dataset.zoom; render(); } else if (b.dataset.photo) { setPick('photo', b.dataset.photo, false); photoPicked(); } else if (b.dataset.who) { state.who = b.dataset.who; render(); } else if (b.dataset.result) {
     const s = SEARCH[b.dataset.result];
     placeFrom('hand', s.spot, s.place, !!s.far);
     state.search = false;
@@ -366,14 +383,14 @@ function render() {
   const form = phone.querySelector('.form');
   if (form) form.scrollTop = scroll;
   rail.querySelectorAll('[data-step]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.step === state.step)));
-  const shown = PANELS.filter(p => p.on.includes(state.step) && (!p.only || p.only === picks.photo));
+  const shown = PANELS.filter(p => p.on.includes(state.step) && (!p.only || p.only === picks.photo) && (!p.when || p.when()));
   rail.querySelectorAll('[data-panelbox]').forEach(b => { b.hidden = !shown.some(p => p.id === b.dataset.panelbox); });
   rail.querySelectorAll('[data-panel]').forEach(b => b.setAttribute('aria-pressed', String(picks[b.dataset.panel] === b.dataset.k)));
   pickNote.innerHTML = shown.map(p => {
     const i = p.options.findIndex(o => o[0] === picks[p.id]);
     return p.options[i][2] ? `<b>${p.title}, ${String.fromCharCode(65 + i)}:</b> ${p.options[i][2]}` : '';
   }).filter(Boolean).join('<br>');
-  notesBox.innerHTML = `<h2>Why it works this way</h2><ul>${NOTES[state.step].map(n => `<li>${n}</li>`).join('')}</ul>`;
+  notesBox.innerHTML = `<h2>Why it works this way</h2><ul>${(state.step === 'choose' && picks.entry === 'e' ? CAMERA_NOTES : NOTES[state.step]).map(n => `<li>${n}</li>`).join('')}</ul>`;
 }
 
 document.querySelector('.page-head p').textContent = 'V2.2: make a gem from a photo already on your phone. Tap through it, or jump to a step.';

@@ -105,3 +105,22 @@ button.back { border: 0; background: none; cursor: pointer; width: 44px; height:
 .pin.land { animation: land 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes land { from { transform: translateY(-60px) scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .up, .pin.land { animation: none; } .aim .bub, .aim .tail { transition: none; } }
+
+/* our own camera, with the photo library at the bottom left */
+.ourcam { position: absolute; inset: 0; z-index: 40; background: #000; }
+.ourcam .live { position: absolute; left: 0; right: 0; top: 0; bottom: 152px; border-radius: 0 0 24px 24px; background: center / cover; }
+.ourcam .live::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 120px; background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
+.camx { position: absolute; left: 16px; top: 60px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ozoom { position: absolute; left: 50%; bottom: 168px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 22px; background: rgba(0, 0, 0, 0.4); }
+.ozoom button { position: relative; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ozoom button[aria-pressed='true'] { background: rgba(0, 0, 0, 0.6); color: #ffcf5c; }
+.ourbar { position: absolute; left: 32px; right: 32px; bottom: 40px; height: 80px; display: grid; grid-template-columns: 1fr 76px 1fr; align-items: center; }
+.ourbar button { border: 0; background: none; color: #fff; padding: 0; cursor: pointer; }
+.ourbar .olib { justify-self: start; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ourbar .olib i { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.ourbar .othumb { border: 2px solid #fff; background: center / cover; }
+.ourbar .osym { background: rgba(255, 255, 255, 0.16); }
+.ourbar .olib small { font-size: 14px; font-weight: 700; line-height: 1; }
+.ourbar .oflip { justify-self: end; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: center; }
+.ourbar .shutter3 { width: 76px; height: 76px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px #000; }
+.ourbar .oflip path { stroke: #fff; }

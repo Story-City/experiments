@@ -133,6 +133,7 @@ export const W3 = {
     cancel: 'Cancel', // TODAY
     holdHint: 'Tap for the camera. Hold for your photos.',
   },
+  camera: { photos: 'Photos', zoom: 'Zoom', flip: 'Switch camera' },
   small: {
     title: 'That photo is too small',
     body: "It would look blurry as a gem. Screenshots and saved previews often are.",
