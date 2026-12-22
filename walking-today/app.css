@@ -1786,7 +1786,7 @@ body.is-vicky .gh-workspace {
 .phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-tag {
   top: 0; left: 0; right: 0; max-width: none; justify-content: flex-start;
   padding: 5px 10px; gap: 5px; border: 0; border-radius: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 72%, transparent) 0%, color-mix(in srgb, var(--cat-fill, #3ddc84) 36%, transparent) 55%, transparent 100%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cat-fill, #3ddc84) 86%, transparent) 0%, color-mix(in srgb, var(--cat-fill, #3ddc84) 52%, transparent) 55%, transparent 100%);
   box-shadow: none;
 }
 .phone.v16 .vicky-grid.is-rec-band .vicky-sq.m13.is-best .vicky-rec-tag .ic { width: 14px; height: 14px; stroke: #fff; stroke-width: 2; }
