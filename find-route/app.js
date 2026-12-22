@@ -1897,9 +1897,9 @@ const PARKED_GAP = 6;
 // Navigate card tips (Melissa, Dec 21): picture beside, above or below its line. The rail switches it in place.
 const DRIVE_TIPS = ['small', 'above', 'below', 'cols', 'none'];
 let driveTips = DRIVE_TIPS.includes(stayQ.get('navTips')) ? stayQ.get('navTips') : 'above';
-// Choosing the maps app (Melissa, Dec 22): on the card (tiles, plain list, rows with icons), or a button that opens a drawer (tiles, like the Google app's, the iPhone's own menu), or straight to the app you used last.
-const DRIVE_PICKS = ['tiles', 'list', 'rows', 'dtiles', 'google', 'menu', 'last'];
-let drivePick = DRIVE_PICKS.includes(stayQ.get('navPick')) ? stayQ.get('navPick') : 'tiles';
+// Choosing the maps app (Melissa, Dec 22): on the card (plain list, rows with icons), or a button that opens a drawer (like the Google app's, the iPhone's own menu), or straight to the app you used last. No icon tiles in V16: she dropped them.
+const DRIVE_PICKS = ['list', 'rows', 'google', 'menu', 'last'];
+let drivePick = DRIVE_PICKS.includes(stayQ.get('navPick')) ? stayQ.get('navPick') : 'list';
 const DRAWER_OUT_MS = 200;
 let lastMaps = 'google';
 // &navOpen=1 opens the drawer with the card, for the side-by-side page.
@@ -2191,21 +2191,16 @@ const STAY_APP_HTML = `<div class="card-apps" role="group" aria-label="Choose yo
   </button>
 </div>`;
 
-// Driving routes: neither app is marked (Melissa, Dec 22). Google Maps is recommended for walking only, because Apple Maps moves pins to the nearest road.
-const DRIVE_APP_HTML = STAY_APP_HTML
-  .replace(' is-rec is-on', '')
-  .replace('aria-pressed="true"', 'aria-pressed="false"')
-  .replace(/<span class="stay-rec-tag".*?<\/span><\/span>/, '');
-
 const DRIVE_APPS = [['google', 'Google Maps'], ['apple', 'Apple Maps']];
 const driveRows = (inner) => DRIVE_APPS.map(([id, name]) => `<button type="button" data-act="outMaps" data-v="${id}">${inner(id, name)}</button>`).join('');
 const plainRows = () => driveRows((id, name) => name);
 const iconRows = () => driveRows((id, name) => `<img src="../walking-today/assets/headout/${id}_maps.png" alt=""><b>${name}</b><span class="drive-open">Open</span>`);
 const DRIVE_GO = 'Take Me There';
 
+const plainListHtml = () => `<div class="drive-list" role="group" aria-label="Choose your navigation app">${plainRows()}</div>`;
+
 function drivePickHtml() {
-  if (drivePick === 'tiles') return DRIVE_APP_HTML;
-  if (drivePick === 'list') return `<div class="drive-list" role="group" aria-label="Choose your navigation app">${plainRows()}</div>`;
+  if (drivePick === 'list') return plainListHtml();
   if (drivePick === 'rows') return `<div class="drive-list is-icons" role="group" aria-label="Choose your navigation app">${iconRows()}</div>`;
   if (drivePick === 'last') {
     const name = DRIVE_APPS.find(([id]) => id === lastMaps)[1];
@@ -2215,17 +2210,12 @@ function drivePickHtml() {
   return `<button type="button" class="use drive-go" data-act="driveGo" aria-haspopup="dialog">${DRIVE_GO}</button>`;
 }
 
-const DRIVE_DRAWERS = {
-  dtiles: () => DRIVE_APP_HTML,
-  google: () => `<div class="drive-rows">${iconRows()}</div>`,
-};
-
 function openDriveDrawer() {
   if ($('driveDrawer') || !$('driveNav')) return;
   const kind = drivePick === 'last' ? 'google' : drivePick;
   const body = kind === 'menu'
     ? `<div class="drive-menu-group">${plainRows()}</div><button type="button" class="drive-menu-cancel" data-act="driveDrawerClose">Cancel</button>`
-    : `<div class="drive-grab" aria-hidden="true"></div><h3>[Open directions with]</h3>${DRIVE_DRAWERS[kind]()}`;
+    : `<div class="drive-grab" aria-hidden="true"></div><h3>[Open directions with]</h3><div class="drive-rows">${iconRows()}</div>`;
   $('phone').insertAdjacentHTML('beforeend', `<div class="drive-drawer ${kind === 'menu' ? 'is-menu' : 'is-sheet'}" id="driveDrawer">
     <div class="drive-drawer-scrim" data-act="driveDrawerClose"></div>
     <div class="drive-drawer-panel" role="dialog" aria-modal="true" aria-label="Choose your navigation app" tabindex="-1">${body}</div>
@@ -2249,7 +2239,7 @@ function expandStayCardApps(cardEl) {
   stayNav.card = card;
   card.classList.add('is-out-apps');
   card.querySelectorAll('.desc, .travel, .info, .use').forEach((el) => { el.hidden = true; });
-  if (!card.querySelector('.card-apps')) card.insertAdjacentHTML('beforeend', STAY_APP_HTML);
+  if (!card.querySelector('.card-apps, .drive-pick')) card.insertAdjacentHTML('beforeend', stayV16 ? `<div class="drive-pick">${plainListHtml()}</div>` : STAY_APP_HTML);
   document.querySelector('.dock')?.classList.add('is-out-apps');
   $('cards')?.classList.add('is-out-apps');
   $('cards')?.querySelectorAll('.card').forEach((c) => {
@@ -2266,7 +2256,7 @@ function restoreStayCardApps() {
   $('cards')?.querySelectorAll('.card.is-out-sib').forEach((c) => c.classList.remove('is-out-sib'));
   if (!card) return;
   card.classList.remove('is-out-apps', 'is-out-wide');
-  card.querySelector('.card-apps')?.remove();
+  card.querySelector('.card-apps, .drive-pick')?.remove();
   card.querySelectorAll('.desc, .travel, .info, .use').forEach((el) => { el.hidden = false; });
 }
 

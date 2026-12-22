@@ -1216,7 +1216,7 @@ body.is-sas16 .zoom button,
 body.is-sas16 .card img { border-radius: 8px; }
 
 /* Starting a Story V16, driving routes (design sync, Dec 21): one Navigate to the start point card in place of the route card and Before you head out.
-   It holds the Maps tiles, so 24 outside with 12 padding and 12 tiles; the heading and tips sit 4 further in. */
+   It holds the maps app list, so 24 outside with 12 padding and 12 on the list; the heading and tips sit 4 further in. */
 .dock.is-drive-nav { visibility: hidden; }
 .away-link.is-drive-nav { display: none; }
 .drive-nav {
@@ -1240,12 +1240,7 @@ body.is-sas16 .card img { border-radius: 8px; }
 .drive-nav.is-tips-cols .drive-nav-tips img { width: 100%; height: auto; }
 .drive-nav-tips p { margin: 0; font-size: 16px; line-height: 20px; font-weight: 600; color: #fff; text-wrap: balance; }
 .drive-nav-tips b { font-weight: 800; }
-:is(.drive-nav, .drive-drawer) .card-apps { gap: 12px; }
 .drive-pick > * { margin-top: 16px; }
-/* Same border, and name size and weight, as the choice cards on the setup sheets. */
-:is(.drive-nav, .drive-drawer) .card-app { border-radius: 12px; padding: 12px 8px; gap: 8px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); font-size: 18px; line-height: 20px; font-weight: 600; }
-:is(.drive-nav, .drive-drawer) .card-app.is-on { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
-.drive-nav .stay-rec-tag { margin-top: 0; padding: 4px 8px 4px 4px; gap: 4px; }
 @media (max-height: 700px) { .drive-nav:is(.is-tips-above, .is-tips-below) .drive-nav-tips img { height: 56px; } }
 .drive-nav.is-tips-none .drive-nav-tips { gap: 8px; }
 .drive-nav.is-tips-none .drive-nav-tips li { justify-content: center; text-align: center; }

@@ -45,34 +45,30 @@ iframe { display: block; width: 390px; height: 844px; border: 0; transform: scal
 const SECTIONS = [
   { title: 'Choose on the card', sub: 'One step: tap an app and it opens.', rows: [
     { head: 'With pictures', frames: [
-      { l: 'B + A', t: 'Tiles, how it is now', q: 'navTips=above&navPick=tiles' },
-      { l: 'B + B', t: 'Plain list, like the iPhone menu', q: 'navTips=above&navPick=list', isNew: true },
-      { l: 'B + C', t: 'Icon rows, like the Google app', q: 'navTips=above&navPick=rows', isNew: true },
+      { l: 'B + A', t: 'Plain list, how it is now', q: 'navTips=above&navPick=list' },
+      { l: 'B + B', t: 'Icon rows, like the Google app', q: 'navTips=above&navPick=rows', isNew: true },
     ] },
     { head: 'No pictures', frames: [
-      { l: 'E + A', t: 'Tiles', q: 'navTips=none&navPick=tiles', isNew: true },
-      { l: 'E + B', t: 'Plain list', q: 'navTips=none&navPick=list', isNew: true },
-      { l: 'E + C', t: 'Icon rows', q: 'navTips=none&navPick=rows', isNew: true },
+      { l: 'E + A', t: 'Plain list', q: 'navTips=none&navPick=list', isNew: true },
+      { l: 'E + B', t: 'Icon rows', q: 'navTips=none&navPick=rows', isNew: true },
     ] },
   ] },
   { title: 'Take Me There, then a drawer', sub: 'Two steps: read the tips, then choose. Tap above a drawer to see its card.', rows: [
     { head: 'With pictures', frames: [
       { l: 'B', t: 'The card, before you tap the button', q: 'navTips=above&navPick=google', isNew: true },
-      { l: 'B + D', t: 'Tiles drawer', q: 'navTips=above&navPick=dtiles&navOpen=1', isNew: true },
-      { l: 'B + E', t: 'Google app drawer', q: 'navTips=above&navPick=google&navOpen=1', isNew: true },
-      { l: 'B + F', t: 'iPhone menu', q: 'navTips=above&navPick=menu&navOpen=1', isNew: true },
+      { l: 'B + C', t: 'Google app drawer', q: 'navTips=above&navPick=google&navOpen=1', isNew: true },
+      { l: 'B + D', t: 'iPhone menu', q: 'navTips=above&navPick=menu&navOpen=1', isNew: true },
     ] },
     { head: 'No pictures', frames: [
       { l: 'E', t: 'The card, before you tap the button', q: 'navTips=none&navPick=google', isNew: true },
-      { l: 'E + D', t: 'Tiles drawer', q: 'navTips=none&navPick=dtiles&navOpen=1', isNew: true },
-      { l: 'E + E', t: 'Google app drawer', q: 'navTips=none&navPick=google&navOpen=1', isNew: true },
-      { l: 'E + F', t: 'iPhone menu', q: 'navTips=none&navPick=menu&navOpen=1', isNew: true },
+      { l: 'E + C', t: 'Google app drawer', q: 'navTips=none&navPick=google&navOpen=1', isNew: true },
+      { l: 'E + D', t: 'iPhone menu', q: 'navTips=none&navPick=menu&navOpen=1', isNew: true },
     ] },
   ] },
   { title: 'Take Me There, straight to your last app', sub: 'For your second trip on. Change brings up the Google app drawer.', rows: [
     { head: '', frames: [
-      { l: 'B + G', t: 'With pictures', q: 'navTips=above&navPick=last', isNew: true },
-      { l: 'E + G', t: 'No pictures', q: 'navTips=none&navPick=last', isNew: true },
+      { l: 'B + E', t: 'With pictures', q: 'navTips=above&navPick=last', isNew: true },
+      { l: 'E + E', t: 'No pictures', q: 'navTips=none&navPick=last', isNew: true },
     ] },
   ] },
 ];
