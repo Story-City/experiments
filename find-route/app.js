@@ -439,6 +439,7 @@ const I_NEAR_ME = ico('<path fill="currentColor" d="M21 3L3 10.53v.97l6.84 2.66L
 const I_NEAR_ARC = ico('<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 17c2.2-5.2 4.2-7 7-7s4.8 1.8 7 7"/><circle cx="5" cy="17" r="2.2" fill="currentColor"/><circle cx="19" cy="17" r="2.2" fill="currentColor"/>');
 const START_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#61c247" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><circle cx="12" cy="11" r="3.6" fill="#fff"/></svg>';
 const PLACE_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><rect x="7.2" y="6.2" width="9.6" height="10.4" rx="1.6" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="12.2" r="2.8" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M8.9 8.1h1.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>';
+const CAFE_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><g fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 9.4h7.4v3.6a2.6 2.6 0 0 1-2.6 2.6h-2.2a2.6 2.6 0 0 1-2.6-2.6z"/><path d="M14.8 10.4h.8a1.5 1.5 0 0 1 0 3h-.8"/><path d="M9.6 7.2V6.2M12.6 7.2V6.2"/></g></svg>';
 const END_PIN = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><g transform="translate(12.8 12) rotate(-18) scale(.44) translate(-12 -14.5)"><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M4 27V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></g></svg>';
 const END_PIN_FILLED = '<svg viewBox="0 0 24 30" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".35" stroke-width="1" d="M12 1.2C6.3 1.2 1.9 5.6 1.9 11.2C1.9 18.4 12 28.8 12 28.8S22.1 18.4 22.1 11.2C22.1 5.6 17.7 1.2 12 1.2z"/><g transform="translate(12.8 12) rotate(-18) scale(.44) translate(-12 -14.5)"><path fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="1.4" d="M4 4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528z"/><path fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.6" d="M4 27V4"/></g></svg>';
 const SOLID_FLAG = '<svg viewBox="-12 1 32 22.4" aria-hidden="true"><path fill="#1e9eeb" stroke="#170c35" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round" d="M4 4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528z"/><path fill="none" stroke="#170c35" stroke-opacity=".45" stroke-linecap="round" stroke-width="3.6" d="M4 22V4"/><path fill="none" stroke="#1e9eeb" stroke-linecap="round" stroke-width="2.4" d="M4 22V4"/></svg>';
@@ -734,6 +735,8 @@ function closeMapTip() {
   $('mapSnack').hidden = true;
 }
 
+$('mapSnack').addEventListener('click', () => { if (stayV16) closeMapTip(); });
+
 function dismissTipOutside(e) {
   if (tipJustOpened || !tipIsOpen()) return;
   if (e.target.closest('#mapTip, #mapSnack, [data-tip]')) return;
@@ -936,7 +939,7 @@ function showPlace(route, fit) {
   drawn = { main: [], fork: null, pins: [place], markers, ring: null, area: 'off', away: dbg.awayLink && dbg.you !== 'off' ? { you: youPt, start: place, label: route.away } : null };
   applyLook();
   $('pins').classList.toggle('is-tips', false);
-  $('pins').innerHTML = visibleRoutes().map((r) => `<span class="pin is-start is-place${r === route ? '' : ' is-other'}" style="left:${r.stops[0][0]}%;top:${r.stops[0][1]}%">${PLACE_PIN}</span>`).join('');
+  $('pins').innerHTML = visibleRoutes().map((r) => `<span class="pin is-start is-place${r === route ? '' : ' is-other'}" style="left:${r.stops[0][0]}%;top:${r.stops[0][1]}%">${stayQ.get('huntStart') ? CAFE_PIN : PLACE_PIN}</span>`).join('');
   $('you').hidden = dbg.you === 'off';
   $('you').style.left = `${youPt[0]}%`;
   $('you').style.top = `${youPt[1]}%`;
@@ -2067,25 +2070,31 @@ function stayUseLabel() {
   return onePlace() ? 'Go Here' : 'Use This Route';
 }
 
+// Starting a Story's sheet again, with the way and time still picked.
+function backToSheet() {
+  const hunt = !!stayQ.get('huntStart');
+  const back = new URLSearchParams({
+    v: stayNavV,
+    story: stayQ.get('story') || 'incident',
+    way: hunt ? 'hunt' : 'route',
+    len: stayQ.get('len') || 'written',
+    sheet: hunt ? 'hunt' : 'time',
+  });
+  for (const k of ['startNav', 'navBanner', 'into', 'goStart']) if (stayQ.get(k)) back.set(k, stayQ.get(k));
+  location.href = `../walking-today/?${back}`;
+}
+
 // V15: a way back to Starting a Story's sheet from the walk to the start and the arrival screen.
 function showStayBack() {
   if (!stayV15 || $('stayBack')) return;
   $('phone').insertAdjacentHTML('beforeend', '<button type="button" class="stay-back" id="stayBack" aria-label="Back to How are you walking today?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');
-  $('stayBack').addEventListener('click', () => {
-    const hunt = !!stayQ.get('huntStart');
-    const back = new URLSearchParams({
-      v: stayNavV,
-      story: stayQ.get('story') || 'incident',
-      way: hunt ? 'hunt' : 'route',
-      len: stayQ.get('len') || 'written',
-      sheet: hunt ? 'hunt' : 'time',
-    });
-    for (const k of ['startNav', 'navBanner', 'into', 'goStart']) if (stayQ.get(k)) back.set(k, stayQ.get(k));
-    location.href = `../walking-today/?${back}`;
-  });
+  $('stayBack').addEventListener('click', backToSheet);
 }
 
+const DOUBLE_TAP_MS = 500;
+let stayNavAt = -DOUBLE_TAP_MS;
 function beginStayNav(cardEl, picked, btn) {
+  stayNavAt = performance.now();
   // One route at a time: starting another hands its button back from Cancel first.
   if (stayNav) stopStayNav();
   // V16: Use This Route on the half-visible next card brings that card and its pin and dot forward first.
@@ -2647,6 +2656,8 @@ $('cards').addEventListener('click', (e) => {
   }
   if (btn?.dataset.act === 'stopNav') {
     cardDragged = false;
+    // Use This Route turns into Cancel under the finger, so the second tap of a double tap would undo it.
+    if (stayV16 && performance.now() - stayNavAt < DOUBLE_TAP_MS) return;
     stopStayNav();
     return;
   }
@@ -2689,6 +2700,7 @@ function tellParent(type, extra = {}) {
 document.querySelector('.head .back').addEventListener('click', () => {
   const q = new URLSearchParams(location.search);
   if (q.get('from') === 'walking-today') {
+    if (stayV16) { backToSheet(); return; }
     location.href = `../walking-today/?v=${encodeURIComponent(q.get('v') || '13')}&story=${encodeURIComponent(q.get('story') || 'incident')}`;
     return;
   }

@@ -1860,6 +1860,11 @@ body.is-vicky .gh-workspace {
 .phone.v16 .sheet.vicky .vicky-grid.is-squares.is-shape-rect:not(.is-sit-two) { flex: none; grid-template-rows: auto; grid-auto-rows: auto; align-content: start; }
 .phone.v16 .sheet.vicky .vicky-grid.is-squares.is-shape-rect:not(.is-sit-two) .vicky-sq { aspect-ratio: 41 / 53; height: auto; min-height: 0; }
 
+.phone.v16 .sheet.vicky.is-short-phone { height: auto; min-height: 0; max-height: 96%; }
+.phone.v16 .sheet.vicky.is-short-phone .vicky-grid.is-squares { width: 100%; margin-inline: auto; }
+/* V16: the setup stand-ins are drawn to the card's own shape, so they fill it; the way pictures' slide would push the icon off centre. */
+.phone.v16 .sheet.vicky .vicky-grid.is-squares.is-mono .vicky-sq.is-mono .vicky-mono-img[src^="data:"] { top: 0; left: 0; width: 100%; height: 100%; object-position: center; }
+
 /* V16 Adventure Set Up, B: the choices as rows with a picture, like the time rows. */
 .m16-rows .m13-time-art { overflow: hidden; background: none; }
 .m16-rows .m13-time-art img { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -334,7 +334,9 @@ function chips(s, way) {
 }
 const remember = () => `<label class="remember"><input type="checkbox" id="remember" data-act="remember" ${F.remember ? 'checked' : ''}><span><b>${esc(W.remember)}</b><small>${esc(W.rememberNote)}</small></span></label>`;
 const goBtn = (s, label) => `<button class="btn primary" id="go" data-act="go">${esc(label || W.go(s))}</button>`;
-const lockline = () => `<p class="lockline">${esc(W.lock)}</p>`;
+// A story with one way to walk has nothing to switch to.
+const lockWords = () => (V16() && waysOf(story()).filter((w) => w.on).length === 1 ? W.lockOne : W.lock);
+const lockline = () => `<p class="lockline">${esc(lockWords())}</p>`;
 function trail(p, dots) {
   const pt = (t) => [14 + t * 330, 36 - Math.sin(t * 5.2) * 14 - t * 10];
   const all = Array.from({ length: 34 }, (_, i) => pt(i / 33));
@@ -645,7 +647,7 @@ function vickyModes(s) {
   const rowN = (S.off === 'folded' && !F.foldOff ? tilesOf.filter((w) => w.on) : tilesOf).length || 4;
   const gridStyle = vickyLayout() === 'left' ? ` style="--rows:${rowN}"` : '';
   const under = M13() && S.pips === 'c' ? m13Pips(s) : '';
-  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}"${gridStyle} role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div>${under}<div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(W.lock))}</p>` : lockline()}`;
+  return `${vickyHead(s)}<div class="vicky-body"><div class="vicky-grid ${gridCls}"${gridStyle} role="radiogroup" aria-label="${esc(W.kicker)}">${shown}</div>${sw}${folded}${!F.way && !s.sit ? nothing(s) : ''}</div>${under}<div class="vicky-explain">${detail}</div>${confirm}${isVicky() ? `<p class="lockline">${esc(proof(lockWords()))}</p>` : lockline()}`;
 }
 function syncSetupGo(s) {
   const go = $('#go');
@@ -799,7 +801,7 @@ function m16Setup(s) {
       const pet = (o, oi) => `<button type="button" class="m16-pet${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}" data-gal="${qi}:${oi}"><img src="assets/pets/${q.pics[oi]}.png" alt="" decoding="async"><span>${esc(o)}</span></button>`;
       // Three copies of the pets let the gallery loop: it settles back into the middle copy after each swipe.
       const copy = (n) => q.options.map(pet).join('').replaceAll('<button type="button" class="m16-pet', n === 1 ? '<button type="button" class="m16-pet' : '<button type="button" tabindex="-1" aria-hidden="true" class="m16-pet');
-      if (['gallery', 'drum', 'steep'].includes(S.petLook)) return `<div class="m16-set">${label}<div class="m16-gal${S.petLook === 'gallery' ? '' : ' is-drum'}${S.petLook === 'steep' ? ' is-steep' : ''}${S.petLook !== 'gallery' && S.drumMove !== 'free' ? ' is-held' : ''}" role="radiogroup" ${named} data-n="${q.options.length}">${copy(0)}${copy(1)}${copy(2)}</div><p class="m16-galhint">${esc(proof(W.setup16.swipe(q.options.length)))}</p></div>`;
+      if (['gallery', 'drum', 'steep'].includes(S.petLook)) return `<div class="m16-set">${label}<div class="m16-gal${S.petLook === 'gallery' ? '' : ' is-drum'}${S.petLook === 'steep' ? ' is-steep' : ''}${S.petLook !== 'gallery' && S.drumMove !== 'free' ? ' is-held' : ''}" role="radiogroup" ${named} data-n="${q.options.length}">${copy(0)}${copy(1)}${copy(2)}</div><p class="m16-galhint">${esc(proof(W.setup16[swipePicks() ? 'swipe' : 'swipeTap'](q.options.length)))}</p></div>`;
       return `<div class="m16-set">${label}<div class="m16-pets" role="radiogroup" ${named}>${q.options.map(pet).join('')}</div></div>`;
     }
     if (q.type === 'chips') return `<div class="m16-set">${label}<div class="m16-chips" role="radiogroup" ${named}>${q.options.map((o, oi) => `<button type="button" class="m16-chip${ans[qi] === oi ? ' is-on' : ''}" role="radio" aria-checked="${ans[qi] === oi}" data-act="setpick" data-v="${qi}:${oi}">${esc(o)}</button>`).join('')}</div></div>`;
@@ -896,6 +898,7 @@ function vickyRoute(s, extra) {
   if (s.linked || Q.get('linked')) q.set('linked', s.linked || Q.get('linked'));
   if (Q.get('v2f')) q.set('v2f', Q.get('v2f'));
   sessionStorage.setItem('wt-into', S.into);
+  if (V16()) sessionStorage.setItem('wt-setup', JSON.stringify({ story: s.id, ans: F.setupAns || {} }));
   location.href = `../find-route/?${q}`;
 }
 function rememberStart() {
@@ -1174,6 +1177,11 @@ function fromLink() {
   if (onWays(s).includes(Q.get('way'))) acts.way(Q.get('way'));
   if (lensFor(s, F.way).includes(Q.get('len'))) F.len = Q.get('len');
   if (Q.has('time')) F.time = Number(Q.get('time')) || 0;
+  // V16: Back from Find a Route keeps the setup answers (the pet and its name) given before going there.
+  if (V16() && Q.has('sheet')) {
+    const kept = JSON.parse(sessionStorage.getItem('wt-setup') || 'null');
+    if (kept?.story === s.id) F.setupAns = kept.ans;
+  }
   if (Q.get('open') === '1') { F.open = true; F.foldOff = true; if (S.v === 8) F.sheet = true; }
   // V15: Back from the map on a one-place story reopens the sheet with Find still picked.
   if (V15() && s.sit && Q.get('sheet') === 'time' && onWays(s).includes('find')) acts.way('find');
@@ -1292,6 +1300,7 @@ function render() {
     galDrum(galNow);
   }
   nameFit($('.m16-text'));
+  fitShortPhone();
   F.animate = false;
   F.flipIn = null; F.flipOut = null;
   rail();
@@ -1299,6 +1308,19 @@ function render() {
   if (F.loading && S.into === 'portal') mountAdventurePortal();
   else destroyPortal();
 }
+// V16 on a short phone: the sheet grows first, then the cards shrink in their own shape, so every card shows whole.
+function fitShortPhone() {
+  const sh = $('.phone.v16 .sheet.vicky'), body = sh?.querySelector('.vicky-body'), grid = body?.querySelector('.vicky-grid.is-squares');
+  if (!grid) return;
+  sh.classList.remove('is-short-phone');
+  grid.style.width = '';
+  const last = grid.lastElementChild;
+  const over = () => last.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom;
+  if (over() <= 1) return;
+  sh.classList.add('is-short-phone');
+  for (let pct = 98; over() > 1 && pct >= 60; pct -= 2) grid.style.width = `${pct}%`;
+}
+addEventListener('resize', fitShortPhone);
 function step(dir) {
   const ok = lensFor(story(), F.way);
   const i = ok.indexOf(F.len) + dir;
@@ -1529,6 +1551,11 @@ $('#phone').addEventListener('click', (e) => {
   if (!['again', 'close', 'tip', 'foldOff'].includes(act) && !(act === 'tip')) F.taps++;
   if (act === 'sheet') F.taps = 0;
   if (!acts[act]) return;
+  // The next step's button sits where this one was, so the second tap of a double tap would skip a question.
+  if (V16() && b.id === 'go') {
+    if (e.timeStamp - goTappedAt < DOUBLE_TAP_MS) return;
+    goTappedAt = e.timeStamp;
+  }
   if (act !== 'told' && F.told) { F.untold = F.told; F.told = null; }
   acts[act](b.dataset.v);
   render();
@@ -1955,6 +1982,9 @@ if (vBlock) {
   vBlock.addEventListener('focusin', (e) => { const b = e.target.closest('[data-set="v"]'); if (b) showVTip(b); });
   vBlock.addEventListener('focusout', hideVTip);
 }
+
+const DOUBLE_TAP_MS = 500;
+let goTappedAt = -DOUBLE_TAP_MS;
 
 // frame=1: just the phone, filling its frame (the all-setups page shows many side by side).
 const FRAME = Q.get('frame') === '1';

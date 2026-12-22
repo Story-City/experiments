@@ -1119,7 +1119,7 @@ body:not(.is-final) .final-only { display: none !important; }
 .card.is-pad-roomy.is-gaps-grid4.is-desc-name.is-mark-corner .copy > :is(.desc, .travel.is-chips) { padding-left: 0; }
 
 /* Most convenient's line names its trade-off (design review, Dec 18), so it wraps to two balanced lines instead of being cut off. */
-.card[data-id="close"] .desc, .card[data-id="original"] .desc { white-space: normal; text-wrap: balance; }
+.card[data-id="close"] .desc, .card[data-id="original"] .desc, body.is-sas16 .card[data-id="balanced"] .desc { white-space: normal; text-wrap: balance; }
 .linked-tag {
   display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
   margin: 0 0 4px; padding: 4px 8px; border-radius: 999px;
