@@ -3,6 +3,7 @@ export const SHARE_COPY = {
   kicker: 'Fog Mode',
   title: 'Eight Looks for the Share Picture',
   lead: 'The same made-up week in every picture: 14 new streets, 2 whole blocks, home hidden. Only the look changes.',
+  show: { label: 'Show', new: 'New Streets', all: 'Everywhere', hint: 'Changes A, A2 and A3. Everywhere is a heatmap: the brighter the street, the more you walked it.' },
   now: ['Before', 'Fog Cut-outs', 'The first version, to compare with.'],
   looks: {
     glow: ['A', 'Glowing Streets', 'Melissa’s favourite, and now in the plan. Your streets light up in amethyst.'],
@@ -17,6 +18,7 @@ export const SHARE_COPY = {
     book: ['H', 'Storybook Cover', 'Your week as the cover of a book, stamped in gold.'],
   },
   cap: { week: 'My week in Story City', big: '14 new streets', sub: 'and 2 whole blocks cleared', soFar: '41 streets so far' },
+  capAll: { week: 'My week in Story City', big: '21 streets walked', sub: 'and 14 of them new' },
   poster: { line: '14 streets  ·  2 whole blocks', date: 'December 14 to 20' },
   stamp: { city: 'STORY CITY', n: '14', unit: 'new streets', mark: ['DEC 20', '2026'] },
   number: { n: '14', unit: 'new streets this week', city: 'Story City' },

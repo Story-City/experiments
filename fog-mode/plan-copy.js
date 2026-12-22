@@ -84,6 +84,7 @@ export const PLAN = {
     backDate: 'Tuesday, December 22', backTime: '10:00', backT: 'Your map is waiting', backB: 'One side left on a block near you.',
     recapTime: '5:00', recapDate: 'Sunday, December 20', recapApp: 'Story City', recapT: 'Your week in steps 👟', recapB: '21,400 steps, and you cleared 14 new streets. One block is a single side from clearing.',
     shareK: 'My week in Story City', shareBig: '14 new streets', shareSub: 'and 2 whole blocks cleared', shareNote: 'Shows the shape of your walks. No place names, and your home is hidden.', shareGo: 'Share',
+    shareShow: 'Show', shareNew: 'New Streets', shareAll: 'Everywhere', shareAllBig: '21 streets walked', shareAllSub: 'and 14 of them new', shareAllNote: 'Brighter streets are ones you walked more. No place names, and your home is hidden.',
     settings: 'Settings', rows: [['Autoplay audio', 'on'], ['Photosensitive mode (chat effects)', 'off'], ['Adventure music', 'on'], ['Account Settings', ''], ['Daily step goal', '6,000 steps'], ['Location & Tracking', 'When in Use'], ['Map and Fog', 'On', 'new'], ['Distance Unit', 'Automatic (km)'], ['App Language', 'English']],
     fogT: 'Map and Fog', fogRows: [
       ['Fog on my map', 'Off only hides it. Your streets still save.', 'on'], ['Fog inside stories', '', 'on'], ['Fog look', '', 'Night Mist'],
@@ -122,6 +123,7 @@ export const PLAN = {
       { n: 'Story uncovered', d: 'A story start appears once you walk near it.', on: '', when: 'later' },
       { n: 'Your fog sheet', d: 'Today, week, year and all time, with area, streets and whole blocks. One street means one side of one block.', on: '', when: 'later', q: 4 },
       { n: 'Watch it clear', d: 'A few seconds of your map clearing. A shared copy clears in a mixed-up order and hides home, so it never shows where walks start.', on: '', when: 'later' },
+      { n: 'New streets or everywhere', d: 'Share only the fog you cleared this week, or every street you walked as a heatmap. Starts on new streets. Streets beside home always show the coolest colour, so the heat never points to where you live.', on: 'Share sheet', when: 'later' },
       { n: 'Share card', d: 'Your streets lit up in amethyst and one number, zoomed so the whole walk fits inside. No street or neighbourhood names.', on: 'Share sheet', when: 'later' },
       { n: 'Walking heatmap', d: 'The streets you walk most glow hottest. A second view of the same walks.', on: '', when: 'later' },
       { n: 'Import screens', d: 'Bring in walks from another app. Worked through on the Import tab.', on: '', when: 'later' },

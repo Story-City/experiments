@@ -117,9 +117,9 @@ function shade(g) {
   g.fillStyle = fade(g, [0, 270], [0, H], [0, 'rgba(14,10,34,0)'], [0.42, 'rgba(14,10,34,.9)'], [1, INK]);
   g.fillRect(0, 270, W, H - 270);
 }
-function words(g, sub = C.cap.sub) {
-  text(g, C.cap.week, 20, 360, 17, 600, '#fff');
-  text(g, C.cap.big, 20, 393, 36, 800, '#fff');
+function words(g, sub = C.cap.sub, cap = C.cap) {
+  text(g, cap.week, 20, 360, 17, 600, '#fff');
+  text(g, cap.big, 20, 393, 36, 800, '#fff');
   text(g, sub, 20, 416, 17, 600, '#fff');
 }
 // Puts the walk's shape in the middle of a box.
@@ -132,14 +132,16 @@ function centred(g, cx, cy, k, draw) {
 }
 
 /* ---------- the looks ---------- */
+let view = 'new';
 const DRAW = {
   now(g) { fill(g, INK); stamp(g, fogSheet(0.82, cleared())); caption(g); },
 
   glow(g, options) {
     const [c] = layer();
-    paintGlow(c, options);
+    paintGlow(c, { ...options, view });
     stamp(g, c);
-    words(g);
+    const cap = view === 'all' ? C.capAll : C.cap;
+    words(g, cap.sub, cap);
   },
 
   glowOnly(g) { DRAW.glow(g, { grid: false }); },
@@ -277,3 +279,22 @@ for (const [id, [letter, name, what]] of [...Object.entries(C.looks), ['now', C.
   f.prepend(c);
   $('looks').append(f);
 }
+
+const VIEW_LOOKS = ['glow', 'glowOnly', 'glowThick'];
+$('showLabel').textContent = C.show.label;
+$('showHint').textContent = C.show.hint;
+$('show').innerHTML = ['new', 'all'].map((v) => `<button type="button" data-view="${v}" aria-pressed="${v === view}">${C.show[v]}</button>`).join('');
+$('show').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  view = b.dataset.view;
+  $('show').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  const cap = view === 'all' ? C.capAll : C.cap;
+  for (const id of VIEW_LOOKS) {
+    const [c, g] = layer();
+    DRAW[id](g);
+    c.setAttribute('role', 'img');
+    c.setAttribute('aria-label', `${C.looks[id][1]}: ${cap.big} ${cap.sub}`);
+    document.querySelector(`[data-look="${id}"] canvas`).replaceWith(c);
+  }
+});

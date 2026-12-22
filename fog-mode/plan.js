@@ -161,7 +161,7 @@ const SCREENS = {
   progress: () => `${status}${weeksMap('progress')}<div class="shade"></div><div class="psheet"><i class="g"></i><h4>${esc(U.progT)}</h4><div class="seg4">${U.ranges.map((r, i) => `<span class="${i === 3 ? 'on' : ''}">${esc(r)}</span>`).join('')}</div><p class="huge">${esc(U.progBig)}</p><p>${esc(U.progSub)}</p><div class="stats">${U.stats.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div><div class="pair">${cta(U.progReplay, 'quiet')}${cta(U.progShare)}</div></div>`,
   story: () => `${status}${ground('story', `${at(S101, 240, 'pin', '<svg viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12Z" fill="#fff"/><circle cx="12" cy="10" r="3" fill="#2f8bff"/></svg>')}${at(LANE, A106 + 20, 'dot')}`)}<div class="stop"><span>${I.back}${I.book}</span>${esc(U.storyTitle)}<span>${I.fog}${I.layers}</span></div><div class="scard"><h4>${nw(U.objective)}</h4><div class="seg4">${U.modes.map((r, i) => `<span class="${i === 0 ? 'on' : ''}">${esc(r)}</span>`).join('')}</div><div class="n"><b>${esc(U.steps[0])}</b> <span>${esc(U.steps[1])}</span><span class="meter"><i style="width:40%"></i></span></div><small>${esc(U.storyHint)}</small></div>`,
   recap: () => lock(U.recapDate, U.recapTime, U.recapT, U.recapB),
-  share: () => `${status}<div class="pg"><div class="bk">${I.back}</div><h4>${esc(U.progShare)}</h4><div class="sharecard"><canvas id="shareGlow"></canvas><div class="cap2"><span>${esc(U.shareK)}</span><b>${esc(U.shareBig)}</b><span>${nw(U.shareSub)}</span></div></div><p style="margin-top:16px">${nw(U.shareNote)}</p><div class="end">${cta(U.shareGo)}</div></div>`,
+  share: () => `${status}<div class="pg"><div class="bk">${I.back}</div><h4>${esc(U.progShare)}</h4><div class="showrow"><span id="shareShow">${esc(U.shareShow)}</span><div class="pick" id="sharePick" role="group" aria-labelledby="shareShow"><button type="button" data-view="new" aria-pressed="true">${esc(U.shareNew)}</button><button type="button" data-view="all" aria-pressed="false">${esc(U.shareAll)}</button></div></div><div class="sharecard"><canvas id="shareGlow"></canvas><div class="cap2"><span>${esc(U.shareK)}</span><b id="shareBig">${esc(U.shareBig)}</b><span id="shareSub">${nw(U.shareSub)}</span></div></div><p id="shareNote" style="margin-top:16px">${nw(U.shareNote)}</p><div class="end">${cta(U.shareGo)}</div></div>`,
   settings: () => `${status}<div class="pg"><div class="hd">${I.back}<b>${esc(U.settings)}</b></div>${U.rows.map(([t, v, isNew]) => `<div class="r${isNew ? ' new' : ''}"><div><b>${esc(t)}</b></div>${v === 'on' || v === 'off' ? sw(v === 'on') : `<span class="v">${esc(v)}</span>${I.go}`}</div>`).join('')}</div>`,
   fogset: () => `${status}<div class="pg"><div class="hd">${I.back}<b>${esc(U.fogT)}</b></div>${U.fogRows.map(([t, s, v]) => `<div class="r"><div><b>${nw(t)}</b>${s ? `<small>${nw(s)}</small>` : ''}</div>${v === 'on' || v === 'off' ? sw(v === 'on') : `${v === 'go' ? '' : `<span class="v">${esc(v)}</span>`}${I.go}`}</div>`).join('')}<div class="end">${cta(U.fogErase, 'red')}</div></div>`,
   always: () => guide(U.alwaysT, U.alwaysB, U.alwaysRow, U.alwaysSteps),
@@ -181,8 +181,17 @@ const badges = (it) => `<span class="badges"><span class="when ${it.when}">${esc
 $('journeys').innerHTML = C.journeys.map((j) => `<h3>${esc(j.t)}</h3><div class="phones">${j.screens.map((s) => `<figure class="shot"><div class="ph${s.id === 'story' ? ' story' : ''}" data-screen="${s.id}" role="img" aria-label="${esc(s.cap)}">${SCREENS[s.id]()}</div><figcaption><p class="cap">${nw(s.cap)}</p><p class="on"><b>${esc(C.onLabel)}:</b> ${esc(s.on)}</p>${badges(s)}</figcaption></figure>`).join('')}</div>`).join('');
 $('play').innerHTML = C.play.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('');
 
-function repaint() { paintGlow($('shareGlow')); paintStill(); document.querySelectorAll('canvas[data-fog]').forEach(paintFog); }
+function repaint() { paintShare('new'); paintStill(); document.querySelectorAll('canvas[data-fog]').forEach(paintFog); }
 $('looks').innerHTML = Object.entries(LOOKS).map(([k, l], i) => `<button type="button" data-look="${k}" aria-pressed="${k === look}">${'ABCDEF'[i]} ${esc(l.name)}</button>`).join('');
+function paintShare(view) {
+  const all = view === 'all';
+  paintGlow($('shareGlow'), { view });
+  $('shareBig').textContent = all ? U.shareAllBig : U.shareBig;
+  $('shareSub').innerHTML = nw(all ? U.shareAllSub : U.shareSub);
+  $('shareNote').innerHTML = nw(all ? U.shareAllNote : U.shareNote);
+  $('sharePick').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('#sharePick button'); if (b) paintShare(b.dataset.view); });
 $('looks').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
