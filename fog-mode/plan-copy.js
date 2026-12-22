@@ -134,6 +134,7 @@ export const PLAN = {
       { n: 'Walking speed only', d: 'Cars, buses and trains don’t clear fog. Bikes are worth a chat.', on: '', when: 'first' },
       { n: 'Map keeps up with you', d: 'The map follows your dot until you drag it away. The arrow brings it back.', on: 'Map tab (live)', when: 'first' },
       { n: 'Skip bad GPS', d: 'Ignore readings worse than about 30 m, and jumps nobody could walk.', on: 'GPS quality check (live)', when: 'first' },
+      { n: 'Fix a street', d: 'Tap a street to say “I walked this” or to put its fog back, for when GPS got it wrong.', on: '', when: 'later', q: 10 },
       { n: 'Join the dots along streets', d: 'If GPS drops briefly, fill the gap along the street, not through buildings.', on: '', when: 'later' },
       { n: 'Never hides where you’re going', d: 'Your route, its end and the hunt area always show through.', on: 'Path and Hunt (live)', when: 'first' },
       { n: 'Trails go under gems', d: 'Your walked line never covers a gem.', on: 'Mockup', when: 'first' },
@@ -250,6 +251,7 @@ export const PLAN = {
     { q: 'What if one side of a block can’t be walked?', o: ['Nothing changes. That block stays foggy inside', 'We skip sides with no safe sidewalk, using map data', 'You can mark a side as “can’t walk here”'], src: 'User test, Dec 22' },
     { q: 'How does the map know you’re walking indoors?', o: ['It works it out: steps going up, but you’re not moving', 'You tap a button', 'Both: it guesses, and you can correct it'], src: 'User test, Dec 22' },
     { q: 'What number do rural players see?', o: ['Km of road cleared', 'They choose the unit, like acres', 'No number. The fog still clears'], src: 'Melissa, Dec 22. Worth asking real rural players first' },
+    { q: 'Can players fix GPS mistakes?', o: ['Yes, both ways: tap a street to clear it or put its fog back', 'Only put fog back. To clear a street, walk it again', 'No. The app does its best on its own'], src: 'Melissa, Dec 22. Fog of World lets you do both; CityStrides only lets you add a missed street' },
     { q: 'Which fog look, shape, edge and strength?', o: [], link: ['Vote on the looks', 'vote.html'], link2: ['Try shape, edge and strength', 'home.html?history=months&zoom=0.4'], src: 'Dec 22' },
   ],
 };
