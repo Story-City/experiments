@@ -87,7 +87,7 @@ const COPY = {
 
 COPY.melissa = {
   close: {
-    title: 'Most convenient',
+    title: FROM_OLD_SAS ? 'Most convenient' : 'Most Convenient',
     // Design review, Dec 18 (option C, with "quite"): the card says what you give up for the convenience.
     desc: `Starts and ends near you${FROM_OLD_SAS ? ', but' : ';'} locations may not match the story quite as well.`,
     info: '[explain this walk starts and ends near you]',
@@ -98,11 +98,15 @@ COPY.melissa = {
     info: '[explain someone at Story City placed this walk by hand]',
   },
   match: {
-    title: 'Best spots',
+    title: FROM_OLD_SAS ? 'Best spots' : 'Best Spots',
     desc: '[say this walk has the best places]',
     info: '[explain this walk picks the best places, even if the start is a little further]',
   },
-  balanced: COPY.mine.balance,
+  balanced: FROM_OLD_SAS ? COPY.mine.balance : {
+    ...COPY.mine.balance,
+    title: 'Happy Medium',
+    info: 'This route has good locations and a start that’s not too far from you.',
+  },
 };
 for (const set of ['mine', 'writing']) {
   COPY[set].balanced = COPY[set].balance;
@@ -171,9 +175,9 @@ if (ORIGINAL_CITY) {
   ROUTES.push({ id: 'original', key: 'original', seed: 17, rated: false, away: '12 min', by: 'drive', time: '40 min', you: [30, 84], stops: [[36, 70], [48, 60], [42, 46], [56, 38]], fork: [60, 52] });
 }
 const ORIGINAL_WORDS = {
-  title: 'Original route',
+  title: FROM_OLD_SAS ? 'Original route' : 'Original Route',
   desc: `[The stops the writer walked in ${ORIGINAL_CITY}.]`,
-  info: `[explain this is the route the story was written for, in ${ORIGINAL_CITY}]`,
+  info: FROM_OLD_SAS ? `[explain this is the route the story was written for, in ${ORIGINAL_CITY}]` : `This is the route the story was written for, in ${ORIGINAL_CITY}.`,
 };
 for (const set of ['mine', 'writing', 'melissa']) COPY[set].original = ORIGINAL_WORDS;
 
@@ -2537,8 +2541,8 @@ function handOffToMaps(which) {
   clearTimeout(mapsNoticeTimer);
   mapsNoticeTimer = setTimeout(() => {
     const notice = stayDriveCard(route)
-      ? `<b>[You’re near the start of ${esc(story)}]</b><span>[Tap to come back and walk to the start.]</span>`
-      : `<b>[You’re at the start of ${esc(story)}]</b><span>[Tap to come back and start your adventure.]</span>`;
+      ? '<b>You’re near the story start</b><span>Tap to come back and walk the rest.</span>'
+      : `<b>${stayV16 ? '[You’re at the story start]' : `[You’re at the start of ${esc(story)}]`}</b><span>[Tap to come back and start your adventure.]</span>`;
     $('mapsHandoff')?.insertAdjacentHTML('beforeend', `<button type="button" class="maps-notice" data-act="mapsBack"><span class="maps-notice-app">Story City · now</span>${notice}</button>`);
   }, MAPS_NOTICE_MS);
 }
@@ -2882,9 +2886,9 @@ paintCardNav();
 show(visibleRoutes()[0], true);
 showStayNavDebug();
 if (stayOnMap && stayQ.get('nav') === '1') {
-  const want = stayQ.get('route') || '';
+  const want = (stayQ.get('route') || '').toLowerCase();
   const cards = [...$('cards').querySelectorAll('.card')];
-  const cardEl = cards.find((c) => c.querySelector('.mark')?.textContent === want) || cards[0];
+  const cardEl = cards.find((c) => c.querySelector('.mark')?.textContent.toLowerCase() === want) || cards[0];
   const btn = cardEl?.querySelector('.use');
   const picked = ROUTES.find((r) => r.id === cardEl?.dataset.id);
   if (btn && picked) beginStayNav(cardEl, picked, btn);
