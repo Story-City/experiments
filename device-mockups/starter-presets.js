@@ -1,4 +1,4 @@
-// Positions are in the pixels of a 1024 x 317 row of seven iPhone frames, so the captions keep the places they had in the original drawing.
+// Positions are in the pixels of a 1024 x 317 row of seven iPhone frames, matching Victoria's v2 7-frame banner.
 const PIC = { w: 1024, h: 317 };
 const FRAMES = 7;
 const FRAME_ASPECT = 1320 / 2868;
@@ -50,58 +50,60 @@ const caption = (content, x, y) => ({
 
 const cameraDistance = (VIEW_H * FRAME_ASPECT * FRAMES) / (2 * Math.tan((LENS * Math.PI) / 360));
 
-export const BUILT_IN_PRESETS = [{
-  key: 'builtin-story-row', builtIn: true, name: 'Story row', thumb: 'img/preset-story-row.webp',
-  scene: {
-    size: 'iphone', bg: 'bg-soft', hazeStrength: 1, customTop: '#241b46', customBottom: '#170c35', frames: FRAMES, fov: LENS,
-    shadow: { opacity: 0.45, softness: 12, turn: 32, height: 60, brightness: 2.1 },
-    camera: [0, TARGET_Y + CAMERA_RISE, round(cameraDistance)], target: [0, TARGET_Y, 0],
-    phones: [
-      phone({
-        preset: 'app-chat-figure', x: 114, bottom: 296, height: 0.6, rot: { x: -8, y: 22, z: 4 }, z: 0.3,
-        holos: [{ visual: 'stranger', at: [47, 236], height: 124, out: 0.3, turn: -22, tintAmount: 0.6 }],
-      }),
-      phone({
-        preset: 'screen-route', x: 200, bottom: 258, height: 0.55, rot: { x: -12, y: -26, z: -4 }, z: -0.4, finish: 'natural',
-        holos: [{ visual: 'compass', at: [256, 212], height: 80, out: 0.35, turn: 26 }],
-      }),
-      phone({
-        preset: 'screen-hunt', x: 352, bottom: 296, height: 0.56, rot: { x: -56, y: 24, z: -6 },
-        holos: [{ visual: 'mode-cards', at: [356, 176], height: 110, out: 0.5, tilt: 56, tintAmount: 0.34, lines: 0.32, transparency: 8 }],
-      }),
-      phone({
-        preset: 'cover-wall', x: 512, bottom: 130, height: 0.98, rot: { x: 14, y: -20, z: -9 }, finish: 'natural',
-        holos: [
-          { visual: 'cover-frightnight', at: [466, 244], height: 88, out: 0.1, turn: 34, tintAmount: 0.3 },
-          { visual: 'cover-alice', at: [558, 244], height: 88, out: 0.1, turn: 6, tintAmount: 0.3 },
-          { visual: 'cover-barista', at: [512, 246], height: 104, out: 0.4, turn: 20, tintAmount: 0.2, transparency: 0 },
-        ],
-      }),
-      phone({
-        preset: 'screen-audio', x: 684, bottom: 292, height: 0.6, rot: { x: -8, y: -28, z: 4 },
-        holos: [{ visual: 'cover-tales', at: [614, 172], height: 104, out: 0.45, turn: 34, tintAmount: 0.25 }],
-      }),
-      phone({
-        preset: 'app-map-walk-unlocked', x: 822, bottom: 298, height: 0.6, rot: { x: -8, y: -20, z: 10 }, z: 0.3,
-        holos: [{ visual: 'vault', at: [758, 268], height: 78, out: 0.4, turn: 20, tintAmount: 0.4 }],
-      }),
-      phone({
-        preset: 'screen-letter', x: 916, bottom: 222, height: 0.52, rot: { x: -14, y: 24, z: -7 }, z: -0.4, finish: 'natural',
-        holos: [{ visual: 'envelope', at: [978, 178], height: 84, out: 0.4, turn: -24 }],
-      }),
-    ],
-    images: [{
-      visual: 'flow-map', imageName: null, hidden: false, x: 0, y: 0.95, z: -2.2, size: 8.8,
-      rot: { x: -52, y: 0, z: 0 }, transparency: 15, corners: 0, blend: 'glow',
-    }],
-    texts: [
-      caption('A stranger texts you.\nWill you answer?', 73, 30),
-      caption('Follow the map\nthrough your city.', 219.5, 30),
-      caption('Walk, follow a path,\nor hunt for clues.', 365.5, 30),
-      caption('100+ adventures.\nPick yours.', 511.5, 155.5),
-      caption('Hear the story\nas you walk.', 658, 30),
-      caption('Every street\nunlocks a chapter.', 804, 30),
-      caption('Your city is\nthe game board.', 950.5, 269.5),
-    ],
-  },
-}];
+const V2_SCENE = {
+  size: 'iphone', bg: 'bg-soft', hazeStrength: 1, customTop: '#241b46', customBottom: '#170c35', frames: FRAMES, fov: LENS,
+  shadow: { opacity: 0.45, softness: 12, turn: 32, height: 60, brightness: 2.1 },
+  camera: [0, TARGET_Y + CAMERA_RISE, round(cameraDistance)], target: [0, TARGET_Y, 0],
+  phones: [
+    phone({
+      preset: 'app-chat-encrypted', x: 96, bottom: 288, height: 0.57, rot: { x: -8, y: 20, z: 3 }, z: 0.3,
+      holos: [{ visual: 'stranger', at: [38, 198], height: 126, out: 0.3, turn: -20, tintAmount: 0.6 }],
+    }),
+    phone({
+      preset: 'screen-hunt', x: 206, bottom: 280, height: 0.56, rot: { x: -10, y: -22, z: -3 }, z: -0.3, finish: 'natural',
+      holos: [{ visual: 'compass', at: [248, 248], height: 66, out: 0.35, turn: 24 }],
+    }),
+    phone({
+      preset: 'screen-hunt', x: 360, bottom: 232, height: 0.52, rot: { x: -56, y: 24, z: -6 },
+      holos: [{ visual: 'mode-cards', at: [362, 82], height: 122, out: 0.5, tilt: 56, tintAmount: 0.34, lines: 0.32, transparency: 8 }],
+    }),
+    phone({
+      preset: 'cover-wall', x: 512, bottom: 124, height: 0.96, rot: { x: 14, y: -20, z: -9 }, finish: 'natural',
+      holos: [
+        { visual: 'cover-omicron', at: [466, 246], height: 88, out: 0.1, turn: 34, tintAmount: 0.3 },
+        { visual: 'cover-alice', at: [558, 246], height: 88, out: 0.1, turn: 6, tintAmount: 0.3 },
+        { visual: 'cover-barista', at: [512, 248], height: 104, out: 0.4, turn: 20, tintAmount: 0.2, transparency: 0 },
+      ],
+    }),
+    phone({
+      preset: 'screen-audio', x: 660, bottom: 288, height: 0.58, rot: { x: -8, y: -24, z: 4 },
+      holos: [{ visual: 'mode-walk', at: [604, 150], height: 92, out: 0.45, turn: 24, tintAmount: 0.34, lines: 0.3 }],
+    }),
+    phone({
+      preset: 'cover-tales', x: 820, bottom: 238, height: 0.62, rot: { x: -8, y: -18, z: 8 }, z: 0.3,
+      holos: [{ visual: 'vault', at: [754, 222], height: 74, out: 0.4, turn: 20, tintAmount: 0.4 }],
+    }),
+    phone({
+      preset: 'first-page', x: 972, bottom: 214, height: 0.56, rot: { x: -12, y: -20, z: -5 }, z: -0.2, finish: 'natural',
+      holos: [{ visual: 'cover-alice', at: [918, 178], height: 112, out: 0.35, turn: 16, tintAmount: 0.2, transparency: 4 }],
+    }),
+  ],
+  images: [{
+    visual: 'flow-map', imageName: null, hidden: false, x: 0, y: 0.95, z: -2.2, size: 8.8,
+    rot: { x: -52, y: 0, z: 0 }, transparency: 15, corners: 0, blend: 'glow',
+  }],
+  texts: [
+    caption('A stranger texts you.\nWill you answer?', 73, 42),
+    caption('Follow the map\nthrough your city.', 219.5, 32),
+    caption('Walk, follow a path,\nor hunt for clues.', 365.5, 266),
+    caption('100+ adventures.\nPick yours.', 511.5, 148),
+    caption('Hear the story\nas you walk.', 648, 38),
+    caption('Every street\nunlocks a chapter.', 804, 268),
+    caption('Your city is\nthe game board.', 950.5, 266),
+  ],
+};
+
+export const BUILT_IN_PRESETS = [
+  { key: 'builtin-v2', builtIn: true, name: 'v2', thumb: 'img/preset-story-row.webp?v=19', scene: V2_SCENE },
+  { key: 'builtin-story-row', builtIn: true, name: 'Story row', thumb: 'img/preset-story-row.webp?v=19', scene: V2_SCENE },
+];

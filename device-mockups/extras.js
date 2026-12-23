@@ -230,9 +230,9 @@ export function disposeHologram(holo) {
 }
 
 export const SCENE_IMAGES = [
-  { id: 'flow-map', label: 'Flowing map', url: 'img/flow-map.webp?v=18', castsShadow: false, defaultBlend: 'glow' },
+  { id: 'flow-map', label: 'Flowing map', url: 'img/flow-map.webp?v=19', castsShadow: false, defaultBlend: 'glow' },
   ...HOLO_VISUALS,
-  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp?v=18' },
+  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp?v=19' },
 ];
 const SCENE_IMAGE_MAX_PX = 2048;
 const HIT_GRID = 64;
@@ -361,6 +361,7 @@ export function buildText(spec = {}) {
 export function updateText(text) {
   text.group.position.set(text.x, text.y, text.z);
   text.group.rotation.set(text.rot.x * DEG, text.rot.y * DEG, text.rot.z * DEG);
+  text.group.scale.setScalar(text.builtSize ? text.size / text.builtSize : 1);
   text.group.visible = !text.hidden;
   text.faceMat.color.set(text.color);
   text.accentMat.color.set(text.accent || text.color);
@@ -441,6 +442,7 @@ export async function rebuildText(text) {
   text.halo.position.z = -bevelThickness - HALO_GAP;
   if (placed.length) paintHalo(text, placed, blockW, blockH);
   text.halo.scale.multiplyScalar(placed.length ? 1 : 0);
+  text.builtSize = text.size;
   updateText(text);
 }
 

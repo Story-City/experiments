@@ -9,9 +9,9 @@ import {
   HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram, isHoloHit,
   buildText, rebuildText, updateText, disposeText,
   SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage, isImageOpaqueAt,
-} from './extras.js?v=18';
-import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=18';
-import { BUILT_IN_PRESETS } from './starter-presets.js?v=18';
+} from './extras.js?v=19';
+import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=19';
+import { BUILT_IN_PRESETS } from './starter-presets.js?v=19';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -90,7 +90,7 @@ const MODELS = [
 
 const SCREEN_PRESETS = [
   { id: 'first-page', label: 'First page', url: 'screens/first-page.jpg' },
-  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp?v=18' },
+  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp?v=19' },
   { id: 'gems-card', label: 'Gems · Open Card', url: 'screens/gems-card.png' },
   { id: 'gems-tip', label: 'Gems · Map & Tip', url: 'screens/gems-onboard.png' },
   { id: 'screen-chat', label: 'Chat · Unknown number', url: 'screens/screen-chat.jpg' },
@@ -99,7 +99,7 @@ const SCREEN_PRESETS = [
   { id: 'screen-route-cards', label: 'Find a route · Route cards', url: 'screens/screen-route-cards.jpg' },
   { id: 'screen-hunt', label: 'Map · Find somewhere to hide', url: 'screens/screen-hunt.jpg' },
   { id: 'screen-walk', label: 'Map · Get to the street', url: 'screens/screen-walk.jpg' },
-  { id: 'screen-audio', label: 'Audio player · Story scene', url: 'screens/screen-audio.jpg?v=18' },
+  { id: 'screen-audio', label: 'Audio player · Story scene', url: 'screens/screen-audio.jpg?v=19' },
   { id: 'screen-puzzle', label: 'Colour puzzle', url: 'screens/screen-puzzle.jpg' },
   { id: 'app-sample-intro', label: 'App · Somebody’s messaging you', url: 'screens/app-sample-intro.jpg' },
   { id: 'app-chat-figure', label: 'App · Chat · Figure in the hoodie', url: 'screens/app-chat-figure.jpg' },
@@ -168,6 +168,7 @@ const state = {
   images: [],
   presets: [],
   uploads: [],
+  sizeLayouts: {},
   presetError: '',
 };
 
@@ -996,7 +997,7 @@ async function exportAllSizes() {
   btn.disabled = true;
   const files = {};
   for (const t of STORE_TARGETS) {
-    const frames = renderFrames(t.w, t.h);
+    const frames = renderFramesForTarget(t.w, t.h);
     for (const [i, c] of frames.entries()) files[`${t.folder}/${pad2(i + 1)}-${t.w}x${t.h}.png`] = await canvasToBytes(c);
   }
   downloadZip(files, `storycity-store-screenshots-${state.frames}-frames.zip`);
@@ -1153,11 +1154,19 @@ function colorField(label, get, set) {
 
 const round = (v) => Math.round(v * 1000) / 1000;
 
-function captureScene() {
-  const { bg, hazeStrength, customTop, customBottom, frames, fov, shadow, size } = state;
+const PHONE_UNIT_BOX = [0.73, 1.5, 0.08];
+function phoneUnitHeight(rot = {}) {
+  const [a, , c] = [(rot.x || 0) * DEG, (rot.y || 0) * DEG, (rot.z || 0) * DEG];
+  const [sa, ca, sc, cc] = [Math.sin(a), Math.cos(a), Math.sin(c), Math.cos(c)];
+  const ry = [ca * sc, ca * cc, -sa];
+  return PHONE_UNIT_BOX.reduce((sum, side, i) => sum + side * Math.abs(ry[i]), 0);
+}
+
+function captureLayout() {
   return {
-    size: size.id, bg, hazeStrength, customTop, customBottom, frames, fov, shadow: { ...shadow },
-    camera: camera.position.toArray().map(round), target: controls.target.toArray().map(round),
+    fov: state.fov,
+    camera: camera.position.toArray().map(round),
+    target: controls.target.toArray().map(round),
     phones: state.phones.map((p) => ({
       finish: p.finish, model: p.model, preset: p.presetId, imageName: p.imageName, imageFile: p.imageFile,
       customModelLabel: p.customModelLabel, customModelFile: p.customModelFile, hidden: !!p.hidden,
@@ -1170,6 +1179,64 @@ function captureScene() {
       x: t.x, y: t.y, z: t.z, rot: { ...t.rot }, color: t.color, accent: t.accent, glow: t.glow, glowColor: t.glowColor, hidden: t.hidden,
       phoneIndex: state.phones.findIndex((p) => p.id === t.attachedTo),
     })),
+  };
+}
+
+const cloneLayout = (l) => ({
+  fov: l.fov,
+  camera: [...l.camera],
+  target: [...l.target],
+  phones: (l.phones || []).map((p) => ({ ...p, rot: { ...p.rot }, holos: (p.holos || []).map((h) => ({ ...h })) })),
+  images: (l.images || []).map((im) => ({ ...im, rot: { ...im.rot } })),
+  texts: (l.texts || []).map((t) => ({ ...t, rot: { ...t.rot } })),
+});
+
+function squeezeLayout(base, fromSize, toSize) {
+  const fromA = Math.min(1, fromSize.w / fromSize.h);
+  const toA = Math.min(1, toSize.w / toSize.h);
+  const ky = THREE.MathUtils.clamp(fromA / toA, 0.5, 1.25);
+  if (Math.abs(ky - 1) < 0.005) return cloneLayout(base);
+  const midY = base.target?.[1] ?? 1.2;
+  return {
+    fov: base.fov,
+    camera: [...base.camera],
+    target: [...base.target],
+    phones: (base.phones || []).map((p) => {
+      const uh = phoneUnitHeight(p.rot);
+      const cy = (p.lift ?? 0) + 0.5 * uh * (p.scale ?? 1);
+      const cyNew = midY + (cy - midY) * ky;
+      const scaleNew = round((p.scale ?? 1) * ky);
+      return {
+        ...p,
+        rot: { ...p.rot },
+        scale: scaleNew,
+        lift: round(cyNew - 0.5 * uh * scaleNew),
+        holos: (p.holos || []).map((h) => ({ ...h })),
+      };
+    }),
+    images: (base.images || []).map((im) => ({
+      ...im,
+      rot: { ...im.rot },
+      y: round(midY + (im.y - midY) * ky),
+      size: im.visual === 'flow-map' ? im.size : round(im.size * ky),
+    })),
+    texts: (base.texts || []).map((t) => (t.phoneIndex >= 0
+      ? { ...t, rot: { ...t.rot } }
+      : { ...t, rot: { ...t.rot }, y: round(midY + (t.y - midY) * ky), size: round(t.size * ky) })),
+  };
+}
+
+function captureScene() {
+  const { bg, hazeStrength, customTop, customBottom, frames, shadow, size } = state;
+  const current = captureLayout();
+  const sizeLayouts = {
+    ...Object.fromEntries(Object.entries(state.sizeLayouts || {}).map(([k, v]) => [k, cloneLayout(v)])),
+    [size.id]: current,
+  };
+  return {
+    size: size.id, bg, hazeStrength, customTop, customBottom, frames, shadow: { ...shadow },
+    ...current,
+    sizeLayouts,
   };
 }
 
@@ -1188,32 +1255,149 @@ function clearScene() {
   state.phones = [];
 }
 
-function restoreScene(saved) {
+function restoreLayout(layout) {
   clearScene();
-  const { bg, hazeStrength, customTop, customBottom, frames, fov, shadow } = saved;
-  Object.assign(state, { bg, hazeStrength, customTop, customBottom, frames, fov, shadow: { ...shadow } });
-  if (!currentBg()) state.bg = 'bg1';
-  state.size = SIZES.find((x) => x.id === saved.size) || SIZES[0];
-  sizeSelect.value = state.size.id;
-  framesSelect.value = String(frames);
-  for (const { holos, hidden, imageFile, imageName, ...spec } of saved.phones) {
+  state.fov = layout.fov ?? state.fov;
+  for (const { holos, hidden, imageFile, imageName, ...spec } of layout.phones || []) {
     const p = buildPhone({ ...spec, customModelUrl: spec.customModelFile ? URL.createObjectURL(spec.customModelFile) : null });
-    if (imageFile && spec.preset === 'upload') setScreen(p, imageFile);
+    if (imageFile && spec.preset === 'upload') setScreen(p, imageFile, false);
     p.hidden = hidden;
     p.group.visible = !hidden;
-    for (const holo of holos) addHologram(p, { ...holo, imageUrl: holo.imageFile ? URL.createObjectURL(holo.imageFile) : null });
+    for (const holo of holos || []) addHologram(p, { ...holo, imageUrl: holo.imageFile ? URL.createObjectURL(holo.imageFile) : null });
   }
-  for (const { rot, ...spec } of saved.images || []) addSceneImage({ ...spec, rot: { ...rot } });
-  for (const { phoneIndex, rot, ...spec } of saved.texts) {
+  for (const { rot, ...spec } of layout.images || []) addSceneImage({ ...spec, rot: { ...rot } });
+  for (const { phoneIndex, rot, ...spec } of layout.texts || []) {
     const t = addText({ ...spec, rot: { ...rot } });
     const p = state.phones[phoneIndex];
     if (p) { t.attachedTo = p.id; p.group.add(t.group); }
   }
-  camera.position.fromArray(saved.camera);
-  controls.target.fromArray(saved.target);
+  camera.position.fromArray(layout.camera);
+  controls.target.fromArray(layout.target);
   controls.update();
   applyLight();
   layoutStage();
+}
+
+function canApplyFast(layout) {
+  if (state.phones.length !== (layout.phones || []).length) return false;
+  if (state.images.length !== (layout.images || []).length) return false;
+  if (state.texts.length !== (layout.texts || []).length) return false;
+  for (let i = 0; i < state.phones.length; i++) {
+    const p = state.phones[i], lp = layout.phones[i];
+    if (p.presetId !== lp.preset || p.model !== (lp.model || 'iphone15pro') || p.finish !== lp.finish || p.imageName !== lp.imageName) return false;
+    if (p.holos.length !== (lp.holos || []).length) return false;
+    for (let j = 0; j < p.holos.length; j++) {
+      if (p.holos[j].visual !== lp.holos[j].visual || p.holos[j].imageName !== lp.holos[j].imageName) return false;
+    }
+  }
+  for (let i = 0; i < state.images.length; i++) {
+    if (state.images[i].visual !== layout.images[i].visual || state.images[i].imageName !== layout.images[i].imageName) return false;
+  }
+  for (let i = 0; i < state.texts.length; i++) {
+    const t = state.texts[i], lt = layout.texts[i];
+    const pi = state.phones.findIndex((p) => p.id === t.attachedTo);
+    if (t.content !== lt.content || pi !== lt.phoneIndex || t.depth !== lt.depth || t.thickness !== lt.thickness || t.spacing !== lt.spacing || t.lineSpacing !== lt.lineSpacing) return false;
+  }
+  return true;
+}
+
+function applyLayoutFast(layout) {
+  state.fov = layout.fov ?? state.fov;
+  state.phones.forEach((p, i) => {
+    const lp = layout.phones[i];
+    p.rot = { ...lp.rot }; p.x = lp.x; p.z = lp.z; p.lift = lp.lift; p.scale = lp.scale;
+    p.hidden = !!lp.hidden; p.group.visible = !p.hidden;
+    placePhone(p);
+    p.holos.forEach((holo, j) => {
+      const { visual, imageUrl, imageName, imageFile, ...rest } = lp.holos[j];
+      Object.assign(holo, rest);
+      updateHologram(holo, p.anchor);
+    });
+  });
+  state.images.forEach((im, i) => {
+    const lim = layout.images[i];
+    Object.assign(im, { x: lim.x, y: lim.y, z: lim.z, size: lim.size, rot: { ...lim.rot }, transparency: lim.transparency, blend: lim.blend, hidden: !!lim.hidden });
+    updateSceneImage(im);
+  });
+  state.texts.forEach((t, i) => {
+    const lt = layout.texts[i];
+    const sizeChanged = t.size !== lt.size;
+    Object.assign(t, { x: lt.x, y: lt.y, z: lt.z, size: lt.size, rot: { ...lt.rot }, color: lt.color, accent: lt.accent, glow: lt.glow, glowColor: lt.glowColor, hidden: !!lt.hidden });
+    updateText(t);
+    if (sizeChanged) rebuildText(t);
+  });
+  camera.position.fromArray(layout.camera);
+  controls.target.fromArray(layout.target);
+  controls.update();
+  applyLight();
+  layoutStage();
+}
+
+function applyLayout(layout) {
+  if (canApplyFast(layout)) applyLayoutFast(layout);
+  else restoreLayout(layout);
+}
+
+function restoreScene(saved) {
+  const { bg, hazeStrength, customTop, customBottom, frames, shadow } = saved;
+  Object.assign(state, { bg, hazeStrength, customTop, customBottom, frames, shadow: { ...shadow } });
+  if (!currentBg()) state.bg = 'bg1';
+  state.size = SIZES.find((x) => x.id === saved.size) || SIZES[0];
+  sizeSelect.value = state.size.id;
+  framesSelect.value = String(frames);
+  const rawLayouts = saved.sizeLayouts
+    ? Object.fromEntries(Object.entries(saved.sizeLayouts).map(([k, v]) => [k, cloneLayout(v)]))
+    : {};
+  const activeLayout = rawLayouts[state.size.id] || cloneLayout(saved);
+  rawLayouts[state.size.id] = activeLayout;
+  state.sizeLayouts = rawLayouts;
+  restoreLayout(activeLayout);
+}
+
+function switchStoreSize(nextSizeId) {
+  const nextSize = SIZES.find((s) => s.id === nextSizeId);
+  if (!nextSize || nextSize.id === state.size.id) return;
+  state.sizeLayouts[state.size.id] = captureLayout();
+  const prevSize = state.size;
+  state.size = nextSize;
+  sizeSelect.value = nextSize.id;
+  const baseId = state.sizeLayouts.iphone ? 'iphone' : prevSize.id;
+  const baseSize = SIZES.find((s) => s.id === baseId) || prevSize;
+  if (!state.sizeLayouts[nextSize.id]) {
+    state.sizeLayouts[nextSize.id] = squeezeLayout(state.sizeLayouts[baseId], baseSize, nextSize);
+  }
+  applyLayout(state.sizeLayouts[nextSize.id]);
+  userEdited = true;
+  renderPanels();
+  persistDraftNow();
+}
+
+function resqueezeCurrentStore() {
+  if (state.size.id === 'iphone') return;
+  const base = state.sizeLayouts.iphone || captureLayout();
+  state.sizeLayouts[state.size.id] = squeezeLayout(base, SIZES[0], state.size);
+  applyLayout(state.sizeLayouts[state.size.id]);
+  userEdited = true;
+  renderPanels();
+  persistDraftNow();
+}
+
+function renderFramesForTarget(w, h) {
+  const targetSize = h >= 500 ? SIZES.find((s) => Math.abs(w / h - s.w / s.h) < 0.005) : null;
+  if (!targetSize || targetSize.id === state.size.id) return renderFrames(w, h);
+  const activeSize = state.size;
+  const activeLayout = captureLayout();
+  state.sizeLayouts[activeSize.id] = activeLayout;
+  const baseId = state.sizeLayouts.iphone ? 'iphone' : activeSize.id;
+  const baseSize = SIZES.find((s) => s.id === baseId) || activeSize;
+  const tLayout = state.sizeLayouts[targetSize.id] || squeezeLayout(state.sizeLayouts[baseId], baseSize, targetSize);
+  if (!canApplyFast(tLayout)) return renderFrames(w, h);
+  state.size = targetSize;
+  applyLayoutFast(tLayout);
+  const frames = renderFrames(w, h);
+  state.size = activeSize;
+  applyLayoutFast(activeLayout);
+  return frames;
 }
 
 function sceneThumb() {
@@ -1226,9 +1410,18 @@ function sceneThumb() {
 }
 
 let savedSnapshot = '';
+let userEdited = false;
 const hasUnsavedChanges = () => JSON.stringify(captureScene()) !== savedSnapshot;
 let defaultPreset = null;
-const allPresets = () => [...(defaultPreset ? [defaultPreset] : []), ...BUILT_IN_PRESETS, ...state.presets];
+const orderedUserPresets = () => [...state.presets].sort((a, b) => (
+  (b.name.trim().toLowerCase() === 'v2') - (a.name.trim().toLowerCase() === 'v2') || a.id - b.id
+));
+const allPresets = () => {
+  const user = orderedUserPresets();
+  const hasUserV2 = user.some((x) => x.name.trim().toLowerCase() === 'v2');
+  const builtIns = BUILT_IN_PRESETS.filter((b) => !(hasUserV2 && b.key === 'builtin-v2'));
+  return [...user, ...(defaultPreset ? [defaultPreset] : []), ...builtIns];
+};
 const findPreset = (key) => allPresets().find((x) => x.key === key) || null;
 
 async function harvestPresetUploads(presets) {
@@ -1276,7 +1469,7 @@ function persistDraftNow() {
   const snap = JSON.stringify(scene);
   if (snap === draftSnapshot) return;
   draftSnapshot = snap;
-  putDraft({ scene, selected: state.selected, updatedAt: Date.now() }).catch(() => {});
+  putDraft({ scene, selected: state.selected, userEdited, updatedAt: Date.now() }).catch(() => {});
 }
 
 function savePreset(existing = null) {
@@ -1288,8 +1481,9 @@ function savePreset(existing = null) {
     await putPreset({ id, key: `preset-${id}`, name, thumb: sceneThumb(), scene, updatedAt: Date.now() });
     savedSnapshot = JSON.stringify(scene);
     state.selected = `preset-${id}`;
+    userEdited = false;
     draftSnapshot = savedSnapshot;
-    putDraft({ scene, selected: state.selected, updatedAt: Date.now() }).catch(() => {});
+    putDraft({ scene, selected: state.selected, userEdited: false, updatedAt: Date.now() }).catch(() => {});
   });
 }
 
@@ -1297,9 +1491,10 @@ function openPreset(preset, skipConfirm = false) {
   if (!skipConfirm && hasUnsavedChanges() && !window.confirm('Open this preset? The scene on the stage has changes you have not saved, and they will be lost.')) return;
   restoreScene(preset.scene);
   state.selected = preset.key;
+  userEdited = false;
   savedSnapshot = JSON.stringify(captureScene());
   draftSnapshot = savedSnapshot;
-  if (bootReady) putDraft({ scene: captureScene(), selected: state.selected, updatedAt: Date.now() }).catch(() => {});
+  if (bootReady) putDraft({ scene: captureScene(), selected: state.selected, userEdited: false, updatedAt: Date.now() }).catch(() => {});
   renderPanels();
 }
 
@@ -1319,20 +1514,27 @@ async function dataUrlToFile(dataUrl, name) {
   return new File([blob], name || 'image', { type: blob.type });
 }
 
-async function mapSceneFiles(scene, convert) {
+async function mapLayoutFiles(layout, convert) {
   const walk = async (obj, nameKey) => {
     const out = { ...obj };
     for (const f of FILE_FIELDS) if (out[f]) out[f] = await convert(out[f], f === 'customModelFile' ? out.customModelLabel : out[nameKey]);
     return out;
   };
   return {
-    ...scene,
-    phones: await Promise.all((scene.phones || []).map(async (p) => ({
+    ...layout,
+    phones: await Promise.all((layout.phones || []).map(async (p) => ({
       ...(await walk(p, 'imageName')),
       holos: await Promise.all((p.holos || []).map((x) => walk(x, 'imageName'))),
     }))),
-    images: await Promise.all((scene.images || []).map((x) => walk(x, 'imageName'))),
+    images: await Promise.all((layout.images || []).map((x) => walk(x, 'imageName'))),
   };
+}
+
+async function mapSceneFiles(scene, convert) {
+  const top = await mapLayoutFiles(scene, convert);
+  if (!scene.sizeLayouts) return top;
+  const entries = await Promise.all(Object.entries(scene.sizeLayouts).map(async ([k, v]) => [k, await mapLayoutFiles(v, convert)]));
+  return { ...top, sizeLayouts: Object.fromEntries(entries) };
 }
 
 async function downloadPresetFile(preset) {
@@ -1767,25 +1969,36 @@ function renderInspector() {
     ...placeChips(p),
     slider('Move left / right', -MAX_PHONE_X, MAX_PHONE_X, .01, () => p.x, (v) => { p.x = v; upd(); }),
     slider('Move back / forward', -3, 3, .01, () => p.z, (v) => { p.z = v; upd(); }),
-    slider('Lift off the floor', 0, 2, .01, () => p.lift, (v) => { p.lift = v; upd(); }),
+    slider('Lift off the floor', -0.5, 2, .01, () => p.lift, (v) => { p.lift = v; upd(); }),
     slider('Size', .4, 2.5, .01, () => p.scale, (v) => { p.scale = v; upd(); }),
   );
 }
 
-function renderPanels() { renderElements(); renderInspector(); }
+function prependStoreBanner(ins) {
+  if (state.size.id === 'iphone' || findPreset(state.selected) || ins.querySelector('[data-store-banner]')) return;
+  ins.prepend(h('div', { class: 'field', 'data-store-banner': '1', style: 'padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px' },
+    h('p', { class: 'note', style: 'margin:0 0 8px' }, `Editing ${state.size.label} only — changes here stay on this store size and do not affect App Store iPhone 6.9″.`),
+    h('button', { class: 'wide', onclick: resqueezeCurrentStore }, 'Re-squeeze from iPhone 6.9″')));
+}
+
+function renderPanels() {
+  renderElements();
+  renderInspector();
+  prependStoreBanner($('inspector'));
+}
 
 const sizeSelect = $('size');
 SIZES.forEach((s) => sizeSelect.append(h('option', { value: s.id }, `${s.label} · ${s.w}×${s.h}`)));
-sizeSelect.addEventListener('change', () => { state.size = SIZES.find((s) => s.id === sizeSelect.value); layoutStage(); });
+sizeSelect.addEventListener('change', () => switchStoreSize(sizeSelect.value));
 $('export').addEventListener('click', exportPng);
 $('exportAll').addEventListener('click', exportAllSizes);
 
 const framesSelect = $('frames');
 for (let n = 1; n <= MAX_FRAMES; n++) framesSelect.append(h('option', { value: n }, n === 1 ? '1 (single)' : `${n} side by side`));
-framesSelect.addEventListener('change', () => { setFrames(Number(framesSelect.value)); });
+framesSelect.addEventListener('change', () => { userEdited = true; setFrames(Number(framesSelect.value)); });
 
 const storePreview = initStorePreview({
-  renderSceneFrames: (w, hgt) => renderFrames(w, hgt),
+  renderSceneFrames: (w, hgt) => renderFramesForTarget(w, hgt),
   sceneFrameCount: () => state.frames,
 });
 
@@ -1816,7 +2029,7 @@ $('elements').addEventListener('click', (e) => {
   if (e.target.closest('.el')) showPane('inspector');
 });
 
-// Start immediately on the 7-frame Story row banner so the old 2-phone Gems placeholder never appears.
+// Start immediately on the v2 7-frame banner.
 new ResizeObserver(layoutStage).observe($('stageWrap'));
 restoreScene(BUILT_IN_PRESETS[0].scene);
 state.selected = BUILT_IN_PRESETS[0].key;
@@ -1824,47 +2037,52 @@ renderPanels();
 savedSnapshot = JSON.stringify(captureScene());
 draftSnapshot = savedSnapshot;
 
-const linkedSlug = new URLSearchParams(window.location.search).get('preset')?.toLowerCase();
+controls.addEventListener('end', () => { if (bootReady) userEdited = true; });
+$('inspector').addEventListener('input', () => { if (bootReady && !findPreset(state.selected)) userEdited = true; });
+$('inspector').addEventListener('click', (e) => { if (bootReady && e.target.closest('.chips button') && !findPreset(state.selected)) userEdited = true; });
+stage.addEventListener('drop', () => { if (bootReady) userEdited = true; });
+
+const rawSlug = new URLSearchParams(window.location.search).get('preset')?.toLowerCase();
+// Legacy `?preset=story-row` bookmarks must never override the user's saved `v2` preset.
+const linkedSlug = rawSlug === 'story-row' ? null : rawSlug;
+if (rawSlug === 'story-row') window.history.replaceState(null, '', window.location.pathname);
 const linkedBuiltin = linkedSlug ? findPreset(`builtin-${linkedSlug}`) : null;
 if (linkedBuiltin) openPreset(linkedBuiltin, true);
 
 (async () => {
   const draft = !linkedSlug ? await getDraft().catch(() => null) : null;
-  let restoredDraft = false;
-  if (draft?.scene && !hasUnsavedChanges()) {
-    restoreScene(draft.scene);
-    state.selected = draft.selected || state.selected;
-    savedSnapshot = JSON.stringify(captureScene());
-    draftSnapshot = savedSnapshot;
-    restoredDraft = true;
-    renderPanels();
-  }
   const lockWarn = setTimeout(() => {
     state.presetError = 'An older open tab of 3D phone mockups is pausing your saved presets (v1, v2). Close your other tabs of this page and they will appear here automatically.';
     renderPanels();
   }, 800);
   await presetAction(async () => {});
   clearTimeout(lockWarn);
-  if (!hasUnsavedChanges()) {
+  if (!userEdited) {
     if (linkedSlug) {
-      const savedMatch = state.presets.find((x) => x.name.toLowerCase() === linkedSlug || x.key.toLowerCase() === linkedSlug);
+      const savedMatch = state.presets.find((x) => x.name.trim().toLowerCase() === linkedSlug || x.key.toLowerCase() === linkedSlug);
       if (savedMatch) openPreset(savedMatch, true);
     } else if (state.presets.length) {
-      const preferred = state.presets.find((x) => x.name.toLowerCase() === 'v2') || state.presets.at(-1);
-      const newestPresetAt = Math.max(...state.presets.map((x) => x.updatedAt || x.id || 0));
-      if (!restoredDraft || (draft?.updatedAt || 0) < newestPresetAt) {
-        openPreset(preferred, true);
-      } else if (draft?.selected && findPreset(draft.selected)) {
-        state.selected = draft.selected;
+      const preferred = state.presets.find((x) => x.name.trim().toLowerCase() === 'v2') || state.presets.at(-1);
+      if (draft?.userEdited && draft?.scene && draft?.selected === preferred.key) {
+        restoreScene(draft.scene);
+        state.selected = preferred.key;
+        userEdited = true;
+        draftSnapshot = JSON.stringify(captureScene());
         renderPanels();
+      } else {
+        openPreset(preferred, true);
       }
     } else {
       const preset = await loadDefaultPreset();
       if (preset) {
         defaultPreset = preset;
-        if (!restoredDraft) openPreset(preset, true);
-        renderPanels();
+        openPreset(preset, true);
+      } else if (draft?.userEdited && draft?.scene) {
+        restoreScene(draft.scene);
+        userEdited = true;
+        draftSnapshot = JSON.stringify(captureScene());
       }
+      renderPanels();
     }
   } else {
     loadDefaultPreset().then((preset) => { if (preset) { defaultPreset = preset; renderPanels(); } });
