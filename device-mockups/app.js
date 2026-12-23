@@ -715,7 +715,7 @@ const currentBg = () => BACKGROUNDS.find((b) => b.id === state.bg);
 
 function layoutStage() {
   const wrap = $('stageWrap').getBoundingClientRect();
-  const pad = 48;
+  const pad = wrap.width < 600 ? 20 : 48;
   const { w, h } = state.size;
   const k = Math.min((wrap.width - pad) / w, (wrap.height - pad) / h);
   const sw = Math.max(50, Math.floor(w * k)), sh = Math.max(50, Math.floor(h * k));
@@ -958,6 +958,20 @@ const sizeSelect = $('size');
 SIZES.forEach((s) => sizeSelect.append(h('option', { value: s.id }, `${s.label} · ${s.w}×${s.h}`)));
 sizeSelect.addEventListener('change', () => { state.size = SIZES.find((s) => s.id === sizeSelect.value); layoutStage(); });
 $('export').addEventListener('click', exportPng);
+
+const MOBILE_QUERY = window.matchMedia('(max-width: 820px)');
+function showPane(pane) {
+  $('layout').dataset.pane = pane;
+  for (const b of $('mtabs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.pane === pane);
+}
+$('mtabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-pane]');
+  if (b) showPane(b.dataset.pane);
+});
+$('elements').addEventListener('click', (e) => {
+  if (!MOBILE_QUERY.matches || e.target.closest('button')) return;
+  if (e.target.closest('.el')) showPane('inspector');
+});
 
 // Open with two real Blender iPhone 15 Pro Max models showing Gems V5 over StoryCity App Night + Glow
 buildPhone({ finish: 'black', model: 'iphone15pro', preset: 'gems-card', rot: { x: -14, y: 20, z: -4 }, x: -0.22, z: 0.22, lift: 0.12 });

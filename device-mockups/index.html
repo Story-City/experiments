@@ -28,7 +28,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   <span class="hint">Drag to turn the camera · scroll to zoom · drop a PNG/JPG screenshot or a .glb phone model onto the stage</span>
   <button id="export" class="primary">Export PNG</button>
 </header>
-<main class="layout">
+<main class="layout" id="layout" data-pane="inspector">
   <aside class="panel" id="elements"></aside>
   <section class="stage-wrap" id="stageWrap">
     <div class="stage" id="stage">
@@ -36,6 +36,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
       <div id="gl"></div>
     </div>
   </section>
+  <nav class="mtabs" id="mtabs" aria-label="Panels">
+    <button type="button" data-pane="elements">Scene &amp; phones</button>
+    <button type="button" data-pane="inspector" class="on">Edit</button>
+  </nav>
   <aside class="panel" id="inspector"></aside>
 </main>
 <input type="file" id="file" accept="image/*" hidden>
