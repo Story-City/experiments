@@ -1355,6 +1355,36 @@ async function loadDefaultPreset() {
   }
 }
 
+const NEWER_SCREENS = {
+  'screen-chat': 'app-chat-figure',
+  'screen-letter': 'app-chat-encrypted',
+  'screen-puzzle': 'app-puzzle-colours',
+  'screen-walk': 'app-map-walk-unlocked',
+};
+const AUDIO_UPLOAD_NAME = /audio|player|tap.?to.?play/i;
+const FIRST_PHONE_CHAT = 'app-chat-figure';
+
+function withNewerScreens(scene) {
+  const order = scene.phones.map((p, i) => [p.x, i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+  const first = order[0], last = order[order.length - 1];
+  const phones = scene.phones.map((p, i) => {
+    if (i === last && order.length > 1) return p;
+    let next = NEWER_SCREENS[p.preset];
+    if (p.preset === 'upload' && AUDIO_UPLOAD_NAME.test(p.imageName || '')) next = 'screen-audio';
+    if (i === first && (p.preset === 'screen-chat' || p.preset === 'app-sample-intro')) next = FIRST_PHONE_CHAT;
+    return next ? { ...p, preset: next, imageFile: null, imageName: null } : p;
+  });
+  return { ...scene, phones };
+}
+
+function copyWithNewerScreens(preset) {
+  return presetAction(async () => {
+    const id = Date.now();
+    await putPreset({ id, key: `preset-${id}`, name: `${preset.name} · new screens`, thumb: preset.thumb, scene: withNewerScreens(preset.scene) });
+    state.selected = `preset-${id}`;
+  });
+}
+
 function builtInInspector(preset) {
   return [
     h('h3', {}, preset.name),
@@ -1377,6 +1407,7 @@ function presetInspector(preset) {
       h('button', { class: 'wide', onclick: () => {
         if (window.confirm(`Replace “${preset.name}” with the scene on the stage?`)) savePreset(preset);
       } }, 'Replace with current scene'),
+      h('button', { class: 'wide', onclick: () => copyWithNewerScreens(preset) }, 'Make a copy with the newest screens'),
       h('button', { class: 'wide', onclick: () => downloadPresetFile(preset) }, 'Download backup file'),
       h('button', { class: 'wide', onclick: () => {
         if (window.confirm(`Delete “${preset.name}”?`)) presetAction(() => deletePreset(preset.id));
