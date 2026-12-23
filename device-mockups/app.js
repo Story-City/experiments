@@ -9,9 +9,9 @@ import {
   HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram, isHoloHit,
   buildText, rebuildText, updateText, disposeText,
   SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage, isImageOpaqueAt,
-} from './extras.js?v=15';
-import { listPresets, putPreset, deletePreset, listUploads, putUpload } from './presets.js?v=15';
-import { BUILT_IN_PRESETS } from './starter-presets.js?v=15';
+} from './extras.js?v=18';
+import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=18';
+import { BUILT_IN_PRESETS } from './starter-presets.js?v=18';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -90,7 +90,7 @@ const MODELS = [
 
 const SCREEN_PRESETS = [
   { id: 'first-page', label: 'First page', url: 'screens/first-page.jpg' },
-  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' },
+  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp?v=18' },
   { id: 'gems-card', label: 'Gems · Open Card', url: 'screens/gems-card.png' },
   { id: 'gems-tip', label: 'Gems · Map & Tip', url: 'screens/gems-onboard.png' },
   { id: 'screen-chat', label: 'Chat · Unknown number', url: 'screens/screen-chat.jpg' },
@@ -99,7 +99,7 @@ const SCREEN_PRESETS = [
   { id: 'screen-route-cards', label: 'Find a route · Route cards', url: 'screens/screen-route-cards.jpg' },
   { id: 'screen-hunt', label: 'Map · Find somewhere to hide', url: 'screens/screen-hunt.jpg' },
   { id: 'screen-walk', label: 'Map · Get to the street', url: 'screens/screen-walk.jpg' },
-  { id: 'screen-audio', label: 'Audio player · Story scene', url: 'screens/screen-audio.jpg' },
+  { id: 'screen-audio', label: 'Audio player · Story scene', url: 'screens/screen-audio.jpg?v=18' },
   { id: 'screen-puzzle', label: 'Colour puzzle', url: 'screens/screen-puzzle.jpg' },
   { id: 'app-sample-intro', label: 'App · Somebody’s messaging you', url: 'screens/app-sample-intro.jpg' },
   { id: 'app-chat-figure', label: 'App · Chat · Figure in the hoodie', url: 'screens/app-chat-figure.jpg' },
@@ -1268,22 +1268,38 @@ async function presetAction(action) {
   }
 }
 
+let draftSnapshot = '';
+let bootReady = false;
+function persistDraftNow() {
+  if (!bootReady) return;
+  const scene = captureScene();
+  const snap = JSON.stringify(scene);
+  if (snap === draftSnapshot) return;
+  draftSnapshot = snap;
+  putDraft({ scene, selected: state.selected, updatedAt: Date.now() }).catch(() => {});
+}
+
 function savePreset(existing = null) {
   return presetAction(async () => {
     const id = existing?.id ?? Date.now();
     const used = state.presets.map((x) => Number(/^Preset (\d+)$/.exec(x.name)?.[1] || 0));
     const name = existing?.name ?? `Preset ${Math.max(0, ...used) + 1}`;
     const scene = captureScene();
-    await putPreset({ id, key: `preset-${id}`, name, thumb: sceneThumb(), scene });
+    await putPreset({ id, key: `preset-${id}`, name, thumb: sceneThumb(), scene, updatedAt: Date.now() });
     savedSnapshot = JSON.stringify(scene);
     state.selected = `preset-${id}`;
+    draftSnapshot = savedSnapshot;
+    putDraft({ scene, selected: state.selected, updatedAt: Date.now() }).catch(() => {});
   });
 }
 
-function openPreset(preset) {
-  if (hasUnsavedChanges() && !window.confirm('Open this preset? The scene on the stage has changes you have not saved, and they will be lost.')) return;
+function openPreset(preset, skipConfirm = false) {
+  if (!skipConfirm && hasUnsavedChanges() && !window.confirm('Open this preset? The scene on the stage has changes you have not saved, and they will be lost.')) return;
   restoreScene(preset.scene);
+  state.selected = preset.key;
   savedSnapshot = JSON.stringify(captureScene());
+  draftSnapshot = savedSnapshot;
+  if (bootReady) putDraft({ scene: captureScene(), selected: state.selected, updatedAt: Date.now() }).catch(() => {});
   renderPanels();
 }
 
@@ -1800,35 +1816,65 @@ $('elements').addEventListener('click', (e) => {
   if (e.target.closest('.el')) showPane('inspector');
 });
 
-// Open with two real Blender iPhone 15 Pro Max models showing Gems V5 over StoryCity App Night + Glow
-buildPhone({ finish: 'black', model: 'iphone15pro', preset: 'gems-card', rot: { x: -14, y: 20, z: -4 }, x: -0.22, z: 0.22, lift: 0.12 });
-buildPhone({ finish: 'natural', model: 'iphone15pro', preset: 'gems-tip', rot: { x: -20, y: -22, z: 6 }, x: 0.30, z: -0.35, lift: 0.28, scale: 0.94 });
-setView(CAMERA_VIEWS[0]);
-applyLight();
-renderPanels();
+// Start immediately on the 7-frame Story row banner so the old 2-phone Gems placeholder never appears.
 new ResizeObserver(layoutStage).observe($('stageWrap'));
-layoutStage();
+restoreScene(BUILT_IN_PRESETS[0].scene);
+state.selected = BUILT_IN_PRESETS[0].key;
+renderPanels();
 savedSnapshot = JSON.stringify(captureScene());
+draftSnapshot = savedSnapshot;
+
 const linkedSlug = new URLSearchParams(window.location.search).get('preset')?.toLowerCase();
-presetAction(async () => {}).then(() => {
-  if (!linkedSlug || hasUnsavedChanges()) return;
-  const savedMatch = state.presets.find((x) => x.name.toLowerCase() === linkedSlug || x.key.toLowerCase() === linkedSlug);
-  if (savedMatch) {
-    state.selected = savedMatch.key;
-    openPreset(savedMatch);
+const linkedBuiltin = linkedSlug ? findPreset(`builtin-${linkedSlug}`) : null;
+if (linkedBuiltin) openPreset(linkedBuiltin, true);
+
+(async () => {
+  const draft = !linkedSlug ? await getDraft().catch(() => null) : null;
+  let restoredDraft = false;
+  if (draft?.scene && !hasUnsavedChanges()) {
+    restoreScene(draft.scene);
+    state.selected = draft.selected || state.selected;
+    savedSnapshot = JSON.stringify(captureScene());
+    draftSnapshot = savedSnapshot;
+    restoredDraft = true;
+    renderPanels();
   }
-});
-const linkedPreset = linkedSlug ? findPreset(`builtin-${linkedSlug}`) : null;
-if (linkedPreset) openPreset(linkedPreset);
-loadDefaultPreset().then((preset) => {
-  if (!preset) return;
-  defaultPreset = preset;
-  if (!linkedSlug && !hasUnsavedChanges()) {
-    state.selected = preset.key;
-    openPreset(preset);
+  const lockWarn = setTimeout(() => {
+    state.presetError = 'An older open tab of 3D phone mockups is pausing your saved presets (v1, v2). Close your other tabs of this page and they will appear here automatically.';
+    renderPanels();
+  }, 800);
+  await presetAction(async () => {});
+  clearTimeout(lockWarn);
+  if (!hasUnsavedChanges()) {
+    if (linkedSlug) {
+      const savedMatch = state.presets.find((x) => x.name.toLowerCase() === linkedSlug || x.key.toLowerCase() === linkedSlug);
+      if (savedMatch) openPreset(savedMatch, true);
+    } else if (state.presets.length) {
+      const preferred = state.presets.find((x) => x.name.toLowerCase() === 'v2') || state.presets.at(-1);
+      const newestPresetAt = Math.max(...state.presets.map((x) => x.updatedAt || x.id || 0));
+      if (!restoredDraft || (draft?.updatedAt || 0) < newestPresetAt) {
+        openPreset(preferred, true);
+      } else if (draft?.selected && findPreset(draft.selected)) {
+        state.selected = draft.selected;
+        renderPanels();
+      }
+    } else {
+      const preset = await loadDefaultPreset();
+      if (preset) {
+        defaultPreset = preset;
+        if (!restoredDraft) openPreset(preset, true);
+        renderPanels();
+      }
+    }
+  } else {
+    loadDefaultPreset().then((preset) => { if (preset) { defaultPreset = preset; renderPanels(); } });
   }
-  renderPanels();
-});
+  bootReady = true;
+  persistDraftNow();
+})();
+
+setInterval(persistDraftNow, 1500);
+window.addEventListener('pagehide', persistDraftNow);
 
 const presetFileInput = h('input', { type: 'file', id: 'presetFile', accept: '.json,application/json', hidden: '' });
 document.body.append(presetFileInput);

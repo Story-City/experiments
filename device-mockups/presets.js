@@ -2,44 +2,33 @@ const DB_NAME = 'device-mockups';
 const STORE = 'presets';
 const UPLOADS_DB = 'device-mockups-uploads';
 const UPLOADS = 'uploads';
+const DRAFT_DB = 'device-mockups-draft';
+const DRAFT = 'draft';
 
-let dbPromise = null;
-let uploadsDbPromise = null;
-
-function openPresetsDb() {
-  dbPromise ||= new Promise((resolve, reject) => {
-    // Open without a fixed version so existing v1 or v2 databases never trigger a cross-tab upgrade block.
-    const req = indexedDB.open(DB_NAME);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
-    };
-    req.onsuccess = () => {
-      const db = req.result;
-      db.onversionchange = () => { db.close(); dbPromise = null; };
-      resolve(db);
-    };
-    req.onerror = () => { dbPromise = null; reject(req.error); };
-  });
-  return dbPromise;
+function makeOpener(name, store, version) {
+  let cached = null;
+  return () => {
+    cached ||= new Promise((resolve, reject) => {
+      const req = version ? indexedDB.open(name, version) : indexedDB.open(name);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: 'id' });
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { db.close(); cached = null; };
+        resolve(db);
+      };
+      req.onerror = () => { cached = null; reject(req.error); };
+    });
+    return cached;
+  };
 }
 
-function openUploadsDb() {
-  uploadsDbPromise ||= new Promise((resolve, reject) => {
-    const req = indexedDB.open(UPLOADS_DB, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(UPLOADS)) db.createObjectStore(UPLOADS, { keyPath: 'id' });
-    };
-    req.onsuccess = () => {
-      const db = req.result;
-      db.onversionchange = () => { db.close(); uploadsDbPromise = null; };
-      resolve(db);
-    };
-    req.onerror = () => { uploadsDbPromise = null; reject(req.error); };
-  });
-  return uploadsDbPromise;
-}
+// Open presets DB without a fixed version so existing v1 or v2 databases never trigger a cross-tab upgrade block.
+const openPresetsDb = makeOpener(DB_NAME, STORE);
+const openUploadsDb = makeOpener(UPLOADS_DB, UPLOADS, 1);
+const openDraftDb = makeOpener(DRAFT_DB, DRAFT, 1);
 
 async function run(openFn, store, mode, action) {
   const db = await openFn();
@@ -57,7 +46,6 @@ export const deletePreset = (id) => run(openPresetsDb, STORE, 'readwrite', (s) =
 
 export async function putPreset(preset) {
   await run(openPresetsDb, STORE, 'readwrite', (s) => s.put(preset));
-  // Asks the browser not to clear saved scenes when the disk runs low.
   navigator.storage?.persist?.().catch(() => {});
 }
 
@@ -75,3 +63,6 @@ export async function putUpload(file) {
   navigator.storage?.persist?.().catch(() => {});
   return rec;
 }
+
+export const getDraft = () => run(openDraftDb, DRAFT, 'readonly', (s) => s.get('current'));
+export const putDraft = (data) => run(openDraftDb, DRAFT, 'readwrite', (s) => s.put({ id: 'current', ...data }));

@@ -230,9 +230,9 @@ export function disposeHologram(holo) {
 }
 
 export const SCENE_IMAGES = [
-  { id: 'flow-map', label: 'Flowing map', url: 'img/flow-map.webp', castsShadow: false, defaultBlend: 'glow' },
+  { id: 'flow-map', label: 'Flowing map', url: 'img/flow-map.webp?v=18', castsShadow: false, defaultBlend: 'glow' },
   ...HOLO_VISUALS,
-  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' },
+  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp?v=18' },
 ];
 const SCENE_IMAGE_MAX_PX = 2048;
 const HIT_GRID = 64;

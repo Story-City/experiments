@@ -58,7 +58,7 @@ export const BUILT_IN_PRESETS = [{
     camera: [0, TARGET_Y + CAMERA_RISE, round(cameraDistance)], target: [0, TARGET_Y, 0],
     phones: [
       phone({
-        preset: 'screen-chat', x: 114, bottom: 296, height: 0.6, rot: { x: -8, y: 22, z: 4 }, z: 0.3,
+        preset: 'app-chat-figure', x: 114, bottom: 296, height: 0.6, rot: { x: -8, y: 22, z: 4 }, z: 0.3,
         holos: [{ visual: 'stranger', at: [47, 236], height: 124, out: 0.3, turn: -22, tintAmount: 0.6 }],
       }),
       phone({
@@ -82,7 +82,7 @@ export const BUILT_IN_PRESETS = [{
         holos: [{ visual: 'cover-tales', at: [614, 172], height: 104, out: 0.45, turn: 34, tintAmount: 0.25 }],
       }),
       phone({
-        preset: 'screen-walk', x: 822, bottom: 298, height: 0.6, rot: { x: -8, y: -20, z: 10 }, z: 0.3,
+        preset: 'app-map-walk-unlocked', x: 822, bottom: 298, height: 0.6, rot: { x: -8, y: -20, z: 10 }, z: 0.3,
         holos: [{ visual: 'vault', at: [758, 268], height: 78, out: 0.4, turn: 20, tintAmount: 0.4 }],
       }),
       phone({
