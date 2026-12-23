@@ -31,7 +31,7 @@ function hologram({ at: [px, py], out, height, ...spec }, { x, centerY, scale, r
   const front = PHONE_BOX[2] / 2 + out;
   const dz = (front - rows[0][2] * dx - rows[1][2] * dy) / rows[2][2];
   const local = (i) => round(rows[0][i] * dx + rows[1][i] * dy + rows[2][i] * dz);
-  return { out, size: round((height * VIEW_H) / PIC.h / scale), x: local(0), y: local(1), transparency: 8, tintAmount: 0.45, glow: 0.12, lines: 0.3, beam: 0, ...spec };
+  return { out, size: round((height * VIEW_H) / PIC.h / scale), x: local(0), y: local(1), transparency: 8, tintAmount: 0.45, glow: 0.12, lines: 0.3, beam: 0, fadeStart: true, ...spec };
 }
 
 function phone({ x, bottom, height, rot, z = 0, finish = 'black', holos = [], ...spec }) {
@@ -90,7 +90,10 @@ export const BUILT_IN_PRESETS = [{
         holos: [{ visual: 'envelope', at: [978, 178], height: 84, out: 0.4, turn: -24 }],
       }),
     ],
-    images: [],
+    images: [{
+      visual: 'flow-map', imageName: null, hidden: false, x: 0, y: 0.95, z: -2.2, size: 8.8,
+      rot: { x: -52, y: 0, z: 0 }, transparency: 10, corners: 0,
+    }],
     texts: [
       caption('A stranger texts you.\nWill you answer?', 73, 30),
       caption('Follow the map\nthrough your city.', 219.5, 30),

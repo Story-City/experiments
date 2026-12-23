@@ -17,7 +17,7 @@ export const HOLO_VISUALS = [
   { id: 'envelope', label: 'Sealed envelope', url: 'img/holo-envelope.webp' },
   { id: 'vault', label: 'Secret vault', url: 'img/holo-vault.webp' },
   { id: 'compass', label: 'Compass', url: 'img/holo-compass.webp' },
-  { id: 'knight', label: 'Knight', url: 'img/holo-knight.webp' },
+  { id: 'knight', label: 'Knight', url: 'img/holo-knight.webp', retired: true },
   ...STORY_COVERS,
 ];
 const FONT_URL = 'fonts/darker-grotesque-800.ttf';
@@ -27,6 +27,7 @@ const DEG = Math.PI / 180;
 const HOLO_TEXTURE_PX = 1024;
 const HOLO_PAD = 0.14;
 const HOLO_LINES = 70;
+const FADE_START_REACH = 0.5;
 const SCREEN_GAP = 0.004;
 const BEAM_BASE = { w: 0.2, h: 0.05 };
 const BEAM_MAX_ALPHA = 0.5;
@@ -51,7 +52,7 @@ const HOLO_FRAGMENT = `
 uniform sampler2D map;
 uniform vec3 tint;
 uniform vec2 haloRadius;
-uniform float tintAmount, opacity, glow, lines, lineCount;
+uniform float tintAmount, opacity, glow, lines, lineCount, padV, fadeReach;
 varying vec2 vUv;
 void main() {
   vec4 c = texture2D(map, vUv);
@@ -70,7 +71,9 @@ void main() {
   float bodyA = c.a * scan;
   float haloA = halo * glow * (1.0 - c.a);
   float a = bodyA + haloA;
-  gl_FragColor = vec4((mix(c.rgb, holo, tintAmount) * bodyA + tint * haloA) / max(a, 0.0001), a * opacity);
+  float fromStart = (vUv.y - padV) / (1.0 - 2.0 * padV);
+  a *= fadeReach > 0.0 ? smoothstep(0.0, fadeReach, fromStart) : 1.0;
+  gl_FragColor = vec4((mix(c.rgb, holo, tintAmount) * bodyA + tint * haloA) / max(bodyA + haloA, 0.0001), a * opacity);
   #include <colorspace_fragment>
 }`;
 
@@ -92,7 +95,7 @@ export function buildHologram(spec = {}) {
     kind: 'holo', key: `holo-${id}`, name: 'Hologram', hidden: false,
     visual: 'guide', imageUrl: null, imageName: null,
     tilt: 0, turn: 0, x: 0, y: 0.15, out: 0.4, size: 0.75,
-    transparency: 20, tint: BRAND_GLOW, tintAmount: 0.5, glow: 0.15, lines: 0.35, beam: 0,
+    transparency: 20, tint: BRAND_GLOW, tintAmount: 0.5, glow: 0.15, lines: 0.35, beam: 0, fadeStart: false,
     ...spec, content: { w: 1, h: 1 },
   };
   holo.panel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
@@ -101,6 +104,7 @@ export function buildHologram(spec = {}) {
     uniforms: {
       map: { value: null }, tint: { value: new THREE.Color() }, haloRadius: { value: new THREE.Vector2() },
       tintAmount: { value: 0 }, opacity: { value: 1 }, glow: { value: 0 }, lines: { value: 0 }, lineCount: { value: HOLO_LINES },
+      padV: { value: 0 }, fadeReach: { value: 0 },
     },
   }));
   holo.panel.visible = false;
@@ -140,6 +144,7 @@ export async function setHologramImage(holo, { visual, url, name }, anchor) {
   u.map.value?.dispose();
   u.map.value = tex;
   u.haloRadius.value.set((pad * 0.9) / c.width, (pad * 0.9) / c.height);
+  u.padV.value = pad / c.height;
   const longest = Math.max(iw, ih);
   holo.content = { w: iw / longest, h: ih / longest };
   Object.assign(holo, { visual, imageUrl: url, imageName: name });
@@ -166,6 +171,7 @@ export function updateHologram(holo, anchor) {
   u.opacity.value = opacity;
   u.glow.value = holo.glow * 2;
   u.lines.value = holo.lines;
+  u.fadeReach.value = holo.fadeStart ? FADE_START_REACH : 0;
 
   const pos = beamMesh.geometry.attributes.position, col = beamMesh.geometry.attributes.color;
   const v = new THREE.Vector3();
@@ -189,7 +195,11 @@ export function disposeHologram(holo) {
   for (const m of [holo.panel, holo.beamMesh]) { m.geometry.dispose(); m.material.dispose(); }
 }
 
-export const SCENE_IMAGES = [...HOLO_VISUALS, { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' }];
+export const SCENE_IMAGES = [
+  { id: 'flow-map', label: 'Flowing map', url: 'img/flow-map.webp', castsShadow: false },
+  ...HOLO_VISUALS,
+  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' },
+];
 const SCENE_IMAGE_MAX_PX = 2048;
 
 export function buildSceneImage(spec = {}) {
@@ -216,6 +226,7 @@ export async function loadSceneImage(image, { visual, url, name }) {
   const img = await loadImage(url);
   if (image.loadToken !== token) return;
   Object.assign(image, { visual, imageUrl: url, imageName: name, source: img });
+  image.mesh.castShadow = SCENE_IMAGES.find((v) => v.id === visual)?.castsShadow ?? true;
   paintSceneImage(image);
 }
 

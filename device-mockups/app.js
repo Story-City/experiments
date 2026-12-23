@@ -552,8 +552,8 @@ function removeHologram(phone, holo) {
   renderPanels();
 }
 
-const holoSpec = ({ visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam }) => (
-  { visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam });
+const holoSpec = ({ visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, fadeStart }) => (
+  { visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, fadeStart });
 
 function addText(spec = {}) {
   const text = buildText({ y: TEXT_SCENE_Y, ...spec });
@@ -570,7 +570,7 @@ function removeText(text) {
   renderPanels();
 }
 
-const imageUrlFor = ({ visual, imageFile }) => (imageFile ? URL.createObjectURL(imageFile) : (SCENE_IMAGES.find((v) => v.id === visual) || SCENE_IMAGES[0]).url);
+const imageUrlFor = ({ visual, imageFile }) => (imageFile ? URL.createObjectURL(imageFile) : (SCENE_IMAGES.find((v) => v.id === visual) || STORY_COVERS[0]).url);
 
 function addSceneImage(spec = {}) {
   const image = buildSceneImage(spec);
@@ -1318,12 +1318,14 @@ function holoInspector({ phone, holo }) {
     h('h3', {}, `Hologram on ${phone.name}`),
     h('div', { class: 'field' }, h('label', {}, 'Visual', h('span', {}, holo.imageName || '')),
       h('div', { class: 'chips' },
-        HOLO_VISUALS.map((v) => h('button', { class: holo.visual === v.id ? 'on' : '', onclick: () => pick(v) }, v.label)),
+        HOLO_VISUALS.filter((v) => !v.retired).map((v) => h('button', { class: holo.visual === v.id ? 'on' : '', onclick: () => pick(v) }, v.label)),
         h('button', {
           class: holo.visual === 'upload' ? 'on' : '', onclick: () => { holoTarget = { phone, holo }; $('holoFile').click(); },
         }, 'Choose image…'))),
     chips('Direction', [{ label: 'Facing out', tilt: 0 }, { label: 'Standing up', tilt: 90 }], (d) => holo.tilt === d.tilt,
       (d) => { holo.tilt = d.tilt; holo.turn = 0; upd(); renderInspector(); }),
+    chips('Fade the start', [{ label: 'Off', on: false }, { label: 'On', on: true }], (o) => holo.fadeStart === o.on,
+      (o) => { holo.fadeStart = o.on; upd(); renderInspector(); }),
     num('Transparency', 0, 100, 1, 'transparency', '%'),
     num('Size', .2, 3, .01, 'size'),
     num('Distance from the screen', 0, 1.5, .01, 'out'),
@@ -1353,12 +1355,12 @@ function imageInspector(x) {
     h('h3', {}, 'Image'),
     h('div', { class: 'field' }, h('label', {}, 'Picture', h('span', {}, imageLabel(x))),
       h('div', { class: 'chips' },
-        SCENE_IMAGES.map((v) => h('button', { class: x.visual === v.id ? 'on' : '', onclick: () => pick(v) }, v.label)),
+        SCENE_IMAGES.filter((v) => !v.retired).map((v) => h('button', { class: x.visual === v.id ? 'on' : '', onclick: () => pick(v) }, v.label)),
         h('button', {
           class: x.visual === 'upload' ? 'on' : '', onclick: () => { imageTarget = x; $('imageFiles').multiple = false; $('imageFiles').click(); },
         }, 'Choose image…'))),
     ...placeChips(x),
-    num('Size', .1, 4, .01, 'size'),
+    num('Size', .1, 10, .01, 'size'),
     num('Move left / right', -MAX_PHONE_X, MAX_PHONE_X, .01, 'x'),
     num('Move up / down', -1, 3, .01, 'y'),
     num('Move back / forward', -3, 3, .01, 'z'),
