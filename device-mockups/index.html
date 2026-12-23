@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Story City · 3D phone mockups</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📱</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;700;800&family=Karla:wght@400;500;700&display=swap">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script>
+window.CACHE_V = '?v=' + Date.now();
+document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
+</script>
+</head>
+<body>
+<header class="bar">
+  <strong class="title">3D phone mockups</strong>
+  <label class="size">Size
+    <select id="size"></select>
+  </label>
+  <span class="hint">Drag to turn the camera · scroll to zoom · right-drag to slide · drop a screenshot on a phone</span>
+  <button id="export" class="primary">Export PNG</button>
+</header>
+<main class="layout">
+  <aside class="panel" id="elements"></aside>
+  <section class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage">
+      <canvas id="bg"></canvas>
+      <div id="gl"></div>
+    </div>
+  </section>
+  <aside class="panel" id="inspector"></aside>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<script type="module">import(`./app.js${window.CACHE_V}`);</script>
+<!-- shared version switcher (shared/versions/dock.js) -->
+<script>window.SC_VERSIONS = {"slug": "device-mockups", "versions": [{"id": "v1", "label": "V1", "note": "Real 3D phones with camera, light, floor shadows and backgrounds, exported at store sizes.", "url": ""}]};</script>
+<script type="module" src="../shared/versions/dock.js?v=2"></script>
+<!-- /shared version switcher -->
+</body>
+</html>
