@@ -15,6 +15,14 @@ export const STORY_COVERS = [
 ];
 
 export const HOLO_VISUALS = [
+  { id: 'mode-cards', label: 'Mode selection cards', url: 'img/holo-mode-cards.webp' },
+  { id: 'mode-walk', label: 'Mode · Step Counting', url: 'img/holo-mode-walk.webp' },
+  { id: 'mode-route', label: 'Mode · Pick a Route', url: 'img/holo-mode-route.webp' },
+  { id: 'mode-hunt', label: 'Mode · Photo Hunt', url: 'img/holo-mode-hunt.webp' },
+  { id: 'mode-treadmill', label: 'Mode · Treadmill', url: 'img/holo-mode-treadmill.webp' },
+  { id: 'audio-player', label: 'Audio player bar', url: 'img/holo-audio-player.webp' },
+  { id: 'brighid', label: 'Character · Brighid', url: 'img/holo-brighid.webp' },
+  { id: 'chane', label: 'Character · Chane', url: 'img/holo-chane.webp' },
   { id: 'guide', label: 'Story guide', url: 'img/holo-guide.png' },
   { id: 'gem', label: 'Gem', url: 'img/holo-gem.svg' },
   { id: 'stranger', label: 'Hooded stranger', url: 'img/holo-stranger.webp' },
@@ -106,18 +114,23 @@ function loadImage(url) {
   });
 }
 
+export function isHoloHit(uv) {
+  return !!uv && Math.abs(uv.x - 0.5) <= 0.5 - HOLO_PAD && Math.abs(uv.y - 0.5) <= 0.5 - HOLO_PAD;
+}
+
 export function buildHologram(spec = {}) {
   const id = nextId++;
   const holo = {
     kind: 'holo', key: `holo-${id}`, name: 'Hologram', hidden: false,
     visual: 'guide', imageUrl: null, imageName: null,
     tilt: 0, turn: 0, x: 0, y: 0.15, out: 0.4, size: 0.75,
-    transparency: 20, tint: BRAND_GLOW, tintAmount: 0.5, glow: 0.15, lines: 0.35, beam: 0, softStart: true,
+    transparency: 20, tint: BRAND_GLOW, tintAmount: 0.5, glow: 0.15, lines: 0.35, beam: 0, softStart: true, onTop: true,
     ...spec, content: { w: 1, h: 1 },
   };
+  if (holo.onTop === undefined) holo.onTop = true;
   holo.panel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
     vertexShader: HOLO_VERTEX, fragmentShader: HOLO_FRAGMENT,
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    transparent: true, depthWrite: false, depthTest: !holo.onTop, side: THREE.DoubleSide,
     uniforms: {
       map: { value: null }, tint: { value: new THREE.Color() }, haloRadius: { value: new THREE.Vector2() },
       tintAmount: { value: 0 }, opacity: { value: 1 }, glow: { value: 0 }, lines: { value: 0 }, lineCount: { value: HOLO_LINES },
@@ -131,13 +144,13 @@ export function buildHologram(spec = {}) {
   beamGeo.setAttribute('beamUv', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1]), 2));
   beamGeo.setIndex([0, 1, 2, 3].flatMap((i) => { const j = (i + 1) % 4; return [i, j, 4 + j, i, 4 + j, 4 + i]; }));
   holo.beamMesh = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
-    vertexShader: BEAM_VERTEX, fragmentShader: BEAM_FRAGMENT, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: BEAM_VERTEX, fragmentShader: BEAM_FRAGMENT, transparent: true, depthWrite: false, depthTest: !holo.onTop, side: THREE.DoubleSide,
     uniforms: { tint: { value: new THREE.Color() }, strength: { value: 0 }, softReach: { value: 0 } },
   }));
   holo.beamMesh.frustumCulled = false;
   holo.beamMesh.raycast = noRaycast;
-  holo.panel.renderOrder = 2;
-  holo.beamMesh.renderOrder = 1;
+  holo.beamMesh.renderOrder = holo.onTop ? 10 : 1;
+  holo.panel.renderOrder = holo.onTop ? 11 : 2;
   holo.group = new THREE.Group();
   holo.group.userData.itemKey = holo.key;
   holo.group.add(holo.holder, holo.beamMesh);
@@ -181,6 +194,11 @@ export function updateHologram(holo, anchor) {
   panel.updateMatrix();
 
   const opacity = 1 - holo.transparency / 100;
+  const onTop = holo.onTop !== false;
+  panel.material.depthTest = !onTop;
+  beamMesh.material.depthTest = !onTop;
+  beamMesh.renderOrder = onTop ? 10 : 1;
+  panel.renderOrder = onTop ? 11 : 2;
   const u = panel.material.uniforms;
   u.tint.value.set(holo.tint);
   u.tintAmount.value = holo.tintAmount;
@@ -212,21 +230,32 @@ export function disposeHologram(holo) {
 }
 
 export const SCENE_IMAGES = [
-  { id: 'flow-map', label: 'Flowing map', url: 'img/flow-map.webp', castsShadow: false },
+  { id: 'flow-map', label: 'Flowing map', url: 'img/flow-map.webp', castsShadow: false, defaultBlend: 'glow' },
   ...HOLO_VISUALS,
   { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' },
 ];
 const SCENE_IMAGE_MAX_PX = 2048;
+const HIT_GRID = 64;
+
+export function isImageOpaqueAt(image, uv) {
+  if (!uv || !image.alphaGrid) return true;
+  const gx = Math.min(HIT_GRID - 1, Math.max(0, Math.floor(uv.x * HIT_GRID)));
+  const gy = Math.min(HIT_GRID - 1, Math.max(0, Math.floor((1 - uv.y) * HIT_GRID)));
+  return image.alphaGrid[gy * HIT_GRID + gx] > 28;
+}
 
 export function buildSceneImage(spec = {}) {
   const id = nextId++;
+  const defBlend = SCENE_IMAGES.find((v) => v.id === (spec.visual || 'cover-tales'))?.defaultBlend || 'normal';
   const image = {
     kind: 'image', key: `image-${id}`, name: 'Image', hidden: false, visual: 'cover-tales', imageUrl: null, imageName: null, imageFile: null,
-    x: 0, y: 1, z: 0.4, size: 0.8, rot: { x: 0, y: 0, z: 0 }, transparency: 0, corners: 0.06, ...spec, content: { w: 1, h: 1 },
+    x: 0, y: 1, z: 0.4, size: 0.8, rot: { x: 0, y: 0, z: 0 }, transparency: 0, corners: 0.06, blend: defBlend, ...spec, content: { w: 1, h: 1 },
   };
   image.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
-    transparent: true, alphaTest: 0.01, side: THREE.DoubleSide, toneMapped: false,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
   }));
+  image.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.2 });
+  image.mesh.renderOrder = 1;
   image.mesh.castShadow = true;
   image.mesh.visible = false;
   image.group = new THREE.Group();
@@ -241,8 +270,10 @@ export async function loadSceneImage(image, { visual, url, name }) {
   const token = (image.loadToken = (image.loadToken || 0) + 1);
   const img = await loadImage(url);
   if (image.loadToken !== token) return;
+  const meta = SCENE_IMAGES.find((v) => v.id === visual);
   Object.assign(image, { visual, imageUrl: url, imageName: name, source: img });
-  image.mesh.castShadow = SCENE_IMAGES.find((v) => v.id === visual)?.castsShadow ?? true;
+  if (meta?.defaultBlend && visual === 'flow-map') image.blend = meta.defaultBlend;
+  image.mesh.castShadow = meta?.castsShadow ?? true;
   paintSceneImage(image);
 }
 
@@ -259,12 +290,20 @@ export function paintSceneImage(image) {
   ctx.roundRect(0, 0, c.width, c.height, image.corners * Math.min(c.width, c.height));
   ctx.clip();
   ctx.drawImage(img, 0, 0, c.width, c.height);
+  const hc = document.createElement('canvas');
+  hc.width = HIT_GRID; hc.height = HIT_GRID;
+  const hctx = hc.getContext('2d');
+  hctx.drawImage(c, 0, 0, HIT_GRID, HIT_GRID);
+  const hd = hctx.getImageData(0, 0, HIT_GRID, HIT_GRID).data;
+  image.alphaGrid = Uint8Array.from({ length: HIT_GRID * HIT_GRID }, (_, i) => hd[i * 4 + 3]);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   image.mesh.material.map?.dispose();
   image.mesh.material.map = tex;
   image.mesh.material.needsUpdate = true;
+  image.mesh.customDepthMaterial.map = tex;
+  image.mesh.customDepthMaterial.needsUpdate = true;
   image.content = { w: iw / longest, h: ih / longest };
   image.mesh.visible = true;
   updateSceneImage(image);
@@ -276,12 +315,18 @@ export function updateSceneImage(image) {
   image.group.visible = !image.hidden;
   image.mesh.scale.set(image.content.w * image.size, image.content.h * image.size, 1);
   image.mesh.material.opacity = 1 - image.transparency / 100;
+  const wantBlend = image.blend === 'glow' ? THREE.AdditiveBlending : THREE.NormalBlending;
+  if (image.mesh.material.blending !== wantBlend) {
+    image.mesh.material.blending = wantBlend;
+    image.mesh.material.needsUpdate = true;
+  }
 }
 
 export function disposeSceneImage(image) {
   image.loadToken = (image.loadToken || 0) + 1;
   image.group.removeFromParent();
   image.mesh.material.map?.dispose();
+  image.mesh.customDepthMaterial?.dispose();
   image.mesh.geometry.dispose();
   image.mesh.material.dispose();
 }

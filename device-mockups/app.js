@@ -6,11 +6,11 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { STORE_TARGETS, MAX_FRAMES, pad2, canvasToBytes, downloadCanvas, downloadZip } from './export-utils.js';
 import { initStorePreview } from './store.js';
 import {
-  HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram,
+  HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram, isHoloHit,
   buildText, rebuildText, updateText, disposeText,
-  SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage,
+  SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage, isImageOpaqueAt,
 } from './extras.js';
-import { listPresets, putPreset, deletePreset } from './presets.js';
+import { listPresets, putPreset, deletePreset, listUploads, putUpload } from './presets.js';
 import { BUILT_IN_PRESETS } from './starter-presets.js';
 
 const SIZES = [
@@ -96,9 +96,11 @@ const SCREEN_PRESETS = [
   { id: 'screen-chat', label: 'Chat · Unknown number', url: 'screens/screen-chat.jpg' },
   { id: 'screen-letter', label: 'Chat · The letter', url: 'screens/screen-letter.jpg' },
   { id: 'screen-route', label: 'Find a route', url: 'screens/screen-route.jpg' },
+  { id: 'screen-route-cards', label: 'Find a route · Route cards', url: 'screens/screen-route-cards.jpg' },
   { id: 'screen-hunt', label: 'Map · Find somewhere to hide', url: 'screens/screen-hunt.jpg' },
   { id: 'screen-walk', label: 'Map · Get to the street', url: 'screens/screen-walk.jpg' },
-  { id: 'screen-audio', label: 'Audio player', url: 'screens/screen-audio.jpg' },
+  { id: 'screen-audio', label: 'Audio player · Story scene', url: 'screens/screen-audio.jpg' },
+  { id: 'screen-puzzle', label: 'Colour puzzle', url: 'screens/screen-puzzle.jpg' },
   ...STORY_COVERS,
   { id: 'placeholder', label: '[Drop screenshot]', url: null },
 ];
@@ -156,6 +158,7 @@ const state = {
   texts: [],
   images: [],
   presets: [],
+  uploads: [],
   presetError: '',
 };
 
@@ -552,8 +555,8 @@ function removeHologram(phone, holo) {
   renderPanels();
 }
 
-const holoSpec = ({ visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, softStart }) => (
-  { visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, softStart });
+const holoSpec = ({ visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, softStart, onTop }) => (
+  { visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, softStart, onTop });
 
 function addText(spec = {}) {
   const text = buildText({ y: TEXT_SCENE_Y, ...spec });
@@ -583,6 +586,7 @@ function addSceneImage(spec = {}) {
 function addImageFiles(files) {
   const n = files.length;
   files.forEach((file, i) => {
+    rememberUpload(file);
     const image = addSceneImage({ visual: 'upload', imageFile: file, imageName: file.name, y: controls.target.y });
     image.x = xAtScreen(image, n > 1 ? (((i + 0.5) / n) * 2 - 1) * 0.8 : 0);
     updateSceneImage(image);
@@ -598,8 +602,8 @@ function removeSceneImage(image) {
   renderPanels();
 }
 
-const imageSpec = ({ visual, imageName, imageFile, hidden, x, y, z, size, rot, transparency, corners }) => (
-  { visual, imageName, imageFile, hidden, x, y, z, size, rot: { ...rot }, transparency, corners });
+const imageSpec = ({ visual, imageName, imageFile, hidden, x, y, z, size, rot, transparency, corners, blend }) => (
+  { visual, imageName, imageFile, hidden, x, y, z, size, rot: { ...rot }, transparency, corners, blend });
 
 function attachText(text, phone) {
   text.attachedTo = phone ? phone.id : null;
@@ -677,9 +681,38 @@ function setFinish(p, id) {
   applyFinishToMats(p);
 }
 
-function setScreen(p, file) {
+const uploadUrls = new Map();
+function uploadEntry(u) {
+  let url = uploadUrls.get(u.id);
+  if (!url) { url = URL.createObjectURL(u.file); uploadUrls.set(u.id, url); }
+  return { id: `saved-${u.id}`, rawId: u.id, name: u.name, label: u.name.replace(/\.[^.]+$/, ''), file: u.file, url };
+}
+
+async function refreshUploads() {
+  try {
+    const list = await listUploads();
+    state.uploads = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(uploadEntry);
+  } catch (err) {
+    console.warn('Uploads:', err);
+  }
+}
+
+async function rememberUpload(file, nameOverride = null) {
+  if (!file) return;
+  try {
+    const named = nameOverride && !file.name ? new File([file], nameOverride, { type: file.type || 'image/png' }) : file;
+    await putUpload(named);
+    await refreshUploads();
+    renderInspector();
+  } catch (err) {
+    console.warn('Upload save:', err);
+  }
+}
+
+function setScreen(p, file, saveToLibrary = true) {
   p.presetId = 'upload';
   p.imageFile = file;
+  if (saveToLibrary) rememberUpload(file);
   const url = URL.createObjectURL(file);
   texLoader.load(url, (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -962,16 +995,30 @@ async function exportAllSizes() {
 }
 
 const raycaster = new THREE.Raycaster();
+function ownerKey(o) {
+  while (o && o.userData.phoneId === undefined && !o.userData.itemKey) o = o.parent;
+  return o?.userData.itemKey ?? o?.userData.phoneId ?? null;
+}
 function hitAt(clientX, clientY) {
   const r = renderer.domElement.getBoundingClientRect();
   const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  const hit = raycaster.intersectObjects(sceneItems().map((it) => it.group), true).find((x) => shown(x.object));
-  if (!hit) return null;
-  let o = hit.object;
-  while (o && o.userData.phoneId === undefined && !o.userData.itemKey) o = o.parent;
-  return o?.userData.itemKey ?? o?.userData.phoneId ?? null;
+  const topHolos = state.phones.flatMap((p) => (p.hidden ? [] : p.holos.filter((h) => !h.hidden && h.onTop !== false).map((h) => h.panel)));
+  const topHit = raycaster.intersectObjects(topHolos, false).find((x) => shown(x.object) && isHoloHit(x.uv));
+  if (topHit) return ownerKey(topHit.object);
+  const hits = raycaster.intersectObjects(sceneItems().map((it) => it.group), true);
+  const hit = hits.find((x) => {
+    if (!shown(x.object)) return false;
+    const k = ownerKey(x.object);
+    if (typeof k === 'string' && k.startsWith('holo-')) return isHoloHit(x.uv);
+    if (typeof k === 'string' && k.startsWith('image-')) {
+      const img = findImage(k);
+      return img ? isImageOpaqueAt(img, x.uv) : true;
+    }
+    return true;
+  });
+  return hit ? ownerKey(hit.object) : null;
 }
 
 const findPhone = (key) => state.phones.find((p) => p.id === key) || null;
@@ -1017,8 +1064,9 @@ stage.addEventListener('drop', (e) => {
   if (pictures[0]) setScreen(p, pictures[0]);
 });
 
-async function setHoloFile({ phone, holo }, file) {
+async function setHoloFile({ phone, holo }, file, saveToLibrary = true) {
   holo.imageFile = file;
+  if (saveToLibrary) rememberUpload(file);
   await setHologramImage(holo, { visual: 'upload', url: URL.createObjectURL(file), name: file.name }, phone.anchor);
   renderPanels();
 }
@@ -1027,13 +1075,15 @@ let uploadTarget = null;
 let holoTarget = null;
 $('holoFile').addEventListener('change', (e) => {
   const f = e.target.files[0];
-  if (f && holoTarget) setHoloFile(holoTarget, f);
+  const target = holoTarget || findHolo(state.selected);
+  if (f && target) setHoloFile(target, f);
   e.target.value = '';
 });
 let imageTarget = null;
 $('imageFiles').addEventListener('change', (e) => {
   const files = [...e.target.files];
   if (imageTarget && files[0]) {
+    rememberUpload(files[0]);
     imageTarget.imageFile = files[0];
     loadSceneImage(imageTarget, { visual: 'upload', url: URL.createObjectURL(files[0]), name: files[0].name }).then(renderPanels);
     files.shift();
@@ -1043,7 +1093,8 @@ $('imageFiles').addEventListener('change', (e) => {
 });
 $('file').addEventListener('change', (e) => {
   const f = e.target.files[0];
-  if (f && uploadTarget) setScreen(uploadTarget, f);
+  const target = uploadTarget || findPhone(state.selected);
+  if (f && target) setScreen(target, f);
   e.target.value = '';
 });
 $('glbFile').addEventListener('change', (e) => {
@@ -1169,11 +1220,31 @@ let savedSnapshot = '';
 const hasUnsavedChanges = () => JSON.stringify(captureScene()) !== savedSnapshot;
 const findPreset = (key) => [...BUILT_IN_PRESETS, ...state.presets].find((x) => x.key === key) || null;
 
+async function harvestPresetUploads(presets) {
+  for (const pr of presets) {
+    for (const p of pr.scene?.phones || []) {
+      if (p.imageFile) await putUpload(p.imageName && !p.imageFile.name ? new File([p.imageFile], p.imageName, { type: p.imageFile.type || 'image/png' }) : p.imageFile);
+      for (const h of p.holos || []) {
+        if (h.imageFile) await putUpload(h.imageName && !h.imageFile.name ? new File([h.imageFile], h.imageName, { type: h.imageFile.type || 'image/png' }) : h.imageFile);
+      }
+    }
+    for (const im of pr.scene?.images || []) {
+      if (im.imageFile) await putUpload(im.imageName && !im.imageFile.name ? new File([im.imageFile], im.imageName, { type: im.imageFile.type || 'image/png' }) : im.imageFile);
+    }
+  }
+}
+
+let harvestedUploads = false;
 async function presetAction(action) {
   state.presetError = '';
   try {
     await action();
     state.presets = (await listPresets()).sort((a, b) => a.id - b.id);
+    if (!harvestedUploads) {
+      harvestedUploads = true;
+      await harvestPresetUploads(state.presets);
+    }
+    await refreshUploads();
   } catch (err) {
     console.warn('Presets:', err);
     state.presetError = 'This browser could not save or open presets. Check that there is free disk space and that the window is not private.';
@@ -1312,17 +1383,29 @@ function holoInspector({ phone, holo }) {
   const upd = () => updateHologram(holo, phone.anchor);
   const num = (label, min, max, step, key, unit) => slider(label, min, max, step, () => holo[key], (v) => { holo[key] = v; upd(); }, unit);
   const pick = async (v) => {
+    holo.imageFile = null;
     await setHologramImage(holo, { visual: v.id, url: v.url, name: null }, phone.anchor);
     renderInspector();
+  };
+  const pickUpload = async (u) => {
+    holo.imageFile = u.file;
+    await setHologramImage(holo, { visual: 'upload', url: u.url, name: u.name }, phone.anchor);
+    renderPanels();
   };
   return [
     h('h3', {}, `Hologram on ${phone.name}`),
     h('div', { class: 'field' }, h('label', {}, 'Visual', h('span', {}, holo.imageName || '')),
       h('div', { class: 'chips' },
         HOLO_VISUALS.filter((v) => !v.retired).map((v) => h('button', { class: holo.visual === v.id ? 'on' : '', onclick: () => pick(v) }, v.label)),
+        state.uploads.map((u) => h('button', {
+          class: holo.visual === 'upload' && holo.imageName === u.name ? 'on' : '', onclick: () => pickUpload(u),
+        }, `Uploaded · ${u.label}`)),
         h('button', {
-          class: holo.visual === 'upload' ? 'on' : '', onclick: () => { holoTarget = { phone, holo }; $('holoFile').click(); },
+          class: holo.visual === 'upload' && !state.uploads.some((u) => u.name === holo.imageName) ? 'on' : '',
+          onclick: () => { holoTarget = { phone, holo }; $('holoFile').click(); },
         }, 'Choose image…'))),
+    chips('Layering', [{ label: 'Always on top', on: true }, { label: 'In 3D space', on: false }], (o) => (holo.onTop !== false) === o.on,
+      (o) => { holo.onTop = o.on; upd(); renderInspector(); }),
     chips('Direction', [{ label: 'Facing out', tilt: 0 }, { label: 'Standing up', tilt: 90 }], (d) => holo.tilt === d.tilt,
       (d) => { holo.tilt = d.tilt; holo.turn = 0; upd(); renderInspector(); }),
     num('Transparency', 0, 100, 1, 'transparency', '%'),
@@ -1352,14 +1435,25 @@ function imageInspector(x) {
     await loadSceneImage(x, { visual: v.id, url: v.url, name: null });
     renderPanels();
   };
+  const pickUpload = async (u) => {
+    x.imageFile = u.file;
+    await loadSceneImage(x, { visual: 'upload', url: u.url, name: u.name });
+    renderPanels();
+  };
   return [
     h('h3', {}, 'Image'),
     h('div', { class: 'field' }, h('label', {}, 'Picture', h('span', {}, imageLabel(x))),
       h('div', { class: 'chips' },
         SCENE_IMAGES.filter((v) => !v.retired).map((v) => h('button', { class: x.visual === v.id ? 'on' : '', onclick: () => pick(v) }, v.label)),
+        state.uploads.map((u) => h('button', {
+          class: x.visual === 'upload' && x.imageName === u.name ? 'on' : '', onclick: () => pickUpload(u),
+        }, `Uploaded · ${u.label}`)),
         h('button', {
-          class: x.visual === 'upload' ? 'on' : '', onclick: () => { imageTarget = x; $('imageFiles').multiple = false; $('imageFiles').click(); },
+          class: x.visual === 'upload' && !state.uploads.some((u) => u.name === x.imageName) ? 'on' : '',
+          onclick: () => { imageTarget = x; $('imageFiles').multiple = false; $('imageFiles').click(); },
         }, 'Choose image…'))),
+    chips('Blend', [{ label: 'Normal', v: 'normal' }, { label: 'Light glow', v: 'glow' }], (o) => (x.blend || 'normal') === o.v,
+      (o) => { x.blend = o.v; updateSceneImage(x); renderInspector(); }),
     ...placeChips(x),
     num('Size', .1, 10, .01, 'size'),
     num('Move left / right', -MAX_PHONE_X, MAX_PHONE_X, .01, 'x'),
@@ -1515,8 +1609,12 @@ function renderInspector() {
           class: p.presetId === sp.id ? 'on' : '',
           onclick: () => { applyScreenPreset(p, sp.id); renderInspector(); },
         }, sp.label)),
+        ...state.uploads.map((u) => h('button', {
+          class: p.presetId === 'upload' && p.imageName === u.name ? 'on' : '',
+          onclick: () => setScreen(p, u.file, false),
+        }, `Uploaded · ${u.label}`)),
         h('button', {
-          class: p.presetId === 'upload' ? 'on' : '',
+          class: p.presetId === 'upload' && !state.uploads.some((u) => u.name === p.imageName) ? 'on' : '',
           onclick: () => { uploadTarget = p; $('file').click(); },
         }, 'Choose image…'),
       )),

@@ -67,7 +67,7 @@ export const BUILT_IN_PRESETS = [{
       }),
       phone({
         preset: 'screen-hunt', x: 352, bottom: 296, height: 0.56, rot: { x: -56, y: 24, z: -6 },
-        holos: [{ visual: 'guide', at: [352, 158], height: 118, out: 0.5, tilt: 56, tintAmount: 0.35 }],
+        holos: [{ visual: 'mode-cards', at: [356, 176], height: 110, out: 0.5, tilt: 56, tintAmount: 0.34, lines: 0.32, transparency: 8 }],
       }),
       phone({
         preset: 'cover-wall', x: 512, bottom: 130, height: 0.98, rot: { x: 14, y: -20, z: -9 }, finish: 'natural',
@@ -92,7 +92,7 @@ export const BUILT_IN_PRESETS = [{
     ],
     images: [{
       visual: 'flow-map', imageName: null, hidden: false, x: 0, y: 0.95, z: -2.2, size: 8.8,
-      rot: { x: -52, y: 0, z: 0 }, transparency: 10, corners: 0,
+      rot: { x: -52, y: 0, z: 0 }, transparency: 15, corners: 0, blend: 'glow',
     }],
     texts: [
       caption('A stranger texts you.\nWill you answer?', 73, 30),
