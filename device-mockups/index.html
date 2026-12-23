@@ -25,7 +25,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   <label class="size">Size
     <select id="size"></select>
   </label>
-  <span class="hint">Drag to turn the camera · scroll to zoom · right-drag to slide · drop a screenshot on a phone</span>
+  <span class="hint">Drag to turn the camera · scroll to zoom · drop a PNG/JPG screenshot or a .glb phone model onto the stage</span>
   <button id="export" class="primary">Export PNG</button>
 </header>
 <main class="layout">
@@ -39,9 +39,10 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   <aside class="panel" id="inspector"></aside>
 </main>
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="glbFile" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "device-mockups", "versions": [{"id": "v1", "label": "V1", "note": "Real 3D phones with camera, light, floor shadows and backgrounds, exported at store sizes.", "url": ""}]};</script>
+<script>window.SC_VERSIONS = {"slug": "device-mockups", "versions": [{"id": "v2", "label": "V2", "note": "Non-AI Blender iPhone 15 Pro Max + CC0 Studio CAD phone + custom .glb upload, with StoryCity app gradients & hazes on by default.", "url": ""}]};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 </body>
