@@ -31,7 +31,7 @@ function hologram({ at: [px, py], out, height, ...spec }, { x, centerY, scale, r
   const front = PHONE_BOX[2] / 2 + out;
   const dz = (front - rows[0][2] * dx - rows[1][2] * dy) / rows[2][2];
   const local = (i) => round(rows[0][i] * dx + rows[1][i] * dy + rows[2][i] * dz);
-  return { out, size: round((height * VIEW_H) / PIC.h / scale), x: local(0), y: local(1), transparency: 8, tintAmount: 0.45, glow: 0.12, lines: 0.3, beam: 0, fadeStart: true, ...spec };
+  return { out, size: round((height * VIEW_H) / PIC.h / scale), x: local(0), y: local(1), transparency: 8, tintAmount: 0.45, glow: 0.12, lines: 0.3, beam: 0, ...spec };
 }
 
 function phone({ x, bottom, height, rot, z = 0, finish = 'black', holos = [], ...spec }) {
@@ -72,7 +72,7 @@ export const BUILT_IN_PRESETS = [{
       phone({
         preset: 'cover-wall', x: 512, bottom: 130, height: 0.98, rot: { x: 14, y: -20, z: -9 }, finish: 'natural',
         holos: [
-          { visual: 'cover-omicron', at: [466, 244], height: 88, out: 0.1, turn: 34, tintAmount: 0.3 },
+          { visual: 'cover-frightnight', at: [466, 244], height: 88, out: 0.1, turn: 34, tintAmount: 0.3 },
           { visual: 'cover-alice', at: [558, 244], height: 88, out: 0.1, turn: 6, tintAmount: 0.3 },
           { visual: 'cover-barista', at: [512, 246], height: 104, out: 0.4, turn: 20, tintAmount: 0.2, transparency: 0 },
         ],

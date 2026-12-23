@@ -552,8 +552,8 @@ function removeHologram(phone, holo) {
   renderPanels();
 }
 
-const holoSpec = ({ visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, fadeStart }) => (
-  { visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, fadeStart });
+const holoSpec = ({ visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, softStart }) => (
+  { visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam, softStart });
 
 function addText(spec = {}) {
   const text = buildText({ y: TEXT_SCENE_Y, ...spec });
@@ -1324,8 +1324,6 @@ function holoInspector({ phone, holo }) {
         }, 'Choose image…'))),
     chips('Direction', [{ label: 'Facing out', tilt: 0 }, { label: 'Standing up', tilt: 90 }], (d) => holo.tilt === d.tilt,
       (d) => { holo.tilt = d.tilt; holo.turn = 0; upd(); renderInspector(); }),
-    chips('Fade the start', [{ label: 'Off', on: false }, { label: 'On', on: true }], (o) => holo.fadeStart === o.on,
-      (o) => { holo.fadeStart = o.on; upd(); renderInspector(); }),
     num('Transparency', 0, 100, 1, 'transparency', '%'),
     num('Size', .2, 3, .01, 'size'),
     num('Distance from the screen', 0, 1.5, .01, 'out'),
@@ -1338,6 +1336,8 @@ function holoInspector({ phone, holo }) {
     num('Glow', 0, 1, .01, 'glow'),
     num('Lines', 0, 1, .01, 'lines'),
     num('Light beam', 0, 1, .01, 'beam'),
+    chips('Soften where the beam starts', [{ label: 'Off', on: false }, { label: 'On', on: true }], (o) => holo.softStart === o.on,
+      (o) => { holo.softStart = o.on; upd(); renderInspector(); }),
   ];
 }
 

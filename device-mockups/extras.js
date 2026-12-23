@@ -4,10 +4,14 @@ import { Font } from 'three/addons/loaders/FontLoader.js';
 
 export const STORY_COVERS = [
   { id: 'cover-tales', label: 'Tales from the Incident', url: 'screens/cover-tales.webp' },
-  { id: 'cover-omicron', label: 'Omicron', url: 'screens/cover-omicron.webp' },
+  { id: 'cover-frightnight', label: 'Frightnight Ghost Tours', url: 'screens/cover-frightnight.webp' },
   { id: 'cover-barista', label: 'Tips From Your Barista', url: 'screens/cover-barista.webp' },
   { id: 'cover-alice', label: 'Alice Through the Tear', url: 'screens/cover-alice.webp' },
+  { id: 'cover-laundromat', label: "Dictator's Laundromat", url: 'screens/cover-laundromat.webp' },
+  { id: 'cover-squeaky', label: 'Have You Seen Squeaky?', url: 'screens/cover-squeaky.webp' },
+  { id: 'cover-omicron', label: 'Omicron', url: 'screens/cover-omicron.webp' },
   { id: 'cover-cookout', label: 'The Unexpected Cookout', url: 'screens/cover-cookout.webp' },
+  { id: 'cover-pirate', label: 'Pirate Captain', url: 'screens/cover-pirate.webp' },
 ];
 
 export const HOLO_VISUALS = [
@@ -27,10 +31,25 @@ const DEG = Math.PI / 180;
 const HOLO_TEXTURE_PX = 1024;
 const HOLO_PAD = 0.14;
 const HOLO_LINES = 70;
-const FADE_START_REACH = 0.5;
 const SCREEN_GAP = 0.004;
 const BEAM_BASE = { w: 0.2, h: 0.05 };
 const BEAM_MAX_ALPHA = 0.5;
+const BEAM_SOFT_REACH = 0.45;
+
+const BEAM_VERTEX = `
+attribute vec2 beamUv;
+varying vec2 vBeam;
+void main() { vBeam = beamUv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+
+const BEAM_FRAGMENT = `
+uniform vec3 tint;
+uniform float strength, softReach;
+varying vec2 vBeam;
+void main() {
+  float start = softReach > 0.0 ? smoothstep(0.0, softReach, vBeam.y) : 1.0;
+  gl_FragColor = vec4(tint, strength * (1.0 - vBeam.y) * start);
+  #include <colorspace_fragment>
+}`;
 
 const HALO_TEXTURE_PX = 1024;
 const HALO_PAD_EM = 1.7;
@@ -52,7 +71,7 @@ const HOLO_FRAGMENT = `
 uniform sampler2D map;
 uniform vec3 tint;
 uniform vec2 haloRadius;
-uniform float tintAmount, opacity, glow, lines, lineCount, padV, fadeReach;
+uniform float tintAmount, opacity, glow, lines, lineCount;
 varying vec2 vUv;
 void main() {
   vec4 c = texture2D(map, vUv);
@@ -71,9 +90,7 @@ void main() {
   float bodyA = c.a * scan;
   float haloA = halo * glow * (1.0 - c.a);
   float a = bodyA + haloA;
-  float fromStart = (vUv.y - padV) / (1.0 - 2.0 * padV);
-  a *= fadeReach > 0.0 ? smoothstep(0.0, fadeReach, fromStart) : 1.0;
-  gl_FragColor = vec4((mix(c.rgb, holo, tintAmount) * bodyA + tint * haloA) / max(bodyA + haloA, 0.0001), a * opacity);
+  gl_FragColor = vec4((mix(c.rgb, holo, tintAmount) * bodyA + tint * haloA) / max(a, 0.0001), a * opacity);
   #include <colorspace_fragment>
 }`;
 
@@ -95,7 +112,7 @@ export function buildHologram(spec = {}) {
     kind: 'holo', key: `holo-${id}`, name: 'Hologram', hidden: false,
     visual: 'guide', imageUrl: null, imageName: null,
     tilt: 0, turn: 0, x: 0, y: 0.15, out: 0.4, size: 0.75,
-    transparency: 20, tint: BRAND_GLOW, tintAmount: 0.5, glow: 0.15, lines: 0.35, beam: 0, fadeStart: false,
+    transparency: 20, tint: BRAND_GLOW, tintAmount: 0.5, glow: 0.15, lines: 0.35, beam: 0, softStart: true,
     ...spec, content: { w: 1, h: 1 },
   };
   holo.panel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
@@ -104,7 +121,6 @@ export function buildHologram(spec = {}) {
     uniforms: {
       map: { value: null }, tint: { value: new THREE.Color() }, haloRadius: { value: new THREE.Vector2() },
       tintAmount: { value: 0 }, opacity: { value: 1 }, glow: { value: 0 }, lines: { value: 0 }, lineCount: { value: HOLO_LINES },
-      padV: { value: 0 }, fadeReach: { value: 0 },
     },
   }));
   holo.panel.visible = false;
@@ -112,10 +128,11 @@ export function buildHologram(spec = {}) {
   holo.holder.add(holo.panel);
   const beamGeo = new THREE.BufferGeometry();
   beamGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(8 * 3), 3));
-  beamGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(8 * 4), 4));
+  beamGeo.setAttribute('beamUv', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1]), 2));
   beamGeo.setIndex([0, 1, 2, 3].flatMap((i) => { const j = (i + 1) % 4; return [i, j, 4 + j, i, 4 + j, 4 + i]; }));
-  holo.beamMesh = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  holo.beamMesh = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
+    vertexShader: BEAM_VERTEX, fragmentShader: BEAM_FRAGMENT, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { tint: { value: new THREE.Color() }, strength: { value: 0 }, softReach: { value: 0 } },
   }));
   holo.beamMesh.frustumCulled = false;
   holo.beamMesh.raycast = noRaycast;
@@ -144,7 +161,6 @@ export async function setHologramImage(holo, { visual, url, name }, anchor) {
   u.map.value?.dispose();
   u.map.value = tex;
   u.haloRadius.value.set((pad * 0.9) / c.width, (pad * 0.9) / c.height);
-  u.padV.value = pad / c.height;
   const longest = Math.max(iw, ih);
   holo.content = { w: iw / longest, h: ih / longest };
   Object.assign(holo, { visual, imageUrl: url, imageName: name });
@@ -171,19 +187,19 @@ export function updateHologram(holo, anchor) {
   u.opacity.value = opacity;
   u.glow.value = holo.glow * 2;
   u.lines.value = holo.lines;
-  u.fadeReach.value = holo.fadeStart ? FADE_START_REACH : 0;
 
-  const pos = beamMesh.geometry.attributes.position, col = beamMesh.geometry.attributes.color;
+  const beam = beamMesh.material.uniforms;
+  beam.tint.value.set(holo.tint);
+  beam.strength.value = holo.beam * BEAM_MAX_ALPHA * opacity;
+  beam.softReach.value = holo.softStart ? BEAM_SOFT_REACH : 0;
+  const pos = beamMesh.geometry.attributes.position;
   const v = new THREE.Vector3();
   [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy], i) => {
     pos.setXYZ(i, anchor.x + holo.x + sx * BEAM_BASE.w, anchor.y + holo.y + sy * BEAM_BASE.h, anchor.front + SCREEN_GAP);
     v.set((sx * w) / 2, panel.position.y + (sy * h) / 2, 0).applyMatrix4(holder.matrix);
     pos.setXYZ(4 + i, v.x, v.y, v.z);
-    const { r, g, b } = u.tint.value;
-    col.setXYZW(i, r, g, b, holo.beam * BEAM_MAX_ALPHA * opacity);
-    col.setXYZW(4 + i, r, g, b, 0);
   });
-  pos.needsUpdate = true; col.needsUpdate = true;
+  pos.needsUpdate = true;
   beamMesh.visible = panel.visible && holo.beam > 0;
   holo.group.visible = !holo.hidden;
 }
