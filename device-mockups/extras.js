@@ -2,9 +2,19 @@ import * as THREE from 'three';
 import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
 import { Font } from 'three/addons/loaders/FontLoader.js';
 
+export const STORY_COVERS = [
+  { id: 'cover-tales', label: 'Tales from the Incident', url: 'screens/cover-tales.webp' },
+  { id: 'cover-omicron', label: 'Omicron', url: 'screens/cover-omicron.webp' },
+  { id: 'cover-barista', label: 'Tips From Your Barista', url: 'screens/cover-barista.webp' },
+  { id: 'cover-alice', label: 'Alice Through the Tear', url: 'screens/cover-alice.webp' },
+  { id: 'cover-cookout', label: 'The Unexpected Cookout', url: 'screens/cover-cookout.webp' },
+];
+
 export const HOLO_VISUALS = [
   { id: 'guide', label: 'Story guide', url: 'img/holo-guide.png' },
   { id: 'gem', label: 'Gem', url: 'img/holo-gem.svg' },
+  { id: 'knight', label: 'Knight', url: 'img/holo-knight.webp' },
+  ...STORY_COVERS,
 ];
 const FONT_URL = 'fonts/darker-grotesque-800.ttf';
 const BRAND_GLOW = '#00c2ff';
@@ -32,6 +42,8 @@ varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
 const HOLO_FRAGMENT = `
+#define HALO_SAMPLES 72
+#define GOLDEN_ANGLE 2.39996
 uniform sampler2D map;
 uniform vec3 tint;
 uniform vec2 haloRadius;
@@ -40,13 +52,12 @@ varying vec2 vUv;
 void main() {
   vec4 c = texture2D(map, vUv);
   float halo = 0.0;
-  for (int ring = 1; ring <= 3; ring++) {
-    for (int i = 0; i < 12; i++) {
-      float a = float(i) * 0.5236 + float(ring) * 0.26;
-      halo += texture2D(map, vUv + vec2(cos(a), sin(a)) * haloRadius * float(ring) / 3.0).a;
-    }
+  for (int i = 0; i < HALO_SAMPLES; i++) {
+    float a = float(i) * GOLDEN_ANGLE;
+    float r = (float(i) + 0.5) / float(HALO_SAMPLES);
+    halo += texture2D(map, vUv + vec2(cos(a), sin(a)) * haloRadius * r).a;
   }
-  halo /= 36.0;
+  halo /= float(HALO_SAMPLES);
   // Lines fade out once they are too small to draw cleanly, otherwise small previews shimmer.
   float visible = 1.0 - smoothstep(0.2, 0.5, fwidth(vUv.y) * lineCount);
   float scan = 1.0 - lines * visible * (0.5 + 0.5 * sin(vUv.y * lineCount * 6.28318));

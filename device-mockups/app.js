@@ -6,7 +6,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { STORE_TARGETS, MAX_FRAMES, pad2, canvasToBytes, downloadCanvas, downloadZip } from './export-utils.js';
 import { initStorePreview } from './store.js';
 import {
-  HOLO_VISUALS, buildHologram, setHologramImage, updateHologram, disposeHologram,
+  HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram,
   buildText, rebuildText, updateText, disposeText,
 } from './extras.js';
 import { listPresets, putPreset, deletePreset } from './presets.js';
@@ -78,8 +78,11 @@ const MODELS = [
 ];
 
 const SCREEN_PRESETS = [
+  { id: 'first-page', label: 'First page', url: 'screens/first-page.jpg' },
+  { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' },
   { id: 'gems-card', label: 'Gems · Open Card', url: 'screens/gems-card.png' },
   { id: 'gems-tip', label: 'Gems · Map & Tip', url: 'screens/gems-onboard.png' },
+  ...STORY_COVERS,
   { id: 'placeholder', label: '[Drop screenshot]', url: null },
 ];
 
@@ -481,7 +484,7 @@ function fitCover(tex) {
 
 function applyScreenPreset(phone, presetId) {
   phone.presetId = presetId;
-  const preset = SCREEN_PRESETS.find((s) => s.id === presetId) || SCREEN_PRESETS[2];
+  const preset = SCREEN_PRESETS.find((s) => s.id === presetId) || SCREEN_PRESETS.find((s) => s.id === 'placeholder');
   if (!preset.url) {
     phone.imageName = null;
     placeholderTexture(phone.id).then((tex) => {
