@@ -9,6 +9,7 @@ import {
   HOLO_VISUALS, buildHologram, setHologramImage, updateHologram, disposeHologram,
   buildText, rebuildText, updateText, disposeText,
 } from './extras.js';
+import { listPresets, putPreset, deletePreset } from './presets.js';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -109,6 +110,7 @@ const CAMERA_FAR = 100;
 const MIN_CAMERA_Y = 0.3;
 const TEXT_ABOVE_PHONE = 0.18;
 const TEXT_SCENE_Y = 1.95;
+const PRESET_THUMB_PX = 240;
 const SHADOW_HALF_MULTI = 10;
 const DEG = Math.PI / 180;
 
@@ -132,6 +134,8 @@ const state = {
   selected: 1,
   phones: [],
   texts: [],
+  presets: [],
+  presetError: '',
 };
 
 const $ = (id) => document.getElementById(id);
@@ -527,8 +531,8 @@ function removeHologram(phone, holo) {
   renderPanels();
 }
 
-const holoSpec = ({ visual, imageUrl, imageName, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam }) => (
-  { visual, imageUrl, imageName, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam });
+const holoSpec = ({ visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam }) => (
+  { visual, imageUrl, imageName, imageFile, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam });
 
 function addText(spec = {}) {
   const text = buildText({ y: TEXT_SCENE_Y, ...spec });
@@ -592,6 +596,7 @@ function buildPhone(spec) {
     id: nextId++, name: '', finish: finish.id, model: spec.model || 'iphone15pro',
     group, rig: null, holos: [], tintMats: [], screenMat, imageName: null, presetId: spec.preset || 'gems-card',
     customModelUrl: spec.customModelUrl || null, customModelLabel: spec.customModelLabel || null,
+    customModelFile: spec.customModelFile || null, imageFile: null,
     rot: { x: 0, y: 0, z: 0, ...spec.rot }, x: spec.x ?? 0, z: spec.z ?? 0, lift: spec.lift ?? 0, scale: spec.scale ?? 1,
   };
   group.userData.phoneId = phone.id;
@@ -622,6 +627,7 @@ function setFinish(p, id) {
 
 function setScreen(p, file) {
   p.presetId = 'upload';
+  p.imageFile = file;
   const url = URL.createObjectURL(file);
   texLoader.load(url, (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -633,6 +639,11 @@ function setScreen(p, file) {
     p.imageName = file.name;
     renderPanels();
   });
+}
+
+function setModelFile(p, file) {
+  p.customModelFile = file;
+  swapModel(p, 'custom', URL.createObjectURL(file), file.name);
 }
 
 function toggleHidden(p) {
@@ -657,7 +668,7 @@ function removePhone(p) {
 function duplicatePhone(p) {
   const copy = buildPhone({
     finish: p.finish, model: p.model, preset: p.presetId === 'upload' ? 'placeholder' : p.presetId,
-    customModelUrl: p.customModelUrl, customModelLabel: p.customModelLabel,
+    customModelUrl: p.customModelUrl, customModelLabel: p.customModelLabel, customModelFile: p.customModelFile,
     rot: { ...p.rot }, x: p.x + 0.52, z: p.z - 0.25, lift: p.lift, scale: p.scale,
   });
   if (p.screenMat.map && p.presetId === 'upload') {
@@ -666,6 +677,7 @@ function duplicatePhone(p) {
     copy.screenMat.map.needsUpdate = true;
     copy.screenMat.needsUpdate = true;
     copy.imageName = p.imageName;
+    copy.imageFile = p.imageFile;
   }
   for (const holo of p.holos) addHologram(copy, holoSpec(holo));
   state.selected = copy.id;
@@ -927,7 +939,7 @@ stage.addEventListener('drop', (e) => {
   if (!p) return;
   state.selected = p.id;
   if (glb) {
-    swapModel(p, 'custom', URL.createObjectURL(glb), glb.name);
+    setModelFile(p, glb);
     return;
   }
   const img = files.find((f) => f.type.startsWith('image/'));
@@ -935,6 +947,7 @@ stage.addEventListener('drop', (e) => {
 });
 
 async function setHoloFile({ phone, holo }, file) {
+  holo.imageFile = file;
   await setHologramImage(holo, { visual: 'upload', url: URL.createObjectURL(file), name: file.name }, phone.anchor);
   renderPanels();
 }
@@ -953,7 +966,7 @@ $('file').addEventListener('change', (e) => {
 });
 $('glbFile').addEventListener('change', (e) => {
   const f = e.target.files[0];
-  if (f && uploadTarget) swapModel(uploadTarget, 'custom', URL.createObjectURL(f), f.name);
+  if (f && uploadTarget) setModelFile(uploadTarget, f);
   e.target.value = '';
 });
 
@@ -996,6 +1009,129 @@ function colorField(label, get, set) {
   return h('div', { class: 'field' }, h('label', {}, label), input);
 }
 
+const round = (v) => Math.round(v * 1000) / 1000;
+
+function captureScene() {
+  const { bg, hazeStrength, customTop, customBottom, frames, fov, shadow, size } = state;
+  return {
+    size: size.id, bg, hazeStrength, customTop, customBottom, frames, fov, shadow: { ...shadow },
+    camera: camera.position.toArray().map(round), target: controls.target.toArray().map(round),
+    phones: state.phones.map((p) => ({
+      finish: p.finish, model: p.model, preset: p.presetId, imageName: p.imageName, imageFile: p.imageFile,
+      customModelLabel: p.customModelLabel, customModelFile: p.customModelFile, hidden: !!p.hidden,
+      rot: { ...p.rot }, x: p.x, z: p.z, lift: p.lift, scale: p.scale,
+      holos: p.holos.map((holo) => ({ ...holoSpec(holo), imageUrl: null })),
+    })),
+    texts: state.texts.map((t) => ({
+      content: t.content, size: t.size, depth: t.depth, thickness: t.thickness, spacing: t.spacing, lineSpacing: t.lineSpacing,
+      x: t.x, y: t.y, z: t.z, rot: { ...t.rot }, color: t.color, glow: t.glow, glowColor: t.glowColor, hidden: t.hidden,
+      phoneIndex: state.phones.findIndex((p) => p.id === t.attachedTo),
+    })),
+  };
+}
+
+function clearScene() {
+  for (const t of state.texts) disposeText(t);
+  state.texts = [];
+  for (const p of state.phones) {
+    p.holos.forEach(disposeHologram);
+    p.loadToken += 1;
+    scene.remove(p.group);
+    p.screenMat.map?.dispose();
+    p.screenMat.dispose();
+  }
+  state.phones = [];
+}
+
+function restoreScene(saved) {
+  clearScene();
+  const { bg, hazeStrength, customTop, customBottom, frames, fov, shadow } = saved;
+  Object.assign(state, { bg, hazeStrength, customTop, customBottom, frames, fov, shadow: { ...shadow } });
+  state.size = SIZES.find((x) => x.id === saved.size) || SIZES[0];
+  sizeSelect.value = state.size.id;
+  framesSelect.value = String(frames);
+  for (const { holos, hidden, imageFile, imageName, ...spec } of saved.phones) {
+    const p = buildPhone({ ...spec, customModelUrl: spec.customModelFile ? URL.createObjectURL(spec.customModelFile) : null });
+    if (imageFile && spec.preset === 'upload') setScreen(p, imageFile);
+    p.hidden = hidden;
+    p.group.visible = !hidden;
+    for (const holo of holos) addHologram(p, { ...holo, imageUrl: holo.imageFile ? URL.createObjectURL(holo.imageFile) : null });
+  }
+  for (const { phoneIndex, rot, ...spec } of saved.texts) {
+    const t = addText({ ...spec, rot: { ...rot } });
+    const p = state.phones[phoneIndex];
+    if (p) { t.attachedTo = p.id; p.group.add(t.group); }
+  }
+  camera.position.fromArray(saved.camera);
+  controls.target.fromArray(saved.target);
+  controls.update();
+  applyLight();
+  layoutStage();
+}
+
+function sceneThumb() {
+  const w = Math.round((PRESET_THUMB_PX * state.size.w) / state.size.h);
+  const frames = renderFrames(w, PRESET_THUMB_PX);
+  const c = document.createElement('canvas');
+  c.width = w * frames.length; c.height = PRESET_THUMB_PX;
+  frames.forEach((frame, i) => c.getContext('2d').drawImage(frame, i * w, 0));
+  return c.toDataURL('image/webp', 0.85);
+}
+
+let savedSnapshot = '';
+const hasUnsavedChanges = () => JSON.stringify(captureScene()) !== savedSnapshot;
+const findPreset = (key) => state.presets.find((x) => x.key === key) || null;
+
+async function presetAction(action) {
+  state.presetError = '';
+  try {
+    await action();
+    state.presets = (await listPresets()).sort((a, b) => a.id - b.id);
+  } catch (err) {
+    console.warn('Presets:', err);
+    state.presetError = 'This browser could not save or open presets. Check that there is free disk space and that the window is not private.';
+  }
+  renderPanels();
+}
+
+function savePreset(existing = null) {
+  return presetAction(async () => {
+    const id = existing?.id ?? Date.now();
+    const used = state.presets.map((x) => Number(/^Preset (\d+)$/.exec(x.name)?.[1] || 0));
+    const name = existing?.name ?? `Preset ${Math.max(0, ...used) + 1}`;
+    const scene = captureScene();
+    await putPreset({ id, key: `preset-${id}`, name, thumb: sceneThumb(), scene });
+    savedSnapshot = JSON.stringify(scene);
+    state.selected = `preset-${id}`;
+  });
+}
+
+function openPreset(preset) {
+  if (hasUnsavedChanges() && !window.confirm('Open this preset? The scene on the stage has changes you have not saved, and they will be lost.')) return;
+  restoreScene(preset.scene);
+  savedSnapshot = JSON.stringify(captureScene());
+  renderPanels();
+}
+
+function presetInspector(preset) {
+  const name = h('input', { type: 'text', value: preset.name, 'aria-label': 'Preset name' });
+  name.addEventListener('change', () => presetAction(() => putPreset({ ...preset, name: name.value.trim() || preset.name })));
+  return [
+    h('h3', {}, 'Preset'),
+    h('img', { class: 'preset-thumb', src: preset.thumb, alt: preset.name }),
+    h('div', { class: 'field' }, h('label', {}, 'Name'), name),
+    h('div', { class: 'field' },
+      h('button', { class: 'primary wide', onclick: () => openPreset(preset) }, 'Open this preset'),
+      h('button', { class: 'wide', onclick: () => {
+        if (window.confirm(`Replace “${preset.name}” with the scene on the stage?`)) savePreset(preset);
+      } }, 'Replace with current scene'),
+      h('button', { class: 'wide', onclick: () => {
+        if (window.confirm(`Delete “${preset.name}”?`)) presetAction(() => deletePreset(preset.id));
+      } }, 'Delete')),
+    h('p', { class: 'note' }, 'Presets are saved in this browser on this computer.'),
+  ];
+}
+
 function renderElements() {
   const row = (key, ic, name, extra = []) => h('div', {
     class: 'el' + (state.selected === key ? ' on' : ''),
@@ -1033,6 +1169,10 @@ function renderElements() {
       });
       state.selected = p.id; renderPanels();
     } }, '+ Add phone'),
+    h('h3', { style: 'margin-top:14px' }, 'My presets'),
+    ...state.presets.map((x) => row(x.key, h('img', { class: 'preset-ic', src: x.thumb, alt: '' }), x.name)),
+    h('button', { class: 'add', onclick: () => savePreset() }, '+ Save this scene'),
+    state.presetError ? h('p', { class: 'note warn' }, state.presetError) : '',
     h('h3', { style: 'margin-top:14px' }, '3D text'),
     ...state.texts.map((t) => row(t.key, 'T', t.content.replaceAll('\n', ' ') || t.name, [
       eye(t, 'text', () => { t.hidden = !t.hidden; updateText(t); renderPanels(); }),
@@ -1174,6 +1314,8 @@ function renderInspector() {
   if (holoSel) { ins.replaceChildren(...holoInspector(holoSel)); return; }
   const textSel = findText(sel);
   if (textSel) { ins.replaceChildren(...textInspector(textSel)); return; }
+  const presetSel = findPreset(sel);
+  if (presetSel) { ins.replaceChildren(...presetInspector(presetSel)); return; }
   const p = findPhone(sel);
   if (!p) { state.selected = 'background'; renderInspector(); return; }
   const upd = () => placePhone(p);
@@ -1282,6 +1424,8 @@ applyLight();
 renderPanels();
 new ResizeObserver(layoutStage).observe($('stageWrap'));
 layoutStage();
+savedSnapshot = JSON.stringify(captureScene());
+presetAction(async () => {});
 
 renderer.setAnimationLoop(() => {
   if (document.body.dataset.view === 'store') return;
