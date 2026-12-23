@@ -1227,7 +1227,9 @@ function sceneThumb() {
 
 let savedSnapshot = '';
 const hasUnsavedChanges = () => JSON.stringify(captureScene()) !== savedSnapshot;
-const findPreset = (key) => [...BUILT_IN_PRESETS, ...state.presets].find((x) => x.key === key) || null;
+let defaultPreset = null;
+const allPresets = () => [...(defaultPreset ? [defaultPreset] : []), ...BUILT_IN_PRESETS, ...state.presets];
+const findPreset = (key) => allPresets().find((x) => x.key === key) || null;
 
 async function harvestPresetUploads(presets) {
   for (const pr of presets) {
@@ -1285,6 +1287,74 @@ function openPreset(preset) {
   renderPanels();
 }
 
+const PRESET_FILE_FORMAT = 'storycity-device-mockups-preset';
+const DEFAULT_PRESET_URL = 'presets/default.json';
+const FILE_FIELDS = ['imageFile', 'customModelFile'];
+
+const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(r.result);
+  r.onerror = () => reject(r.error);
+  r.readAsDataURL(blob);
+});
+
+async function dataUrlToFile(dataUrl, name) {
+  const blob = await (await fetch(dataUrl)).blob();
+  return new File([blob], name || 'image', { type: blob.type });
+}
+
+async function mapSceneFiles(scene, convert) {
+  const walk = async (obj, nameKey) => {
+    const out = { ...obj };
+    for (const f of FILE_FIELDS) if (out[f]) out[f] = await convert(out[f], f === 'customModelFile' ? out.customModelLabel : out[nameKey]);
+    return out;
+  };
+  return {
+    ...scene,
+    phones: await Promise.all((scene.phones || []).map(async (p) => ({
+      ...(await walk(p, 'imageName')),
+      holos: await Promise.all((p.holos || []).map((x) => walk(x, 'imageName'))),
+    }))),
+    images: await Promise.all((scene.images || []).map((x) => walk(x, 'imageName'))),
+  };
+}
+
+async function downloadPresetFile(preset) {
+  const scene = await mapSceneFiles(preset.scene, (blob) => blobToDataUrl(blob));
+  const json = JSON.stringify({ format: PRESET_FILE_FORMAT, name: preset.name, thumb: preset.thumb, scene });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  a.download = `${preset.name.replace(/[^\w-]+/g, '-') || 'preset'}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function readPresetFile(data) {
+  if (data?.format !== PRESET_FILE_FORMAT || !data.scene) throw new Error('Not a 3D phone mockups preset file');
+  return { name: data.name || 'Imported preset', thumb: data.thumb || '', scene: await mapSceneFiles(data.scene, dataUrlToFile) };
+}
+
+function importPresetFile(file) {
+  return presetAction(async () => {
+    const { name, thumb, scene } = await readPresetFile(JSON.parse(await file.text()));
+    const id = Date.now();
+    await putPreset({ id, key: `preset-${id}`, name, thumb, scene });
+    state.selected = `preset-${id}`;
+  });
+}
+
+async function loadDefaultPreset() {
+  try {
+    const res = await fetch(`${DEFAULT_PRESET_URL}${window.CACHE_V || ''}`);
+    if (!res.ok) return null;
+    const { name, thumb, scene } = await readPresetFile(await res.json());
+    return { key: 'builtin-default', builtIn: true, name, thumb, scene };
+  } catch (err) {
+    console.warn('Default preset:', err);
+    return null;
+  }
+}
+
 function builtInInspector(preset) {
   return [
     h('h3', {}, preset.name),
@@ -1307,10 +1377,11 @@ function presetInspector(preset) {
       h('button', { class: 'wide', onclick: () => {
         if (window.confirm(`Replace “${preset.name}” with the scene on the stage?`)) savePreset(preset);
       } }, 'Replace with current scene'),
+      h('button', { class: 'wide', onclick: () => downloadPresetFile(preset) }, 'Download backup file'),
       h('button', { class: 'wide', onclick: () => {
         if (window.confirm(`Delete “${preset.name}”?`)) presetAction(() => deletePreset(preset.id));
       } }, 'Delete')),
-    h('p', { class: 'note' }, 'Presets are saved in this browser on this computer.'),
+    h('p', { class: 'note' }, 'Presets are saved in this browser on this computer. Download a backup file to keep a copy anywhere, or to open it on another computer.'),
   ];
 }
 
@@ -1360,8 +1431,9 @@ function renderElements() {
     h('button', { class: 'add', onclick: () => { imageTarget = null; $('imageFiles').multiple = true; $('imageFiles').click(); } }, '+ Add images'),
     h('button', { class: 'add', onclick: () => { state.selected = addSceneImage({ y: controls.target.y }).key; renderPanels(); } }, '+ Add a story cover'),
     h('h3', { style: 'margin-top:14px' }, 'My presets'),
-    ...[...BUILT_IN_PRESETS, ...state.presets].map((x) => row(x.key, h('img', { class: 'preset-ic', src: x.thumb, alt: '' }), x.name)),
+    ...allPresets().map((x) => row(x.key, h('img', { class: 'preset-ic', src: x.thumb, alt: '' }), x.name)),
     h('button', { class: 'add', onclick: () => savePreset() }, '+ Save this scene'),
+    h('button', { class: 'add', onclick: () => $('presetFile').click() }, '+ Open a backup file'),
     state.presetError ? h('p', { class: 'note warn' }, state.presetError) : '',
     h('h3', { style: 'margin-top:14px' }, '3D text'),
     ...state.texts.map((t) => row(t.key, 'T', t.content.replaceAll('\n', ' ') || t.name, [
@@ -1717,6 +1789,23 @@ presetAction(async () => {}).then(() => {
 });
 const linkedPreset = linkedSlug ? findPreset(`builtin-${linkedSlug}`) : null;
 if (linkedPreset) openPreset(linkedPreset);
+loadDefaultPreset().then((preset) => {
+  if (!preset) return;
+  defaultPreset = preset;
+  if (!linkedSlug && !hasUnsavedChanges()) {
+    state.selected = preset.key;
+    openPreset(preset);
+  }
+  renderPanels();
+});
+
+const presetFileInput = h('input', { type: 'file', id: 'presetFile', accept: '.json,application/json', hidden: '' });
+document.body.append(presetFileInput);
+presetFileInput.addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (f) importPresetFile(f);
+  e.target.value = '';
+});
 
 renderer.setAnimationLoop(() => {
   if (document.body.dataset.view === 'store') return;
