@@ -249,7 +249,7 @@ export function buildSceneImage(spec = {}) {
   const defBlend = SCENE_IMAGES.find((v) => v.id === (spec.visual || 'cover-tales'))?.defaultBlend || 'normal';
   const image = {
     kind: 'image', key: `image-${id}`, name: 'Image', hidden: false, visual: 'cover-tales', imageUrl: null, imageName: null, imageFile: null,
-    x: 0, y: 1, z: 0.4, size: 0.8, rot: { x: 0, y: 0, z: 0 }, transparency: 0, corners: 0.06, blend: defBlend, ...spec, content: { w: 1, h: 1 },
+    x: 0, y: 1, z: 0.4, size: 0.8, rot: { x: 0, y: 0, z: 0 }, transparency: 0, corners: 0.06, blend: defBlend, blendExplicit: spec.blend !== undefined, ...spec, content: { w: 1, h: 1 },
   };
   image.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
@@ -272,7 +272,7 @@ export async function loadSceneImage(image, { visual, url, name }) {
   if (image.loadToken !== token) return;
   const meta = SCENE_IMAGES.find((v) => v.id === visual);
   Object.assign(image, { visual, imageUrl: url, imageName: name, source: img });
-  if (meta?.defaultBlend && visual === 'flow-map') image.blend = meta.defaultBlend;
+  if (meta?.defaultBlend && !image.blendExplicit) image.blend = meta.defaultBlend;
   image.mesh.castShadow = meta?.castsShadow ?? true;
   paintSceneImage(image);
 }

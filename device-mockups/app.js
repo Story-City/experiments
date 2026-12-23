@@ -9,9 +9,9 @@ import {
   HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram, isHoloHit,
   buildText, rebuildText, updateText, disposeText,
   SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage, isImageOpaqueAt,
-} from './extras.js';
-import { listPresets, putPreset, deletePreset, listUploads, putUpload } from './presets.js';
-import { BUILT_IN_PRESETS } from './starter-presets.js';
+} from './extras.js?v=15';
+import { listPresets, putPreset, deletePreset, listUploads, putUpload } from './presets.js?v=15';
+import { BUILT_IN_PRESETS } from './starter-presets.js?v=15';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -544,7 +544,7 @@ function addHologram(phone, spec = {}) {
   phone.holos.push(holo);
   phone.group.add(holo.group);
   const v = HOLO_VISUALS.find((x) => x.id === holo.visual);
-  setHologramImage(holo, { visual: holo.visual, url: v ? v.url : holo.imageUrl, name: holo.imageName }, phone.anchor);
+  setHologramImage(holo, { visual: holo.visual, url: v ? v.url : (holo.imageUrl || HOLO_VISUALS[0].url), name: holo.imageName }, phone.anchor);
   return holo;
 }
 
@@ -1240,16 +1240,21 @@ async function presetAction(action) {
   try {
     await action();
     state.presets = (await listPresets()).sort((a, b) => a.id - b.id);
-    if (!harvestedUploads) {
-      harvestedUploads = true;
-      await harvestPresetUploads(state.presets);
-    }
-    await refreshUploads();
   } catch (err) {
     console.warn('Presets:', err);
     state.presetError = 'This browser could not save or open presets. Check that there is free disk space and that the window is not private.';
   }
   renderPanels();
+  try {
+    if (!harvestedUploads) {
+      harvestedUploads = true;
+      await harvestPresetUploads(state.presets);
+    }
+    await refreshUploads();
+    renderInspector();
+  } catch (err) {
+    console.warn('Uploads:', err);
+  }
 }
 
 function savePreset(existing = null) {
@@ -1692,8 +1697,16 @@ renderPanels();
 new ResizeObserver(layoutStage).observe($('stageWrap'));
 layoutStage();
 savedSnapshot = JSON.stringify(captureScene());
-presetAction(async () => {});
-const linkedPreset = findPreset(`builtin-${new URLSearchParams(window.location.search).get('preset')}`);
+const linkedSlug = new URLSearchParams(window.location.search).get('preset')?.toLowerCase();
+presetAction(async () => {}).then(() => {
+  if (!linkedSlug || hasUnsavedChanges()) return;
+  const savedMatch = state.presets.find((x) => x.name.toLowerCase() === linkedSlug || x.key.toLowerCase() === linkedSlug);
+  if (savedMatch) {
+    state.selected = savedMatch.key;
+    openPreset(savedMatch);
+  }
+});
+const linkedPreset = linkedSlug ? findPreset(`builtin-${linkedSlug}`) : null;
 if (linkedPreset) openPreset(linkedPreset);
 
 renderer.setAnimationLoop(() => {
