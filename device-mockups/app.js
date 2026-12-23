@@ -100,6 +100,9 @@ const CLICK_SLOP_PX = 4;
 const LIGHT_DISTANCE = 7;
 const MAX_PHONE_X = 8;
 const SHADOW_HALF_SINGLE = 4;
+const CAMERA_NEAR = 0.05;
+const CAMERA_FAR = 100;
+const MIN_CAMERA_Y = 0.3;
 const SHADOW_HALF_MULTI = 10;
 const DEG = Math.PI / 180;
 
@@ -141,7 +144,7 @@ const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-const camera = new THREE.PerspectiveCamera(state.fov, 16 / 9, 0.05, 100);
+const camera = new THREE.PerspectiveCamera(state.fov, 16 / 9, CAMERA_NEAR, CAMERA_FAR);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 
@@ -622,9 +625,28 @@ function applyLight() {
 }
 
 function applyFov() {
-  const frameAspect = camera.aspect / state.frames;
-  camera.fov = frameAspect >= 1 ? state.fov : 2 * Math.atan(Math.tan((state.fov * DEG) / 2) / frameAspect) / DEG;
+  const n = state.frames;
+  const frameAspect = camera.aspect / n;
+  // The camera stands n times further back (see setFrames), so the lens narrows by n: same phone size, no edge stretching.
+  camera.fov = 2 * Math.atan(Math.tan((state.fov * DEG) / 2) / Math.min(1, frameAspect) / n) / DEG;
+  camera.near = CAMERA_NEAR * n;
+  camera.far = CAMERA_FAR * n;
   camera.updateProjectionMatrix();
+}
+
+function scaleCameraDistance(k) {
+  camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);
+  camera.position.y = Math.max(MIN_CAMERA_Y, camera.position.y);
+  controls.update();
+}
+
+function setFrames(n) {
+  const k = n / state.frames;
+  state.frames = n;
+  scaleCameraDistance(k);
+  applyLight();
+  layoutStage();
+  renderInspector();
 }
 
 // The world x that shows a phone in the middle of frame i from the current camera, keeping its own depth and height.
@@ -641,7 +663,7 @@ function frameCenterX(p, i) {
 function setView(v) {
   camera.position.set(...v.pos);
   controls.target.set(...v.target);
-  controls.update();
+  scaleCameraDistance(state.frames);
 }
 
 function hexAlpha(hex, alpha) {
@@ -997,7 +1019,7 @@ $('exportAll').addEventListener('click', exportAllSizes);
 
 const framesSelect = $('frames');
 for (let n = 1; n <= MAX_FRAMES; n++) framesSelect.append(h('option', { value: n }, n === 1 ? '1 (single)' : `${n} side by side`));
-framesSelect.addEventListener('change', () => { state.frames = Number(framesSelect.value); applyLight(); layoutStage(); renderInspector(); });
+framesSelect.addEventListener('change', () => { setFrames(Number(framesSelect.value)); });
 
 const storePreview = initStorePreview({
   renderSceneFrames: (w, hgt) => renderFrames(w, hgt),
