@@ -11,7 +11,8 @@
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "fflate": "https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"
 } }
 </script>
 <script>
@@ -22,11 +23,19 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 <body>
 <header class="bar">
   <strong class="title">3D phone mockups</strong>
-  <label class="size">Size
+  <nav class="views" id="views" aria-label="Views">
+    <button type="button" data-view="studio" class="on">3D studio</button>
+    <button type="button" data-view="store">Store preview</button>
+  </nav>
+  <label class="size studio-only">Size
     <select id="size"></select>
   </label>
-  <span class="hint">Drag to turn the camera · scroll to zoom · drop a PNG/JPG screenshot or a .glb phone model onto the stage</span>
-  <button id="export" class="primary">Export PNG</button>
+  <label class="size studio-only">Frames
+    <select id="frames"></select>
+  </label>
+  <span class="hint studio-only">Drag to turn the camera · scroll to zoom · drop a PNG/JPG screenshot or a .glb phone model onto the stage</span>
+  <button id="exportAll" class="studio-only">Download all store sizes</button>
+  <button id="export" class="primary studio-only">Export PNG</button>
 </header>
 <main class="layout" id="layout" data-pane="inspector">
   <aside class="panel" id="elements"></aside>
@@ -34,6 +43,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
     <div class="stage" id="stage">
       <canvas id="bg"></canvas>
       <div id="gl"></div>
+      <div id="guides" aria-hidden="true"></div>
     </div>
   </section>
   <nav class="mtabs" id="mtabs" aria-label="Panels">
@@ -42,11 +52,16 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   </nav>
   <aside class="panel" id="inspector"></aside>
 </main>
+<main class="store" id="store" hidden>
+  <aside class="panel" id="storeControls"></aside>
+  <section class="store-view" id="storeView"></section>
+</main>
+<input type="file" id="longFile" accept="image/*,video/*" hidden>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="glbFile" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>
 <!-- shared version switcher (shared/versions/dock.js) -->
-<script>window.SC_VERSIONS = {"slug": "device-mockups", "versions": [{"id": "v2", "label": "V2", "note": "Non-AI Blender iPhone 15 Pro Max + CC0 Studio CAD phone + custom .glb upload, with StoryCity app gradients & hazes on by default.", "url": ""}]};</script>
+<script>window.SC_VERSIONS = {"slug": "device-mockups", "versions": [{"id": "v3", "label": "V3", "note": "Backgrounds from Approved UI, hide/show per phone, multi-frame scenes, Store preview tab and exact-size zip downloads.", "url": ""}]};</script>
 <script type="module" src="../shared/versions/dock.js?v=2"></script>
 <!-- /shared version switcher -->
 </body>

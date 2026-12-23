@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { STORE_TARGETS, MAX_FRAMES, pad2, canvasToBytes, downloadCanvas, downloadZip } from './export-utils.js';
+import { initStorePreview } from './store.js';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -13,59 +15,37 @@ const SIZES = [
   { id: 'square', label: 'Square', w: 2048, h: 2048 },
 ];
 
-// StoryCity app backgrounds & gradients (mobile-rn defaultTheme.ts, ScriptedFtueConstants.ts & Figma App Store board)
+// Every preset is copied from the Approved UI library (experiments/approved-ui); `glow` layers scale with the glow slider.
+const BRAND_ACCENT = '#00c2ff';
 const BACKGROUNDS = [
   {
-    id: 'night', label: 'App Night + Glow', swatch: '#241b46',
-    top: '#241b46', bottom: '#170c35',
-    hazes: [['#00c2ff', .20, .20, .62], ['#b36bff', .84, .74, .62]],
+    id: 'night', label: 'Night + top glow', swatch: '#170c35', source: 'Page header (app.css, likes.css)',
+    base: '#170c35',
+    layers: [
+      { type: 'radial', rx: 1.2, ry: .48, cx: .5, cy: .04, stops: [['rgba(8,3,22,.88)', 0], ['rgba(8,3,22,0)', .7]] },
+      { type: 'radial', rx: .9, ry: .36, cx: .5, cy: .08, glow: true, stops: [[BRAND_ACCENT, 0, .16], [BRAND_ACCENT, .68, 0]] },
+    ],
+  },
+  { id: 'nightsolid', label: 'Night', swatch: '#170c35', source: '--bg', base: '#170c35' },
+  { id: 'raised', label: 'Raised', swatch: '#241b46', source: '--raised', base: '#241b46' },
+  { id: 'surface', label: 'Deep surface', swatch: '#0e0a22', source: 'surface', base: '#0e0a22' },
+  {
+    id: 'reveal', label: 'Reveal panel', swatch: '#2a1f4a', source: 'reveal.css',
+    layers: [{ type: 'linear', angle: 135, stops: [['#2a1f4a', 0], ['#0e0a22', .55], ['#1a1238', 1]] }],
   },
   {
-    id: 'adventure', label: 'Start Adventure', swatch: '#00a8e8',
-    angle: 90, top: '#0087b3', bottom: '#00c2ff',
-    hazes: [['#b36bff', .50, .45, .72], ['#241b46', .12, .92, .55]],
+    id: 'mapswitch', label: 'Map switch', swatch: '#3a1f6e', source: 'map-mode-switch.css',
+    layers: [{ type: 'linear', angle: 150, stops: [['#3a1f6e', 0], ['#0a0518', 1]] }],
   },
   {
-    id: 'appblue', label: 'App Primary Blue', swatch: '#009EFF',
-    angle: 135, top: '#0259A1', bottom: '#009EFF',
-    hazes: [['#6AC1F7', .80, .18, .58], ['#241b46', .15, .85, .58]],
+    id: 'primary', label: 'Primary button', swatch: '#00c2ff', source: 'Primary pill (--btn-radial-wash)',
+    layers: [
+      { type: 'linear', angle: 90, stops: [['#0259a1', 0], [BRAND_ACCENT, 1]] },
+      { type: 'radial', rx: 2, ry: .7, cx: .5, cy: .45, glow: true, stops: [['#b36bff', 0, .41], ['#b36bff', .72, 0]] },
+    ],
   },
-  {
-    id: 'portal', label: 'Welcome Portal', swatch: '#2A2458',
-    top: '#2A2458', bottom: '#10052E',
-    hazes: [['#6B46C1', .22, .25, .60], ['#009EFF', .82, .76, .56]],
-  },
-  {
-    id: 'summons', label: 'Summons Amethyst', swatch: '#4D2C78',
-    top: '#4D2C78', bottom: '#05020C',
-    hazes: [['#b36bff', .24, .22, .62], ['#FF7AAB', .82, .75, .52]],
-  },
-  {
-    id: 'knight', label: 'Knight Ember', swatch: '#B85C17',
-    top: '#3A2040', bottom: '#1A0E06',
-    hazes: [['#FD6A01', .78, .24, .58], ['#FFD02F', .20, .78, .48]],
-  },
-  {
-    id: 'vault', label: 'Vault Indigo', swatch: '#2A1A5E',
-    top: '#2A1A5E', bottom: '#050609',
-    hazes: [['#3FB4FF', .78, .22, .58], ['#8386f1', .22, .78, .58]],
-  },
-  {
-    id: 'dusk', label: 'Dusk', swatch: '#6e3470',
-    top: '#2a1b4a', bottom: '#6e3470',
-    hazes: [['#ff7aa8', .80, .25, .58], ['#b36bff', .18, .80, .58]],
-  },
-  {
-    id: 'sea', label: 'Deep Sea', swatch: '#0b2b45',
-    top: '#0b2b45', bottom: '#06131f',
-    hazes: [['#00c2ff', .76, .20, .58], ['#2fd4b0', .20, .84, .55]],
-  },
-  { id: 'nightsolid', label: 'App Night Solid', swatch: '#170c35', solid: '#170c35' },
-  { id: 'raised', label: 'App Raised Solid', swatch: '#241b46', solid: '#241b46' },
   { id: 'none', label: 'See-through (PNG)', swatch: 'transparent' },
-  { id: 'mist', label: 'Light Mist', swatch: '#eef0f4', solid: '#eef0f4' },
-  { id: 'white', label: 'White', swatch: '#ffffff', solid: '#ffffff' },
-  { id: 'custom', label: 'Custom Gradient', swatch: '#b36bff' },
+  { id: 'custom', label: 'Custom colours', swatch: 'linear-gradient(#241b46,#170c35)' },
 ];
 
 const FINISHES = [
@@ -118,6 +98,9 @@ const SCREEN_ASPECT = (PHONE.w - 2 * PHONE.bezel) / (PHONE.h - 2 * PHONE.bezel);
 const PLACEHOLDER_PX = { w: 660, h: 1434 };
 const CLICK_SLOP_PX = 4;
 const LIGHT_DISTANCE = 7;
+const MAX_PHONE_X = 8;
+const SHADOW_HALF_SINGLE = 4;
+const SHADOW_HALF_MULTI = 10;
 const DEG = Math.PI / 180;
 
 // Materials in Polyman's Blender iPhone 15 Pro Max that stay untinted (glass, lenses, dark internals, screen)
@@ -130,22 +113,16 @@ const POLYMAN_BACK_LOGO_MESH = 'IykfmVvLplTsTEW';
 
 const state = {
   size: SIZES[0], // App Store iPhone 6.9″ by default
-  bg: 'night',    // StoryCity App Night + Glow by default
+  bg: 'night',
   hazeStrength: 1,
-  stars: true,
   customTop: '#241b46',
-  customBottom: '#0087b3',
+  customBottom: '#170c35',
+  frames: 1,
   fov: 28,
   shadow: { opacity: .45, softness: 12, turn: 32, height: 60, brightness: 2.1 },
   selected: 1,
   phones: [],
 };
-
-// Deterministic star dust positions matching the Figma App Store board
-const STARS = Array.from({ length: 34 }, (_, i) => {
-  const s = (n) => ((Math.sin((i + 1) * n * 12.9898) * 43758.5453) % 1 + 1) % 1;
-  return { x: s(1), y: s(2), r: 0.8 + s(3) * 2.2, a: 0.22 + s(4) * 0.55, four: i % 6 === 0 };
-});
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -176,7 +153,7 @@ scene.add(floor);
 const sun = new THREE.DirectionalLight(0xffffff, state.shadow.brightness);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 20 });
+Object.assign(sun.shadow.camera, { near: 0.5, far: 20 });
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
 
@@ -452,7 +429,7 @@ async function placeholderTexture(variant) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
-  paintBackground(ctx, w, h, BACKGROUNDS.find((b) => b.id === (variant % 2 ? 'portal' : 'night')), 1, true);
+  paintBackground(ctx, w, h, BACKGROUNDS.find((b) => b.id === (variant % 2 ? 'reveal' : 'night')), 1);
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
   ctx.font = '800 64px "Darker Grotesque", sans-serif';
@@ -597,6 +574,12 @@ function setScreen(p, file) {
   });
 }
 
+function toggleHidden(p) {
+  p.hidden = !p.hidden;
+  p.group.visible = !p.hidden;
+  renderPanels();
+}
+
 function removePhone(p) {
   scene.remove(p.group);
   p.screenMat.map?.dispose();
@@ -628,16 +611,31 @@ function applyLight() {
   const s = state.shadow;
   floor.material.opacity = s.opacity;
   sun.intensity = s.brightness;
-  sun.shadow.radius = s.softness;
+  const half = state.frames > 1 ? SHADOW_HALF_MULTI : SHADOW_HALF_SINGLE;
+  Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
+  sun.shadow.camera.updateProjectionMatrix();
+  // The blur radius is in shadow-map texels, so a wider map needs a smaller radius to look equally soft.
+  sun.shadow.radius = s.softness * (SHADOW_HALF_SINGLE / half);
   sun.shadow.blurSamples = 16;
   const el = s.height * DEG, az = s.turn * DEG;
   sun.position.set(Math.cos(el) * Math.sin(az) * LIGHT_DISTANCE, Math.sin(el) * LIGHT_DISTANCE, Math.cos(el) * Math.cos(az) * LIGHT_DISTANCE);
 }
 
 function applyFov() {
-  const a = camera.aspect;
-  camera.fov = a >= 1 ? state.fov : 2 * Math.atan(Math.tan((state.fov * DEG) / 2) / a) / DEG;
+  const frameAspect = camera.aspect / state.frames;
+  camera.fov = frameAspect >= 1 ? state.fov : 2 * Math.atan(Math.tan((state.fov * DEG) / 2) / frameAspect) / DEG;
   camera.updateProjectionMatrix();
+}
+
+// The world x that shows a phone in the middle of frame i from the current camera, keeping its own depth and height.
+function frameCenterX(p, i) {
+  camera.updateMatrixWorld();
+  const right = new THREE.Vector3(), up = new THREE.Vector3(), back = new THREE.Vector3();
+  camera.matrixWorld.extractBasis(right, up, back);
+  const rel = new THREE.Vector3(0, p.group.position.y, p.z).sub(camera.position);
+  const slope = (((i + 0.5) / state.frames) * 2 - 1) * Math.tan((camera.fov * DEG) / 2) * camera.aspect;
+  const x = (-slope * rel.dot(back) - rel.dot(right)) / (right.x + slope * back.x);
+  return Number.isFinite(x) ? THREE.MathUtils.clamp(Number(x.toFixed(2)), -MAX_PHONE_X, MAX_PHONE_X) : p.x;
 }
 
 function setView(v) {
@@ -652,73 +650,58 @@ function hexAlpha(hex, alpha) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-function paintBackground(ctx, w, h, bg, hazeMul = state.hazeStrength, drawStars = state.stars) {
-  ctx.clearRect(0, 0, w, h);
-  if (!bg || bg.id === 'none') return;
-  if (bg.solid) {
-    ctx.fillStyle = bg.solid;
+function addStops(grad, stops, glowMul) {
+  for (const [color, pos, alpha] of stops) {
+    grad.addColorStop(pos, alpha === undefined ? color : hexAlpha(color, Math.min(1, alpha * glowMul)));
+  }
+}
+
+function paintLayer(ctx, w, h, layer, glowMul) {
+  const mul = layer.glow ? glowMul : 1;
+  if (layer.type === 'linear') {
+    const a = layer.angle * DEG;
+    const dx = Math.sin(a), dy = -Math.cos(a);
+    const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
+    const g = ctx.createLinearGradient(w / 2 - dx * half, h / 2 - dy * half, w / 2 + dx * half, h / 2 + dy * half);
+    addStops(g, layer.stops, mul);
+    ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     return;
   }
-  const top = bg.id === 'custom' ? state.customTop : bg.top;
-  const bottom = bg.id === 'custom' ? state.customBottom : bg.bottom;
-  const ang = ((bg.angle ?? 180) - 90) * DEG;
-  const cx = w / 2, cy = h / 2, rad = Math.hypot(w, h) / 2;
-  const lin = bg.angle
-    ? ctx.createLinearGradient(cx - Math.cos(ang) * rad, cy - Math.sin(ang) * rad, cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad)
-    : ctx.createLinearGradient(0, 0, 0, h);
-  lin.addColorStop(0, top);
-  lin.addColorStop(1, bottom);
-  ctx.fillStyle = lin;
-  ctx.fillRect(0, 0, w, h);
-
-  const hazes = bg.hazes || (bg.id === 'custom' ? [['#00c2ff', .22, .22, .55], ['#b36bff', .82, .76, .55]] : []);
-  if (hazeMul > 0 && hazes.length) {
-    const maxDim = Math.max(w, h);
-    for (const [color, fx, fy, rf = 0.58] of hazes) {
-      const r = maxDim * rf;
-      const g = ctx.createRadialGradient(fx * w, fy * h, 0, fx * w, fy * h, r);
-      g.addColorStop(0, hexAlpha(color, Math.min(1, 0.46 * hazeMul)));
-      g.addColorStop(0.65, hexAlpha(color, Math.min(1, 0.14 * hazeMul)));
-      g.addColorStop(1, hexAlpha(color, 0));
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-    }
-  }
-
-  if (drawStars) {
-    const scale = Math.max(w, h) / 1400;
-    ctx.save();
-    for (const st of STARS) {
-      const sx = st.x * w, sy = st.y * h, sr = st.r * scale;
-      ctx.fillStyle = `rgba(255,255,255,${st.a})`;
-      if (st.four) {
-        ctx.beginPath();
-        const arm = sr * 2.6, waist = sr * 0.55;
-        ctx.moveTo(sx, sy - arm);
-        ctx.quadraticCurveTo(sx + waist, sy - waist, sx + arm, sy);
-        ctx.quadraticCurveTo(sx + waist, sy + waist, sx, sy + arm);
-        ctx.quadraticCurveTo(sx - waist, sy + waist, sx - arm, sy);
-        ctx.quadraticCurveTo(sx - waist, sy - waist, sx, sy - arm);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
+  ctx.save();
+  ctx.translate(layer.cx * w, layer.cy * h);
+  ctx.scale(layer.rx * w, layer.ry * h);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  addStops(g, layer.stops, mul);
+  ctx.fillStyle = g;
+  ctx.fillRect(-layer.cx / layer.rx, -layer.cy / layer.ry, 1 / layer.rx, 1 / layer.ry);
+  ctx.restore();
 }
+
+function paintBackground(ctx, w, h, bg, glowMul = state.hazeStrength) {
+  ctx.clearRect(0, 0, w, h);
+  if (!bg || bg.id === 'none') return;
+  const layers = bg.id === 'custom'
+    ? [{ type: 'linear', angle: 180, stops: [[state.customTop, 0], [state.customBottom, 1]] }]
+    : bg.layers || [];
+  if (bg.base) {
+    ctx.fillStyle = bg.base;
+    ctx.fillRect(0, 0, w, h);
+  }
+  for (const layer of layers) paintLayer(ctx, w, h, layer, glowMul);
+}
+
+const hasGlow = (bg) => bg?.layers?.some((l) => l.glow);
 
 const currentBg = () => BACKGROUNDS.find((b) => b.id === state.bg);
 
 function layoutStage() {
   const wrap = $('stageWrap').getBoundingClientRect();
   const pad = wrap.width < 600 ? 20 : 48;
-  const { w, h } = state.size;
-  const k = Math.min((wrap.width - pad) / w, (wrap.height - pad) / h);
-  const sw = Math.max(50, Math.floor(w * k)), sh = Math.max(50, Math.floor(h * k));
+  const n = state.frames;
+  const { w: fw, h: fh } = state.size;
+  const k = Math.min((wrap.width - pad) / (fw * n), (wrap.height - pad) / fh);
+  const sw = Math.max(50, Math.floor(fw * n * k)), sh = Math.max(50, Math.floor(fh * k));
   stage.style.width = sw + 'px';
   stage.style.height = sh + 'px';
   renderer.setSize(sw, sh);
@@ -727,34 +710,70 @@ function layoutStage() {
   const dpr = Math.min(2, window.devicePixelRatio);
   bgCanvas.width = sw * dpr; bgCanvas.height = sh * dpr;
   paintBackground(bgCanvas.getContext('2d'), bgCanvas.width, bgCanvas.height, currentBg());
-  $('export').textContent = `Export PNG · ${w}×${h}`;
+  $('guides').replaceChildren(...Array.from({ length: n }, (_, i) => h('div', {
+    class: 'guide', style: `left:${(i / n) * 100}%;width:${100 / n}%`,
+  }, n > 1 ? h('span', {}, String(i + 1)) : null)));
+  $('export').textContent = n > 1 ? `Export ${n} PNGs · ${fw}×${fh} each` : `Export PNG · ${fw}×${fh}`;
 }
 
 function repaintBg() {
   paintBackground(bgCanvas.getContext('2d'), bgCanvas.width, bgCanvas.height, currentBg());
 }
 
-function exportPng() {
-  const { w, h, id } = state.size;
+function renderFrames(w, h) {
+  const n = state.frames;
   const prev = renderer.getSize(new THREE.Vector2());
   const prevRatio = renderer.getPixelRatio();
+  const prevAspect = camera.aspect;
   renderer.setPixelRatio(1);
   renderer.setSize(w, h, false);
-  renderer.render(scene, camera);
-  const out = document.createElement('canvas');
-  out.width = w; out.height = h;
-  const ctx = out.getContext('2d');
-  paintBackground(ctx, w, h, currentBg());
-  ctx.drawImage(renderer.domElement, 0, 0);
+  camera.aspect = (w * n) / h;
+  applyFov();
+  const bg = currentBg();
+  const frames = [];
+  for (let i = 0; i < n; i++) {
+    camera.setViewOffset(w * n, h, i * w, 0, w, h);
+    renderer.render(scene, camera);
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    const ctx = out.getContext('2d');
+    ctx.save();
+    ctx.translate(-i * w, 0);
+    paintBackground(ctx, w * n, h, bg);
+    ctx.restore();
+    ctx.drawImage(renderer.domElement, 0, 0);
+    frames.push(out);
+  }
+  camera.clearViewOffset();
+  camera.aspect = prevAspect;
+  applyFov();
   renderer.setPixelRatio(prevRatio);
   renderer.setSize(prev.x, prev.y, false);
-  out.toBlob((blob) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `storycity-mockup-${id}-${w}x${h}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  }, 'image/png');
+  return frames;
+}
+
+async function exportPng() {
+  const { w, h, id } = state.size;
+  const frames = renderFrames(w, h);
+  if (frames.length === 1) {
+    downloadCanvas(frames[0], `storycity-mockup-${id}-${w}x${h}.png`);
+    return;
+  }
+  const files = {};
+  for (const [i, c] of frames.entries()) files[`storycity-${id}-${pad2(i + 1)}-${w}x${h}.png`] = await canvasToBytes(c);
+  downloadZip(files, `storycity-mockup-${id}-${frames.length}-frames.zip`);
+}
+
+async function exportAllSizes() {
+  const btn = $('exportAll');
+  btn.disabled = true;
+  const files = {};
+  for (const t of STORE_TARGETS) {
+    const frames = renderFrames(t.w, t.h);
+    for (const [i, c] of frames.entries()) files[`${t.folder}/${pad2(i + 1)}-${t.w}x${t.h}.png`] = await canvasToBytes(c);
+  }
+  downloadZip(files, `storycity-store-screenshots-${state.frames}-frames.zip`);
+  btn.disabled = false;
 }
 
 const raycaster = new THREE.Raycaster();
@@ -762,7 +781,7 @@ function phoneAt(clientX, clientY) {
   const r = renderer.domElement.getBoundingClientRect();
   const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const hit = raycaster.intersectObjects(state.phones.map((p) => p.group), true)[0];
+  const hit = raycaster.intersectObjects(state.phones.filter((p) => !p.hidden).map((p) => p.group), true)[0];
   if (!hit) return null;
   let o = hit.object;
   while (o && o.userData.phoneId === undefined) o = o.parent;
@@ -818,6 +837,16 @@ function h(tag, props = {}, ...kids) {
   return el;
 }
 
+const EYE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>';
+
+function icon(svg) {
+  const s = document.createElement('span');
+  s.className = 'svg-ic';
+  s.innerHTML = svg;
+  return s;
+}
+
 function slider(label, min, max, step, get, set, unit = '') {
   const out = h('span', {}, `${get()}${unit}`);
   const input = h('input', { type: 'range', min, max, step, value: get() });
@@ -842,7 +871,11 @@ function renderElements() {
     row('camera', '◎', 'Camera'),
     row('shadows', '◐', 'Light & shadow'),
     h('h3', { style: 'margin-top:14px' }, 'Devices'),
-    ...state.phones.map((p) => row(p.id, '▯', p.name, [
+    ...state.phones.map((p) => row(p.id, '▯', p.name + (p.hidden ? ' (hidden)' : ''), [
+      h('button', {
+        class: 'eye' + (p.hidden ? ' off' : ''), title: p.hidden ? 'Show phone' : 'Hide phone',
+        'aria-pressed': String(!!p.hidden), onclick: stop(() => toggleHidden(p)),
+      }, icon(p.hidden ? EYE_OFF_SVG : EYE_SVG)),
       h('button', { title: 'Duplicate', onclick: stop(() => duplicatePhone(p)) }, '⧉'),
       h('button', { title: 'Remove', onclick: stop(() => removePhone(p)) }, '✕'),
     ])),
@@ -880,12 +913,13 @@ function renderInspector() {
     const bg = currentBg();
     const kids = [
       h('h3', {}, 'App backgrounds & gradients'),
-      h('div', { class: 'field' }, h('label', {}, 'StoryCity & utility presets'),
+      h('div', { class: 'field' }, h('label', {}, 'From Approved UI'),
         h('div', { class: 'chips' }, BACKGROUNDS.map((b) => h('button', {
           class: 'bg-chip' + (b.id === state.bg ? ' on' : ''),
           onclick: () => { state.bg = b.id; repaintBg(); renderInspector(); },
         }, h('span', { class: 'bg-dot', style: `background:${b.swatch}` }), b.label)))),
     ];
+    if (bg?.source) kids.push(h('p', { class: 'note' }, `Taken from Approved UI: ${bg.source}.`));
     if (state.bg === 'custom') {
       const topIn = h('input', { type: 'color', value: state.customTop });
       const botIn = h('input', { type: 'color', value: state.customBottom });
@@ -893,15 +927,10 @@ function renderInspector() {
       botIn.addEventListener('input', () => { state.customBottom = botIn.value; repaintBg(); });
       kids.push(h('div', { class: 'field' }, h('label', {}, 'Top & bottom colours'), h('div', { class: 'row-inline' }, topIn, botIn)));
     }
-    if (!bg?.solid && bg?.id !== 'none') {
-      kids.push(slider('Glow haze strength', 0, 1.6, .05, () => state.hazeStrength, (v) => { state.hazeStrength = v; repaintBg(); }));
-      const starBtn = h('button', {
-        class: state.stars ? 'on' : '',
-        onclick: () => { state.stars = !state.stars; repaintBg(); renderInspector(); },
-      }, state.stars ? '★ Star dust: On' : '☆ Star dust: Off');
-      kids.push(h('div', { class: 'field' }, h('label', {}, 'Sparkles'), h('div', { class: 'chips' }, starBtn)));
+    if (hasGlow(bg)) {
+      kids.push(slider('Glow strength (1 = as approved)', 0, 2, .05, () => state.hazeStrength, (v) => { state.hazeStrength = v; repaintBg(); }));
     }
-    kids.push(h('p', { class: 'note' }, 'App Night + Glow, Start Adventure, App Primary Blue, Welcome Portal, Summons, Knight and Vault use the exact colours from the StoryCity app theme. See-through exports only the phones and their shadows.'));
+    kids.push(h('p', { class: 'note' }, 'See-through exports only the phones and their shadows. With several frames, one background runs across all of them.'));
     ins.replaceChildren(...kids);
     return;
   }
@@ -911,6 +940,10 @@ function renderInspector() {
   const activeModel = MODELS.find((m) => m.id === p.model);
   ins.replaceChildren(
     h('h3', {}, p.name),
+    h('div', { class: 'field' }, h('label', {}, 'Visibility'),
+      h('div', { class: 'chips' },
+        h('button', { class: p.hidden ? '' : 'on', onclick: () => { if (p.hidden) toggleHidden(p); } }, 'Shown'),
+        h('button', { class: p.hidden ? 'on' : '', onclick: () => { if (!p.hidden) toggleHidden(p); } }, 'Hidden'))),
     h('div', { class: 'field' },
       h('label', {}, '3D phone model', h('span', { class: 'badge' }, activeModel ? activeModel.badge : 'Custom .glb')),
       h('div', { class: 'chips' },
@@ -945,7 +978,9 @@ function renderInspector() {
     slider('Turn', -180, 180, 1, () => p.rot.y, (v) => { p.rot.y = v; upd(); }, '°'),
     slider('Tilt back', -90, 90, 1, () => p.rot.x, (v) => { p.rot.x = v; upd(); }, '°'),
     slider('Roll', -180, 180, 1, () => p.rot.z, (v) => { p.rot.z = v; upd(); }, '°'),
-    slider('Move left / right', -3, 3, .01, () => p.x, (v) => { p.x = v; upd(); }),
+    ...(state.frames > 1 ? [chips('Place in frame', Array.from({ length: state.frames }, (_, i) => ({ i, label: `Frame ${i + 1}` })), () => false,
+      ({ i }) => { p.x = frameCenterX(p, i); upd(); renderInspector(); })] : []),
+    slider('Move left / right', -MAX_PHONE_X, MAX_PHONE_X, .01, () => p.x, (v) => { p.x = v; upd(); }),
     slider('Move back / forward', -3, 3, .01, () => p.z, (v) => { p.z = v; upd(); }),
     slider('Lift off the floor', 0, 2, .01, () => p.lift, (v) => { p.lift = v; upd(); }),
     slider('Size', .4, 2.5, .01, () => p.scale, (v) => { p.scale = v; upd(); }),
@@ -958,6 +993,29 @@ const sizeSelect = $('size');
 SIZES.forEach((s) => sizeSelect.append(h('option', { value: s.id }, `${s.label} · ${s.w}×${s.h}`)));
 sizeSelect.addEventListener('change', () => { state.size = SIZES.find((s) => s.id === sizeSelect.value); layoutStage(); });
 $('export').addEventListener('click', exportPng);
+$('exportAll').addEventListener('click', exportAllSizes);
+
+const framesSelect = $('frames');
+for (let n = 1; n <= MAX_FRAMES; n++) framesSelect.append(h('option', { value: n }, n === 1 ? '1 (single)' : `${n} side by side`));
+framesSelect.addEventListener('change', () => { state.frames = Number(framesSelect.value); applyLight(); layoutStage(); renderInspector(); });
+
+const storePreview = initStorePreview({
+  renderSceneFrames: (w, hgt) => renderFrames(w, hgt),
+  sceneFrameCount: () => state.frames,
+});
+
+function showView(view) {
+  for (const b of $('views').querySelectorAll('button')) b.classList.toggle('on', b.dataset.view === view);
+  document.body.dataset.view = view;
+  $('layout').hidden = view !== 'studio';
+  $('store').hidden = view !== 'store';
+  if (view === 'store') storePreview.refresh();
+  else layoutStage();
+}
+$('views').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-view]');
+  if (b) showView(b.dataset.view);
+});
 
 const MOBILE_QUERY = window.matchMedia('(max-width: 820px)');
 function showPane(pane) {
@@ -983,6 +1041,7 @@ new ResizeObserver(layoutStage).observe($('stageWrap'));
 layoutStage();
 
 renderer.setAnimationLoop(() => {
+  if (document.body.dataset.view === 'store') return;
   controls.update();
   renderer.render(scene, camera);
 });
