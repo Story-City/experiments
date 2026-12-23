@@ -11,7 +11,7 @@ import {
   SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage,
 } from './extras.js';
 import { listPresets, putPreset, deletePreset } from './presets.js';
-import { BUILT_IN_PRESETS, BG_IMAGE_URL } from './starter-presets.js';
+import { BUILT_IN_PRESETS } from './starter-presets.js';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -24,9 +24,16 @@ const SIZES = [
 
 // Every preset is copied from the Approved UI library (experiments/approved-ui); `glow` layers scale with the glow slider.
 const BRAND_ACCENT = '#00c2ff';
+const PHOTO_BACKGROUNDS = [
+  { id: 'bg-soft', label: 'Blue to violet, soft', url: 'img/bg-soft.webp' },
+  { id: 'bg1', label: 'Blue to violet, bright', url: 'img/bg-blue-violet.webp' },
+  { id: 'bg-soft-mirrored', label: 'Soft, mirrored', url: 'img/bg-soft-mirrored.webp' },
+  { id: 'bg-soft-violet', label: 'Soft, more violet', url: 'img/bg-soft-violet.webp' },
+  { id: 'bg-soft-teal', label: 'Soft, more teal', url: 'img/bg-soft-teal.webp' },
+];
 // `retired` backgrounds are no longer offered, but scenes saved with one still need it.
 const BACKGROUNDS = [
-  { id: 'bg1', label: 'Blue to violet', swatch: `center/cover url(${BG_IMAGE_URL})`, base: '#14123a', layers: [{ type: 'image' }] },
+  ...PHOTO_BACKGROUNDS.map((b) => ({ ...b, swatch: `center/cover url(${b.url})`, base: '#14123a', layers: [{ type: 'image', url: b.url }] })),
   {
     id: 'night', retired: true, label: 'Night + top glow', swatch: '#170c35', source: 'Page header (app.css, likes.css)',
     base: '#170c35',
@@ -137,7 +144,7 @@ const POLYMAN_BACK_LOGO_MESH = 'IykfmVvLplTsTEW';
 
 const state = {
   size: SIZES[0], // App Store iPhone 6.9″ by default
-  bg: 'bg1',
+  bg: 'bg-soft',
   hazeStrength: 1,
   customTop: '#241b46',
   customBottom: '#170c35',
@@ -818,19 +825,23 @@ function addStops(grad, stops, glowMul) {
   }
 }
 
-const bgImage = new Image();
-bgImage.onload = () => repaintBg();
-bgImage.src = BG_IMAGE_URL;
+const bgImages = Object.fromEntries(PHOTO_BACKGROUNDS.map(({ url }) => {
+  const img = new Image();
+  img.onload = () => repaintBg();
+  img.src = url;
+  return [url, img];
+}));
 
-function paintBgImage(ctx, w, h) {
-  if (!bgImage.naturalWidth) return;
-  const k = Math.max(w / bgImage.naturalWidth, h / bgImage.naturalHeight);
-  const iw = bgImage.naturalWidth * k, ih = bgImage.naturalHeight * k;
-  ctx.drawImage(bgImage, (w - iw) / 2, (h - ih) / 2, iw, ih);
+function paintBgImage(ctx, w, h, url) {
+  const img = bgImages[url];
+  if (!img.naturalWidth) return;
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+  ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
 }
 
 function paintLayer(ctx, w, h, layer, glowMul) {
-  if (layer.type === 'image') { paintBgImage(ctx, w, h); return; }
+  if (layer.type === 'image') { paintBgImage(ctx, w, h, layer.url); return; }
   const mul = layer.glow ? glowMul : 1;
   if (layer.type === 'linear') {
     const a = layer.angle * DEG;
@@ -1314,10 +1325,10 @@ function holoInspector({ phone, holo }) {
     chips('Direction', [{ label: 'Facing out', tilt: 0 }, { label: 'Standing up', tilt: 90 }], (d) => holo.tilt === d.tilt,
       (d) => { holo.tilt = d.tilt; holo.turn = 0; upd(); renderInspector(); }),
     num('Transparency', 0, 100, 1, 'transparency', '%'),
-    num('Size', .2, 2, .01, 'size'),
+    num('Size', .2, 3, .01, 'size'),
     num('Distance from the screen', 0, 1.5, .01, 'out'),
-    num('Move left / right', -1, 1, .01, 'x'),
-    num('Move up / down', -1, 1, .01, 'y'),
+    num('Move left / right', -2, 2, .01, 'x'),
+    num('Move up / down', -2, 2, .01, 'y'),
     num('Tilt from the screen', 0, 90, 1, 'tilt', '°'),
     num('Turn', -90, 90, 1, 'turn', '°'),
     colorField('Hologram colour', () => holo.tint, (v) => { holo.tint = v; upd(); }),

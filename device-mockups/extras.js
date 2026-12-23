@@ -13,6 +13,10 @@ export const STORY_COVERS = [
 export const HOLO_VISUALS = [
   { id: 'guide', label: 'Story guide', url: 'img/holo-guide.png' },
   { id: 'gem', label: 'Gem', url: 'img/holo-gem.svg' },
+  { id: 'stranger', label: 'Hooded stranger', url: 'img/holo-stranger.webp' },
+  { id: 'envelope', label: 'Sealed envelope', url: 'img/holo-envelope.webp' },
+  { id: 'vault', label: 'Secret vault', url: 'img/holo-vault.webp' },
+  { id: 'compass', label: 'Compass', url: 'img/holo-compass.webp' },
   { id: 'knight', label: 'Knight', url: 'img/holo-knight.webp' },
   ...STORY_COVERS,
 ];
@@ -88,7 +92,7 @@ export function buildHologram(spec = {}) {
     kind: 'holo', key: `holo-${id}`, name: 'Hologram', hidden: false,
     visual: 'guide', imageUrl: null, imageName: null,
     tilt: 0, turn: 0, x: 0, y: 0.15, out: 0.4, size: 0.75,
-    transparency: 20, tint: BRAND_GLOW, tintAmount: 0.5, glow: 0.8, lines: 0.35, beam: 0.6,
+    transparency: 20, tint: BRAND_GLOW, tintAmount: 0.5, glow: 0.15, lines: 0.35, beam: 0,
     ...spec, content: { w: 1, h: 1 },
   };
   holo.panel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
@@ -185,7 +189,7 @@ export function disposeHologram(holo) {
   for (const m of [holo.panel, holo.beamMesh]) { m.geometry.dispose(); m.material.dispose(); }
 }
 
-export const SCENE_IMAGES = [...HOLO_VISUALS.filter((v) => v.id !== 'knight'), { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' }];
+export const SCENE_IMAGES = [...HOLO_VISUALS, { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' }];
 const SCENE_IMAGE_MAX_PX = 2048;
 
 export function buildSceneImage(spec = {}) {
