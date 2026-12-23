@@ -5,6 +5,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { STORE_TARGETS, MAX_FRAMES, pad2, canvasToBytes, downloadCanvas, downloadZip } from './export-utils.js';
 import { initStorePreview } from './store.js';
+import {
+  HOLO_VISUALS, buildHologram, setHologramImage, updateHologram, disposeHologram,
+  buildText, rebuildText, updateText, disposeText,
+} from './extras.js';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -103,6 +107,8 @@ const SHADOW_HALF_SINGLE = 4;
 const CAMERA_NEAR = 0.05;
 const CAMERA_FAR = 100;
 const MIN_CAMERA_Y = 0.3;
+const TEXT_ABOVE_PHONE = 0.18;
+const TEXT_SCENE_Y = 1.95;
 const SHADOW_HALF_MULTI = 10;
 const DEG = Math.PI / 180;
 
@@ -125,6 +131,7 @@ const state = {
   shadow: { opacity: .45, softness: 12, turn: 32, height: 60, brightness: 2.1 },
   selected: 1,
   phones: [],
+  texts: [],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -495,6 +502,58 @@ function applyScreenPreset(phone, presetId) {
 
 let nextId = 1;
 
+function setRig(phone, rig) {
+  const box = new THREE.Box3().setFromObject(rig);
+  const c = box.getCenter(new THREE.Vector3());
+  phone.anchor = { x: c.x, y: c.y, front: box.max.z, top: box.max.y };
+  phone.rig = rig;
+  phone.group.add(rig);
+  for (const holo of phone.holos) updateHologram(holo, phone.anchor);
+}
+
+function addHologram(phone, spec = {}) {
+  const holo = buildHologram(spec);
+  phone.holos.push(holo);
+  phone.group.add(holo.group);
+  const v = HOLO_VISUALS.find((x) => x.id === holo.visual);
+  setHologramImage(holo, { visual: holo.visual, url: v ? v.url : holo.imageUrl, name: holo.imageName }, phone.anchor);
+  return holo;
+}
+
+function removeHologram(phone, holo) {
+  disposeHologram(holo);
+  phone.holos = phone.holos.filter((x) => x !== holo);
+  if (state.selected === holo.key) state.selected = phone.id;
+  renderPanels();
+}
+
+const holoSpec = ({ visual, imageUrl, imageName, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam }) => (
+  { visual, imageUrl, imageName, hidden, tilt, turn, x, y, out, size, transparency, tint, tintAmount, glow, lines, beam });
+
+function addText(spec = {}) {
+  const text = buildText({ y: TEXT_SCENE_Y, ...spec });
+  state.texts.push(text);
+  scene.add(text.group);
+  rebuildText(text);
+  return text;
+}
+
+function removeText(text) {
+  disposeText(text);
+  state.texts = state.texts.filter((x) => x !== text);
+  if (state.selected === text.key) state.selected = 'background';
+  renderPanels();
+}
+
+function attachText(text, phone) {
+  text.attachedTo = phone ? phone.id : null;
+  text.rot = { x: 0, y: 0, z: 0 };
+  if (phone) Object.assign(text, { x: phone.anchor.x, y: phone.anchor.top + TEXT_ABOVE_PHONE, z: 0 });
+  else Object.assign(text, { x: 0, y: TEXT_SCENE_Y, z: 0.1 });
+  (phone ? phone.group : scene).add(text.group);
+  updateText(text);
+}
+
 async function swapModel(phone, modelId, customUrl = null, customLabel = null) {
   const token = (phone.loadToken = (phone.loadToken || 0) + 1);
   phone.model = modelId;
@@ -502,8 +561,7 @@ async function swapModel(phone, modelId, customUrl = null, customLabel = null) {
   if (customUrl) phone.customModelUrl = customUrl;
   // Show instant CAD rig while async GLB loads so phone is never invisible
   if (!phone.rig) {
-    phone.rig = buildCadRig(phone);
-    phone.group.add(phone.rig);
+    setRig(phone, buildCadRig(phone));
     placePhone(phone);
   }
   let newRig;
@@ -518,8 +576,7 @@ async function swapModel(phone, modelId, customUrl = null, customLabel = null) {
   }
   if (phone.loadToken !== token) return;
   if (phone.rig) phone.group.remove(phone.rig);
-  phone.rig = newRig;
-  phone.group.add(newRig);
+  setRig(phone, newRig);
   applyFinishToMats(phone);
   placePhone(phone);
   renderPanels();
@@ -533,7 +590,7 @@ function buildPhone(spec) {
   scene.add(group);
   const phone = {
     id: nextId++, name: '', finish: finish.id, model: spec.model || 'iphone15pro',
-    group, rig: null, tintMats: [], screenMat, imageName: null, presetId: spec.preset || 'gems-card',
+    group, rig: null, holos: [], tintMats: [], screenMat, imageName: null, presetId: spec.preset || 'gems-card',
     customModelUrl: spec.customModelUrl || null, customModelLabel: spec.customModelLabel || null,
     rot: { x: 0, y: 0, z: 0, ...spec.rot }, x: spec.x ?? 0, z: spec.z ?? 0, lift: spec.lift ?? 0, scale: spec.scale ?? 1,
   };
@@ -553,7 +610,8 @@ function placePhone(p) {
   g.scale.setScalar(p.scale);
   g.position.set(p.x, 0, p.z);
   g.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(g);
+  // Only the phone itself decides where the floor is; holograms and attached text must not lift it.
+  const box = new THREE.Box3().setFromObject(p.rig || g);
   if (!box.isEmpty()) g.position.y = -box.min.y + p.lift;
 }
 
@@ -584,6 +642,9 @@ function toggleHidden(p) {
 }
 
 function removePhone(p) {
+  for (const t of state.texts) if (t.attachedTo === p.id) attachText(t, null);
+  if (p.holos.some((x) => x.key === state.selected)) state.selected = p.id;
+  p.holos.forEach(disposeHologram);
   scene.remove(p.group);
   p.screenMat.map?.dispose();
   p.screenMat.dispose();
@@ -606,6 +667,7 @@ function duplicatePhone(p) {
     copy.screenMat.needsUpdate = true;
     copy.imageName = p.imageName;
   }
+  for (const holo of p.holos) addHologram(copy, holoSpec(holo));
   state.selected = copy.id;
   renderPanels();
 }
@@ -649,15 +711,36 @@ function setFrames(n) {
   renderInspector();
 }
 
-// The world x that shows a phone in the middle of frame i from the current camera, keeping its own depth and height.
-function frameCenterX(p, i) {
+// The world x that shows an item at a horizontal screen position (-1 left edge, 1 right edge), keeping its depth and height.
+function xAtScreen(p, slotX) {
   camera.updateMatrixWorld();
   const right = new THREE.Vector3(), up = new THREE.Vector3(), back = new THREE.Vector3();
   camera.matrixWorld.extractBasis(right, up, back);
   const rel = new THREE.Vector3(0, p.group.position.y, p.z).sub(camera.position);
-  const slope = (((i + 0.5) / state.frames) * 2 - 1) * Math.tan((camera.fov * DEG) / 2) * camera.aspect;
+  const slope = slotX * Math.tan((camera.fov * DEG) / 2) * camera.aspect;
   const x = (-slope * rel.dot(back) - rel.dot(right)) / (right.x + slope * back.x);
   return Number.isFinite(x) ? THREE.MathUtils.clamp(Number(x.toFixed(2)), -MAX_PHONE_X, MAX_PHONE_X) : p.x;
+}
+
+const frameCenter = (i) => ((i + 0.5) / state.frames) * 2 - 1;
+
+function screenX(item) {
+  camera.updateMatrixWorld();
+  return item.group.getWorldPosition(new THREE.Vector3()).project(camera).x;
+}
+
+const sceneItems = () => [...state.phones, ...state.texts.filter((t) => !t.attachedTo)];
+const itemsInFrame = (i) => sceneItems().filter((it) => Math.floor(((screenX(it) + 1) / 2) * state.frames) === i);
+const placeItem = (it) => (it.kind === 'text' ? updateText(it) : placePhone(it));
+
+function swapFrames(a, b) {
+  const shift = ((b - a) * 2) / state.frames;
+  const moves = [
+    ...itemsInFrame(a).map((it) => [it, xAtScreen(it, screenX(it) + shift)]),
+    ...itemsInFrame(b).map((it) => [it, xAtScreen(it, screenX(it) - shift)]),
+  ];
+  for (const [it, x] of moves) { it.x = x; placeItem(it); }
+  renderInspector();
 }
 
 function setView(v) {
@@ -799,23 +882,34 @@ async function exportAllSizes() {
 }
 
 const raycaster = new THREE.Raycaster();
-function phoneAt(clientX, clientY) {
+function hitAt(clientX, clientY) {
   const r = renderer.domElement.getBoundingClientRect();
   const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const hit = raycaster.intersectObjects(state.phones.filter((p) => !p.hidden).map((p) => p.group), true)[0];
+  const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const hit = raycaster.intersectObjects(sceneItems().map((it) => it.group), true).find((x) => shown(x.object));
   if (!hit) return null;
   let o = hit.object;
-  while (o && o.userData.phoneId === undefined) o = o.parent;
-  return state.phones.find((p) => p.id === o?.userData.phoneId) || null;
+  while (o && o.userData.phoneId === undefined && !o.userData.itemKey) o = o.parent;
+  return o?.userData.itemKey ?? o?.userData.phoneId ?? null;
+}
+
+const findPhone = (key) => state.phones.find((p) => p.id === key) || null;
+const findText = (key) => state.texts.find((t) => t.key === key) || null;
+function findHolo(key) {
+  for (const phone of state.phones) {
+    const holo = phone.holos.find((x) => x.key === key);
+    if (holo) return { phone, holo };
+  }
+  return null;
 }
 
 let downAt = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > CLICK_SLOP_PX) return;
-  const p = phoneAt(e.clientX, e.clientY);
-  if (p) { state.selected = p.id; renderPanels(); }
+  const key = hitAt(e.clientX, e.clientY);
+  if (key !== null) { state.selected = key; renderPanels(); }
 });
 
 stage.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('drop'); });
@@ -825,7 +919,11 @@ stage.addEventListener('drop', (e) => {
   stage.classList.remove('drop');
   const files = [...e.dataTransfer.files];
   const glb = files.find((f) => /\.(glb|gltf)$/i.test(f.name));
-  const p = phoneAt(e.clientX, e.clientY) || state.phones.find((x) => x.id === state.selected) || state.phones[0];
+  const key = hitAt(e.clientX, e.clientY) ?? state.selected;
+  const onHolo = findHolo(key);
+  const visual = files.find((f) => f.type.startsWith('image/'));
+  if (onHolo && visual) { state.selected = key; setHoloFile(onHolo, visual); return; }
+  const p = findPhone(key) || state.phones[0];
   if (!p) return;
   state.selected = p.id;
   if (glb) {
@@ -836,7 +934,18 @@ stage.addEventListener('drop', (e) => {
   if (img) setScreen(p, img);
 });
 
+async function setHoloFile({ phone, holo }, file) {
+  await setHologramImage(holo, { visual: 'upload', url: URL.createObjectURL(file), name: file.name }, phone.anchor);
+  renderPanels();
+}
+
 let uploadTarget = null;
+let holoTarget = null;
+$('holoFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (f && holoTarget) setHoloFile(holoTarget, f);
+  e.target.value = '';
+});
 $('file').addEventListener('change', (e) => {
   const f = e.target.files[0];
   if (f && uploadTarget) setScreen(uploadTarget, f);
@@ -881,26 +990,42 @@ function chips(label, items, isOn, pick) {
     h('div', { class: 'chips' }, items.map((it) => h('button', { class: isOn(it) ? 'on' : '', onclick: () => pick(it) }, it.label))));
 }
 
+function colorField(label, get, set) {
+  const input = h('input', { type: 'color', value: get() });
+  input.addEventListener('input', () => set(input.value));
+  return h('div', { class: 'field' }, h('label', {}, label), input);
+}
+
 function renderElements() {
   const row = (key, ic, name, extra = []) => h('div', {
     class: 'el' + (state.selected === key ? ' on' : ''),
     onclick: () => { state.selected = key; renderPanels(); },
   }, h('span', { class: 'ic' }, ic), h('span', { class: 'nm' }, name), extra);
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+  const eye = (item, what, fn) => h('button', {
+    class: 'eye' + (item.hidden ? ' off' : ''), title: `${item.hidden ? 'Show' : 'Hide'} ${what}`,
+    'aria-pressed': String(!!item.hidden), onclick: stop(fn),
+  }, icon(item.hidden ? EYE_OFF_SVG : EYE_SVG));
+  const holoRow = (p, holo) => {
+    const el = row(holo.key, '◇', holo.name, [
+      eye(holo, 'hologram', () => { holo.hidden = !holo.hidden; updateHologram(holo, p.anchor); renderPanels(); }),
+      h('button', { title: 'Remove', onclick: stop(() => removeHologram(p, holo)) }, '✕'),
+    ]);
+    el.classList.add('child');
+    return el;
+  };
   $('elements').replaceChildren(
     h('h3', {}, 'Scene'),
     row('background', '▦', 'App backgrounds'),
     row('camera', '◎', 'Camera'),
     row('shadows', '◐', 'Light & shadow'),
+    row('frames', '▥', 'Swap frames'),
     h('h3', { style: 'margin-top:14px' }, 'Devices'),
-    ...state.phones.map((p) => row(p.id, '▯', p.name + (p.hidden ? ' (hidden)' : ''), [
-      h('button', {
-        class: 'eye' + (p.hidden ? ' off' : ''), title: p.hidden ? 'Show phone' : 'Hide phone',
-        'aria-pressed': String(!!p.hidden), onclick: stop(() => toggleHidden(p)),
-      }, icon(p.hidden ? EYE_OFF_SVG : EYE_SVG)),
+    ...state.phones.flatMap((p) => [row(p.id, '▯', p.name + (p.hidden ? ' (hidden)' : ''), [
+      eye(p, 'phone', () => toggleHidden(p)),
       h('button', { title: 'Duplicate', onclick: stop(() => duplicatePhone(p)) }, '⧉'),
       h('button', { title: 'Remove', onclick: stop(() => removePhone(p)) }, '✕'),
-    ])),
+    ]), ...p.holos.map((holo) => holoRow(p, holo))]),
     h('button', { class: 'add', onclick: () => {
       const p = buildPhone({
         finish: 'natural', model: 'iphone15pro', preset: 'gems-tip',
@@ -908,7 +1033,95 @@ function renderElements() {
       });
       state.selected = p.id; renderPanels();
     } }, '+ Add phone'),
+    h('h3', { style: 'margin-top:14px' }, '3D text'),
+    ...state.texts.map((t) => row(t.key, 'T', t.content.replaceAll('\n', ' ') || t.name, [
+      eye(t, 'text', () => { t.hidden = !t.hidden; updateText(t); renderPanels(); }),
+      h('button', { title: 'Remove', onclick: stop(() => removeText(t)) }, '✕'),
+    ])),
+    h('button', { class: 'add', onclick: () => { state.selected = addText().key; renderPanels(); } }, '+ Add 3D text'),
   );
+}
+
+const placeChips = (item) => (state.frames > 1
+  ? [chips('Place in frame', Array.from({ length: state.frames }, (_, i) => ({ i, label: `Frame ${i + 1}` })), () => false,
+    ({ i }) => { item.x = xAtScreen(item, frameCenter(i)); placeItem(item); renderInspector(); })]
+  : []);
+
+function framesInspector() {
+  const n = state.frames;
+  const label = (it) => (it.kind === 'text' ? `“${it.content.replaceAll('\n', ' ')}”` : it.name);
+  if (n < 2) return [h('h3', {}, 'Swap frames'), h('p', { class: 'note' }, 'Choose two or more frames at the top of the page first.')];
+  return [
+    h('h3', {}, 'Swap frames'),
+    ...Array.from({ length: n }, (_, i) => h('div', { class: 'frame-row' },
+      h('strong', {}, String(i + 1)),
+      h('span', { class: 'nm' }, itemsInFrame(i).map(label).join(', ') || 'Empty'),
+      h('button', { title: `Swap with frame ${i}`, onclick: () => swapFrames(i, i - 1), ...(i === 0 ? { disabled: '' } : {}) }, '←'),
+      h('button', { title: `Swap with frame ${i + 2}`, onclick: () => swapFrames(i, i + 1), ...(i === n - 1 ? { disabled: '' } : {}) }, '→'))),
+    h('p', { class: 'note' }, 'The arrows swap everything in a frame with its neighbour. Holograms and attached text travel with their phone.'),
+  ];
+}
+
+function holoInspector({ phone, holo }) {
+  const upd = () => updateHologram(holo, phone.anchor);
+  const num = (label, min, max, step, key, unit) => slider(label, min, max, step, () => holo[key], (v) => { holo[key] = v; upd(); }, unit);
+  const pick = async (v) => {
+    await setHologramImage(holo, { visual: v.id, url: v.url, name: null }, phone.anchor);
+    renderInspector();
+  };
+  return [
+    h('h3', {}, `Hologram on ${phone.name}`),
+    h('div', { class: 'field' }, h('label', {}, 'Visual', h('span', {}, holo.imageName || '')),
+      h('div', { class: 'chips' },
+        HOLO_VISUALS.map((v) => h('button', { class: holo.visual === v.id ? 'on' : '', onclick: () => pick(v) }, v.label)),
+        h('button', {
+          class: holo.visual === 'upload' ? 'on' : '', onclick: () => { holoTarget = { phone, holo }; $('holoFile').click(); },
+        }, 'Choose image…'))),
+    chips('Direction', [{ label: 'Facing out', tilt: 0 }, { label: 'Standing up', tilt: 90 }], (d) => holo.tilt === d.tilt,
+      (d) => { holo.tilt = d.tilt; holo.turn = 0; upd(); renderInspector(); }),
+    num('Transparency', 0, 100, 1, 'transparency', '%'),
+    num('Size', .2, 2, .01, 'size'),
+    num('Distance from the screen', 0, 1.5, .01, 'out'),
+    num('Move left / right', -1, 1, .01, 'x'),
+    num('Move up / down', -1, 1, .01, 'y'),
+    num('Tilt from the screen', 0, 90, 1, 'tilt', '°'),
+    num('Turn', -90, 90, 1, 'turn', '°'),
+    colorField('Hologram colour', () => holo.tint, (v) => { holo.tint = v; upd(); }),
+    num('Colour strength', 0, 1, .01, 'tintAmount'),
+    num('Glow', 0, 1, .01, 'glow'),
+    num('Lines', 0, 1, .01, 'lines'),
+    num('Light beam', 0, 1, .01, 'beam'),
+  ];
+}
+
+function textInspector(t) {
+  const area = h('textarea', { rows: 2, 'aria-label': 'Text' });
+  area.value = t.content;
+  area.addEventListener('input', () => { t.content = area.value; rebuildText(t); renderElements(); });
+  const move = (label, min, max, key) => slider(label, min, max, .01, () => t[key], (v) => { t[key] = v; updateText(t); });
+  const turn = (label, limit, axis) => slider(label, -limit, limit, 1, () => t.rot[axis], (v) => { t.rot[axis] = v; updateText(t); }, '°');
+  const shape = (label, min, max, step, key) => slider(label, min, max, step, () => t[key], (v) => { t[key] = v; rebuildText(t); });
+  return [
+    h('h3', {}, '3D text'),
+    h('div', { class: 'field' }, h('label', {}, 'Text'), area),
+    chips('Attached to', [{ label: 'Scene', phone: null }, ...state.phones.map((p) => ({ label: p.name, phone: p }))],
+      (o) => (o.phone?.id ?? null) === t.attachedTo, (o) => { attachText(t, o.phone); renderInspector(); }),
+    ...(t.attachedTo ? [] : placeChips(t)),
+    shape('Size', .05, .8, .01, 'size'),
+    shape('Depth', .005, .4, .005, 'depth'),
+    shape('Thickness', 0, .03, .001, 'thickness'),
+    shape('Letter spacing', -.03, .2, .002, 'spacing'),
+    shape('Line spacing', .6, 2, .05, 'lineSpacing'),
+    colorField('Text colour', () => t.color, (v) => { t.color = v; updateText(t); }),
+    slider('Glow', 0, 1, .01, () => t.glow, (v) => { t.glow = v; updateText(t); }),
+    colorField('Glow colour', () => t.glowColor, (v) => { t.glowColor = v; updateText(t); }),
+    move('Move left / right (X)', -MAX_PHONE_X, MAX_PHONE_X, 'x'),
+    move('Move up / down (Y)', -1, 3, 'y'),
+    move('Move back / forward (Z)', -3, 3, 'z'),
+    turn('Turn', 180, 'y'),
+    turn('Tilt back', 90, 'x'),
+    turn('Roll', 180, 'z'),
+  ];
 }
 
 function renderInspector() {
@@ -956,7 +1169,12 @@ function renderInspector() {
     ins.replaceChildren(...kids);
     return;
   }
-  const p = state.phones.find((x) => x.id === sel);
+  if (sel === 'frames') { ins.replaceChildren(...framesInspector()); return; }
+  const holoSel = findHolo(sel);
+  if (holoSel) { ins.replaceChildren(...holoInspector(holoSel)); return; }
+  const textSel = findText(sel);
+  if (textSel) { ins.replaceChildren(...textInspector(textSel)); return; }
+  const p = findPhone(sel);
   if (!p) { state.selected = 'background'; renderInspector(); return; }
   const upd = () => placePhone(p);
   const activeModel = MODELS.find((m) => m.id === p.model);
@@ -991,6 +1209,10 @@ function renderInspector() {
           onclick: () => { uploadTarget = p; $('file').click(); },
         }, 'Choose image…'),
       )),
+    h('div', { class: 'field' }, h('label', {}, 'Hologram'),
+      h('div', { class: 'chips' },
+        p.holos.map((x, i) => h('button', { onclick: () => { state.selected = x.key; renderPanels(); } }, `Edit hologram ${i + 1}`)),
+        h('button', { onclick: () => { state.selected = addHologram(p).key; renderPanels(); } }, '+ Add hologram'))),
     h('div', { class: 'field' }, h('label', {}, 'Hardware finish', h('span', {}, FINISHES.find((f) => f.id === p.finish).label)),
       h('div', { class: 'chips' }, FINISHES.map((f) => h('button', {
         class: 'swatch' + (f.id === p.finish ? ' on' : ''), title: f.label, style: `background:${f.color}`,
@@ -1000,8 +1222,7 @@ function renderInspector() {
     slider('Turn', -180, 180, 1, () => p.rot.y, (v) => { p.rot.y = v; upd(); }, '°'),
     slider('Tilt back', -90, 90, 1, () => p.rot.x, (v) => { p.rot.x = v; upd(); }, '°'),
     slider('Roll', -180, 180, 1, () => p.rot.z, (v) => { p.rot.z = v; upd(); }, '°'),
-    ...(state.frames > 1 ? [chips('Place in frame', Array.from({ length: state.frames }, (_, i) => ({ i, label: `Frame ${i + 1}` })), () => false,
-      ({ i }) => { p.x = frameCenterX(p, i); upd(); renderInspector(); })] : []),
+    ...placeChips(p),
     slider('Move left / right', -MAX_PHONE_X, MAX_PHONE_X, .01, () => p.x, (v) => { p.x = v; upd(); }),
     slider('Move back / forward', -3, 3, .01, () => p.z, (v) => { p.z = v; upd(); }),
     slider('Lift off the floor', 0, 2, .01, () => p.lift, (v) => { p.lift = v; upd(); }),

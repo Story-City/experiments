@@ -86,6 +86,11 @@ button.primary:hover { filter: brightness(1.08); }
 .el button:hover { color: #fff; background: rgba(255, 255, 255, .1); }
 .add { width: 100%; margin-top: 8px; border-style: dashed; color: #b9b2d9; background: transparent; }
 
+.el.child { padding-left: 30px; }
+.frame-row { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; }
+.frame-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b9b2d9; }
+.frame-row button:disabled { opacity: .3; cursor: default; }
+.field textarea { width: 100%; padding: 7px 10px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 8px; background: #241b46; color: #fff; font: inherit; resize: vertical; }
 .field { margin: 0 4px 14px; }
 .field label { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #b9b2d9; margin-bottom: 5px; }
 .field input[type=range] { width: 100%; accent-color: #00c2ff; }
@@ -249,6 +254,6 @@ button:disabled { opacity: .5; cursor: progress; }
   .store #storeControls { width: auto; flex: none; overflow: visible; }
   .store-view { flex: none; overflow: visible; padding: 14px 10px 30px; }
   .store-phone { width: 100%; }
-  .field select, .field input[type=text] { font-size: 16px; }
+  .field select, .field textarea { font-size: 16px; }
   .chips button { padding: 7px 11px; }
 }

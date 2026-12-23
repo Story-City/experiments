@@ -12,3 +12,7 @@ None of the 3D phone models in this tool are AI-generated.
 - **Source:** https://sketchfab.com/3d-models/apple-iphone-15-pro-max-black-df17520841214c1792fb8a44c6783ee7
 - **License:** [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) — free for commercial and personal use with attribution to Polyman (`@Polyman_3D`).
 - **Modifications:** Rear trademark logo submesh hidden in renderer for store-guideline compliance; planar screen UVs normalized for upright screenshot mapping.
+
+## 3. `fonts/darker-grotesque-800.ttf` (3D text)
+- **Title:** Darker Grotesque ExtraBold, from Google Fonts
+- **License:** SIL Open Font License 1.1 — free for commercial use.
