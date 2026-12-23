@@ -8,8 +8,10 @@ import { initStorePreview } from './store.js';
 import {
   HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram,
   buildText, rebuildText, updateText, disposeText,
+  buildEdgeGlow, fitEdgeGlow, setEdgeGlow, disposeEdgeGlow,
 } from './extras.js';
 import { listPresets, putPreset, deletePreset } from './presets.js';
+import { BUILT_IN_PRESETS, SKETCH_BACKGROUND, loadSketchArt, paintSketchArt } from './sketches.js';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -49,6 +51,7 @@ const BACKGROUNDS = [
       { type: 'radial', rx: 2, ry: .7, cx: .5, cy: .45, glow: true, stops: [['#b36bff', 0, .41], ['#b36bff', .72, 0]] },
     ],
   },
+  SKETCH_BACKGROUND,
   { id: 'none', label: 'See-through (PNG)', swatch: 'transparent' },
   { id: 'custom', label: 'Custom colours', swatch: 'linear-gradient(#241b46,#170c35)' },
 ];
@@ -82,6 +85,12 @@ const SCREEN_PRESETS = [
   { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' },
   { id: 'gems-card', label: 'Gems · Open Card', url: 'screens/gems-card.png' },
   { id: 'gems-tip', label: 'Gems · Map & Tip', url: 'screens/gems-onboard.png' },
+  { id: 'screen-chat', label: 'Chat · Unknown number', url: 'screens/screen-chat.jpg' },
+  { id: 'screen-letter', label: 'Chat · The letter', url: 'screens/screen-letter.jpg' },
+  { id: 'screen-route', label: 'Find a route', url: 'screens/screen-route.jpg' },
+  { id: 'screen-hunt', label: 'Map · Find somewhere to hide', url: 'screens/screen-hunt.jpg' },
+  { id: 'screen-walk', label: 'Map · Get to the street', url: 'screens/screen-walk.jpg' },
+  { id: 'screen-audio', label: 'Audio player', url: 'screens/screen-audio.jpg' },
   ...STORY_COVERS,
   { id: 'placeholder', label: '[Drop screenshot]', url: null },
 ];
@@ -514,6 +523,9 @@ function setRig(phone, rig) {
   const c = box.getCenter(new THREE.Vector3());
   phone.anchor = { x: c.x, y: c.y, front: box.max.z, top: box.max.y };
   phone.rig = rig;
+  const size = box.getSize(new THREE.Vector3());
+  fitEdgeGlow(phone.glowMesh, { x: c.x, y: c.y, z: c.z, w: size.x, h: size.y });
+  setEdgeGlow(phone.glowMesh, phone.edgeGlow);
   phone.group.add(rig);
   for (const holo of phone.holos) updateHologram(holo, phone.anchor);
 }
@@ -601,7 +613,9 @@ function buildPhone(spec) {
     customModelUrl: spec.customModelUrl || null, customModelLabel: spec.customModelLabel || null,
     customModelFile: spec.customModelFile || null, imageFile: null,
     rot: { x: 0, y: 0, z: 0, ...spec.rot }, x: spec.x ?? 0, z: spec.z ?? 0, lift: spec.lift ?? 0, scale: spec.scale ?? 1,
+    edgeGlow: spec.edgeGlow ?? 0, glowMesh: buildEdgeGlow(),
   };
+  group.add(phone.glowMesh);
   group.userData.phoneId = phone.id;
   state.phones.push(phone);
   renamePhones();
@@ -659,6 +673,7 @@ function removePhone(p) {
   for (const t of state.texts) if (t.attachedTo === p.id) attachText(t, null);
   if (p.holos.some((x) => x.key === state.selected)) state.selected = p.id;
   p.holos.forEach(disposeHologram);
+  disposeEdgeGlow(p.glowMesh);
   scene.remove(p.group);
   p.screenMat.map?.dispose();
   p.screenMat.dispose();
@@ -672,7 +687,7 @@ function duplicatePhone(p) {
   const copy = buildPhone({
     finish: p.finish, model: p.model, preset: p.presetId === 'upload' ? 'placeholder' : p.presetId,
     customModelUrl: p.customModelUrl, customModelLabel: p.customModelLabel, customModelFile: p.customModelFile,
-    rot: { ...p.rot }, x: p.x + 0.52, z: p.z - 0.25, lift: p.lift, scale: p.scale,
+    rot: { ...p.rot }, x: p.x + 0.52, z: p.z - 0.25, lift: p.lift, scale: p.scale, edgeGlow: p.edgeGlow,
   });
   if (p.screenMat.map && p.presetId === 'upload') {
     copy.presetId = 'upload';
@@ -777,6 +792,7 @@ function addStops(grad, stops, glowMul) {
 }
 
 function paintLayer(ctx, w, h, layer, glowMul) {
+  if (layer.type === 'art') { paintSketchArt(ctx, w, h); return; }
   const mul = layer.glow ? glowMul : 1;
   if (layer.type === 'linear') {
     const a = layer.angle * DEG;
@@ -1022,12 +1038,12 @@ function captureScene() {
     phones: state.phones.map((p) => ({
       finish: p.finish, model: p.model, preset: p.presetId, imageName: p.imageName, imageFile: p.imageFile,
       customModelLabel: p.customModelLabel, customModelFile: p.customModelFile, hidden: !!p.hidden,
-      rot: { ...p.rot }, x: p.x, z: p.z, lift: p.lift, scale: p.scale,
+      rot: { ...p.rot }, x: p.x, z: p.z, lift: p.lift, scale: p.scale, edgeGlow: p.edgeGlow,
       holos: p.holos.map((holo) => ({ ...holoSpec(holo), imageUrl: null })),
     })),
     texts: state.texts.map((t) => ({
       content: t.content, size: t.size, depth: t.depth, thickness: t.thickness, spacing: t.spacing, lineSpacing: t.lineSpacing,
-      x: t.x, y: t.y, z: t.z, rot: { ...t.rot }, color: t.color, glow: t.glow, glowColor: t.glowColor, hidden: t.hidden,
+      x: t.x, y: t.y, z: t.z, rot: { ...t.rot }, color: t.color, accent: t.accent, glow: t.glow, glowColor: t.glowColor, hidden: t.hidden,
       phoneIndex: state.phones.findIndex((p) => p.id === t.attachedTo),
     })),
   };
@@ -1038,6 +1054,7 @@ function clearScene() {
   state.texts = [];
   for (const p of state.phones) {
     p.holos.forEach(disposeHologram);
+    disposeEdgeGlow(p.glowMesh);
     p.loadToken += 1;
     scene.remove(p.group);
     p.screenMat.map?.dispose();
@@ -1083,7 +1100,7 @@ function sceneThumb() {
 
 let savedSnapshot = '';
 const hasUnsavedChanges = () => JSON.stringify(captureScene()) !== savedSnapshot;
-const findPreset = (key) => state.presets.find((x) => x.key === key) || null;
+const findPreset = (key) => [...BUILT_IN_PRESETS, ...state.presets].find((x) => x.key === key) || null;
 
 async function presetAction(action) {
   state.presetError = '';
@@ -1116,7 +1133,17 @@ function openPreset(preset) {
   renderPanels();
 }
 
+function builtInInspector(preset) {
+  return [
+    h('h3', {}, preset.name),
+    h('img', { class: 'preset-thumb', src: preset.thumb, alt: preset.name }),
+    h('div', { class: 'field' }, h('button', { class: 'primary wide', onclick: () => openPreset(preset) }, 'Open this preset')),
+    h('p', { class: 'note' }, 'This preset comes with the tool. After changing it, use “Save this scene” to keep your own version.'),
+  ];
+}
+
 function presetInspector(preset) {
+  if (preset.builtIn) return builtInInspector(preset);
   const name = h('input', { type: 'text', value: preset.name, 'aria-label': 'Preset name' });
   name.addEventListener('change', () => presetAction(() => putPreset({ ...preset, name: name.value.trim() || preset.name })));
   return [
@@ -1173,7 +1200,7 @@ function renderElements() {
       state.selected = p.id; renderPanels();
     } }, '+ Add phone'),
     h('h3', { style: 'margin-top:14px' }, 'My presets'),
-    ...state.presets.map((x) => row(x.key, h('img', { class: 'preset-ic', src: x.thumb, alt: '' }), x.name)),
+    ...[...BUILT_IN_PRESETS, ...state.presets].map((x) => row(x.key, h('img', { class: 'preset-ic', src: x.thumb, alt: '' }), x.name)),
     h('button', { class: 'add', onclick: () => savePreset() }, '+ Save this scene'),
     state.presetError ? h('p', { class: 'note warn' }, state.presetError) : '',
     h('h3', { style: 'margin-top:14px' }, '3D text'),
@@ -1256,6 +1283,7 @@ function textInspector(t) {
     shape('Letter spacing', -.03, .2, .002, 'spacing'),
     shape('Line spacing', .6, 2, .05, 'lineSpacing'),
     colorField('Text colour', () => t.color, (v) => { t.color = v; updateText(t); }),
+    colorField('Colour after the first line', () => t.accent || t.color, (v) => { t.accent = v; updateText(t); }),
     slider('Glow', 0, 1, .01, () => t.glow, (v) => { t.glow = v; updateText(t); }),
     colorField('Glow colour', () => t.glowColor, (v) => { t.glowColor = v; updateText(t); }),
     move('Move left / right (X)', -MAX_PHONE_X, MAX_PHONE_X, 'x'),
@@ -1372,6 +1400,7 @@ function renderInspector() {
     slider('Move back / forward', -3, 3, .01, () => p.z, (v) => { p.z = v; upd(); }),
     slider('Lift off the floor', 0, 2, .01, () => p.lift, (v) => { p.lift = v; upd(); }),
     slider('Size', .4, 2.5, .01, () => p.scale, (v) => { p.scale = v; upd(); }),
+    slider('Edge glow', 0, 1, .01, () => p.edgeGlow, (v) => { p.edgeGlow = v; setEdgeGlow(p.glowMesh, v); }),
   );
 }
 
@@ -1429,6 +1458,7 @@ new ResizeObserver(layoutStage).observe($('stageWrap'));
 layoutStage();
 savedSnapshot = JSON.stringify(captureScene());
 presetAction(async () => {});
+loadSketchArt(repaintBg);
 
 renderer.setAnimationLoop(() => {
   if (document.body.dataset.view === 'store') return;

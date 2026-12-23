@@ -185,6 +185,51 @@ export function disposeHologram(holo) {
   for (const m of [holo.panel, holo.beamMesh]) { m.geometry.dispose(); m.material.dispose(); }
 }
 
+const EDGE_GLOW_COLOR = '#1f86ff';
+const EDGE_GLOW_PAD = 0.13;
+const EDGE_GLOW_CORNER = 0.12;
+const EDGE_GLOW_PX = 640;
+const EDGE_GLOW_BLURS = [0.02, 0.05, 0.1];
+
+export function buildEdgeGlow() {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+    color: EDGE_GLOW_COLOR, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  }));
+  mesh.raycast = noRaycast;
+  mesh.visible = false;
+  return mesh;
+}
+
+export function fitEdgeGlow(mesh, { x, y, z, w, h }) {
+  const worldW = w + 2 * EDGE_GLOW_PAD, worldH = h + 2 * EDGE_GLOW_PAD;
+  const k = EDGE_GLOW_PX / worldH;
+  const c = document.createElement('canvas');
+  c.width = Math.round(worldW * k); c.height = EDGE_GLOW_PX;
+  const ctx = c.getContext('2d');
+  ctx.shadowColor = '#fff';
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.roundRect(EDGE_GLOW_PAD * k, EDGE_GLOW_PAD * k, w * k, h * k, EDGE_GLOW_CORNER * k);
+  for (const blur of EDGE_GLOW_BLURS) { ctx.shadowBlur = blur * k * 2; ctx.fill(); }
+  mesh.material.map?.dispose();
+  mesh.material.map = new THREE.CanvasTexture(c);
+  mesh.material.needsUpdate = true;
+  mesh.scale.set(worldW, worldH, 1);
+  mesh.position.set(x, y, z);
+}
+
+export function setEdgeGlow(mesh, amount) {
+  mesh.material.opacity = amount;
+  mesh.visible = amount > 0;
+}
+
+export function disposeEdgeGlow(mesh) {
+  mesh.removeFromParent();
+  mesh.material.map?.dispose();
+  mesh.geometry.dispose();
+  mesh.material.dispose();
+}
+
 let fontPromise = null;
 const loadFont = () => (fontPromise ||= new TTFLoader().loadAsync(FONT_URL).then((json) => new Font(json)));
 
@@ -194,9 +239,10 @@ export function buildText(spec = {}) {
     kind: 'text', key: `text-${id}`, name: 'Text', hidden: false, attachedTo: null,
     content: '[Your headline]', size: 0.16, depth: 0.05, thickness: 0.004, spacing: 0, lineSpacing: 1,
     x: 0, y: 1.95, z: 0.1, rot: { x: 0, y: 0, z: 0 },
-    color: '#ffffff', glow: 0.7, glowColor: BRAND_GLOW, ...spec,
+    color: '#ffffff', accent: null, glow: 0.7, glowColor: BRAND_GLOW, ...spec,
   };
   text.faceMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+  text.accentMat = new THREE.MeshBasicMaterial({ toneMapped: false });
   text.sideMat = new THREE.MeshPhysicalMaterial({ roughness: 0.35, metalness: 0.2, clearcoat: 0.4 });
   text.glyphs = new THREE.Group();
   text.halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
@@ -216,6 +262,7 @@ export function updateText(text) {
   text.group.rotation.set(text.rot.x * DEG, text.rot.y * DEG, text.rot.z * DEG);
   text.group.visible = !text.hidden;
   text.faceMat.color.set(text.color);
+  text.accentMat.color.set(text.accent || text.color);
   text.sideMat.color.set(text.color).multiplyScalar(SIDE_SHADE);
   text.sideMat.emissive.set(text.glowColor);
   text.sideMat.emissiveIntensity = text.glow * SIDE_GLOW;
@@ -274,18 +321,18 @@ export async function rebuildText(text) {
     let x = -width / 2;
     const y = blockH / 2 - text.size * CAP_HEIGHT_EM - row * lineStep;
     chars.forEach((ch, i) => {
-      for (const shape of font.generateShapes(ch, text.size)) placed.push({ shape, x, y });
+      for (const shape of font.generateShapes(ch, text.size)) placed.push({ shape, x, y, row });
       x += advances[i];
     });
   });
 
   clearGlyphs(text);
   const bevelThickness = Math.min(MAX_BEVEL_DEPTH, text.depth / 3);
-  for (const { shape, x, y } of placed) {
+  for (const { shape, x, y, row } of placed) {
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth: text.depth, curveSegments: 8, bevelEnabled: true, bevelSegments: 3, bevelThickness, bevelSize: text.thickness,
     });
-    const mesh = new THREE.Mesh(geo, [text.faceMat, text.sideMat]);
+    const mesh = new THREE.Mesh(geo, [row ? text.accentMat : text.faceMat, text.sideMat]);
     mesh.position.set(x, y, 0);
     mesh.castShadow = true;
     text.glyphs.add(mesh);
@@ -306,5 +353,5 @@ export function disposeText(text) {
   text.group.removeFromParent();
   text.halo.material.map?.dispose();
   text.halo.geometry.dispose();
-  for (const m of [text.halo.material, text.faceMat, text.sideMat]) m.dispose();
+  for (const m of [text.halo.material, text.faceMat, text.accentMat, text.sideMat]) m.dispose();
 }
