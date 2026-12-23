@@ -9,9 +9,9 @@ import {
   HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram, isHoloHit,
   buildText, rebuildText, updateText, disposeText,
   SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage, isImageOpaqueAt,
-} from './extras.js?v=21';
-import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=21';
-import { BUILT_IN_PRESETS } from './starter-presets.js?v=21';
+} from './extras.js?v=22';
+import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=22';
+import { BUILT_IN_PRESETS } from './starter-presets.js?v=22';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -1412,13 +1412,21 @@ function sceneThumb() {
 let savedSnapshot = '';
 let userEdited = false;
 const hasUnsavedChanges = () => JSON.stringify(captureScene()) !== savedSnapshot;
-let defaultPreset = null;
-const orderedUserPresets = () => [...state.presets].sort((a, b) => (
-  (b.name.trim().toLowerCase() === 'v2') - (a.name.trim().toLowerCase() === 'v2') || a.id - b.id
-));
+let teamPresets = [];
+const isAppStoreV2 = (x) => {
+  const n = x.name.trim().toLowerCase();
+  return n === 'app store v2' || n === 'v2' || /\bapp\s*store\s*v2\b/.test(n);
+};
+const isGooglePreset = (x) => /\b(google|play|android)\b/i.test(x.name);
+const presetRank = (x) => (isAppStoreV2(x) ? 2 : isGooglePreset(x) ? 1 : 0);
+const orderedUserPresets = () => [...state.presets].sort((a, b) => presetRank(b) - presetRank(a) || a.id - b.id);
+const visibleTeamPresets = () => {
+  const names = new Set(state.presets.map((x) => x.name.trim().toLowerCase()));
+  return teamPresets.filter((x) => !names.has(x.name.trim().toLowerCase()));
+};
 const allPresets = () => [
   ...orderedUserPresets(),
-  ...(defaultPreset ? [defaultPreset] : []),
+  ...visibleTeamPresets(),
   ...BUILT_IN_PRESETS,
 ];
 const findPreset = (key) => allPresets().find((x) => x.key === key) || null;
@@ -1498,6 +1506,7 @@ function openPreset(preset, skipConfirm = false) {
 }
 
 const PRESET_FILE_FORMAT = 'storycity-device-mockups-preset';
+const PRESET_BUNDLE_FORMAT = 'storycity-device-mockups-presets';
 const DEFAULT_PRESET_URL = 'presets/default.json';
 const FILE_FIELDS = ['imageFile', 'customModelFile'];
 
@@ -1536,39 +1545,61 @@ async function mapSceneFiles(scene, convert) {
   return { ...top, sizeLayouts: Object.fromEntries(entries) };
 }
 
-async function downloadPresetFile(preset) {
-  const scene = await mapSceneFiles(preset.scene, (blob) => blobToDataUrl(blob));
-  const json = JSON.stringify({ format: PRESET_FILE_FORMAT, name: preset.name, thumb: preset.thumb, scene });
+function saveJsonDownload(obj, filename) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-  a.download = `${preset.name.replace(/[^\w-]+/g, '-') || 'preset'}.json`;
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' }));
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-async function readPresetFile(data) {
-  if (data?.format !== PRESET_FILE_FORMAT || !data.scene) throw new Error('Not a 3D phone mockups preset file');
-  return { name: data.name || 'Imported preset', thumb: data.thumb || '', scene: await mapSceneFiles(data.scene, dataUrlToFile) };
+async function serializePreset(preset) {
+  return { name: preset.name, thumb: preset.thumb, scene: await mapSceneFiles(preset.scene, (blob) => blobToDataUrl(blob)) };
+}
+
+async function downloadPresetFile(preset) {
+  const entry = await serializePreset(preset);
+  saveJsonDownload({ format: PRESET_FILE_FORMAT, ...entry }, `${preset.name.replace(/[^\w-]+/g, '-') || 'preset'}.json`);
+}
+
+async function downloadAllPresetsFile() {
+  const presets = await Promise.all(orderedUserPresets().map(serializePreset));
+  saveJsonDownload({ format: PRESET_BUNDLE_FORMAT, presets }, 'storycity-presets.json');
+}
+
+async function readPresetEntries(data) {
+  const raw = data?.format === PRESET_BUNDLE_FORMAT && Array.isArray(data.presets)
+    ? data.presets
+    : data?.format === PRESET_FILE_FORMAT && data.scene ? [data] : null;
+  if (!raw?.length) throw new Error('Not a 3D phone mockups preset file');
+  return Promise.all(raw.map(async (item) => ({
+    name: item.name || 'Imported preset',
+    thumb: item.thumb || '',
+    scene: await mapSceneFiles(item.scene, dataUrlToFile),
+  })));
 }
 
 function importPresetFile(file) {
   return presetAction(async () => {
-    const { name, thumb, scene } = await readPresetFile(JSON.parse(await file.text()));
-    const id = Date.now();
-    await putPreset({ id, key: `preset-${id}`, name, thumb, scene });
-    state.selected = `preset-${id}`;
+    const entries = await readPresetEntries(JSON.parse(await file.text()));
+    const baseId = Date.now();
+    for (const [i, { name, thumb, scene }] of entries.entries()) {
+      const id = baseId + i;
+      await putPreset({ id, key: `preset-${id}`, name, thumb, scene });
+      if (i === 0) state.selected = `preset-${id}`;
+    }
   });
 }
 
-async function loadDefaultPreset() {
+async function loadTeamPresets() {
   try {
     const res = await fetch(`${DEFAULT_PRESET_URL}${window.CACHE_V || ''}`);
-    if (!res.ok) return null;
-    const { name, thumb, scene } = await readPresetFile(await res.json());
-    return { key: 'builtin-default', builtIn: true, name, thumb, scene };
+    if (!res.ok) return [];
+    const entries = await readPresetEntries(await res.json());
+    return entries.map((p, i) => ({ key: `builtin-team-${i}`, builtIn: true, ...p }));
   } catch (err) {
     console.warn('Default preset:', err);
-    return null;
+    return [];
   }
 }
 
@@ -1681,6 +1712,7 @@ function renderElements() {
     h('h3', { style: 'margin-top:14px' }, 'My presets'),
     ...allPresets().map((x) => row(x.key, h('img', { class: 'preset-ic', src: x.thumb, alt: '' }), x.name)),
     h('button', { class: 'add', onclick: () => savePreset() }, '+ Save this scene'),
+    state.presets.length ? h('button', { class: 'add', onclick: () => downloadAllPresetsFile() }, '↓ Download my presets for team') : '',
     h('button', { class: 'add', onclick: () => $('presetFile').click() }, '+ Open a backup file'),
     state.presetError ? h('p', { class: 'note warn' }, state.presetError) : '',
     h('h3', { style: 'margin-top:14px' }, '3D text'),
@@ -2042,41 +2074,33 @@ $('inspector').addEventListener('click', (e) => { if (bootReady && e.target.clos
 stage.addEventListener('drop', () => { if (bootReady) userEdited = true; });
 
 const rawSlug = new URLSearchParams(window.location.search).get('preset')?.toLowerCase();
-// Legacy `?preset=story-row` bookmarks must never override the user's saved `v2` preset.
+if (!rawSlug) window.history.replaceState(null, '', `${window.location.pathname}?preset=story-row`);
 const linkedSlug = rawSlug === 'story-row' ? null : rawSlug;
-if (rawSlug === 'story-row') window.history.replaceState(null, '', window.location.pathname);
 const linkedBuiltin = linkedSlug ? findPreset(`builtin-${linkedSlug}`) : null;
 if (linkedBuiltin) openPreset(linkedBuiltin, true);
 
 (async () => {
-  const draft = !linkedSlug ? await getDraft().catch(() => null) : null;
   const lockWarn = setTimeout(() => {
-    state.presetError = 'An older open tab of 3D phone mockups is pausing your saved presets (v1, v2). Close your other tabs of this page and they will appear here automatically.';
+    state.presetError = 'An older open tab of 3D phone mockups is pausing your saved presets. Close your other tabs of this page and they will appear here automatically.';
     renderPanels();
   }, 800);
-  await presetAction(async () => {});
+  const [loadedTeam] = await Promise.all([
+    loadTeamPresets(),
+    presetAction(async () => {}),
+  ]);
   clearTimeout(lockWarn);
+  teamPresets = loadedTeam;
   if (!userEdited) {
     if (linkedSlug) {
-      const savedMatch = state.presets.find((x) => x.name.trim().toLowerCase() === linkedSlug || x.key.toLowerCase() === linkedSlug);
+      const savedMatch = allPresets().find((x) => x.name.trim().toLowerCase() === linkedSlug || x.key.toLowerCase() === linkedSlug);
       if (savedMatch) openPreset(savedMatch, true);
     } else if (state.presets.length) {
-      const preferred = state.presets.find((x) => x.name.trim().toLowerCase() === 'v2') || state.presets.at(-1);
-      if (draft?.userEdited && draft?.scene && draft?.selected === preferred.key) {
-        restoreScene(draft.scene);
-        state.selected = preferred.key;
-        userEdited = true;
-        draftSnapshot = JSON.stringify(captureScene());
-        renderPanels();
-      } else {
-        openPreset(preferred, true);
-      }
+      openPreset(orderedUserPresets()[0], true);
+    } else if (teamPresets.length) {
+      openPreset(teamPresets[0], true);
     } else {
-      const preset = await loadDefaultPreset();
-      if (preset) {
-        defaultPreset = preset;
-        openPreset(preset, true);
-      } else if (draft?.userEdited && draft?.scene) {
+      const draft = await getDraft().catch(() => null);
+      if (draft?.userEdited && draft?.scene) {
         restoreScene(draft.scene);
         userEdited = true;
         draftSnapshot = JSON.stringify(captureScene());
@@ -2084,7 +2108,7 @@ if (linkedBuiltin) openPreset(linkedBuiltin, true);
       renderPanels();
     }
   } else {
-    loadDefaultPreset().then((preset) => { if (preset) { defaultPreset = preset; renderPanels(); } });
+    renderPanels();
   }
   bootReady = true;
   persistDraftNow();
