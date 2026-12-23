@@ -33,7 +33,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
   <label class="size studio-only">Frames
     <select id="frames"></select>
   </label>
-  <span class="hint studio-only">Drag to turn the camera · scroll to zoom · drop a PNG/JPG screenshot or a .glb phone model onto the stage</span>
+  <span class="hint studio-only">Drag to turn the camera · scroll to zoom · drop a picture on a phone to change its screen, or anywhere else to add it to the scene</span>
   <button id="exportAll" class="studio-only">Download all store sizes</button>
   <button id="export" class="primary studio-only">Export PNG</button>
 </header>
@@ -58,6 +58,7 @@ document.write(`<link rel="stylesheet" href="app.css${CACHE_V}">`);
 </main>
 <input type="file" id="longFile" accept="image/*,video/*" hidden>
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="imageFiles" accept="image/*" multiple hidden>
 <input type="file" id="holoFile" accept="image/*" hidden>
 <input type="file" id="glbFile" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
 <script type="module">import(`./app.js${window.CACHE_V}`);</script>

@@ -185,49 +185,74 @@ export function disposeHologram(holo) {
   for (const m of [holo.panel, holo.beamMesh]) { m.geometry.dispose(); m.material.dispose(); }
 }
 
-const EDGE_GLOW_COLOR = '#1f86ff';
-const EDGE_GLOW_PAD = 0.13;
-const EDGE_GLOW_CORNER = 0.12;
-const EDGE_GLOW_PX = 640;
-const EDGE_GLOW_BLURS = [0.02, 0.05, 0.1];
+export const SCENE_IMAGES = [...HOLO_VISUALS.filter((v) => v.id !== 'knight'), { id: 'cover-wall', label: 'Story library wall', url: 'screens/cover-wall.webp' }];
+const SCENE_IMAGE_MAX_PX = 2048;
 
-export function buildEdgeGlow() {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
-    color: EDGE_GLOW_COLOR, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+export function buildSceneImage(spec = {}) {
+  const id = nextId++;
+  const image = {
+    kind: 'image', key: `image-${id}`, name: 'Image', hidden: false, visual: 'cover-tales', imageUrl: null, imageName: null, imageFile: null,
+    x: 0, y: 1, z: 0.4, size: 0.8, rot: { x: 0, y: 0, z: 0 }, transparency: 0, corners: 0.06, ...spec, content: { w: 1, h: 1 },
+  };
+  image.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+    transparent: true, alphaTest: 0.01, side: THREE.DoubleSide, toneMapped: false,
   }));
-  mesh.raycast = noRaycast;
-  mesh.visible = false;
-  return mesh;
+  image.mesh.castShadow = true;
+  image.mesh.visible = false;
+  image.group = new THREE.Group();
+  image.group.rotation.order = 'YXZ';
+  image.group.userData.itemKey = image.key;
+  image.group.add(image.mesh);
+  updateSceneImage(image);
+  return image;
 }
 
-export function fitEdgeGlow(mesh, { x, y, z, w, h }) {
-  const worldW = w + 2 * EDGE_GLOW_PAD, worldH = h + 2 * EDGE_GLOW_PAD;
-  const k = EDGE_GLOW_PX / worldH;
+export async function loadSceneImage(image, { visual, url, name }) {
+  const token = (image.loadToken = (image.loadToken || 0) + 1);
+  const img = await loadImage(url);
+  if (image.loadToken !== token) return;
+  Object.assign(image, { visual, imageUrl: url, imageName: name, source: img });
+  paintSceneImage(image);
+}
+
+export function paintSceneImage(image) {
+  const img = image.source;
+  if (!img) return;
+  const iw = img.naturalWidth || HOLO_TEXTURE_PX, ih = img.naturalHeight || HOLO_TEXTURE_PX;
+  const longest = Math.max(iw, ih);
+  const k = img.src.endsWith('.svg') ? HOLO_TEXTURE_PX / longest : Math.min(1, SCENE_IMAGE_MAX_PX / longest);
   const c = document.createElement('canvas');
-  c.width = Math.round(worldW * k); c.height = EDGE_GLOW_PX;
+  c.width = Math.round(iw * k); c.height = Math.round(ih * k);
   const ctx = c.getContext('2d');
-  ctx.shadowColor = '#fff';
-  ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.roundRect(EDGE_GLOW_PAD * k, EDGE_GLOW_PAD * k, w * k, h * k, EDGE_GLOW_CORNER * k);
-  for (const blur of EDGE_GLOW_BLURS) { ctx.shadowBlur = blur * k * 2; ctx.fill(); }
-  mesh.material.map?.dispose();
-  mesh.material.map = new THREE.CanvasTexture(c);
-  mesh.material.needsUpdate = true;
-  mesh.scale.set(worldW, worldH, 1);
-  mesh.position.set(x, y, z);
+  ctx.roundRect(0, 0, c.width, c.height, image.corners * Math.min(c.width, c.height));
+  ctx.clip();
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  image.mesh.material.map?.dispose();
+  image.mesh.material.map = tex;
+  image.mesh.material.needsUpdate = true;
+  image.content = { w: iw / longest, h: ih / longest };
+  image.mesh.visible = true;
+  updateSceneImage(image);
 }
 
-export function setEdgeGlow(mesh, amount) {
-  mesh.material.opacity = amount;
-  mesh.visible = amount > 0;
+export function updateSceneImage(image) {
+  image.group.position.set(image.x, image.y, image.z);
+  image.group.rotation.set(image.rot.x * DEG, image.rot.y * DEG, image.rot.z * DEG);
+  image.group.visible = !image.hidden;
+  image.mesh.scale.set(image.content.w * image.size, image.content.h * image.size, 1);
+  image.mesh.material.opacity = 1 - image.transparency / 100;
 }
 
-export function disposeEdgeGlow(mesh) {
-  mesh.removeFromParent();
-  mesh.material.map?.dispose();
-  mesh.geometry.dispose();
-  mesh.material.dispose();
+export function disposeSceneImage(image) {
+  image.loadToken = (image.loadToken || 0) + 1;
+  image.group.removeFromParent();
+  image.mesh.material.map?.dispose();
+  image.mesh.geometry.dispose();
+  image.mesh.material.dispose();
 }
 
 let fontPromise = null;

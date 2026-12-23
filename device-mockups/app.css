@@ -260,3 +260,4 @@ button:disabled { opacity: .5; cursor: progress; }
   .field select, .field textarea, .field input[type=text] { font-size: 16px; }
   .chips button { padding: 7px 11px; }
 }
+.el .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

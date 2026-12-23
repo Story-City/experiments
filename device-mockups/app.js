@@ -8,10 +8,10 @@ import { initStorePreview } from './store.js';
 import {
   HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram,
   buildText, rebuildText, updateText, disposeText,
-  buildEdgeGlow, fitEdgeGlow, setEdgeGlow, disposeEdgeGlow,
+  SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage,
 } from './extras.js';
 import { listPresets, putPreset, deletePreset } from './presets.js';
-import { BUILT_IN_PRESETS, SKETCH_BACKGROUND, loadSketchArt, paintSketchArt } from './sketches.js';
+import { BUILT_IN_PRESETS, BG_IMAGE_URL } from './starter-presets.js';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -24,34 +24,35 @@ const SIZES = [
 
 // Every preset is copied from the Approved UI library (experiments/approved-ui); `glow` layers scale with the glow slider.
 const BRAND_ACCENT = '#00c2ff';
+// `retired` backgrounds are no longer offered, but scenes saved with one still need it.
 const BACKGROUNDS = [
+  { id: 'bg1', label: 'Blue to violet', swatch: `center/cover url(${BG_IMAGE_URL})`, base: '#14123a', layers: [{ type: 'image' }] },
   {
-    id: 'night', label: 'Night + top glow', swatch: '#170c35', source: 'Page header (app.css, likes.css)',
+    id: 'night', retired: true, label: 'Night + top glow', swatch: '#170c35', source: 'Page header (app.css, likes.css)',
     base: '#170c35',
     layers: [
       { type: 'radial', rx: 1.2, ry: .48, cx: .5, cy: .04, stops: [['rgba(8,3,22,.88)', 0], ['rgba(8,3,22,0)', .7]] },
       { type: 'radial', rx: .9, ry: .36, cx: .5, cy: .08, glow: true, stops: [[BRAND_ACCENT, 0, .16], [BRAND_ACCENT, .68, 0]] },
     ],
   },
-  { id: 'nightsolid', label: 'Night', swatch: '#170c35', source: '--bg', base: '#170c35' },
-  { id: 'raised', label: 'Raised', swatch: '#241b46', source: '--raised', base: '#241b46' },
-  { id: 'surface', label: 'Deep surface', swatch: '#0e0a22', source: 'surface', base: '#0e0a22' },
+  { id: 'nightsolid', retired: true, label: 'Night', swatch: '#170c35', source: '--bg', base: '#170c35' },
+  { id: 'raised', retired: true, label: 'Raised', swatch: '#241b46', source: '--raised', base: '#241b46' },
+  { id: 'surface', retired: true, label: 'Deep surface', swatch: '#0e0a22', source: 'surface', base: '#0e0a22' },
   {
-    id: 'reveal', label: 'Reveal panel', swatch: '#2a1f4a', source: 'reveal.css',
+    id: 'reveal', retired: true, label: 'Reveal panel', swatch: '#2a1f4a', source: 'reveal.css',
     layers: [{ type: 'linear', angle: 135, stops: [['#2a1f4a', 0], ['#0e0a22', .55], ['#1a1238', 1]] }],
   },
   {
-    id: 'mapswitch', label: 'Map switch', swatch: '#3a1f6e', source: 'map-mode-switch.css',
+    id: 'mapswitch', retired: true, label: 'Map switch', swatch: '#3a1f6e', source: 'map-mode-switch.css',
     layers: [{ type: 'linear', angle: 150, stops: [['#3a1f6e', 0], ['#0a0518', 1]] }],
   },
   {
-    id: 'primary', label: 'Primary button', swatch: '#00c2ff', source: 'Primary pill (--btn-radial-wash)',
+    id: 'primary', retired: true, label: 'Primary button', swatch: '#00c2ff', source: 'Primary pill (--btn-radial-wash)',
     layers: [
       { type: 'linear', angle: 90, stops: [['#0259a1', 0], [BRAND_ACCENT, 1]] },
       { type: 'radial', rx: 2, ry: .7, cx: .5, cy: .45, glow: true, stops: [['#b36bff', 0, .41], ['#b36bff', .72, 0]] },
     ],
   },
-  SKETCH_BACKGROUND,
   { id: 'none', label: 'See-through (PNG)', swatch: 'transparent' },
   { id: 'custom', label: 'Custom colours', swatch: 'linear-gradient(#241b46,#170c35)' },
 ];
@@ -136,7 +137,7 @@ const POLYMAN_BACK_LOGO_MESH = 'IykfmVvLplTsTEW';
 
 const state = {
   size: SIZES[0], // App Store iPhone 6.9″ by default
-  bg: 'night',
+  bg: 'bg1',
   hazeStrength: 1,
   customTop: '#241b46',
   customBottom: '#170c35',
@@ -146,6 +147,7 @@ const state = {
   selected: 1,
   phones: [],
   texts: [],
+  images: [],
   presets: [],
   presetError: '',
 };
@@ -523,9 +525,6 @@ function setRig(phone, rig) {
   const c = box.getCenter(new THREE.Vector3());
   phone.anchor = { x: c.x, y: c.y, front: box.max.z, top: box.max.y };
   phone.rig = rig;
-  const size = box.getSize(new THREE.Vector3());
-  fitEdgeGlow(phone.glowMesh, { x: c.x, y: c.y, z: c.z, w: size.x, h: size.y });
-  setEdgeGlow(phone.glowMesh, phone.edgeGlow);
   phone.group.add(rig);
   for (const holo of phone.holos) updateHologram(holo, phone.anchor);
 }
@@ -563,6 +562,37 @@ function removeText(text) {
   if (state.selected === text.key) state.selected = 'background';
   renderPanels();
 }
+
+const imageUrlFor = ({ visual, imageFile }) => (imageFile ? URL.createObjectURL(imageFile) : (SCENE_IMAGES.find((v) => v.id === visual) || SCENE_IMAGES[0]).url);
+
+function addSceneImage(spec = {}) {
+  const image = buildSceneImage(spec);
+  state.images.push(image);
+  scene.add(image.group);
+  loadSceneImage(image, { visual: image.visual, url: imageUrlFor(image), name: image.imageName }).then(renderPanels);
+  return image;
+}
+
+function addImageFiles(files) {
+  const n = files.length;
+  files.forEach((file, i) => {
+    const image = addSceneImage({ visual: 'upload', imageFile: file, imageName: file.name, y: controls.target.y });
+    image.x = xAtScreen(image, n > 1 ? (((i + 0.5) / n) * 2 - 1) * 0.8 : 0);
+    updateSceneImage(image);
+    state.selected = image.key;
+  });
+  renderPanels();
+}
+
+function removeSceneImage(image) {
+  disposeSceneImage(image);
+  state.images = state.images.filter((x) => x !== image);
+  if (state.selected === image.key) state.selected = 'background';
+  renderPanels();
+}
+
+const imageSpec = ({ visual, imageName, imageFile, hidden, x, y, z, size, rot, transparency, corners }) => (
+  { visual, imageName, imageFile, hidden, x, y, z, size, rot: { ...rot }, transparency, corners });
 
 function attachText(text, phone) {
   text.attachedTo = phone ? phone.id : null;
@@ -613,9 +643,7 @@ function buildPhone(spec) {
     customModelUrl: spec.customModelUrl || null, customModelLabel: spec.customModelLabel || null,
     customModelFile: spec.customModelFile || null, imageFile: null,
     rot: { x: 0, y: 0, z: 0, ...spec.rot }, x: spec.x ?? 0, z: spec.z ?? 0, lift: spec.lift ?? 0, scale: spec.scale ?? 1,
-    edgeGlow: spec.edgeGlow ?? 0, glowMesh: buildEdgeGlow(),
   };
-  group.add(phone.glowMesh);
   group.userData.phoneId = phone.id;
   state.phones.push(phone);
   renamePhones();
@@ -673,7 +701,6 @@ function removePhone(p) {
   for (const t of state.texts) if (t.attachedTo === p.id) attachText(t, null);
   if (p.holos.some((x) => x.key === state.selected)) state.selected = p.id;
   p.holos.forEach(disposeHologram);
-  disposeEdgeGlow(p.glowMesh);
   scene.remove(p.group);
   p.screenMat.map?.dispose();
   p.screenMat.dispose();
@@ -687,7 +714,7 @@ function duplicatePhone(p) {
   const copy = buildPhone({
     finish: p.finish, model: p.model, preset: p.presetId === 'upload' ? 'placeholder' : p.presetId,
     customModelUrl: p.customModelUrl, customModelLabel: p.customModelLabel, customModelFile: p.customModelFile,
-    rot: { ...p.rot }, x: p.x + 0.52, z: p.z - 0.25, lift: p.lift, scale: p.scale, edgeGlow: p.edgeGlow,
+    rot: { ...p.rot }, x: p.x + 0.52, z: p.z - 0.25, lift: p.lift, scale: p.scale,
   });
   if (p.screenMat.map && p.presetId === 'upload') {
     copy.presetId = 'upload';
@@ -759,9 +786,9 @@ function screenX(item) {
   return item.group.getWorldPosition(new THREE.Vector3()).project(camera).x;
 }
 
-const sceneItems = () => [...state.phones, ...state.texts.filter((t) => !t.attachedTo)];
+const sceneItems = () => [...state.phones, ...state.images, ...state.texts.filter((t) => !t.attachedTo)];
 const itemsInFrame = (i) => sceneItems().filter((it) => Math.floor(((screenX(it) + 1) / 2) * state.frames) === i);
-const placeItem = (it) => (it.kind === 'text' ? updateText(it) : placePhone(it));
+const placeItem = (it) => ({ text: updateText, image: updateSceneImage }[it.kind] || placePhone)(it);
 
 function swapFrames(a, b) {
   const shift = ((b - a) * 2) / state.frames;
@@ -791,8 +818,19 @@ function addStops(grad, stops, glowMul) {
   }
 }
 
+const bgImage = new Image();
+bgImage.onload = () => repaintBg();
+bgImage.src = BG_IMAGE_URL;
+
+function paintBgImage(ctx, w, h) {
+  if (!bgImage.naturalWidth) return;
+  const k = Math.max(w / bgImage.naturalWidth, h / bgImage.naturalHeight);
+  const iw = bgImage.naturalWidth * k, ih = bgImage.naturalHeight * k;
+  ctx.drawImage(bgImage, (w - iw) / 2, (h - ih) / 2, iw, ih);
+}
+
 function paintLayer(ctx, w, h, layer, glowMul) {
-  if (layer.type === 'art') { paintSketchArt(ctx, w, h); return; }
+  if (layer.type === 'image') { paintBgImage(ctx, w, h); return; }
   const mul = layer.glow ? glowMul : 1;
   if (layer.type === 'linear') {
     const a = layer.angle * DEG;
@@ -926,6 +964,7 @@ function hitAt(clientX, clientY) {
 }
 
 const findPhone = (key) => state.phones.find((p) => p.id === key) || null;
+const findImage = (key) => state.images.find((x) => x.key === key) || null;
 const findText = (key) => state.texts.find((t) => t.key === key) || null;
 function findHolo(key) {
   for (const phone of state.phones) {
@@ -950,10 +989,13 @@ stage.addEventListener('drop', (e) => {
   stage.classList.remove('drop');
   const files = [...e.dataTransfer.files];
   const glb = files.find((f) => /\.(glb|gltf)$/i.test(f.name));
-  const key = hitAt(e.clientX, e.clientY) ?? state.selected;
+  const hit = hitAt(e.clientX, e.clientY);
+  const key = hit ?? state.selected;
   const onHolo = findHolo(key);
   const visual = files.find((f) => f.type.startsWith('image/'));
   if (onHolo && visual) { state.selected = key; setHoloFile(onHolo, visual); return; }
+  const pictures = files.filter((f) => f.type.startsWith('image/'));
+  if (!glb && pictures.length && (pictures.length > 1 || !findPhone(hit))) { addImageFiles(pictures); return; }
   const p = findPhone(key) || state.phones[0];
   if (!p) return;
   state.selected = p.id;
@@ -961,8 +1003,7 @@ stage.addEventListener('drop', (e) => {
     setModelFile(p, glb);
     return;
   }
-  const img = files.find((f) => f.type.startsWith('image/'));
-  if (img) setScreen(p, img);
+  if (pictures[0]) setScreen(p, pictures[0]);
 });
 
 async function setHoloFile({ phone, holo }, file) {
@@ -976,6 +1017,17 @@ let holoTarget = null;
 $('holoFile').addEventListener('change', (e) => {
   const f = e.target.files[0];
   if (f && holoTarget) setHoloFile(holoTarget, f);
+  e.target.value = '';
+});
+let imageTarget = null;
+$('imageFiles').addEventListener('change', (e) => {
+  const files = [...e.target.files];
+  if (imageTarget && files[0]) {
+    imageTarget.imageFile = files[0];
+    loadSceneImage(imageTarget, { visual: 'upload', url: URL.createObjectURL(files[0]), name: files[0].name }).then(renderPanels);
+    files.shift();
+  }
+  if (files.length) addImageFiles(files);
   e.target.value = '';
 });
 $('file').addEventListener('change', (e) => {
@@ -1038,9 +1090,10 @@ function captureScene() {
     phones: state.phones.map((p) => ({
       finish: p.finish, model: p.model, preset: p.presetId, imageName: p.imageName, imageFile: p.imageFile,
       customModelLabel: p.customModelLabel, customModelFile: p.customModelFile, hidden: !!p.hidden,
-      rot: { ...p.rot }, x: p.x, z: p.z, lift: p.lift, scale: p.scale, edgeGlow: p.edgeGlow,
+      rot: { ...p.rot }, x: p.x, z: p.z, lift: p.lift, scale: p.scale,
       holos: p.holos.map((holo) => ({ ...holoSpec(holo), imageUrl: null })),
     })),
+    images: state.images.map(imageSpec),
     texts: state.texts.map((t) => ({
       content: t.content, size: t.size, depth: t.depth, thickness: t.thickness, spacing: t.spacing, lineSpacing: t.lineSpacing,
       x: t.x, y: t.y, z: t.z, rot: { ...t.rot }, color: t.color, accent: t.accent, glow: t.glow, glowColor: t.glowColor, hidden: t.hidden,
@@ -1052,9 +1105,10 @@ function captureScene() {
 function clearScene() {
   for (const t of state.texts) disposeText(t);
   state.texts = [];
+  state.images.forEach(disposeSceneImage);
+  state.images = [];
   for (const p of state.phones) {
     p.holos.forEach(disposeHologram);
-    disposeEdgeGlow(p.glowMesh);
     p.loadToken += 1;
     scene.remove(p.group);
     p.screenMat.map?.dispose();
@@ -1067,6 +1121,7 @@ function restoreScene(saved) {
   clearScene();
   const { bg, hazeStrength, customTop, customBottom, frames, fov, shadow } = saved;
   Object.assign(state, { bg, hazeStrength, customTop, customBottom, frames, fov, shadow: { ...shadow } });
+  if (!currentBg()) state.bg = 'bg1';
   state.size = SIZES.find((x) => x.id === saved.size) || SIZES[0];
   sizeSelect.value = state.size.id;
   framesSelect.value = String(frames);
@@ -1077,6 +1132,7 @@ function restoreScene(saved) {
     p.group.visible = !hidden;
     for (const holo of holos) addHologram(p, { ...holo, imageUrl: holo.imageFile ? URL.createObjectURL(holo.imageFile) : null });
   }
+  for (const { rot, ...spec } of saved.images || []) addSceneImage({ ...spec, rot: { ...rot } });
   for (const { phoneIndex, rot, ...spec } of saved.texts) {
     const t = addText({ ...spec, rot: { ...rot } });
     const p = state.phones[phoneIndex];
@@ -1182,7 +1238,7 @@ function renderElements() {
   };
   $('elements').replaceChildren(
     h('h3', {}, 'Scene'),
-    row('background', '▦', 'App backgrounds'),
+    row('background', '▦', 'Background'),
     row('camera', '◎', 'Camera'),
     row('shadows', '◐', 'Light & shadow'),
     row('frames', '▥', 'Swap frames'),
@@ -1199,6 +1255,14 @@ function renderElements() {
       });
       state.selected = p.id; renderPanels();
     } }, '+ Add phone'),
+    h('h3', { style: 'margin-top:14px' }, 'Images'),
+    ...state.images.map((x) => row(x.key, '▣', imageLabel(x), [
+      eye(x, 'image', () => { x.hidden = !x.hidden; updateSceneImage(x); renderPanels(); }),
+      h('button', { title: 'Duplicate', onclick: stop(() => { state.selected = addSceneImage({ ...imageSpec(x), x: x.x + 0.3 }).key; renderPanels(); }) }, '⧉'),
+      h('button', { title: 'Remove', onclick: stop(() => removeSceneImage(x)) }, '✕'),
+    ])),
+    h('button', { class: 'add', onclick: () => { imageTarget = null; $('imageFiles').multiple = true; $('imageFiles').click(); } }, '+ Add images'),
+    h('button', { class: 'add', onclick: () => { state.selected = addSceneImage({ y: controls.target.y }).key; renderPanels(); } }, '+ Add a story cover'),
     h('h3', { style: 'margin-top:14px' }, 'My presets'),
     ...[...BUILT_IN_PRESETS, ...state.presets].map((x) => row(x.key, h('img', { class: 'preset-ic', src: x.thumb, alt: '' }), x.name)),
     h('button', { class: 'add', onclick: () => savePreset() }, '+ Save this scene'),
@@ -1219,7 +1283,7 @@ const placeChips = (item) => (state.frames > 1
 
 function framesInspector() {
   const n = state.frames;
-  const label = (it) => (it.kind === 'text' ? `“${it.content.replaceAll('\n', ' ')}”` : it.name);
+  const label = (it) => (it.kind === 'text' ? `“${it.content.replaceAll('\n', ' ')}”` : it.kind === 'image' ? imageLabel(it) : it.name);
   if (n < 2) return [h('h3', {}, 'Swap frames'), h('p', { class: 'note' }, 'Choose two or more frames at the top of the page first.')];
   return [
     h('h3', {}, 'Swap frames'),
@@ -1261,6 +1325,37 @@ function holoInspector({ phone, holo }) {
     num('Glow', 0, 1, .01, 'glow'),
     num('Lines', 0, 1, .01, 'lines'),
     num('Light beam', 0, 1, .01, 'beam'),
+  ];
+}
+
+const imageLabel = (x) => x.imageName || SCENE_IMAGES.find((v) => v.id === x.visual)?.label || x.name;
+
+function imageInspector(x) {
+  const num = (label, min, max, step, key, unit) => slider(label, min, max, step, () => x[key], (v) => { x[key] = v; updateSceneImage(x); }, unit);
+  const turn = (label, limit, axis) => slider(label, -limit, limit, 1, () => x.rot[axis], (v) => { x.rot[axis] = v; updateSceneImage(x); }, '°');
+  const pick = async (v) => {
+    x.imageFile = null;
+    await loadSceneImage(x, { visual: v.id, url: v.url, name: null });
+    renderPanels();
+  };
+  return [
+    h('h3', {}, 'Image'),
+    h('div', { class: 'field' }, h('label', {}, 'Picture', h('span', {}, imageLabel(x))),
+      h('div', { class: 'chips' },
+        SCENE_IMAGES.map((v) => h('button', { class: x.visual === v.id ? 'on' : '', onclick: () => pick(v) }, v.label)),
+        h('button', {
+          class: x.visual === 'upload' ? 'on' : '', onclick: () => { imageTarget = x; $('imageFiles').multiple = false; $('imageFiles').click(); },
+        }, 'Choose image…'))),
+    ...placeChips(x),
+    num('Size', .1, 4, .01, 'size'),
+    num('Move left / right', -MAX_PHONE_X, MAX_PHONE_X, .01, 'x'),
+    num('Move up / down', -1, 3, .01, 'y'),
+    num('Move back / forward', -3, 3, .01, 'z'),
+    turn('Turn', 180, 'y'),
+    turn('Tilt back', 90, 'x'),
+    turn('Roll', 180, 'z'),
+    num('Transparency', 0, 100, 1, 'transparency', '%'),
+    slider('Rounded corners', 0, .5, .01, () => x.corners, (v) => { x.corners = v; paintSceneImage(x); }),
   ];
 }
 
@@ -1318,9 +1413,9 @@ function renderInspector() {
   if (sel === 'background') {
     const bg = currentBg();
     const kids = [
-      h('h3', {}, 'App backgrounds & gradients'),
-      h('div', { class: 'field' }, h('label', {}, 'From Approved UI'),
-        h('div', { class: 'chips' }, BACKGROUNDS.map((b) => h('button', {
+      h('h3', {}, 'Background'),
+      h('div', { class: 'field' }, h('label', {}, 'Choose a background'),
+        h('div', { class: 'chips' }, BACKGROUNDS.filter((b) => !b.retired || b.id === state.bg).map((b) => h('button', {
           class: 'bg-chip' + (b.id === state.bg ? ' on' : ''),
           onclick: () => { state.bg = b.id; repaintBg(); renderInspector(); },
         }, h('span', { class: 'bg-dot', style: `background:${b.swatch}` }), b.label)))),
@@ -1345,6 +1440,8 @@ function renderInspector() {
   if (holoSel) { ins.replaceChildren(...holoInspector(holoSel)); return; }
   const textSel = findText(sel);
   if (textSel) { ins.replaceChildren(...textInspector(textSel)); return; }
+  const imageSel = findImage(sel);
+  if (imageSel) { ins.replaceChildren(...imageInspector(imageSel)); return; }
   const presetSel = findPreset(sel);
   if (presetSel) { ins.replaceChildren(...presetInspector(presetSel)); return; }
   const p = findPhone(sel);
@@ -1400,7 +1497,6 @@ function renderInspector() {
     slider('Move back / forward', -3, 3, .01, () => p.z, (v) => { p.z = v; upd(); }),
     slider('Lift off the floor', 0, 2, .01, () => p.lift, (v) => { p.lift = v; upd(); }),
     slider('Size', .4, 2.5, .01, () => p.scale, (v) => { p.scale = v; upd(); }),
-    slider('Edge glow', 0, 1, .01, () => p.edgeGlow, (v) => { p.edgeGlow = v; setEdgeGlow(p.glowMesh, v); }),
   );
 }
 
@@ -1458,7 +1554,6 @@ new ResizeObserver(layoutStage).observe($('stageWrap'));
 layoutStage();
 savedSnapshot = JSON.stringify(captureScene());
 presetAction(async () => {});
-loadSketchArt(repaintBg);
 
 renderer.setAnimationLoop(() => {
   if (document.body.dataset.view === 'store') return;
