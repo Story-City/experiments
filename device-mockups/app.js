@@ -1283,6 +1283,7 @@ function renderElements() {
       eye(t, 'text', () => { t.hidden = !t.hidden; updateText(t); renderPanels(); }),
       h('button', { title: 'Remove', onclick: stop(() => removeText(t)) }, '✕'),
     ])),
+    state.texts.length > 1 ? row('all-text', 'T', 'All text together') : '',
     h('button', { class: 'add', onclick: () => { state.selected = addText().key; renderPanels(); } }, '+ Add 3D text'),
   );
 }
@@ -1403,6 +1404,32 @@ function textInspector(t) {
   ];
 }
 
+function allTextInspector() {
+  const texts = state.texts, free = () => texts.filter((x) => !x.attachedTo), first = texts[0];
+  const each = (fn, rebuild) => { for (const x of texts) { fn(x); (rebuild ? rebuildText : updateText)(x); } };
+  const shape = (label, min, max, step, key) => slider(label, min, max, step, () => first[key], (v) => each((x) => { x[key] = v; }, true));
+  const style = (key) => (v) => each((x) => { x[key] = v; });
+  let lastShift = 0;
+  return [
+    h('h3', {}, `All text (${texts.length})`),
+    h('p', { class: 'note' }, 'Every change here is applied to all 3D text at once. Text attached to a phone keeps its place on that phone.'),
+    h('div', { class: 'field' }, h('button', { class: 'primary wide', onclick: () => { for (const x of free()) { x.y = round(controls.target.y); updateText(x); } } }, 'Centre all text vertically on the screen')),
+    slider('Move all up / down', -1.5, 1.5, .01, () => 0, (v) => { for (const x of free()) { x.y = round(x.y + v - lastShift); updateText(x); } lastShift = v; }),
+    slider('Move all back / forward', -3, 3, .01, () => first.z, (v) => { for (const x of free()) { x.z = v; updateText(x); } }),
+    shape('Size', .05, .8, .01, 'size'),
+    shape('Depth', .005, .4, .005, 'depth'),
+    shape('Thickness', 0, .03, .001, 'thickness'),
+    shape('Letter spacing', -.03, .2, .002, 'spacing'),
+    shape('Line spacing', .6, 2, .05, 'lineSpacing'),
+    colorField('Text colour', () => first.color, style('color')),
+    colorField('Colour after the first line', () => first.accent || first.color, style('accent')),
+    slider('Glow', 0, 1, .01, () => first.glow, style('glow')),
+    colorField('Glow colour', () => first.glowColor, style('glowColor')),
+    slider('Tilt back', -90, 90, 1, () => first.rot.x, (v) => each((x) => { x.rot.x = v; }), '°'),
+    slider('Turn', -180, 180, 1, () => first.rot.y, (v) => each((x) => { x.rot.y = v; }), '°'),
+  ];
+}
+
 function renderInspector() {
   const ins = $('inspector');
   const sel = state.selected;
@@ -1451,6 +1478,7 @@ function renderInspector() {
   if (sel === 'frames') { ins.replaceChildren(...framesInspector()); return; }
   const holoSel = findHolo(sel);
   if (holoSel) { ins.replaceChildren(...holoInspector(holoSel)); return; }
+  if (sel === 'all-text' && state.texts.length) { ins.replaceChildren(...allTextInspector()); return; }
   const textSel = findText(sel);
   if (textSel) { ins.replaceChildren(...textInspector(textSel)); return; }
   const imageSel = findImage(sel);
