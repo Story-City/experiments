@@ -9,9 +9,9 @@ import {
   HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram, isHoloHit,
   buildText, rebuildText, updateText, disposeText,
   SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage, isImageOpaqueAt,
-} from './extras.js?v=19';
-import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=19';
-import { BUILT_IN_PRESETS } from './starter-presets.js?v=19';
+} from './extras.js?v=20';
+import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=20';
+import { BUILT_IN_PRESETS } from './starter-presets.js?v=20';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
@@ -1416,12 +1416,11 @@ let defaultPreset = null;
 const orderedUserPresets = () => [...state.presets].sort((a, b) => (
   (b.name.trim().toLowerCase() === 'v2') - (a.name.trim().toLowerCase() === 'v2') || a.id - b.id
 ));
-const allPresets = () => {
-  const user = orderedUserPresets();
-  const hasUserV2 = user.some((x) => x.name.trim().toLowerCase() === 'v2');
-  const builtIns = BUILT_IN_PRESETS.filter((b) => !(hasUserV2 && b.key === 'builtin-v2'));
-  return [...user, ...(defaultPreset ? [defaultPreset] : []), ...builtIns];
-};
+const allPresets = () => [
+  ...orderedUserPresets(),
+  ...(defaultPreset ? [defaultPreset] : []),
+  ...BUILT_IN_PRESETS,
+];
 const findPreset = (key) => allPresets().find((x) => x.key === key) || null;
 
 async function harvestPresetUploads(presets) {

@@ -104,6 +104,5 @@ const V2_SCENE = {
 };
 
 export const BUILT_IN_PRESETS = [
-  { key: 'builtin-v2', builtIn: true, name: 'v2', thumb: 'img/preset-story-row.webp?v=19', scene: V2_SCENE },
-  { key: 'builtin-story-row', builtIn: true, name: 'Story row', thumb: 'img/preset-story-row.webp?v=19', scene: V2_SCENE },
+  { key: 'builtin-story-row', builtIn: true, name: 'Story row', thumb: 'img/preset-story-row.webp?v=20', scene: V2_SCENE },
 ];
