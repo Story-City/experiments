@@ -1565,6 +1565,8 @@ new ResizeObserver(layoutStage).observe($('stageWrap'));
 layoutStage();
 savedSnapshot = JSON.stringify(captureScene());
 presetAction(async () => {});
+const linkedPreset = findPreset(`builtin-${new URLSearchParams(window.location.search).get('preset')}`);
+if (linkedPreset) openPreset(linkedPreset);
 
 renderer.setAnimationLoop(() => {
   if (document.body.dataset.view === 'store') return;
