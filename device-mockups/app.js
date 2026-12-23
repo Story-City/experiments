@@ -9,9 +9,9 @@ import {
   HOLO_VISUALS, STORY_COVERS, buildHologram, setHologramImage, updateHologram, disposeHologram, isHoloHit,
   buildText, rebuildText, updateText, disposeText,
   SCENE_IMAGES, buildSceneImage, loadSceneImage, paintSceneImage, updateSceneImage, disposeSceneImage, isImageOpaqueAt,
-} from './extras.js?v=20';
-import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=20';
-import { BUILT_IN_PRESETS } from './starter-presets.js?v=20';
+} from './extras.js?v=21';
+import { listPresets, putPreset, deletePreset, listUploads, putUpload, getDraft, putDraft } from './presets.js?v=21';
+import { BUILT_IN_PRESETS } from './starter-presets.js?v=21';
 
 const SIZES = [
   { id: 'iphone', label: 'App Store iPhone 6.9″', w: 1320, h: 2868 },
